@@ -27,7 +27,8 @@ when "reference"
 when "recorded"
   abort USAGE unless dir
   results = evaluator.recorded_lane(dir).map do |result|
-    { ticket: result.ticket_id, outcome: result.outcome, reasons: result.reasons, summary: result.summary }
+    { ticket: result.ticket_id, outcome: result.outcome,
+      reasons: result.reasons, summary: result.summary }
   end
   puts JSON.pretty_generate(lane: "recorded", dir: File.expand_path(dir), tickets: results)
   exit(results.all? { |entry| entry[:outcome] == :pass } ? 0 : 1)
