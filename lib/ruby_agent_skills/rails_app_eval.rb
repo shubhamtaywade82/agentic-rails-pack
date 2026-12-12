@@ -42,8 +42,16 @@ module RubyAgentSkills
       File.join(root, "fixture")
     end
 
+    # Fails closed: a root with no fixture, or with no tickets, must never grade as an empty pass.
     def tickets
-      Dir[File.join(root, "tickets", "T*.yml")].map { |path| load_ticket(path) }
+      unless File.directory?(fixture_root)
+        raise Error, "#{fixture_root} is not a directory: a benchmark root needs fixture/ and tickets/"
+      end
+
+      paths = Dir[File.join(root, "tickets", "T*.yml")].sort
+      raise Error, "no tickets under #{root}/tickets: an empty benchmark proves nothing" if paths.empty?
+
+      paths.map { |path| load_ticket(path) }
     end
 
     # Returns the reasons a patch is refused before any test runs; an empty list means allowed.

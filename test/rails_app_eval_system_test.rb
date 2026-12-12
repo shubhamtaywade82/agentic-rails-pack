@@ -143,3 +143,54 @@ class RailsAppEvalBootedSystemTest < Minitest::Test
     assert_empty failed, failed.inspect
   end
 end
+
+# The command-line surface of the lane: --app selects a benchmark root, and an empty or missing root
+# must fail closed rather than pass vacuously. None of these cases boots the fixture.
+class RailsAppEvalCliSystemTest < Minitest::Test
+  CLI = File.join(RailsAppEvalSystemTest::ROOT, "bin", "rails-app-eval")
+  FIXTURE_ROOT = File.join(RailsAppEvalSystemTest::ROOT, "benchmarks", "rails-app")
+
+  def test_an_app_root_without_tickets_fails_closed
+    Dir.mktmpdir do |root|
+      FileUtils.mkdir_p(File.join(root, "fixture"))
+      error = assert_raises(RubyAgentSkills::RailsAppEval::Error) do
+        RubyAgentSkills::RailsAppEval.new(root: root).tickets
+      end
+      assert_match(/no tickets/, error.message)
+    end
+  end
+
+  def test_an_app_root_without_a_fixture_is_refused
+    Dir.mktmpdir do |root|
+      error = assert_raises(RubyAgentSkills::RailsAppEval::Error) do
+        RubyAgentSkills::RailsAppEval.new(root: root).tickets
+      end
+      assert_match(/not a directory/, error.message)
+    end
+  end
+
+  def test_cli_exits_2_for_an_app_root_with_no_tickets_instead_of_passing
+    Dir.mktmpdir do |root|
+      FileUtils.mkdir_p(File.join(root, "fixture"))
+      Dir.mktmpdir do |dir|
+        output, status = Open3.capture2e(CLI, "--app", root, "recorded", dir)
+        assert_equal 2, status.exitstatus, output
+        assert_match(/no tickets/, output)
+      end
+    end
+  end
+
+  def test_cli_recorded_lane_treats_missing_patches_as_not_run
+    Dir.mktmpdir do |dir|
+      output, status = Open3.capture2e(CLI, "--app", FIXTURE_ROOT, "recorded", dir)
+      assert_equal 1, status.exitstatus, output
+      assert_equal 4, output.scan('"outcome": "not_run"').size, output
+    end
+  end
+
+  def test_cli_rejects_a_dangling_app_option
+    output, status = Open3.capture2e(CLI, "--app")
+    assert_equal 2, status.exitstatus, output
+    assert_match(/usage:/, output)
+  end
+end
