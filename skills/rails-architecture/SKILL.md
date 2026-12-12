@@ -137,6 +137,34 @@ end
 - [ ] cross-layer tests exist where the contract crosses layers
 - [ ] architecture change is justified by actual complexity
 
+## Architecture classification and precedence
+
+Classify the change before choosing a structure. Each class has a different cost of being wrong:
+
+- **Local behavior**: one model, controller action, or job changes and no other boundary moves. Keep it in the owning class.
+- **Boundary change**: a route, API contract, persistence schema, job argument contract, or external seam changes. Load the owning domain skill; the change needs a contract test on each side of the seam.
+- **Structural change**: a new layer, engine, service boundary, or cross-cutting concern. It needs an ADR or an explicit repository convention before implementation.
+
+Choose the structure by precedence and stop at the first rule that decides it:
+
+1. An accepted ADR or documented repository decision.
+2. An existing local pattern in the same module, applied consistently.
+3. A Rails convention: resourceful routes, concerns only for behavior shared by several models, callbacks only for invariants the model must own.
+4. The least complex reversible option that satisfies the contract.
+5. Ask the user when rules 1 to 4 do not decide the question and the options differ in reversal cost.
+
+Rule 2 outranks rule 3 on purpose: a consistent local deviation from convention is the repository's contract until an ADR changes it. Do not "fix" it during an unrelated change.
+
+## Change-cost test
+
+Before adding an abstraction, write down how the next variant would be added, and count the files touched:
+
+- A new variant needs one class or one registry entry: the structure already absorbs variation.
+- A new variant edits the same `case` or `if` chain in several files: the variation is spreading. Consolidate it at one seam.
+- A new variant edits unrelated files: the boundary is in the wrong place.
+
+Test with a realistic N+1th variant drawn from the domain, not a hypothetical. If no realistic next variant exists, do not add the abstraction. A closed `case` over three variants that never grows is acceptable; a `case` that every feature edits is not. A registry built "for future flexibility" that no second variant ever uses is the most common cost of this test failing in the other direction.
+
 ## Verification
 
 Trace the final feature end-to-end and run the appropriate request/model/system tests. Inspect the diff for responsibility leakage and accidental architectural expansion.

@@ -10,7 +10,7 @@
 The staged protocol mirrors the LeMans-style evaluation the Rails AI
 initiatives converge on ([rubyonrails.org/ai](https://rubyonrails.org/ai)):
 
-- **Stage 1 — Atomic**: single-contract tasks. The existing 642-case corpus
+- **Stage 1 — Atomic**: single-contract tasks. The existing 648-case corpus
   largely already has this shape; no new files.
 - **Stage 2 — Feature** (`staged-feature-contract`): one vertical feature on a
   fixture Rails-shaped app, touching multiple contracts in one session.

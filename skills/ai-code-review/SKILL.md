@@ -116,6 +116,14 @@ For every candidate:
 
 Use the team's severity taxonomy if present. Otherwise use P0 Critical, P1 High, P2 Medium, P3 Low, and Nit/Suggestion. Calibrate severity by impact, exploitability/preconditions, affected scope, and recoverability. Do not elevate style preferences to blockers. For comment structure, use `references/comment-examples.md`.
 
+## Tech-lead review lenses
+
+After the defect search, apply the lenses in `references/tech-lead-lenses.md` only where the change touches that area: correctness, design quality, Rails idiomaticity, Ruby object-model state, data integrity, concurrency, jobs, and deployment safety. Each lens is a question. It produces a finding only with a trigger, an impact, and evidence.
+
+## A smell is not a finding
+
+A code smell is a judgement. Report it as a smell, labelled "possible", unless it has a trigger and an impact or breaks a documented standard. Do not rank smells alongside defects. Never manufacture findings to fill a report: an empty result for an area whose checks were run is a valid outcome.
+
 ## Tools and report
 
 Use `scripts/format_findings.py` to validate findings and produce `findings.json` plus a Markdown report. Use `scripts/audit_findings.py` to aggregate repository-audit findings. The shell helpers gather read-only Git context/inventory and run a focused test only when a repository's test runner can be identified conservatively.
@@ -186,6 +194,7 @@ This is an illustrative report shape, not a claim about any real repository. Onl
 | Running the independent/AI/adjudication sequence | [three-pass-method.md](references/three-pass-method.md) | Repeatable AI-assisted review discipline. |
 | Asking AI for a skeptical second pass | [skeptical-reviewer-prompt.md](references/skeptical-reviewer-prompt.md) | Reusable, evidence-oriented prompt. |
 | Choosing review depth | [review-checklist.md](references/review-checklist.md) | Category-based review questions. |
+| Tech-lead review of a change | [tech-lead-lenses.md](references/tech-lead-lenses.md) | Eight review lenses, each with its check and its non-findings. |
 | Security-sensitive changes | [security-and-authorization.md](references/security-and-authorization.md) | Authentication, authorization, tenant scope, untrusted-input boundaries, secrets. |
 | Test review | [test-engineering.md](references/test-engineering.md) | Assertions, test boundaries, negative cases, determinism, and verification evidence. |
 | Active Record and database changes | [active-record-and-db.md](references/active-record-and-db.md) | Validations, constraints, transactions, callbacks, queries, migrations, and concurrency. |

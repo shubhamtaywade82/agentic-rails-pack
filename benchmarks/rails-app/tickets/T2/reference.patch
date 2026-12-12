@@ -1,0 +1,20 @@
+diff --git a/app/models/project.rb b/app/models/project.rb
+index 6c76d9d..34e768d 100644
+--- a/app/models/project.rb
++++ b/app/models/project.rb
+@@ -1,3 +1,5 @@
+ class Project < ApplicationRecord
+   has_many :tasks, dependent: :destroy
++
++  validates :name, presence: true, uniqueness: { case_sensitive: false }
+ end
+diff --git a/app/models/task.rb b/app/models/task.rb
+index e8f6d75..cd5895b 100644
+--- a/app/models/task.rb
++++ b/app/models/task.rb
+@@ -1,3 +1,5 @@
+ class Task < ApplicationRecord
+   belongs_to :project
++
++  validates :title, presence: true
+ end

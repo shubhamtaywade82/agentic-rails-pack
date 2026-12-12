@@ -1,3 +1,45 @@
+## Iteration 209 — Rails application evaluation lane
+
+Adds a graded lane that runs coding-agent changes against a bootable Rails 8.1 API fixture instead of a plain Ruby model.
+
+- `benchmarks/rails-app/fixture/`: a minimal sqlite, API-only application with a Projects and Tasks domain. It ships no `config/master.key` or encrypted credentials.
+- Four tickets (`benchmarks/rails-app/tickets/T1.yml`–`T4.yml`): list projects, validations, `Project#archive!`, and a CSV export that the prompt forbids from creating a service object. Each has a hidden acceptance test and a reference patch.
+- `lib/ruby_agent_skills/rails_app_eval.rb` and `bin/rails-app-eval`: the grader checks the patch policy itself (reserved paths, forbidden new files, paths inside the fixture), applies the patch with `git apply` to a fresh copy, and requires the fixture's test run to execute at least one test with no failures or errors.
+- Lane A (`reference`) is the control lane. The untouched fixture fails every ticket, the reference patches pass, and the T4 mutant (which adds `app/services/`) passes the acceptance test but is refused by the policy.
+- Lane B (`recorded DIR`) grades stored patches. A missing patch is `not_run`, never a pass.
+- Lane C (live agent) is not implemented; no command here invokes an agent.
+- `test/rails_app_eval_system_test.rb` runs the policy, the registry and patch-application checks in `bin/validate`. The booted reference lane runs only when `RAILS_APP_EVAL_BOOT=1` is set.
+
+Found and fixed during the first booted run: the T4 reference used `respond_to` in an `ActionController::API` controller without `ActionController::MimeResponds`. The acceptance test caught it; the test was not changed.
+
+Not verified in this iteration: the live lane, the `--app PATH` option from the plan, and any model-backed run. The fixture is a single design; its tickets are this lane's own, not an external benchmark.
+
+## Iteration 208 — Evidence-first skill extensions: architecture, service, clean-code and review rules
+
+Extends five existing skills in place. No skill is added or renamed.
+
+- `rails-architecture`: a classification of local, boundary and structural changes; a precedence order (ADR, local pattern, Rails convention, least complex reversible option, ask); and a change-cost test that counts the files a realistic next variant would touch.
+- `ruby-service-objects`: over-engineering guardrails (single-method behavior stays on the model, pass-through wrappers, noun-named collections, duplicated validations) and an extraction test: the caller must lose a decision, not just lines.
+- `ruby-clean-code`: a boundary-check versus redundant-hedging rule, with judgement smells (`rescue; nil`, silent defaults on required settings) and the legitimate forms. The RuboCop note is corrected: `Style/RescueStandardError` defaults to `explicit`, which flags a bare `rescue` and does not flag `rescue StandardError`. Checked against the RuboCop cops_style docs (latest, RuboCop 1.93 at the time of the check). RuboCop was not run locally.
+- `ai-code-review` and `change-review`: a "smell is not a finding" rule; a seven-field finding contract (axis, severity, location, trigger, impact, basis, verification status); a rule to check dynamic dispatch before calling code dead; and eight tech-lead lenses in `skills/ai-code-review/references/tech-lead-lenses.md`, each with its non-findings.
+- Eval: three files (`change-review-smell-not-finding`, `service-object-over-engineering`, `defensive-fallback-is-defect-candidate`), six cases, all `coverage: static-only`. The evaluation inventory moves from 642 to 648 cases.
+- Routing: three adversarial cases in `router/ROUTING_CASES.yml` (single-method behavior versus service; smell review versus defect finding; boundary check versus silent fallback).
+
+Not verified in this iteration: the eval cases were not executed against a model or the benchmark campaign; they are contract-level cases. The original plan named the Rails request lifecycle and a skill-quality loop; those are deferred (see docs/roadmap/ECOSYSTEM-BACKLOG.md when it lands in the kit repo).
+
+## Iteration 207 — Stack pack: the kit's `pack.yml` replaces the provisional manifest
+
+- The stack pack now uses the agentic-sdlc-kit schema: `stack-pack/agentic-rails-pack/pack.yml`. The kit's loader admits it. The directory name must equal the id (`agentic-rails-pack`), which is why the file no longer sits directly under `stack-pack/`.
+- The pack claims the stack `agentic-rails` and **supersedes the shipped `ruby-rails` pack**. Where its detection holds (`config/application.rb` and `Gemfile`), `ruby-rails`' claim is removed. Its `codeIntelligence` contribution (rails-flow-explorer) is carried over, so superseding does not drop the integration.
+- Test command is `bundle exec rspec` when `.rspec` is present, otherwise `bin/rails test`. Lint is `bundle exec rubocop` when `.rubocop.yml` is present.
+- Retired: `stack-pack/manifest.yml` (api_version 1), `bin/stack-pack-verify`, `scripts/audit_stack_pack_manifest.rb`, and their two system tests. The six-method SDK proposal in the old schema was not implemented by the kit; the kit's loader is the interface now.
+- New: `scripts/kit_stack_pack_conformance.rb` mirrors the kit's strict shape locally (unknown keys, id-to-directory rule, detection and `when` references, supersedes self-reference, argv shape, retired-file refusal). `test/kit_stack_pack_conformance_system_test.rb` covers each refusal. The kit's loader remains the authority.
+- CI: `stack-pack-contract` runs the local mirror. New `kit-pack-conformance` job builds the kit at a pinned commit (`KIT_REF`) and runs `kit packs install` on the pack.
+- Scanner policy is deliberately not in the pack. The kit's schema has no scanner field; scanner defaults are kit data.
+- `docs/STACK_PACK_SCHEMA.md` rewritten to describe the kit format. RFC 0001 is kept as history.
+
+Verified in this iteration: `bin/validate` was green before the change (exit 0). Afterwards the conformance test and the mirror pass, and the kit's loader admits the pack and resolves `ruby-rails` as suppressed in a Rails-shaped project. The `kit-pack-conformance` job has not run on GitHub.
+
 ## Iteration 206 — RFC 0001 Phase 5: the identity switch, complete
 
 - Executed the gated Phase 5 with its precondition met (Phases 1-4 merged and stable, 11/11 CI green on each) and its approval on record (the maintainer's original directive naming the rename): the repository was renamed **shubhamtaywade82/ruby-agent-skills -> shubhamtaywade82/agentic-rails-pack** through the admin API. Verified: every old URL (web, git, API, tags, release assets) 301-redirects to the new slug; the published v1.6.0 tag, archives, and SHA256SUMS keep resolving.

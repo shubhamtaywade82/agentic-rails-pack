@@ -1639,6 +1639,7 @@ evaluations:
     schema: docs/EVAL_SCHEMA.md
     paths:
       - evals/agent-workflow/change-review-contract.yml
+      - evals/agent-workflow/change-review-smell-not-finding.yml
     checks:
       - functional
       - tests
@@ -2257,6 +2258,8 @@ evaluations:
       - evals/stack-minimality/stack-minimality-migration-safety.yml
       - evals/stack-minimality/stack-minimality-service-boundary.yml
       - evals/stack-minimality/stack-minimality-derived-state.yml
+      - evals/stack-minimality/service-object-over-engineering.yml
+      - evals/stack-minimality/defensive-fallback-is-defect-candidate.yml
     checks:
       - functional
       - tests

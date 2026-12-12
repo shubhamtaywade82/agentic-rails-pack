@@ -6,7 +6,7 @@ This file is the **Claude Code entry point** for the `agentic-rails-pack` skill 
 
 `agentic-rails-pack` is a portable skill pack of agent-executable Ruby and Ruby on Rails engineering knowledge. It is **not a runnable application** — it has no Ruby entry point, no web server, no background workers. It is consumed by AI coding assistants (Claude Code first; also Cursor, Codex, Continue, Aider) via the `skills/<name>/SKILL.md` convention.
 
-The pack ships **107 skills** + **454 implementation patterns** + **642 evaluation cases** + **127 system/contract tests**, organized so an agent can classify a task, inspect a Rails repository, select skills and patterns, implement a bounded change, verify behavior, and report evidence.
+The pack ships **107 skills** + **454 implementation patterns** + **648 evaluation cases** + **127 system/contract tests**, organized so an agent can classify a task, inspect a Rails repository, select skills and patterns, implement a bounded change, verify behavior, and report evidence.
 
 ## Read these before making non-trivial changes
 

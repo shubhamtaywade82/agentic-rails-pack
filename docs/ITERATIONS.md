@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 206 — RFC 0001 Phase 5: the identity switch, complete
+> **Current milestone:** Iteration 209 — Rails application evaluation lane
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -731,3 +731,15 @@ Added the staged evaluation family of RFC 0001 Phase 4: Stage 2 (staged-feature-
 ## Iteration 206 — RFC 0001 Phase 5: the identity switch, complete
 
 Executed the gated identity switch of RFC 0001 with its precondition met (Phases 1-4 merged and stable) and its approval on record: the repository was renamed shubhamtaywade82/ruby-agent-skills -> shubhamtaywade82/agentic-rails-pack via the admin API, with every old URL (web, git, tags, release assets) verified to 301-redirect and the published v1.6.0 line still resolving. PR #138 switched the current-facing identity: URLs, future archive naming (agentic-rails-pack-vX.Y.Z.tar.gz), and display names, while the RUBY_AGENT_* environment protocol, the .ruby-agent-skills/ metadata directory, and every historical record stay unchanged; the affected pins (pack envelope, cross-pack routing result, stack-pack git home, release-archive naming) moved deliberately. Both companion packs re-pinned the same day — node-agent-skills (230 tests green) and react-agent-skills (39 tests green) — with node's router also discovering the pre-rename directory alias so existing checkouts keep working. RFC 0001 is complete: the repository is agentic-rails-pack, with the same git history and 107 skills, 454 patterns, 642 evaluation cases, and 127 system/contract tests.
+
+## Iteration 207 — Stack pack: the kit `pack.yml` replaces the provisional manifest
+
+Replaces the provisional `stack-pack/manifest.yml` with `stack-pack/agentic-rails-pack/pack.yml` in the agentic-sdlc-kit schema. The pack claims `agentic-rails` and supersedes the shipped `ruby-rails` pack, carrying its rails-flow-explorer code-intelligence contribution over. A local conformance mirror (`scripts/kit_stack_pack_conformance.rb`) and its system test replace the retired verifier and two manifest tests; CI adds a `kit-pack-conformance` job pinned to a kit commit. Details are in `CHANGELOG.md` under Iteration 207.
+
+## Iteration 208 — Evidence-first skill extensions: architecture, service, clean-code and review rules
+
+Extends five existing skills in place, with no new skill: `rails-architecture` gains an architecture-classification precedence and a change-cost test; `ruby-service-objects` gains over-engineering guardrails; `ruby-clean-code` gains a boundary-check versus silent-fallback rule and a corrected RuboCop rescue-style note; `ai-code-review` and `change-review` gain a smell-is-not-a-finding rule, a finding contract, and tech-lead review lenses in a reference file. Adds three eval files (six cases) and three routing cases. The evaluation inventory moves from 642 to 648 cases. Details are in `CHANGELOG.md` under Iteration 208.
+
+## Iteration 209 — Rails application evaluation lane
+
+Adds `bin/rails-app-eval`, a booted Rails 8.1 API fixture under `benchmarks/rails-app/`, four tickets, and a grader that checks the patch policy itself. Details are in `CHANGELOG.md` under Iteration 209.

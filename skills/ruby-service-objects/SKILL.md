@@ -50,6 +50,20 @@ A one-public-method convention is useful, but the repository's established entry
 8. Add focused service tests.
 9. Keep the caller thin and preserve existing behavior.
 
+## Over-engineering guardrails
+
+Do not create a service object when one of these holds:
+
+- The workflow is a single model method and the model owns the invariant. Keep the behavior on the domain object.
+- The object would only forward to one model method. A pass-through wrapper adds a name without a boundary.
+- The operation is one write whose validations already live on the model. A service would duplicate them.
+- The name is a noun collection (`UserService`, `OrderManager`) that holds several unrelated operations. Split by operation or do not introduce it.
+- The repository has no service convention and the behavior serves one feature with one collaborator. Use a plain method until a second caller or a real lifecycle appears.
+
+Extraction test: after the change, the caller should lose a decision, not just lines. If the controller merely moved its branching into a new file, the extraction relocated the complexity without reducing it.
+
+Use an explicit result object only for expected business failures the caller must branch on, such as a declined charge. Let programmer defects raise. Do not wrap every call in a result type.
+
 ## Failure modes
 
 - service classes with many unrelated operations
