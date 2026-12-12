@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # agentic-sdlc-kit commit that ships `kit packs` (the project pack registry).
-      KIT_REF: 67d8b8e
+      KIT_REF: 67d8b8ec2dda88e5bddc24127835b7e3ba20eba6
     steps:
       - name: Checkout this repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
