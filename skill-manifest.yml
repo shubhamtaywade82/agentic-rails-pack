@@ -10,7 +10,7 @@ pack:
   name: ruby-agent-skills
   language: ruby
   runtime: MRI 3.2+
-  homepage: https://github.com/shubhamtaywade82/ruby-agent-skills
+  homepage: https://github.com/shubhamtaywade82/agentic-rails-pack
   license: MIT
 
 installation:

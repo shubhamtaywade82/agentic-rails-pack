@@ -92,7 +92,7 @@ cross_pack:
   schema_version: 3
   companions:
     - pack: ruby-agent-skills            # companion pack name
-      repo: https://github.com/shubhamtaywade82/ruby-agent-skills
+      repo: https://github.com/shubhamtaywade82/agentic-rails-pack
       pinned_ref: v1.6.0                # tag, branch, or SHA; recommend pinning
       snapshot: data/cross-pack/ruby-agent-skills.snapshot.yml  # path within THIS repo
       seam_skill: rails-node-integration  # this pack's seam skill for the boundary

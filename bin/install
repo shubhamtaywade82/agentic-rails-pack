@@ -15,7 +15,7 @@ if [[ -n "${RUBY_AGENT_SKILLS_REPO:-}" ]]; then
 elif [[ -n "$SELF_ROOT" && -f "$SELF_ROOT/skill-manifest.yml" ]]; then
   REPO="$SELF_ROOT"
 else
-  REPO="https://github.com/shubhamtaywade82/ruby-agent-skills.git"
+  REPO="https://github.com/shubhamtaywade82/agentic-rails-pack.git"
 fi
 REF="${RUBY_AGENT_SKILLS_REF:-main}"
 SCOPE="user"

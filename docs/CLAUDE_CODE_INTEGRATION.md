@@ -194,7 +194,7 @@ For the ruby pack without its MCP server registered, the agent reads `skill-mani
 
 ```bash
 # Clone & install (user scope)
-git clone https://github.com/shubhamtaywade82/ruby-agent-skills
+git clone https://github.com/shubhamtaywade82/agentic-rails-pack
 cd ruby-agent-skills
 bash bin/install --agent claude                 # installs to ~/.claude/skills/
 

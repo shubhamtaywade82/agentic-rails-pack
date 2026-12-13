@@ -189,7 +189,7 @@ notes = <<~NOTES
 
   ## Install from git
 
-      bash -c "$(curl -fsSL https://raw.githubusercontent.com/shubhamtaywade82/ruby-agent-skills/#{version}/bin/install)" -- --ref #{version} --agent claude
+      bash -c "$(curl -fsSL https://raw.githubusercontent.com/shubhamtaywade82/agentic-rails-pack/#{version}/bin/install)" -- --ref #{version} --agent claude
 
   ## Integrity
 

@@ -106,7 +106,7 @@ Add one line to your agent instructions (`AGENTS.md`, `CLAUDE.md`, Cursor rules,
   with:
     bundler-cache: true
 - name: Get the skill pack
-  run: git clone --depth 1 --branch <tag> https://github.com/shubhamtaywade82/ruby-agent-skills "$RUNNER_TEMP/ras"
+  run: git clone --depth 1 --branch <tag> https://github.com/shubhamtaywade82/agentic-rails-pack "$RUNNER_TEMP/ras"
 - name: Verify change
   run: |
     ruby "$RUNNER_TEMP/ras/bin/verify-change" --base "origin/${{ github.base_ref }}" \

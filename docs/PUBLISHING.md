@@ -16,7 +16,7 @@ Not part of the standard, so not adopted: top-level `version`, `triggers`, or `p
 
 ## How users install it
 
-- **One skill, or a few:** `npx skills add shubhamtaywade82/ruby-agent-skills --skill rails-active-record`.
+- **One skill, or a few:** `npx skills add shubhamtaywade82/agentic-rails-pack --skill rails-active-record`.
   - Use `--list` to browse first, and `-a claude-code` (or another agent) to choose where it goes.
   - Agents load only each skill's name and description at startup, then the full `SKILL.md` when the skill is used.
 - **The full pack** (skills plus the 446-pattern catalog, the routing contract, and provenance verification): `bin/install` from a release tag (see `docs/INSTALLATION.md`).
@@ -94,4 +94,4 @@ This is manual, but it is the only check of the descriptions as real agents read
 
 1. Merge to `main` with CI green.
 2. Tag `vX.Y.Z` from `main`. The release workflow builds and verifies the archive, and the GitHub release notes include `docs/releases/vX.Y.Z.md`.
-3. After the release, run `npx skills add shubhamtaywade82/ruby-agent-skills --list` from a clean machine to confirm the public repository installs.
+3. After the release, run `npx skills add shubhamtaywade82/agentic-rails-pack --list` from a clean machine to confirm the public repository installs.
