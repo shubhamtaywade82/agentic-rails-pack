@@ -2,6 +2,8 @@
 name: active-storage-direct-upload
 description: Design Rails Active Storage direct uploads as an explicit browser-to-storage lifecycle with authorization, CORS, and orphan cleanup.
 family: rails
+compatibility:
+  rails: ">= 8.0"
 ---
 
 # Active Storage Direct Upload

@@ -2,6 +2,8 @@
 name: action-view-partial-contract
 description: Define stable Action View partial inputs, outputs, and rendering responsibilities.
 family: rails
+compatibility:
+  rails: ">= 7.1"
 ---
 
 # Action View Partial Contract

@@ -2,6 +2,8 @@
 name: command-object
 description: A focused object representing one executable application action.
 family: ruby-design
+compatibility:
+  ruby: ">= 3.2"
 ---
 
 # Command Object

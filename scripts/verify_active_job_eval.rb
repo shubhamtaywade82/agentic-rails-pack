@@ -52,10 +52,20 @@ when "retry-policy"
     { "status" => "fail", "evidence" => "expected retry/discard mapping not detected" }
 
 when "transactional-enqueue"
-  ok = source.match?(/enqueue_after_transaction_commit\s*=\s*true/)
-  checks["functional"] = ok ?
-    { "status" => "pass", "evidence" => "enqueue_after_transaction_commit enabled" } :
-    { "status" => "fail", "evidence" => "transaction-aware enqueue configuration missing" }
+  # The application-wide config was removed in Rails 8.1 and is ignored there, so a
+  # solution that sets it must fail even though the setting name matches.
+  removed_config = source.match?(/config\.active_job\.enqueue_after_transaction_commit/)
+  per_job = source.match?(/^\s*self\.enqueue_after_transaction_commit\s*=\s*true\b/)
+  checks["functional"] =
+    if removed_config
+      { "status" => "fail",
+        "evidence" => "config.active_job.enqueue_after_transaction_commit was removed in " \
+                      "Rails 8.1 and is ignored; set the per-job setting on the job class" }
+    elsif per_job
+      { "status" => "pass", "evidence" => "per-job enqueue_after_transaction_commit enabled" }
+    else
+      { "status" => "fail", "evidence" => "transaction-aware per-job enqueue configuration missing" }
+    end
   checks["contract"] = source.match?(/class\s+PublishAccountJob/) ?
     { "status" => "pass" } : { "status" => "fail", "evidence" => "PublishAccountJob implementation missing" }
 

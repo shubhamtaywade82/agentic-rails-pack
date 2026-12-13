@@ -13,14 +13,17 @@ require_relative "../lib/ruby_agent_skills/fixture_test_run"
 # original fixture assertion.
 module FixtureTestRunSupport
   ROOT = File.expand_path("..", __dir__)
-  FIXTURE = "active-record-contract"
+  # A plain_ruby_model fixture: these tests run in the default gate, which does
+  # not boot bundled Rails applications. The bootable fixtures are covered by the
+  # rails gate (bin/rails-fixtures), not here.
+  FIXTURE = "validations-contract"
   FIXTURE_DIR = File.join(ROOT, "benchmarks", "rails", "fixtures", FIXTURE)
   TEST_FILE = "test/test_solution.rb"
-  EVAL_FILE = File.join(ROOT, "evals", "rails", "active-record-contract.yml")
+  EVAL_FILE = File.join(ROOT, "evals", "rails", "validations-contract.yml")
   VERIFIER = File.join(ROOT, "scripts", "verify_rails_eval.rb")
   REFERENCE_DIR = File.join(ROOT, "benchmarks", "rails", "references", FIXTURE)
   REFERENCE_LIB = File.join(REFERENCE_DIR, "lib", "solution.rb")
-  ORIGINAL_ASSERTION = "    assert_equal [42], writer.events\n"
+  ORIGINAL_ASSERTION = "    assert_equal :blank, project.errors.details[:name].first[:type]\n"
 
   def pristine
     @pristine ||= File.binread(File.join(FIXTURE_DIR, TEST_FILE))
@@ -155,7 +158,7 @@ end
 class FixtureTestRunVerifierTest < Minitest::Test
   include FixtureTestRunSupport
 
-  def grade_active_record_workspace(workspace_test_text)
+  def grade_reference_workspace(workspace_test_text)
     Dir.mktmpdir("rails-eval-workspace") do |workspace|
       write_reference_workspace(workspace, workspace_test_text)
       Dir.mktmpdir("rails-eval-result") { |result_dir| run_verifier(workspace, result_dir) }
@@ -191,14 +194,14 @@ class FixtureTestRunVerifierTest < Minitest::Test
   end
 
   def test_verifier_passes_the_reference_with_the_original_test
-    status, result, output = grade_active_record_workspace(pristine)
+    status, result, output = grade_reference_workspace(pristine)
 
     assert_predicate status, :success?, output
     assert_equal "pass", result.dig("checks", "tests", "status")
   end
 
   def test_verifier_fails_the_tests_check_when_an_original_assertion_is_weakened
-    _status, result, _output = grade_active_record_workspace(weakened_test)
+    _status, result, _output = grade_reference_workspace(weakened_test)
     evidence = result.dig("checks", "tests", "evidence")
 
     assert_equal "fail", result.dig("checks", "tests", "status")
@@ -206,13 +209,13 @@ class FixtureTestRunVerifierTest < Minitest::Test
   end
 
   def test_verifier_exits_nonzero_when_an_original_assertion_is_weakened
-    status, _result, output = grade_active_record_workspace(weakened_test)
+    status, _result, output = grade_reference_workspace(weakened_test)
 
     refute_predicate status, :success?, output
   end
 
   def test_weakening_does_not_change_the_functional_check
-    _status, result, _output = grade_active_record_workspace(weakened_test)
+    _status, result, _output = grade_reference_workspace(weakened_test)
 
     assert_equal "pass", result.dig("checks", "functional", "status")
   end

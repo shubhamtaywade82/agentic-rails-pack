@@ -2,6 +2,8 @@
 name: builder
 description: A staged construction object for complex object assembly.
 family: ruby-design
+compatibility:
+  ruby: ">= 3.2"
 ---
 
 # Builder

@@ -2,6 +2,8 @@
 name: password-recovery-contract
 description: Implement password reset as a one-time, expiring authentication protocol with enumeration-safe responses and explicit post-reset revocation.
 family: rails
+compatibility:
+  rails: ">= 7.1"
 ---
 
 # Password Recovery Contract

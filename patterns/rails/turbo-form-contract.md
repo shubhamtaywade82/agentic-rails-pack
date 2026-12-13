@@ -2,6 +2,8 @@
 name: turbo-form-contract
 description: Preserve authentication, validation, HTTP status, redirect, and HTML fallback semantics for Turbo forms.
 family: rails
+compatibility:
+  rails: ">= 8.0"
 ---
 # Turbo Form Contract
 

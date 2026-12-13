@@ -68,4 +68,24 @@ class VersionConstraintTest < Minitest::Test
   def test_empty_requirements_are_unspecified
     assert_equal "unspecified", V.evaluate({}, {}).fetch("status")
   end
+
+  def test_minimum_reads_the_lower_bound_of_each_operator
+    assert_equal Gem::Version.new("8.1"), V.minimum(">= 8.1")
+    assert_equal Gem::Version.new("7.2"), V.minimum("~> 7.2")
+    assert_equal Gem::Version.new("8.0"), V.minimum("= 8.0")
+  end
+
+  def test_minimum_takes_the_greatest_lower_bound_of_comma_separated_requirements
+    assert_equal Gem::Version.new("7.1"), V.minimum(">= 7.1, < 8")
+    assert_equal Gem::Version.new("3.2"), V.minimum(">= 3.2, >= 3.1")
+  end
+
+  def test_minimum_is_nil_without_a_lower_bound
+    assert_nil V.minimum("< 9")
+    assert_nil V.minimum("!= 8.1")
+  end
+
+  def test_minimum_rejects_invalid_requirements
+    assert_raises(V::InvalidRequirement) { V.minimum("bogus") }
+  end
 end

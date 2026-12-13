@@ -2,6 +2,8 @@
 name: authorization-audit-composition
 description: Authorization Audit Composition Contract
 family: security
+compatibility:
+  rails: ">= 8.1"
 ---
 # Authorization Audit Composition Contract
 

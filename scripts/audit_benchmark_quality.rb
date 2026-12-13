@@ -101,6 +101,23 @@ campaign_files.each do |campaign_path|
       if declared_model == "plain_ruby_model" && boots_rails
         errors << "#{relative_campaign}: fixture #{eval_id} declares plain_ruby_model but is a Rails application; set execution_model: rails_application"
       end
+
+      # The grader restores these from the pristine fixture before it boots the
+      # application, so an agent cannot change the Gemfile, lockfile, config or
+      # helper that decides how the contract runs.
+      if declared_model == "rails_application"
+        support_paths = Array(fixture["support_paths"]).map(&:to_s)
+        %w[Gemfile Gemfile.lock config].each do |required_support|
+          next if support_paths.include?(required_support)
+
+          errors << "#{relative_campaign}: fixture #{eval_id} rails_application must list #{required_support} in support_paths so the grader restores the application it boots"
+        end
+        support_paths.each do |relative|
+          next if File.exist?(File.join(fixture_root, relative))
+
+          errors << "#{relative_campaign}: fixture #{eval_id} support path #{relative} does not exist"
+        end
+      end
     end
 
     begin

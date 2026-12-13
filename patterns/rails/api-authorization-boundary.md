@@ -2,6 +2,8 @@
 name: api-authorization-boundary
 description: Enforce authorization explicitly at API resource boundaries.
 family: rails
+compatibility:
+  rails: ">= 8.0"
 ---
 # API Authorization Boundary
 

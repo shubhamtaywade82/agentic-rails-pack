@@ -49,6 +49,35 @@ jobs:
             '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_companions","arguments":{}}}' \
             | ruby bin/mcp-server
 
+  # Bootable Rails fixtures need gems from rubygems, so they run here rather
+  # than in bin/validate, which stays hermetic. The job installs each fixture's
+  # bundle frozen to its committed Gemfile.lock, then runs the benchmark controls
+  # with the rails gate enabled, so a fixture that stops booting fails CI.
+  rails-fixtures:
+    name: Rails application fixtures (bundled gate)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: "3.3"
+
+      - name: Pin Bundler to the version the fixture lockfiles record
+        run: |
+          gem install bundler -v 4.0.18 --no-document
+          test "$(bundle _4.0.18_ --version)" = "4.0.18"
+          ruby -e 'Dir["benchmarks/rails/fixtures/*/Gemfile.lock"].each { |f| abort "#{f} does not record Bundler 4.0.18" unless File.read(f).match?(/^BUNDLED WITH\n\s+4\.0\.18$/) }'
+
+      - name: Install bundles for rails_application fixtures
+        run: ruby bin/rails-fixtures install
+
+      - name: Run benchmark controls with the rails gate enabled
+        env:
+          RUBY_AGENT_RAILS_FIXTURES: "1"
+        run: ruby -Itest test/benchmark_fixture_controls_system_test.rb
+
   # Pack-side structural conformance for the kit stack pack (stack-pack/agentic-rails-pack/pack.yml). It mirrors the
   # kit's strict schema so a drift fails here without a Node toolchain. The kit-pack-conformance job below is the
   # authority: it runs the kit's own loader on the pack.

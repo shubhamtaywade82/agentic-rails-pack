@@ -2,6 +2,8 @@
 name: action-controller-callback-contract
 description: Use when adding or reviewing before_action, after_action, or around_action behavior.
 family: rails
+compatibility:
+  rails: ">= 8.0"
 ---
 
 # Action Controller Callback Contract

@@ -104,7 +104,12 @@ end
 class BenchmarkExecutionModelTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   FIXTURES_YML = File.join("benchmarks", "rails", "fixtures.yml")
-  CONTRACT_GEMFILE = File.join("benchmarks", "rails", "fixtures", "active-record-contract", "Gemfile")
+  # A plain_ruby_model fixture, so the negative cases describe a real mismatch.
+  # The bootable active-record-contract entry is the one exercised by the
+  # support-path cases below.
+  PLAIN_FIXTURE = "validations-contract"
+  PLAIN_GEMFILE = File.join("benchmarks", "rails", "fixtures", PLAIN_FIXTURE, "Gemfile")
+  BOOTABLE_SUPPORT = "support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]"
 
   def audit_copy_with
     Dir.mktmpdir("benchmark-quality") do |dir|
@@ -118,22 +123,44 @@ class BenchmarkExecutionModelTest < Minitest::Test
 
   def test_plain_ruby_fixture_that_boots_rails_is_rejected
     _stdout, stderr, status = audit_copy_with do |dir|
-      File.write(File.join(dir, CONTRACT_GEMFILE), %(source "https://rubygems.org"\ngem "rails"\n))
+      File.write(File.join(dir, PLAIN_GEMFILE), %(source "https://rubygems.org"\ngem "rails"\n))
     end
 
     refute_predicate status, :success?
-    assert_includes stderr, "fixture active-record-contract declares plain_ruby_model but is a Rails application"
+    assert_includes stderr, "fixture #{PLAIN_FIXTURE} declares plain_ruby_model but is a Rails application"
   end
 
   def test_rails_application_declaration_without_a_rails_app_is_rejected
     _stdout, stderr, status = audit_copy_with do |dir|
       path = File.join(dir, FIXTURES_YML)
-      declaration = "  active-record-contract:\n    execution_model: rails_application\n"
-      File.write(path, File.read(path).sub("  active-record-contract:\n", declaration))
+      declaration = "  #{PLAIN_FIXTURE}:\n    execution_model: rails_application\n"
+      File.write(path, File.read(path).sub("  #{PLAIN_FIXTURE}:\n", declaration))
     end
 
     refute_predicate status, :success?
-    assert_includes stderr, "fixture active-record-contract declares rails_application but has no Rails application"
+    assert_includes stderr, "fixture #{PLAIN_FIXTURE} declares rails_application but has no Rails application"
+  end
+
+  # The grader restores these support paths from the pristine fixture, so the
+  # audit must require the application's Gemfile, lockfile and config to be listed.
+  def test_rails_application_must_restore_its_lockfile_and_config
+    _stdout, stderr, status = audit_copy_with do |dir|
+      path = File.join(dir, FIXTURES_YML)
+      File.write(path, File.read(path).sub(BOOTABLE_SUPPORT, "support_paths: [Gemfile, config, test/test_helper.rb]"))
+    end
+
+    refute_predicate status, :success?
+    assert_includes stderr, "fixture active-record-contract rails_application must list Gemfile.lock in support_paths"
+  end
+
+  def test_rails_application_support_paths_must_exist
+    _stdout, stderr, status = audit_copy_with do |dir|
+      path = File.join(dir, FIXTURES_YML)
+      File.write(path, File.read(path).sub(BOOTABLE_SUPPORT, BOOTABLE_SUPPORT.sub("test_helper.rb", "missing_helper.rb")))
+    end
+
+    refute_predicate status, :success?
+    assert_includes stderr, "support path test/missing_helper.rb does not exist"
   end
 
   def test_unknown_execution_model_is_rejected

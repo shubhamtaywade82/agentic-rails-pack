@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 209 — Rails application evaluation lane
+> **Current milestone:** Iteration 210 — Bootable Rails Application Fixtures
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -743,3 +743,7 @@ Extends five existing skills in place, with no new skill: `rails-architecture` g
 ## Iteration 209 — Rails application evaluation lane
 
 Adds `bin/rails-app-eval`, a booted Rails 8.1 API fixture under `benchmarks/rails-app/`, four tickets, and a grader that checks the patch policy itself. Details are in `CHANGELOG.md` under Iteration 209.
+
+## Iteration 210 — Bootable Rails Application Fixtures
+
+Turns two Rails evaluation fixtures into bootable Rails 8.1.4.1 applications: `active-record-contract` and `authorization-contract`. Each has its own `Gemfile`, a frozen cross-platform `Gemfile.lock`, sqlite3 in-memory test configuration, and a fixed test-only `secret_key_base` (Rails 8.1 otherwise writes `tmp/local_secret.txt` into the fixture root and changes its digest). Both declare `execution_model: rails_application` and list `Gemfile`, `Gemfile.lock`, `config` and `test/test_helper.rb` in `support_paths`, which the verifier restores from the pristine fixture before grading. The plain-Ruby tests for these two are replaced rather than extended, because their doubles cannot exist against a database; evaluation ids are unchanged. The Rails verifier and `FixtureTestRun` run bundled fixtures under `bundle exec`, and `audit_benchmark_quality.rb` rejects a `rails_application` declaration that omits a support path or lists one that does not exist. `bin/rails-fixtures install` installs each bundle with `BUNDLE_FROZEN=true`. The default `bin/validate` gate stays hermetic: the controls suite runs `rails_application` fixtures only under `RUBY_AGENT_RAILS_FIXTURES=1`, and a `rails-fixtures` CI job runs that gate. The job pins Bundler 4.0.18 to match the fixture lockfiles, and it passed on GitHub Actions at `c798164d` (run 49111931385: 12 runs, 156 assertions, 0 failures). Verification: references pass every check and stubs fail functional, tests and contract checks for both fixtures; the gated controls run passes; `bin/validate` exits 0 on the clean tree before the push. The first full validation run failed on a documentation count that the coverage doc had not updated, which was corrected before the push. Open items, including the campaign id decision and the 27 remaining plain fixtures, are recorded in `TODO.md`.

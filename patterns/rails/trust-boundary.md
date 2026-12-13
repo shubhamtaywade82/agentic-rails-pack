@@ -2,6 +2,8 @@
 name: trust-boundary
 description: Place validation, authentication, authorization, and encoding controls at the boundary where trust or authority changes.
 family: rails
+compatibility:
+  ruby: ">= 3.2"
 ---
 
 # Trust Boundary
