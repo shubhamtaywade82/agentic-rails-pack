@@ -14,7 +14,7 @@ A robust feed consumer makes connection ownership, subscription state, buffering
 
 Core flow:
 
-```
+```text
 identify the feed contract
 -> own the connection lifecycle
 -> buffer inbound events with bounds
@@ -136,7 +136,7 @@ class MarketFeedConsumer
     @buffer.clear
   end
 
-  def stale?(now: Time.now)
+  def stale?(now: Process.clock_gettime(Process::CLOCK_MONOTONIC))
     @last_event_at.nil? || (now - @last_event_at) > HEARTBEAT_TIMEOUT
   end
 
@@ -144,7 +144,7 @@ class MarketFeedConsumer
 
   def install_callbacks
     @client.on_tick do |payload|
-      @last_event_at = Time.now
+      @last_event_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       event = normalize(payload) or next
       @buffer << event        # bounded queue; overflow policy decided here
     end
@@ -224,7 +224,8 @@ Report connection ownership, buffer bounds and overflow choice, ordering assumpt
 
 ## Source foundation
 
-- Ruby Queue and SizedQueue: https://docs.ruby-lang.org/en/master/Thread.html#Queue
+- Ruby Queue: https://docs.ruby-lang.org/en/master/Thread/Queue.html
+- Ruby SizedQueue: https://docs.ruby-lang.org/en/master/Thread/SizedQueue.html
 - Ruby Thread and Mutex: https://docs.ruby-lang.org/en/master/Thread.html
 - Rails Testing Applications: https://guides.rubyonrails.org/testing.html
 - Rails Active Support instrumentation: https://guides.rubyonrails.org/active_support_instrumentation.html

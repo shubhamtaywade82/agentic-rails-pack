@@ -31,4 +31,6 @@ if metadata_file && !metadata_file.empty?
   )
 end
 
-exit(success && status ? status.exitstatus.to_i : 1)
+# A process killed by a signal reports exitstatus nil; 128 + termsig keeps
+# that exit an explicit failure instead of reading as success (0).
+exit(success && status ? (status.exitstatus || (128 + status.termsig.to_i)) : 1)

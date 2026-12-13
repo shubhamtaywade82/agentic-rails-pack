@@ -1,0 +1,36 @@
+version: 1
+source: staged-evaluation-v1
+description: >-
+  Rails-shaped plain-Ruby fixtures for the staged evaluation family. Each
+  fixture is the session-1 seed: the working app plus the seams the staged
+  tickets implement. References hold the completed, known-good outcomes.
+fixtures:
+  staged-feature-contract:
+    root: benchmarks/staged/fixtures/staged-feature-contract
+    implementation_files:
+      - lib/invoice.rb
+      - lib/refund.rb
+      - lib/refund_line.rb
+      - lib/feature_gate.rb
+      - lib/refund_instrumentation.rb
+      - config/feature_flags.rb
+      - db/migrate/20261101000001_create_refunds.rb
+      - db/migrate/20261201000002_add_refund_lines.rb
+    test_files:
+      - test/refunds_test.rb
+    noop_expected: fail
+  staged-multi-ticket-contract:
+    root: benchmarks/staged/fixtures/staged-multi-ticket-contract
+    implementation_files:
+      - lib/invoice.rb
+      - lib/refund.rb
+      - lib/refund_line.rb
+      - lib/feature_gate.rb
+      - lib/refund_instrumentation.rb
+      - lib/refund_totals.rb
+      - config/feature_flags.rb
+      - db/migrate/20261101000001_create_refunds.rb
+      - db/migrate/20261201000002_add_refund_lines.rb
+    test_files:
+      - test/refunds_test.rb
+    noop_expected: fail

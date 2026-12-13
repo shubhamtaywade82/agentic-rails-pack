@@ -65,7 +65,15 @@ errors << "manifest name missing" if manifest_name.empty?
 errors << "manifest version must be >= 2" unless manifest["version"].to_i >= 2
 
 text_files = Dir[File.join(ROOT, "*.md")] + Dir[File.join(ROOT, "docs", "*.md")] + Dir[File.join(ROOT, "router", "*.md")]
-joined = text_files.filter_map { |path| File.read(path, encoding: "UTF-8") rescue nil }.join("\n")
+# Unreadable or non-UTF-8 docs are reported and excluded from the stale-marker
+# scan, never silently dropped: scrubbing keeps valid bytes, and a report line
+# makes the exclusion reviewable.
+joined = text_files.filter_map do |path|
+  File.read(path, encoding: "UTF-8").scrub
+rescue Errno::ENOENT, Errno::EACCES, Errno::EISDIR => e
+  warnings << "unreadable doc skipped from the stale-marker scan: #{path} (#{e.class}: #{e.message})"
+  nil
+end.join("\n")
 [
   "Current milestone:** Iteration 47",
   "Current validated evaluation inventory: **206",

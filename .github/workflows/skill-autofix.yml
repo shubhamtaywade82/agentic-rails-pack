@@ -1,0 +1,36 @@
+name: Skill Autofix
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Optional specific approved issue number"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: vars.SKILL_AUTOFIX_ENABLED == 'true'
+    steps:
+      - name: Checkout trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run bounded draft-PR autofix on approved skill issue
+        uses: shubhamtaywade82/ci-agent/action@38a3cfe5ca30b10814ab21ec0764df20c7530207
+        with:
+          mode: fix-issue
+          issue-number: ${{ inputs.issue_number }}
+          github-token: ${{ secrets.CI_AGENT_APP_TOKEN || github.token }}
+          ollama-api-key: ${{ secrets.OLLAMA_API_KEY }}
+          model-fix: ${{ vars.OLLAMA_MODEL_FIX }}

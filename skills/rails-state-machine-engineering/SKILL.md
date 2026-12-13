@@ -14,7 +14,7 @@ A dependable state machine makes states, legal transitions, guards, and terminal
 
 Core flow:
 
-```
+```text
 identify states, events, and terminal states
 -> write the transition table as code
 -> guard and authorize transitions

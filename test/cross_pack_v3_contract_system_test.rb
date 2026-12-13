@@ -59,7 +59,7 @@ class CrossPackV3ManifestContractTest < Minitest::Test
   def test_manifest_pack_envelope_names_the_pack
     pack = @manifest.fetch("pack")
 
-    assert_equal "ruby-agent-skills", pack.fetch("name")
+    assert_equal "agentic-rails-pack", pack.fetch("name")
     assert_equal "ruby", pack.fetch("language")
     refute_empty pack.fetch("runtime").to_s
   end

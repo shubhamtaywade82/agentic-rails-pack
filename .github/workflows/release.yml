@@ -56,13 +56,13 @@ jobs:
         run: ruby scripts/build_release_archive.rb --version "$VERSION" --self-test
 
       - name: Independently verify release archive
-        run: ruby scripts/verify_release_archive.rb "dist/ruby-agent-skills-$VERSION.tar.gz" --checksums dist/SHA256SUMS --check-files
+        run: ruby scripts/verify_release_archive.rb "dist/agentic-rails-pack-$VERSION.tar.gz" --checksums dist/SHA256SUMS --check-files
 
       - name: Check archive reproducibility
         run: |
-          first="$(sha256sum dist/ruby-agent-skills-"$VERSION".tar.gz | awk '{print $1}')"
+          first="$(sha256sum dist/agentic-rails-pack-"$VERSION".tar.gz | awk '{print $1}')"
           ruby scripts/build_release_archive.rb --version "$VERSION"
-          second="$(sha256sum dist/ruby-agent-skills-"$VERSION".tar.gz | awk '{print $1}')"
+          second="$(sha256sum dist/agentic-rails-pack-"$VERSION".tar.gz | awk '{print $1}')"
           if [[ "$first" != "$second" ]]; then
             echo "release archive is not reproducible: $first != $second" >&2
             exit 1
@@ -77,7 +77,7 @@ jobs:
           if [[ "$VERSION" =~ -(rc|beta|alpha|test)\.?[0-9]*$ || "$VERSION" == *"-rc"* ]]; then
             prerelease_args+=(--prerelease)
           fi
-          assets=("dist/ruby-agent-skills-$VERSION.tar.gz" dist/SHA256SUMS)
+          assets=("dist/agentic-rails-pack-$VERSION.tar.gz" dist/SHA256SUMS)
           if gh release view "$VERSION" >/dev/null 2>&1; then
             # A release created by hand (or by an earlier run) gets the verified
             # assets and the generated notes instead of failing the publish.

@@ -33,8 +33,8 @@ For local testing, the source repository can be overridden with `RUBY_AGENT_SKIL
 
 A GitHub Release archive can be installed without git or network access. Extract the archive and run the installer from inside it (the installer detects the pack directory it lives in and uses it as the source):
 
-    tar xzf ruby-agent-skills-vX.Y.Z.tar.gz
-    cd ruby-agent-skills-vX.Y.Z
+    tar xzf agentic-rails-pack-vX.Y.Z.tar.gz
+    cd agentic-rails-pack-vX.Y.Z
     bash bin/install --agent claude
 
 The installer detects a plain local directory containing `skill-manifest.yml` (and `RELEASE.json` provenance) and installs directly from it. The recorded requested ref and resolved Git SHA come from the archive's `RELEASE.json`, so the installed pack still carries release provenance. Verify the downloaded archive against the published `SHA256SUMS` before installing.
@@ -48,7 +48,7 @@ The installer keeps the agent-visible skills at the target root:
     <agent-skill-root>/
     ├── rails-.../
     ├── ruby-.../
-    └── .ruby-agent-skills/
+    └── .agentic-rails-pack/
         ├── INSTALLATION.json
         ├── skill-manifest.yml
         ├── ROUTING.md

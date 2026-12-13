@@ -369,7 +369,7 @@ end
 
 Verify the smallest owning boundary:
 
-```
+```text
 public API
 -> request/contract tests
 -> failure-path tests

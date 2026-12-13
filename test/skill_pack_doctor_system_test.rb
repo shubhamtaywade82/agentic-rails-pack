@@ -13,7 +13,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
   VERIFIER = File.join(ROOT, "bin", "skill-pack-verify")
 
   def build_source
-    dir = Dir.mktmpdir("ruby-agent-skills-source")
+    dir = Dir.mktmpdir("agentic-rails-pack-source")
     FileUtils.mkdir_p(File.join(dir, "skills", "demo"))
     FileUtils.mkdir_p(File.join(dir, "patterns", "ruby"))
     FileUtils.mkdir_p(File.join(dir, "router"))
@@ -105,7 +105,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
 
   def test_doctor_passes_for_a_verified_installation
     source = build_source
-    project = Dir.mktmpdir("ruby-agent-skills-project")
+    project = Dir.mktmpdir("agentic-rails-pack-project")
     out, err, status = install(source, project)
 
     assert status.success?, "#{out}
@@ -124,7 +124,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
 
   def test_doctor_fails_for_a_tampered_installation
     source = build_source
-    project = Dir.mktmpdir("ruby-agent-skills-project")
+    project = Dir.mktmpdir("agentic-rails-pack-project")
     out, err, status = install(source, project)
 
     assert status.success?, "#{out}

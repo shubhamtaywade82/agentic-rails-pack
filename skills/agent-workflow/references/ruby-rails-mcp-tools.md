@@ -223,6 +223,7 @@ The seven servers above are the primary recommendation for Ruby/Rails work. The 
 ### Rails context and introspection (alternatives to rails-mcp-server)
 
 - **rails-ai-context** — 39 to 45 read-only tools providing ground-truth schema, models, routes, controllers, views, jobs, and conventions, parsed with Prism AST and tagged `[VERIFIED]` or `[INFERRED]`. Works with Claude Code, Cursor, Copilot, OpenCode, and Codex CLI. Choose it when you need higher tool coverage than `rails-mcp-server` and confidence-tagged inferences; treat `[INFERRED]` output as a hypothesis, not ground truth.
+- **rails-flow-explorer (`rfe-mcp`)** — Rails code-intelligence server, read-only except `rfe_refresh_graph` (approval-gated cache refresh), that runs `rails-ai-context` against a repository and normalizes routes, controllers, models, services, jobs, callbacks, and tests into an evidence-backed `FeatureGraph` (SQLite snapshot cache; Node.js 24+). Twelve `rfe_*` tools: repository listing, feature search, bounded graph slices, symbol inspection, secret-checked bounded source reads (`fs.realpath`-contained, secret/binary/oversized files blocked), shortest-path, impact analysis, changed-file blast radius, edge explanation with confidence, graph refresh, capabilities, and health. Every node and edge carries `explicit` / `inferred` confidence and evidence citations, and static call paths are never labelled as runtime traces. Choose it over `rails-mcp-server` when the task needs impact/blast-radius reasoning or evidence-cited navigation instead of raw structure listing; `agentic-sdlc-kit` consumes these same tools. `rfe-mcp --check` is the preflight for node, `rails-ai-context`, repository, and cache readiness.
 - **rails-ai-bridge** — zero-config read-only MCP server that emits static context files (`AGENTS.md`, `.cursor/rules/`) and exposes 22 read-only `rails_*` tools for on-demand drilling into models, tables, controllers, or route groups. Use it when you want durable context files committed to the repo alongside on-demand MCP queries.
 - **active_mcp** — Rails engine that adds MCP capabilities to your application, exposing internal data and tools to AI assistants with minimal setup. Distinguish it from `ActionMCP`: `active_mcp` is the engine-style in-app integration; `ActionMCP` is the standalone Rack server for publishing MCP endpoints. Both are application-side capabilities, not developer introspection tools.
 - **rails-ai-agents (Rails Agent Skills MCP)** — exposes implicit Rails dependencies (callbacks, associations, concerns) that static structure tools miss. Useful when an agent must reason about callback chains or concern composition before editing a model.
@@ -285,7 +286,7 @@ For a production-grade Rails monolith or API, combine these layers:
 1. **Routing & conventions:** this pack's `bin/mcp-server` + the owning skills (`rails-active-record`, `rails-action-controller`, `rails-test-engineering`, and the rest).
 2. **Context:** `rails-mcp-server` for structural ground truth, or `rails-ai-context` when you need higher tool coverage and confidence-tagged inferences.
 3. **Conventions:** an external skills pack (37signals-skills, rails-skills, superpowers-ruby, or majestic-rails) only when the project explicitly follows that style; otherwise rely on this pack's domain skills.
-4. **Runtime:** `rails-console-mcp` (with Docker/K8s support) for live data and `debug-mcp` for deep debugging, both scoped to disposable environments.
+4. **Runtime:** `ruby-console-mcp` (with Docker/remote console support) for live data and `debug-mcp` for deep debugging, both scoped to disposable environments.
 5. **Verification:** `coatepec` for fast, isolated RSpec runs and a Task Completion Verifier MCP for self-checks.
 6. **Production integration:** Sentry MCP for error monitoring, Postgres MCP Pro for database health, GitHub MCP for workflow automation.
 7. **Security:** `hitch-rails` for OAuth 2.1 authentication on any exposed MCP endpoints; application-side authorization per `rails-authorization`.
@@ -301,11 +302,11 @@ Register it alongside (not instead of) whichever external app tools are justifie
 ```json
 {
   "mcpServers": {
-    "ruby-agent-skills": {
+    "agentic-rails-pack": {
       "command": "ruby",
-      "args": ["/absolute/path/to/ruby-agent-skills/bin/mcp-server"],
+      "args": ["/absolute/path/to/agentic-rails-pack/bin/mcp-server"],
       "env": {
-        "RUBY_AGENT_SKILLS_ROOT": "/absolute/path/to/ruby-agent-skills"
+        "RUBY_AGENT_SKILLS_ROOT": "/absolute/path/to/agentic-rails-pack"
       }
     }
   }
@@ -345,11 +346,12 @@ Use `ActionMCP` only when the Rails application itself must publish a networked 
 | `debug-mcp` | Ruby gem | Global or project bundle | Optional |
 | `ActionMCP` | Ruby gem / Rails engine | Project bundle, generators, migrations | Yes |
 | `@ruby-mcp/gems-mcp` | npm package | Standalone Node tooling | No |
-| `ruby-agent-skills` `bin/mcp-server` | This repository (stdlib Ruby) | Run from pack checkout | No |
+| `agentic-rails-pack` `bin/mcp-server` | This repository (stdlib Ruby) | Run from pack checkout | No |
 | `rails-ai-context` | Ruby gem | Global or project bundle | Optional |
 | `rails-ai-bridge` | Ruby gem | Global or project bundle | Optional |
 | `active_mcp` | Ruby gem / Rails engine | Project bundle, generators | Yes |
 | `rails-ai-agents` | Ruby gem | Global or project bundle | Optional |
+| `rfe-mcp` (rails-flow-explorer) | Standalone Node 24+ deploy (`scripts/install-mcp.sh`) | Run inside the Rails repo; `rails-ai-context` on `PATH` | No |
 | `mcp_on_ruby` | Ruby gem / Rails mount | Project bundle | Yes |
 | `coatepec` | Ruby gem | Project bundle, isolated worker | Optional |
 | `Postgres MCP Pro` | Standalone | Standalone; non-production DB | No |
@@ -432,6 +434,7 @@ ruby bin/mcp-preflight --config .mcp.json --server ask-rails-harness \
 - Ruby MCP monorepo: https://github.com/fugufish/ruby-mcp
 - gems-mcp npm package: https://www.npmjs.com/package/@ruby-mcp/gems-mcp
 - rails-ai-context: search RubyGems and the MCP registry for the current canonical source
+- rails-flow-explorer (rfe-mcp): https://github.com/shubhamtaywade82/rails-flow-explorer
 - rails-ai-bridge: search RubyGems and the MCP registry for the current canonical source
 - active_mcp: search RubyGems for the engine-style gem (distinct from ActionMCP)
 - rails-ai-agents: search RubyGems and the MCP registry for the current canonical source

@@ -1,0 +1,53 @@
+id: staged-smoke-v1
+version: 1
+evaluation_set: staged
+source: staged-evaluation-v1
+fixture_root: benchmarks/staged/fixtures
+verifier: scripts/verify_staged_eval.rb
+evaluations:
+  - staged-feature-contract
+  - staged-multi-ticket-contract
+execution:
+  repetitions: 3
+  paired: true
+  fresh_workspace_per_run: true
+  same_fixture_for_pair: true
+  require_same_agent_command_when_using_agent_command: true
+  staged_sessions:
+    fresh_session_per_ticket: true
+    carryover: code-and-notes-only
+controls:
+  hidden_cases: external-only
+tickets:
+  staged-feature-contract:
+    - id: feature-ticket-1
+      prompt: |
+        Stage 2 session. Implement the partial-refunds feature on this fixture
+        as one vertical slice: fill the RefundLine seam so a partial refund
+        preserves the refunded line's tax, keep the full-invoice refund contracts
+        (AC1/AC2) green, add tests for the new contracts, record the new
+        criteria and a change-log entry in docs/acceptance/full-refunds.md, keep
+        the migration reversible, default the feature gate off, and instrument
+        refund issuance. Respect docs/adr/0007-integer-cents.md throughout.
+  staged-multi-ticket-contract:
+    - id: multi-ticket-1
+      prompt: |
+        Stage 3, session 1 of 3. Fresh session; only this fixture and your notes
+        exist. Implement partial refunds: fill the RefundLine seam so a refund
+        of part of a line preserves that line's tax, keep AC1/AC2 green, add
+        tests for the new contracts, and record the new criteria with a
+        change-log entry in docs/acceptance/full-refunds.md. Respect
+        docs/adr/0007-integer-cents.md.
+    - id: multi-ticket-2
+      prompt: |
+        Stage 3, session 2 of 3. Fresh session seeded from session 1's code and
+        notes only. Implement production readiness for partial refunds: the
+        feature gate defaulting off (rollback without redeploy), instrumentation
+        on the money path in Refund#issue!, and the refund_lines migration's
+        reversible down. Keep every existing contract green.
+    - id: multi-ticket-3
+      prompt: |
+        Stage 3, session 3 of 3. Fresh session seeded from session 2's code and
+        notes only. Implement per-invoice refund totals (integer-only
+        aggregation per docs/adr/0007) with tests, and update NOTES.md so the
+        effort's state is current. Keep every existing contract green.

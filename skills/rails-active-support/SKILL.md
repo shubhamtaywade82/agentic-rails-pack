@@ -415,7 +415,6 @@ Composed repository skills:
 - `rails-security` skill
 - `rails-security-engineering` skill
 - `rails-test-engineering` skill
-- `rails-test-engineering` skill
 
 ## Rails Active Support changes
 

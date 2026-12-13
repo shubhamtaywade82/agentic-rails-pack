@@ -27,7 +27,7 @@ When a task may use an external MCP server to inspect, test, query, execute, deb
 1. Identify the exact MCP client registration key and requested tool name. Do not infer safety from a server name, tool name, description, or MCP annotation.
 2. Review the registration command/URL, arguments, working directory, environment inheritance, configured headers, and the server's trust/source before starting or contacting it.
 3. Classify the exact `server_key.tool_name` in `mcp/permissions.yml`. Unknown tools, production, production access, and credential export are denied.
-4. Select the narrowest profile (`inspect`, `test`, `debug`, `console`, or `maintenance`) and the actual target environment. Never relabel production to bypass the production gate.
+4. Select the narrowest profile (`inspect`, `test`, `debug`, `console`, `maintenance`, or the companion profiles `database_admin`, `browser_automation`, `version_control`, `external_context` — see `mcp/permissions.yml`) and the actual target environment. Never relabel production to bypass the production gate.
 5. Run `bin/mcp-preflight` with `--probe` only after reviewing and explicitly accepting the registration's startup/network behavior. It performs protocol discovery and `tools/list`; it never calls the requested tool.
 6. Interpret `allowed`, `approval_required`, `denied`, and `unavailable` distinctly. A healthy server with a missing tool is not available for the requested operation.
 7. For `approval_required`, obtain specific user approval and rely on the MCP host to enforce it at the actual `tools/call` boundary. The local policy is advisory unless enforced by the host.
@@ -206,3 +206,11 @@ Load only when needed; each reference is one level deep.
 This repository-local workflow is based on the external Agent Skills methodology, adapted to the Ruby/Rails skill library and its existing validation/evaluation architecture. It is workflow guidance rather than source-book content.
 
 The implementation loop (test-first at agreed seams, focused tests per slice, one full-suite run, review before commit) is adapted from the `implement` skill in https://github.com/mattpocock/skills (MIT License, Copyright (c) 2026 Matt Pocock).
+
+### Rails AI Alignment & Official Primary Sources
+
+For Ruby on Rails tasks, align workflow and token budget with [Rails and AI](https://rubyonrails.org/ai):
+
+- **Convention Over Configuration:** Follow standard Rails directory, naming, and command conventions (`app/*`, `config/routes.rb`, `bin/rails test` / `bundle exec rspec`) before introducing extra abstractions.
+- **Token Efficiency:** Prefer concise, idiomatic Ruby/Rails and bounded code-intelligence queries over broad file dumps — e.g. `rfe_get_source` (rails-flow-explorer) or `ask-rails-harness-mcp`'s `schema_graph` / `read_model`, all catalogued in `references/ruby-rails-mcp-tools.md`.
+- **Official Primary References:** Verify framework behavior against [Rails Guides](https://guides.rubyonrails.org/), [Rails API](https://api.rubyonrails.org/), and the official [Rails Reference Apps](https://rubyonrails.org/docs/reference-apps) (Campfire, Writebook, Fizzy).

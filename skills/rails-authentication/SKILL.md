@@ -276,7 +276,3 @@ For authentication changes:
 - require fresh authentication for security-sensitive credential/privilege changes when the product/security contract requires it;
 - add deterministic tests for success and rejection paths, expiry, revocation, fixation, recovery replay, and abuse controls;
 - run bin/validate and security tooling, and report only observed verification evidence.
-
-## Authentication and authorization boundary
-
-authentication and authorization remain separate concerns: authentication establishes identity and session state; authorization decides permitted actions within that context.

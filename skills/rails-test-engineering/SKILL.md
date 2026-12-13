@@ -140,13 +140,13 @@ class CheckoutFlowTest < ActionDispatch::SystemTestCase
   test "guest completes checkout within the offer window" do
     travel_to Time.utc(2026, 1, 15, 12) do
       visit product_path(products(:teapot))
-      click_on t("products.add_to_cart")
-      click_on t("carts.checkout")
+      click_on I18n.t("products.add_to_cart")
+      click_on I18n.t("carts.checkout")
 
-      fill_in t("orders.email"), with: "guest@example.com"
-      click_on t("orders.place")
+      fill_in I18n.t("orders.email"), with: "guest@example.com"
+      click_on I18n.t("orders.place")
 
-      assert_text t("orders.confirmation", email: "guest@example.com")
+      assert_text I18n.t("orders.confirmation", email: "guest@example.com")
       assert_equal 1, Order.count # user-visible outcome, then one state check
     end
   end

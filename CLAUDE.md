@@ -1,12 +1,12 @@
-# CLAUDE.md — Claude Code orientation for ruby-agent-skills
+# CLAUDE.md — Claude Code orientation for agentic-rails-pack
 
-This file is the **Claude Code entry point** for the `ruby-agent-skills` skill pack. Claude Code reads `CLAUDE.md` first when entering a repository; this file tells Claude Code where the canonical contract lives and how to use this pack alongside its companions.
+This file is the **Claude Code entry point** for the `agentic-rails-pack` skill pack. Claude Code reads `CLAUDE.md` first when entering a repository; this file tells Claude Code where the canonical contract lives and how to use this pack alongside its companions.
 
 ## What this repository is
 
-`ruby-agent-skills` is a portable skill pack of agent-executable Ruby and Ruby on Rails engineering knowledge. It is **not a runnable application** — it has no Ruby entry point, no web server, no background workers. It is consumed by AI coding assistants (Claude Code first; also Cursor, Codex, Continue, Aider) via the `skills/<name>/SKILL.md` convention.
+`agentic-rails-pack` is a portable skill pack of agent-executable Ruby and Ruby on Rails engineering knowledge. It is **not a runnable application** — it has no Ruby entry point, no web server, no background workers. It is consumed by AI coding assistants (Claude Code first; also Cursor, Codex, Continue, Aider) via the `skills/<name>/SKILL.md` convention.
 
-The pack ships **104 skills** + **454 implementation patterns** + **624 evaluation cases** + **123 system/contract tests**, organized so an agent can classify a task, inspect a Rails repository, select skills and patterns, implement a bounded change, verify behavior, and report evidence.
+The pack ships **107 skills** + **454 implementation patterns** + **648 evaluation cases** + **127 system/contract tests**, organized so an agent can classify a task, inspect a Rails repository, select skills and patterns, implement a bounded change, verify behavior, and report evidence.
 
 ## Read these before making non-trivial changes
 
@@ -21,7 +21,7 @@ In this order:
 This file is a Claude Code pointer. The canonical contract lives in `AGENTS.md`. To bind a project to the contract, drop a `./CLAUDE.md` in the project root with:
 
 ```markdown
-@import ./path/to/ruby-agent-skills/AGENTS.md
+@import ./path/to/agentic-rails-pack/AGENTS.md
 ```
 
 ## Skill content standard (binding for any change)
@@ -48,29 +48,29 @@ Every `SKILL.md` in this pack must:
 
 ## Tests
 
-The Ruby test suite uses `bin/validate` and `bin/test` (Minitest system tests). Before pushing a change to this pack:
+The Ruby test suite runs through `bin/validate` (it executes every system test). Before pushing a change to this pack:
 
 ```bash
 bin/validate                      # runs the full system test suite
 ruby bin/cross-pack-verify        # v3 cross-pack contract check
-ruby bin/mcp-server < mcp-smoke.jsonl   # optional MCP smoke test
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | ruby bin/mcp-server   # optional MCP smoke test
 ```
 
 For the consumer's Rails project (not this pack), the project's own test suite (`bin/rails test`, `bin/rails test:system`) is authoritative; this pack's `bin/verify-change` integrates evidence from the project's suite into the change report.
 
 ## Cross-pack integration (binding)
 
-This pack declares three companion packs in `skill-manifest.yml`'s `cross_pack:` section:
+This pack declares two companion packs in `skill-manifest.yml`'s `cross_pack:` section:
 
 | Companion | Boundary | This pack's seam skill | Companion's seam skill |
 |---|---|---|---|
 | `node-agent-skills` | Rails ↔ Node backend | `rails-node-integration` | `node-ruby-integration` |
-| `react-agent-skills` | Rails ↔ React client | `rails-react-integration` | `browser-authentication` |
+| `react-agent-skills` | Rails ↔ React client | `rails-react-integration` | `react-rails-integration` |
 | (none for Ruby-only projects) | — | — | — |
 
 **Claude Code routing rule**: when a task touches a Rails + Node boundary, load both seam skills (this pack's `rails-node-integration` and the companion's `node-ruby-integration`) plus the owning domain skills on each side. When only this pack is installed, do the Rails side and the seam, then report the Node-side follow-up with the owning companion skill (`node-ruby-integration` for the seam, `node-rest-api-design` / `node-postgresql-persistence` for the domain). **Never improvise Node guidance from this pack.**
 
-The 8 documented name collisions with `react-agent-skills` are listed in `data/cross-pack/react-agent-skills.snapshot.yml` (`documented_name_collisions`). `ruby-agent-skills` and `node-agent-skills` share **zero** name collisions (the node pack prefixes every skill with `node-`); see `data/cross-pack/node-agent-skills.snapshot.yml`.
+The 8 documented name collisions with `react-agent-skills` are listed in `data/cross-pack/react-agent-skills.snapshot.yml` (`documented_name_collisions`). `agentic-rails-pack` and `node-agent-skills` share **zero** name collisions (the node pack prefixes every skill with `node-`); see `data/cross-pack/node-agent-skills.snapshot.yml`.
 
 ## Commit discipline
 
@@ -94,4 +94,3 @@ The 8 documented name collisions with `react-agent-skills` are listed in `data/c
 - `docs/INSTALLATION.md` — install/verify/companion instructions.
 - `docs/REACT_AGENT_SKILLS_MIGRATION.md` — 9-skill React deprecation migration.
 - `router/ROUTING.md` — cross-stack routing matrix.
-- `INTEGRATION_LAYER.md` (top-level, ships alongside this pack's tarball) — how to use this pack alongside `node-agent-skills` in a Claude Code session.

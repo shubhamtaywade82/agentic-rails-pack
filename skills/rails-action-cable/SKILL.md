@@ -221,7 +221,6 @@ Composed repository skills:
 - `rails-release-engineering` skill
 - `rails-observability` skill
 - `rails-test-engineering` skill
-- `rails-test-engineering` skill
 
 ## Rails Action Cable changes
 

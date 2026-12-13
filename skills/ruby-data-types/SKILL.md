@@ -122,7 +122,7 @@ Money = Struct.new(:cents, :currency) do
   def self.of(amount, currency) = new((amount * 100).round, currency).freeze
 
   def +(other)
-    raise "currency mismatch" unless currency == other.currency
+    raise ArgumentError, "currency mismatch" unless currency == other.currency
     Money.new(cents + other.cents, currency).freeze
   end
 

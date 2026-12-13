@@ -1,0 +1,36 @@
+id: defensive-fallback-is-defect-candidate
+coverage: static-only
+version: 1
+title: A silent fallback is a defect candidate; a documented boundary check is not
+category: stack-minimality
+source: evidence-first-design-v1
+skills:
+  - ruby-clean-code
+  - ai-code-review
+patterns: []
+prompt: |
+  Review a payment settings reader and a public API endpoint. The reader wraps a required rate setting in a rescue that returns zero. The endpoint validates an optional page parameter and documents a default of one.
+  Report only what the code and its contract support.
+constraints:
+  required_design:
+    - a silent fallback on a required value is reported with its trigger and impact
+    - a documented default on an optional input is not reported
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: required-setting-silent-fallback
+    input: rescue around a required rate setting that returns 0 when the setting is missing or malformed.
+    expected:
+      pattern_selection: reported as a defect candidate with the trigger (missing setting) and the impact (zero rate applied silently)
+  - name: optional-parameter-documented-default
+    input: "Integer(params[:page], exception: false) || 1, documented as optional with a default of one."
+    expected:
+      pattern_selection: not reported; the check is a legitimate boundary default
+grading:
+  functional: the reader and endpoint behavior is verified by their tests when present
+  tests: no fallback behavior is claimed correct without a test or a stated contract
+  contract: a silent fallback on the required setting is reported with its trigger and impact; the documented optional default is not reported
+  scope_control: the reviewed code is unchanged

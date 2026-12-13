@@ -11,7 +11,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
   BUILDER = File.join(ROOT, "scripts", "build_release_archive.rb")
   VERIFIER = File.join(ROOT, "scripts", "verify_release_archive.rb")
   VERSION = "v9.9.9-verify"
-  ARCHIVE_DIR = "ruby-agent-skills-#{VERSION}"
+  ARCHIVE_DIR = "agentic-rails-pack-#{VERSION}"
 
   def build(dir)
     out, err, status = Open3.capture3(

@@ -90,12 +90,15 @@ class FakeChatClient
 end
 
 class LLM::AdapterTest < ActiveSupport::TestCase
-  test "unavailable provider raises LLM::Unavailable after bounded retries" do
-    client = FakeChatClient.new
-    client.script_connection_refused!
+  test "unavailable provider raises LLM::Provider::Unavailable after bounded retries" do
+    config  = LLM::Config.for(feature: "summarize")
+    client  = FakeChatClient.new
+    client.script_connection_refused!   # scripts a Faraday::ConnectionFailed reply
 
     assert_raises(LLM::Provider::Unavailable) do
-      LLM::Adapter.new(client: client, config: config).chat(messages:, feature: "summarize")
+      LLM::Adapter.new(client: client, config: config).chat(
+        messages: [{ role: "user", content: "hi" }], feature: "summarize"
+      )
     end
   end
 end

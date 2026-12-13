@@ -1,0 +1,60 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "yaml"
+
+# bin/staged-campaign -- staged evaluation harness entry point (RFC 0001,
+# Phase 4). Drives the LeMans-style staged protocol over the recorded-agent
+# adapter seam, one fresh session per ticket; the fresh-session boundary is
+# a harness property (a workspace that carries or produces conversation
+# artifacts aborts the campaign instead of being graded). The final
+# workspace of each evaluation is graded by the campaign verifier
+# (scripts/verify_staged_eval.rb), whose Stage-3 failure-mode assertions
+# cover acceptance contracts, production readiness, and ADR respect.
+#
+# usage:
+#   ruby bin/staged-campaign [--recordings SET] [--campaign PATH] [--root DIR]
+#   ruby bin/staged-campaign --capture-set SET --solutions DIR [...]
+#
+# Smoke is protocol evidence, not model capability: the shipped recording
+# set is maintainer-model evidence by construction (see its set yml).
+
+require_relative "../lib/ruby_agent_skills/staged_campaign"
+
+default_root = File.expand_path("..", __dir__)
+options = { root: default_root, campaign: nil, recordings: nil, recordings_dir: nil,
+            capture_set: nil, solutions: nil }
+
+OptionParser.new do |opts|
+  opts.banner = "usage: ruby bin/staged-campaign " \
+                "[--recordings SET | --capture-set SET --solutions DIR]"
+  opts.on("--campaign PATH", "Staged campaign manifest (default: benchmarks/staged)") do |v|
+    options[:campaign] = v
+  end
+  opts.on("--root DIR", "Repository root") { |v| options[:root] = File.expand_path(v) }
+  opts.on("--recordings SET", "Replay each ticket via the recorded-agent adapter") do |v|
+    options[:recordings] = v
+  end
+  opts.on("--recordings-dir DIR", "Directory holding recording sets") do |v|
+    options[:recordings_dir] = File.expand_path(v)
+  end
+  opts.on("--capture-set SET", "Capture the solutions directory as recording set SET") do |v|
+    options[:capture_set] = v
+  end
+  opts.on("--solutions DIR", "Ticket solutions to capture (capture mode)") do |v|
+    options[:solutions] = File.expand_path(v)
+  end
+end.parse!(ARGV)
+
+root = options[:root]
+campaign_path = options[:campaign] || File.join(root, "benchmarks", "staged", "campaign.yml")
+abort "missing staged campaign: #{campaign_path}" unless File.file?(campaign_path)
+abort "capture and replay are mutually exclusive" if options[:capture_set] && options[:recordings]
+
+campaign = YAML.safe_load(
+  File.read(campaign_path, encoding: "UTF-8"),
+  permitted_classes: [],
+  aliases: false
+)
+RubyAgentSkills::StagedCampaign.new(root, options).run(campaign)

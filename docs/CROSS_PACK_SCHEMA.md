@@ -1,13 +1,13 @@
 # Cross-Pack Manifest Schema v3
 
-**Status**: additive, backward-compatible with v1 (node-agent-skills) and v2 (ruby-agent-skills).
+**Status**: additive, backward-compatible with v1 (node-agent-skills) and v2 (agentic-rails-pack).
 **Audience**: skill-pack authors, cross-pack loader/router authors, AI coding assistants (Claude Code first).
 
 ## Why v3
 
-`ruby-agent-skills` (manifest v2) and `node-agent-skills` (manifest v1) ship two **incompatible** `skill-manifest.yml` shapes:
+`agentic-rails-pack` (manifest v2) and `node-agent-skills` (manifest v1) ship two **incompatible** `skill-manifest.yml` shapes:
 
-| Aspect | ruby-agent-skills (v2) | node-agent-skills (v1) |
+| Aspect | agentic-rails-pack (v2) | node-agent-skills (v1) |
 |---|---|---|
 | `skills:` shape | YAML mapping keyed by name | YAML sequence of entries |
 | Per-skill required fields | `family`, `path`, `triggers` | `name`, `category`, `triggers` |
@@ -61,7 +61,7 @@ v3 closes that gap with a **strict superset**: every v1 and v2 manifest remains 
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `name` | `string` | yes | e.g. `ruby-agent-skills`, `node-agent-skills`. |
+| `name` | `string` | yes | e.g. `agentic-rails-pack`, `node-agent-skills`. |
 | `language` | `string` | yes | Primary language: `ruby`, `typescript`, `javascript`, `python`, `go`, `rust`, `multi`. |
 | `runtime` | `string` | yes | e.g. `MRI 3.2`, `Node.js 20.x`, `Bun 1.x`. |
 | `homepage` | `string` (URL) | optional | Repository URL. |
@@ -91,10 +91,10 @@ A v3-aware loader accepts **all** of the following fields on each skill entry. E
 cross_pack:
   schema_version: 3
   companions:
-    - pack: ruby-agent-skills            # companion pack name
-      repo: https://github.com/shubhamtaywade82/ruby-agent-skills
+    - pack: agentic-rails-pack            # companion pack name
+      repo: https://github.com/shubhamtaywade82/agentic-rails-pack
       pinned_ref: v1.6.0                # tag, branch, or SHA; recommend pinning
-      snapshot: data/cross-pack/ruby-agent-skills.snapshot.yml  # path within THIS repo
+      snapshot: data/cross-pack/agentic-rails-pack.snapshot.yml  # path within THIS repo
       seam_skill: rails-node-integration  # this pack's seam skill for the boundary
       language: ruby
     - pack: react-agent-skills
@@ -202,7 +202,7 @@ A v3-aware verifier (see `bin/cross-pack-verify` in either pack) checks:
 
 The routing priority above is now **implemented** on both sides:
 
-| Capability | node-agent-skills | ruby-agent-skills |
+| Capability | node-agent-skills | agentic-rails-pack |
 |---|---|---|
 | Language-aware single-pack routing | `routePrompt(prompt, repo, {activeFile / language})` in `lib/skill-loader.mjs` (MCP `route_prompt` `file` arg; CLI `route --file`) | `route_prompt` tool in `lib/ruby_agent_skills/mcp_server.rb` (`file` arg) |
 | Cross-pack routing | `routeCrossPack` in `lib/cross-pack-router.mjs` (MCP `route_cross_pack` tool; CLI `cross-route`) | `route_cross_pack` tool in `lib/ruby_agent_skills/mcp_server.rb` (packs from `AGENT_SKILLS_PACKS` env or sibling dirs) |

@@ -1,0 +1,45 @@
+version: 1
+enabled: true
+
+modes:
+  review:
+    enabled: true
+    autonomy: comment
+    skipLabel: no-ai-review
+  fix:
+    enabled: true
+    autonomy: draft-pr
+    optInLabel: nemesis:skill-autofix
+    maxAttempts: 1
+    maxFiles: 1
+    maxFileBytes: 30000
+    minConfidence: high
+  scan:
+    enabled: true
+    schedule: daily
+    autonomy: issue
+
+policy:
+  autoMerge: false
+  requireHumanApproval: true
+  allowPaths:
+    - skills/**
+  denyPaths:
+    - .github/**
+    - .nemesis/**
+    - skill-manifest.yml
+    - router/**
+    - evals/**
+    - benchmarks/**
+    - scripts/**
+    - bin/**
+    - framework-drift.yml
+    - "**/*.lock"
+
+dataPolicy:
+  classification: public
+  sendSourceToCloud: true
+  redactPaths:
+    - "**/.env*"
+    - "**/*secret*"
+    - "**/credentials*"

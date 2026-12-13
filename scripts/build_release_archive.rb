@@ -14,7 +14,7 @@
 #   ruby scripts/build_release_archive.rb --version v1.0.0 --self-test
 #
 # Outputs (inside --output, default dist/):
-#   ruby-agent-skills-<version>.tar.gz   - the release archive
+#   agentic-rails-pack-<version>.tar.gz   - the release archive
 #   SHA256SUMS                           - checksums for every artifact
 #   release-notes.md                     - GitHub Release notes body
 
@@ -83,6 +83,7 @@ SHIPPED_PATHS = %w[
   lib/ruby_agent_skills/mcp_preflight/http_transport.rb
   lib/ruby_agent_skills/mcp_preflight/legacy_http_probe.rb
   lib/ruby_agent_skills/runtime_profile.rb
+  lib/ruby_agent_skills/skill_pack.rb
   lib/ruby_agent_skills/version_constraint.rb
   router/ROUTING.md
   skill-manifest.yml
@@ -117,11 +118,11 @@ inventory = {
 
 output_dir = options[:output]
 FileUtils.mkdir_p(output_dir)
-archive_name = "ruby-agent-skills-#{version}.tar.gz"
+archive_name = "agentic-rails-pack-#{version}.tar.gz"
 archive_path = File.join(output_dir, archive_name)
 
-Dir.mktmpdir("ruby-agent-skills-release") do |stage|
-  archive_root = File.join(stage, "ruby-agent-skills-#{version}")
+Dir.mktmpdir("agentic-rails-pack-release") do |stage|
+  archive_root = File.join(stage, "agentic-rails-pack-#{version}")
   FileUtils.mkdir_p(archive_root)
   SHIPPED_PATHS.each do |path|
     dest = File.join(archive_root, path)
@@ -150,7 +151,7 @@ Dir.mktmpdir("ruby-agent-skills-release") do |stage|
   # Deterministic archive: sorted entries, fixed mtime/owner for reproducible builds.
   tar_args = [
     "--sort=name", "--mtime=@0", "--owner=0", "--group=0", "--numeric-owner",
-    "--format=gnu", "-czf", archive_path, "-C", stage, "ruby-agent-skills-#{version}"
+    "--format=gnu", "-czf", archive_path, "-C", stage, "agentic-rails-pack-#{version}"
   ]
   out, err, status = Open3.capture3("tar", *tar_args)
   abort "tar failed: #{err}" unless status.success?
@@ -179,7 +180,7 @@ notes = <<~NOTES
   Extract the archive, then install into your agent's skill layout:
 
       tar xzf #{archive_name}
-      cd ruby-agent-skills-#{version}
+      cd agentic-rails-pack-#{version}
       bash bin/install --agent agents        # or: codex | claude | copilot
 
   Verify the installed pack:
@@ -189,7 +190,7 @@ notes = <<~NOTES
 
   ## Install from git
 
-      bash -c "$(curl -fsSL https://raw.githubusercontent.com/shubhamtaywade82/ruby-agent-skills/#{version}/bin/install)" -- --ref #{version} --agent claude
+      bash -c "$(curl -fsSL https://raw.githubusercontent.com/shubhamtaywade82/agentic-rails-pack/#{version}/bin/install)" -- --ref #{version} --agent claude
 
   ## Integrity
 
@@ -217,10 +218,10 @@ puts "  sha256:    #{archive_sha256}"
 puts "  bytes:     #{archive_bytes}"
 
 if options[:self_test]
-  Dir.mktmpdir("ruby-agent-skills-archive-test") do |test_root|
+  Dir.mktmpdir("agentic-rails-pack-archive-test") do |test_root|
     extract_dir = File.join(test_root, "extracted")
     project_dir = File.join(test_root, "project")
-    archive_root = File.join(extract_dir, "ruby-agent-skills-#{version}")
+    archive_root = File.join(extract_dir, "agentic-rails-pack-#{version}")
     FileUtils.mkdir_p(extract_dir)
     FileUtils.mkdir_p(project_dir)
 

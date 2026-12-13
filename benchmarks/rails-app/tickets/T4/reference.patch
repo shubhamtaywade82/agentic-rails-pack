@@ -1,0 +1,37 @@
+diff --git a/app/controllers/api/v1/tasks_controller.rb b/app/controllers/api/v1/tasks_controller.rb
+index 9b05e08..ff99c92 100644
+--- a/app/controllers/api/v1/tasks_controller.rb
++++ b/app/controllers/api/v1/tasks_controller.rb
+@@ -1,9 +1,14 @@
+ module Api
+   module V1
+     class TasksController < ApplicationController
++      include ActionController::MimeResponds
++
+       def index
+         tasks = Project.find(params[:project_id]).tasks.order(:id)
+-        render json: tasks.as_json(only: %i[id title done])
++        respond_to do |format|
++          format.json { render json: tasks.as_json(only: %i[id title done]) }
++          format.csv { send_data Task.to_csv(tasks), type: "text/csv" }
++        end
+       end
+     end
+   end
+diff --git a/app/models/task.rb b/app/models/task.rb
+index e8f6d75..5fc8b56 100644
+--- a/app/models/task.rb
++++ b/app/models/task.rb
+@@ -1,3 +1,12 @@
++require "csv"
++
+ class Task < ApplicationRecord
+   belongs_to :project
++
++  def self.to_csv(tasks)
++    CSV.generate do |csv|
++      csv << %w[id title done]
++      tasks.each { |task| csv << [task.id, task.title, task.done] }
++    end
++  end
+ end

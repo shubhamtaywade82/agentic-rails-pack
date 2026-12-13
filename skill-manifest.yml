@@ -2,15 +2,15 @@
 # See docs/CROSS_PACK_SCHEMA.md for the full v3 contract.
 schema_version: 3
 version: 2
-name: ruby-agent-skills
+name: agentic-rails-pack
 
 # v3 pack envelope (additive). Mirrors node-agent-skills's pack: block so a
 # cross-pack loader can read either pack's envelope with the same code.
 pack:
-  name: ruby-agent-skills
+  name: agentic-rails-pack
   language: ruby
   runtime: MRI 3.2+
-  homepage: https://github.com/shubhamtaywade82/ruby-agent-skills
+  homepage: https://github.com/shubhamtaywade82/agentic-rails-pack
   license: MIT
 
 installation:
@@ -329,6 +329,14 @@ skills:
     companion_owners:
       - node-agent-skills/node-skill-routing-contract
       - react-agent-skills/agent-workflow
+  rails-agents-md:
+    family: meta
+    path: skills/rails-agents-md/SKILL.md
+    triggers: [AGENTS.md, agent entry file, normative agent entry, CLAUDE.md pointer, per-tool agent files, agent conventions, establish AGENTS.md, agent entry maintenance]
+  cross-session-memory:
+    family: meta
+    path: skills/cross-session-memory/SKILL.md
+    triggers: [cross-session memory, session state, multi-session state, memory index, resume effort, session boundary, carry state across sessions, architecture decision index]
   change-review:
     family: meta
     path: skills/change-review/SKILL.md
@@ -349,6 +357,10 @@ skills:
     family: planning
     path: skills/planning-spec/SKILL.md
     triggers: [write a spec, feature spec, PRD, specification, spec from conversation, test seams]
+  acceptance-contracts:
+    family: planning
+    path: skills/acceptance-contracts/SKILL.md
+    triggers: [acceptance contract, acceptance criteria, test-first acceptance, contract change log, done criteria, green criteria, acceptance list, criterion weakening]
   planning-tickets:
     family: planning
     path: skills/planning-tickets/SKILL.md
@@ -1565,11 +1577,69 @@ evaluations:
       - contract
       - scope_control
 
+  rails-agents-md:
+    source: rails-ai-disciplines-v1
+    schema: docs/EVAL_SCHEMA.md
+    paths:
+      - evals/agent-workflow/rails-agents-md-contract.yml
+    checks:
+      - functional
+      - tests
+      - contract
+      - scope_control
+
+  acceptance-contracts:
+    source: rails-ai-disciplines-v1
+    schema: docs/EVAL_SCHEMA.md
+    paths:
+      - evals/agent-workflow/acceptance-contracts-contract.yml
+    checks:
+      - functional
+      - tests
+      - contract
+      - scope_control
+
+  cross-session-memory:
+    source: rails-ai-disciplines-v1
+    schema: docs/EVAL_SCHEMA.md
+    paths:
+      - evals/agent-workflow/cross-session-memory-contract.yml
+    checks:
+      - functional
+      - tests
+      - contract
+      - scope_control
+
+  staged-feature-contract:
+    source: staged-evaluation-v1
+    schema: docs/EVAL_SCHEMA.md
+    paths:
+      - evals/staged/feature-contract.yml
+    checks:
+      - functional
+      - tests
+      - contract
+      - production_readiness
+      - decision_respect
+
+  staged-multi-ticket-contract:
+    source: staged-evaluation-v1
+    schema: docs/EVAL_SCHEMA.md
+    paths:
+      - evals/staged/multi-ticket-contract.yml
+    checks:
+      - functional
+      - tests
+      - contract
+      - production_readiness
+      - decision_respect
+
   change-review:
     source: change-review-v1
     schema: docs/EVAL_SCHEMA.md
     paths:
       - evals/agent-workflow/change-review-contract.yml
+      - evals/agent-workflow/change-review-smell-not-finding.yml
     checks:
       - functional
       - tests
@@ -2188,6 +2258,8 @@ evaluations:
       - evals/stack-minimality/stack-minimality-migration-safety.yml
       - evals/stack-minimality/stack-minimality-service-boundary.yml
       - evals/stack-minimality/stack-minimality-derived-state.yml
+      - evals/stack-minimality/service-object-over-engineering.yml
+      - evals/stack-minimality/defensive-fallback-is-defect-candidate.yml
     checks:
       - functional
       - tests
@@ -2211,7 +2283,7 @@ cross_pack:
       snapshot: data/cross-pack/react-agent-skills.snapshot.yml
       seam_skill: rails-react-integration
       language: typescript
-  # ruby-agent-skills and node-agent-skills share ZERO skill names today
+  # agentic-rails-pack and node-agent-skills share ZERO skill names today
   # (the node pack prefixes every skill with `node-`). react-agent-skills
   # shares 8 names (see data/cross-pack/react-agent-skills.snapshot.yml).
   # cross_pack.name_collisions is the machine-checkable surface that the
@@ -2298,4 +2370,4 @@ cross_pack:
       companion_pack: react-agent-skills
       companion_side: react-agent-skills/skills/react-rails-integration
       routing_doc: router/ROUTING.md#rails-and-react-cross-stack-routing
-      eval_cases: evals/rails-react-integration/rails-react-seam.yml
+      eval_cases: evals/rails-react-integration/rails-react-integration-contract.yml

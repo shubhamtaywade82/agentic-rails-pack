@@ -74,7 +74,7 @@ class McpServerSystemTest < Minitest::Test
     # Companion discovery may find sibling checkouts in a developer clone, so
     # assert on THIS pack's presence and shape rather than an exact count.
     refute_empty result[:packs]
-    assert_equal "ruby-agent-skills", result[:packs].first[:pack][:name]
+    assert_equal "agentic-rails-pack", result[:packs].first[:pack][:name]
   end
 
   def test_route_cross_pack_reports_primary_and_seam_recommendation

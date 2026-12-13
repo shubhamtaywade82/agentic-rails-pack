@@ -14,7 +14,7 @@ A dependable LLM integration isolates the provider behind an adapter, bounds eve
 
 Core flow:
 
-```
+```text
 isolate the provider behind one adapter
 -> bound the call: timeout, retries, token and cost budgets
 -> validate structured output against a schema
@@ -103,6 +103,7 @@ Load only the reference for the boundary being changed, before changing behavior
 One adapter, bounded and observable, validating output before it is used:
 
 ```ruby
+# frozen_string_literal: true
 # app/llm/provider.rb — the only object that talks to a provider.
 class LLM::Provider
   class Unavailable < StandardError; end

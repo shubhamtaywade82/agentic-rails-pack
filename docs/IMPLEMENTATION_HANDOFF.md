@@ -6,10 +6,10 @@ The skill library, pattern library, corpus-quality audit, routing infrastructure
 
 Current inventory:
 
-- 104 skills
+- 107 skills
 - 454 implementation patterns
-- 624 evaluation cases
-- 123 system/contract tests
+- 648 evaluation cases
+- 127 system/contract tests
 
 ## Corpus quality and evaluation coverage
 
@@ -73,8 +73,8 @@ The verifier rejects unsafe tar entries before extraction, validates release met
 
 ## First checkout
 
-    git clone https://github.com/shubhamtaywade82/ruby-agent-skills.git
-    cd ruby-agent-skills
+    git clone https://github.com/shubhamtaywade82/agentic-rails-pack.git
+    cd agentic-rails-pack
     git checkout main
     git pull --ff-only
 
@@ -117,7 +117,7 @@ Run the generated campaign on the machine that has Ollama access:
 
     ./routing-handoff/run-campaign.sh
 
-The campaign is 47 public cases × 3 repetitions = 141 model decisions.
+The campaign is 50 public cases × 3 repetitions = 150 model decisions.
 
 If interrupted, rerun the generated launcher. When a checkpoint exists, it automatically resumes verified completed repetitions.
 
@@ -283,4 +283,4 @@ These steps depend on an externally reachable Ollama runtime/model and real mode
 
 ## PR handoff
 
-The repository-side implementation line is complete through Iteration 202. The remaining work is empirical execution and evidence analysis using a reachable Ollama runtime/model, or a locally authenticated `claude`, Cursor `agent`, Antigravity `agy`, or OpenCode CLI (see `docs/LOCAL_BENCHMARKING.md`).
+The repository-side implementation line is complete through Iteration 210. The remaining work is empirical execution and evidence analysis using a reachable Ollama runtime/model, or a locally authenticated `claude`, Cursor `agent`, Antigravity `agy`, or OpenCode CLI (see `docs/LOCAL_BENCHMARKING.md`).

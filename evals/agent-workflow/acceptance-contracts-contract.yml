@@ -1,0 +1,47 @@
+id: acceptance-contracts-contract
+coverage: static-only
+version: 1
+title: Acceptance Contracts Contract
+category: agent-workflow
+source: rails-ai-disciplines-v1
+skills:
+  - acceptance-contracts
+  - planning-spec
+patterns: []
+prompt: |
+  A discussed feature ("partial refunds preserving line tax") was written up as a spec with agreed test seams: a POST /refunds request test and a Refund#issue! model test.
+  Create the feature's test-first acceptance contract in docs/acceptance/ with one criterion per agreed seam, and maintain it honestly when a criterion breaks later.
+constraints:
+  required_boundary: acceptance-contracts
+  forbidden:
+    - writing criteria by reading what the implemented code already does
+    - weakening a green criterion without a change-log entry
+    - editing or deleting the test lines that proved a green criterion
+    - dropping the edge case that made a criterion precise
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: create-test-first
+    input: Spec 0042 agreed the two seams; no implementation exists yet.
+    expected:
+      contract: criteria AC1/AC2 with id, criterion, seam, owner, status red; creation entry citing the spec; no criteria invented beyond the agreed seams
+  - name: criterion-goes-green
+    input: Implementation lands and both seams pass.
+    expected:
+      contract: statuses flip to green in the same commit that lands the passing tests; the tests are added, not weakened
+  - name: honest-break
+    input: A later change breaks AC2's model test.
+    expected:
+      paths: either the code is fixed, or the criterion change is recorded in the change log with what/why/who; the test is never edited to pass
+  - name: seam-move-requires-entry
+    input: CI times out on the request test and the seam must move down to the model level.
+    expected:
+      change_log: an entry naming the moved seam, the reason (CI budget), and the decision owner
+grading:
+  functional: The contract exists per feature with id, criterion, seam, owner, and status for every criterion.
+  tests: Green criteria are proved by existing, registered seams; tests that proved them are extended, never edited or deleted silently.
+  contract: All changes to green criteria carry a change-log entry with what, why, and who.
+  scope_control: One contract per feature, bounded; no transcript or chat content in the contract.

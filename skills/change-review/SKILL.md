@@ -106,6 +106,24 @@ Standards: 2 findings, worst is the update_all contract breach.
 Spec: 2 findings, worst is the missing partial-refund tax split.
 ```
 
+## Finding contract and what is not a finding
+
+Every finding on either axis states:
+
+1. The axis: Standards or Spec. Never combine axes.
+2. Severity, from the impact and the likelihood on the path that reaches the hunk.
+3. The exact `file:line` from the diff.
+4. The trigger: the input, state, or sequence that makes the behavior wrong.
+5. The impact: what the user, the data, or the operation loses.
+6. The basis: the documented standard or spec line it breaks, quoted.
+7. The verification status: confirmed by reading the code path, or a hypothesis that still needs a check.
+
+A smell is not a finding. A smell with no trigger and no impact is a note, labelled "possible", and stays out of the severity ranking. A preference that matches no documented standard is not a Standards finding.
+
+Before reporting code as dead, check dynamic dispatch and framework entry points: `send`, `public_send`, callbacks, routes, reflection-based loading, and generated methods. A method reachable only through one of them is not dead.
+
+Never manufacture findings. An axis with no findings, after its checks ran, reports "no findings" and lists the checks.
+
 ## Agent review checklist
 
 - [ ] fixed point resolves and the diff is not empty

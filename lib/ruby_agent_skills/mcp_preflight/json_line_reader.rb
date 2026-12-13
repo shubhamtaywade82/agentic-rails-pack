@@ -39,13 +39,15 @@ module RubyAgentSkills
       end
 
       def take_line
-        newline = @buffer.index("\n")
-        return nil unless newline
+        # Loop, not recursion: adversarial input made of blank lines drained
+        # one frame per line could exhaust the stack.
+        loop do
+          newline = @buffer.index("\n")
+          return nil unless newline
 
-        line = @buffer.slice!(0..newline).strip
-        return take_line if line.empty?
-
-        line
+          line = @buffer.slice!(0..newline).strip
+          return line unless line.empty?
+        end
       end
 
       def parse_message(line)

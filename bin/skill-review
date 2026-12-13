@@ -1,0 +1,76 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+require "optparse"
+
+$:.unshift(File.expand_path("../lib", __dir__))
+require "ruby_agent_skills/skill_review"
+
+ROOT = File.expand_path("..", __dir__)
+cmd = ARGV.shift
+
+opts = {
+  ledger: File.join(ROOT, ".nemesis/skill-review-ledger.json"),
+  skill_id: nil,
+  source_sha: nil,
+  out: nil,
+  findings: 0,
+  unit_hash: nil,
+  json: false
+}
+
+OptionParser.new do |o|
+  o.on("--ledger PATH") { |v| opts[:ledger] = v }
+  o.on("--skill-id ID") { |v| opts[:skill_id] = v }
+  o.on("--source-sha SHA") { |v| opts[:source_sha] = v }
+  o.on("--out PATH") { |v| opts[:out] = v }
+  o.on("--findings N", Integer) { |v| opts[:findings] = v }
+  o.on("--unit-hash HASH") { |v| opts[:unit_hash] = v }
+  o.on("--json") { opts[:json] = true }
+end.parse!(ARGV)
+
+def resolve_sha(root, explicit)
+  return explicit if explicit && !explicit.empty?
+
+  sha = `git -C #{root.inspect} rev-parse HEAD 2>/dev/null`.strip
+  sha.empty? ? "0" * 40 : sha
+end
+
+case cmd
+when "verify"
+  catalog = RubyAgentSkills::SkillReview.active_inventory(root: ROOT)
+  abort "no active skills found" if catalog.empty?
+  puts "Verified #{catalog.length} active reviewable skills."
+when "next"
+  catalog = RubyAgentSkills::SkillReview.active_inventory(root: ROOT)
+  picked = RubyAgentSkills::SkillReview.select_next_from_catalog(
+    catalog: catalog, ledger_path: opts[:ledger], skill_id: opts[:skill_id]
+  )
+  puts JSON.generate(picked)
+when "unit"
+  skill_id = opts[:skill_id] || RubyAgentSkills::SkillReview.select_next_from_catalog(
+    catalog: RubyAgentSkills::SkillReview.active_inventory(root: ROOT), ledger_path: opts[:ledger]
+  ).fetch("id")
+  unit = RubyAgentSkills::SkillReview.build_review_unit(
+    root: ROOT, skill_id: skill_id, source_sha: resolve_sha(ROOT, opts[:source_sha])
+  )
+  payload = "#{JSON.pretty_generate(unit)}\n"
+  opts[:out] ? File.write(opts[:out], payload, encoding: "UTF-8") : puts(payload)
+when "record"
+  abort "--skill-id required" unless opts[:skill_id]
+  unit = RubyAgentSkills::SkillReview.build_review_unit(
+    root: ROOT, skill_id: opts[:skill_id], source_sha: resolve_sha(ROOT, opts[:source_sha])
+  )
+  RubyAgentSkills::SkillReview.record_completion(
+    ledger_path: opts[:ledger],
+    skill_id: opts[:skill_id],
+    source_sha: unit.fetch("sourceSha"),
+    unit_hash: opts[:unit_hash] || unit.fetch("unitHash"),
+    meta: { finding_count: opts[:findings] }
+  )
+  puts "Recorded completion for #{opts[:skill_id]}."
+else
+  warn "usage: ruby bin/skill-review <verify|next|unit|record> [options]"
+  exit 1
+end

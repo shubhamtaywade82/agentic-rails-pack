@@ -14,14 +14,13 @@ This skill owns Action View-specific runtime behavior as well as routine templat
 
 Compose with:
 
-- rails-action-view for presentation responsibility and basic template/form conventions;
 - rails-action-controller for controller/render/redirect response semantics;
 - rails-i18n for locale resolution and localization context;
 - rails-action-text for persisted rich text;
 - rails-caching for fragment/cache correctness;
 - rails-performance and ruby-performance for evidence-driven rendering optimization;
 - rails-security and rails-security-engineering for XSS, content safety, authorization, and privacy;
-- rails-test-engineering and rails-test-engineering for deterministic rendered-output verification.
+- rails-test-engineering for deterministic rendered-output verification.
 
 Current Rails documents Action View as the response-rendering layer used with Action Controller, covering templates, partials, layouts, helpers, and localized views. Modern Rails also supports strict local signatures for partials and template-specific rendering contracts. Sources are listed below.
 
@@ -113,8 +112,10 @@ end
 
 # Template call sites:
 #   <%= invoice_status_badge(@invoice) %>
-#   <%= render "invoices/line_item", line_item: item, strict_locals: true %>
-# strict_locals: true turns a typo in a partial local into a raise, not a silent nil.
+#   <%= render "invoices/line_item", line_item: item %>
+# with app/views/invoices/_line_item.html.erb declaring:
+#   <%# locals: (line_item:) %>
+# the locals signature comment turns a typo'd local into a raise, not a silent nil.
 ```
 
 ## Agent review checklist
@@ -191,6 +192,7 @@ Never claim a view is safe because it comes from ERB or a helper is safe because
 Primary Rails sources:
 
 - https://guides.rubyonrails.org/action_view_overview.html
+- https://guides.rubyonrails.org/layouts_and_rendering.html
 - https://guides.rubyonrails.org/action_view_helpers.html
 - https://guides.rubyonrails.org/form_helpers.html
 - https://guides.rubyonrails.org/caching_with_rails.html
@@ -210,7 +212,6 @@ Composed repository skills:
 - `rails-security` skill
 - `rails-security-engineering` skill
 - `rails-action-text` skill
-- `rails-test-engineering` skill
 - `rails-test-engineering` skill
 
 ## Rails Action View changes

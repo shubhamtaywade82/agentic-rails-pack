@@ -6,6 +6,7 @@ require "yaml"
 class ChangeReviewSystemTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   EVALUATION = "evals/agent-workflow/change-review-contract.yml"
+  SMELL_NOT_FINDING_EVALUATION = "evals/agent-workflow/change-review-smell-not-finding.yml"
 
   # Text each file must carry: the two-axis contract and the disciplines
   # folded into the skills that already own them.
@@ -57,7 +58,8 @@ class ChangeReviewSystemTest < Minitest::Test
     assert_equal "skills/change-review/SKILL.md", skill.fetch("path")
     refute_includes skill.fetch("triggers"), "code review",
                     "code review already belongs to ruby-clean-code"
-    assert_equal [EVALUATION], manifest.fetch("evaluations").fetch("change-review").fetch("paths")
+    assert_equal [EVALUATION, SMELL_NOT_FINDING_EVALUATION],
+                 manifest.fetch("evaluations").fetch("change-review").fetch("paths")
   end
 
   def test_routing_cases_separate_change_review_from_minimality_review

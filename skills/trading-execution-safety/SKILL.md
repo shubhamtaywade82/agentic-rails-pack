@@ -14,7 +14,7 @@ A safe execution layer persists a durable intent before any side effect, gives e
 
 Core flow:
 
-```
+```text
 decision produces an order intent (durable, identified)
 -> risk gates evaluate fail-closed before submission
 -> submit exactly once per intent with the client order ID

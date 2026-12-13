@@ -72,6 +72,24 @@ For destructive generators or generators that replace files, inspect the generat
 
 Do not let a generator silently overwrite custom code.
 
+## Generator anatomy and customization
+
+Generators are built on Thor (`Rails::Generators::Base` for bare generators; `Rails::Generators::NamedBase` when the generator takes a name). The parts that matter when customizing:
+
+- override the built-in templates a generator emits by placing your own under `lib/templates/<engine>/<scaffold>/<file>.tt` (e.g. `lib/templates/erb/scaffold/index.html.erb.tt`);
+- `hook_for :test_framework` (and similar hooks) let one generator trigger another, which is how scaffold pulls in the test framework's generator;
+- application templates (`rails new -m template.rb`, `rails app:template LOCATION=...`) compose generator invocations for repeatable project creation;
+- `bin/rails destroy <generator> <name>` (alias `d`) rolls back generated files — verify it removes exactly what was generated;
+- `rails generate --help` and `bin/rails generate` with no arguments list available generators and their options;
+- `config.generators` in `config/application.rb` sets defaults (e.g. `g.test_framework :minitest, fixture: false`).
+
+## Anti-patterns
+
+- scaffold sprawl: generating a full resource when one file was needed, then keeping the unused actions/routes
+- committing generated files unread — generator output is a draft, not a design
+- generating into the wrong namespace and "fixing it later" with moves
+- treating generator output as the final design: naming, associations, and authorization still need review
+
 ## Reference example
 
 A generator that declares its arguments, respects the force flag, and emits one reviewed template instead of scaffolding sprawl.
@@ -111,6 +129,9 @@ end
 Run the relevant generator command, inspect the exact diff, run migration/schema checks, then run affected tests.
 
 ## Source foundation
+
+- Creating and Customizing Rails Generators and Templates: https://guides.rubyonrails.org/generators.html
+- Rails Command Line guide (generate/destroy): https://guides.rubyonrails.org/command_line.html
 
 Derived from the Rails scaffolding/generator material in *The Ruby Workshop*, including the use of `rails generate scaffold` to create conventional resource structure. The final-design and review requirements are added for agent safety.
 

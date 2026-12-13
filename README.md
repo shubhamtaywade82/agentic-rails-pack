@@ -8,15 +8,15 @@ The goal is not to store passive notes. The repository turns engineering materia
 
 Install the verified skill pack from a release archive (offline; no git required):
 
-    curl -LO https://github.com/shubhamtaywade82/ruby-agent-skills/releases/download/v1.6.0/ruby-agent-skills-v1.6.0.tar.gz
+    curl -LO https://github.com/shubhamtaywade82/agentic-rails-pack/releases/download/v1.6.0/ruby-agent-skills-v1.6.0.tar.gz
     tar xzf ruby-agent-skills-v1.6.0.tar.gz
     cd ruby-agent-skills-v1.6.0
     bash bin/install --agent claude
 
 Or from a git checkout:
 
-    git clone https://github.com/shubhamtaywade82/ruby-agent-skills
-    cd ruby-agent-skills
+    git clone https://github.com/shubhamtaywade82/agentic-rails-pack
+    cd agentic-rails-pack
     bash bin/install --agent claude
 
 Then verify the installed pack:
@@ -30,8 +30,8 @@ Every release publishes a `SHA256SUMS` checksum alongside the archive. See [Inst
 
 Every skill follows the [Agent Skills specification](https://agentskills.io/specification), so any spec-conformant installer works. With [`npx skills`](https://github.com/vercel-labs/skills) you can browse and install only the skills you need:
 
-    npx skills add shubhamtaywade82/ruby-agent-skills --list
-    npx skills add shubhamtaywade82/ruby-agent-skills --skill rails-active-record --skill rails-performance -a claude-code
+    npx skills add shubhamtaywade82/agentic-rails-pack --list
+    npx skills add shubhamtaywade82/agentic-rails-pack --skill rails-active-record --skill rails-performance -a claude-code
 
 A CLI install copies the skill folders only. Skills name the implementation patterns they draw on; to install the 454-pattern catalog, routing contract, and provenance verification as well, use `bin/install` above. See [docs/PUBLISHING.md](docs/PUBLISHING.md) for how the pack is published and evaluated.
 
@@ -54,7 +54,7 @@ The pack includes its own skill-routing MCP server (`bin/mcp-server`). For appli
 After a public routing campaign completes, the campaign finalization path regenerates the canonical routing analysis automatically. The analyzer remains directly runnable for independent inspection:
 
     ruby bin/routing-analyze ./routing-campaign-output/campaign.json \
-      --output ./routing-campaign-output/analysis.json
+        --output ./routing-campaign-output/analysis.json
 
 The analyzer recomputes completion and routing metrics from the recorded runs and rejects structurally inconsistent or incomplete campaigns rather than filling missing measurements.
 
@@ -117,10 +117,10 @@ skills/rails-active-record/
 
 | Capability | Count |
 |---|---:|
-| Skills | **104** |
+| Skills | **107** |
 | Implementation patterns | **454** |
-| Evaluation cases | **624** |
-| Dedicated system/contract tests | **123** |
+| Evaluation cases | **648** |
+| Dedicated system/contract tests | **127** |
 | Manifest version | **2** (cross-pack schema v3) |
 
 The exact inventory is governed by `skill-manifest.yml`; `bin/validate` is the source of truth for library-contract validation.
@@ -523,7 +523,7 @@ Each evaluation can specify:
 - scope control
 - expected failure modes
 
-Current validated evaluation inventory: **624 cases**.
+Current validated evaluation inventory: **648 cases**.
 
 Important evaluation families include:
 
@@ -665,7 +665,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **104 skills**, **454 implementation patterns**, **624 evaluation cases**, and **123 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **107 skills**, **454 implementation patterns**, **648 evaluation cases**, and **127 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 
@@ -674,7 +674,7 @@ The exact counts are enforced by `scripts/audit_repository_completeness.rb` and 
 # Repository structure
 
 ```text
-ruby-agent-skills/
+agentic-rails-pack/
 ├── skills/                    # agent skills: SKILL.md + optional references/
 ├── patterns/                  # reusable implementation patterns
 │   ├── ruby-design/
@@ -802,7 +802,7 @@ Verify an installation with:
 
     ruby bin/skill-pack-verify --root ~/.claude/skills
 
-Releases are cut as `vX.Y.Z` git tags and publish a downloadable, checksummed archive that installs offline (no git required). The latest archive is always available from the [releases page](https://github.com/shubhamtaywade82/ruby-agent-skills/releases). See `RELEASE.md` for the release definition and process.
+Releases are cut as `vX.Y.Z` git tags and publish a downloadable, checksummed archive that installs offline (no git required). The latest archive is always available from the [releases page](https://github.com/shubhamtaywade82/agentic-rails-pack/releases). See `RELEASE.md` for the release definition and process.
 
 See `docs/INSTALLATION.md` for pinned-ref, offline-archive, project-scope, and verification workflows.
 See `docs/IMPLEMENTATION_HANDOFF.md` for the complete clone, validation, installation, routing-campaign, and empirical handoff sequence.

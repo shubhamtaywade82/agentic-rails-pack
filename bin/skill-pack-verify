@@ -58,15 +58,29 @@ errors << "installed pattern set mismatch" unless installed_pattern_files == exp
 
 tool_entries = Array(metadata.dig("integrity", "tools"))
 unless tool_entries.empty?
+  # Tool-integrity failures join the same errors reporting path as the
+  # skill/pattern integrity block below, so a broken installation produces
+  # the formatted "N verification error(s)" report instead of a raw raise.
   tool_entries.each do |entry|
-    relative = entry.fetch("path")
+    relative = entry["path"].to_s
+    if relative.empty?
+      errors << "tool integrity entry is missing path"
+      next
+    end
+
     path = File.expand_path(File.join(pack_root, relative))
     root_prefix = File.expand_path(pack_root) + File::SEPARATOR
-    raise "invalid tool path: #{relative}" unless path.start_with?(root_prefix)
-    raise "missing tool: #{relative}" unless File.file?(path)
+    unless path.start_with?(root_prefix)
+      errors << "invalid tool path: #{relative}"
+      next
+    end
+    unless File.file?(path)
+      errors << "missing tool: #{relative}"
+      next
+    end
 
     actual = Digest::SHA256.file(path).hexdigest
-    raise "tool SHA-256 mismatch: #{relative}" unless actual == entry.fetch("sha256")
+    errors << "tool SHA-256 mismatch: #{relative}" unless actual == entry["sha256"].to_s
   end
   errors << "tool inventory missing stack-minimality" unless tool_entries.any? { |entry| entry["path"] == "bin/stack-minimality" }
   errors << "tool inventory missing compatibility checker" unless tool_entries.any? { |entry| entry["path"] == "bin/skill-pack-compatibility" }

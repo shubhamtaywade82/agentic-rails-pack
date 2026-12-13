@@ -590,3 +590,35 @@ cases:
       - rails-node-integration
       - rails-database-engineering
     boundary: persistence-vs-seam
+
+  - id: single-method-behavior-not-a-service
+    prompt: >
+      Move the email normalization that lives in User#before_validation into a
+      service object so it is easier to test.
+    primary_skills:
+      - ruby-service-objects
+    secondary_skills:
+      - ruby-clean-code
+      - stack-minimality
+    boundary: service-object-vs-model-behavior
+
+  - id: smell-review-without-defect
+    prompt: >
+      Review this branch for code smells and list everything you would flag
+      in a long service and a controller that calls a model directly.
+    primary_skills:
+      - change-review
+    secondary_skills:
+      - ai-code-review
+    boundary: review-finding-vs-smell
+
+  - id: silent-fallback-cleanup
+    prompt: >
+      Remove the defensive nil checks and the rescue that returns nil from this
+      payment settings reader; some callers rely on it.
+    primary_skills:
+      - ruby-clean-code
+    secondary_skills:
+      - ai-code-review
+      - rails-security-engineering
+    boundary: boundary-check-vs-silent-fallback

@@ -16,7 +16,7 @@ verifiers — only the adapter script you point `--command` at differs.
 ## Prerequisites
 
 ```bash
-git clone <this repository> && cd ruby-agent-skills
+git clone <this repository> && cd agentic-rails-pack
 bundle install
 ruby bin/validate   # confirms the checkout is sound before spending model calls on it
 ```

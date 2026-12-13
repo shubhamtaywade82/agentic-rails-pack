@@ -48,7 +48,7 @@ Resolve runtime compatibility before relying on engine-specific behavior.
 | independent blocking I/O | bounded threads/thread pool |
 | CPU-heavy Ruby work | processes or an appropriate external worker |
 | producer/consumer | `Queue` or existing bounded queue |
-| shared small mutable state | `Mutex`/ `Monitor` around the invariant |
+| shared small mutable state | `Mutex`/`Monitor` around the invariant |
 | state-transition waiting | condition variable or existing coordination abstraction |
 | asynchronous I/O | Fibers/scheduler only when supported |
 | Rails background work | existing job/executor infrastructure |

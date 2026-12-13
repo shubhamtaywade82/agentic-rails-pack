@@ -89,7 +89,7 @@ class ExchangeRate
     @fetcher = fetcher
   end
 
-  def convert(amount, from:, to:, at: :latest)
+  def convert(amount, from:, to:)
     rate = @fetcher.rate(from, to)
     (amount * rate).round(2)
   end

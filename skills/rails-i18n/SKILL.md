@@ -217,7 +217,6 @@ Composed repository skills:
 - `rails-caching` skill
 - `rails-security` skill
 - `rails-test-engineering` skill
-- `rails-test-engineering` skill
 - `ruby-concurrency` skill
 
 ## Rails I18n changes

@@ -14,7 +14,7 @@ It never reports a check as passed when it did not run. A check that applies but
 
     ruby bin/verify-change [PATH] [options]
 
-`PATH` defaults to the current directory. From an installed pack (`bin/install`), the same tool is at `<agent-skill-root>/.ruby-agent-skills/bin/verify-change`.
+`PATH` defaults to the current directory. From an installed pack (`bin/install`), the same tool is at `<agent-skill-root>/.agentic-rails-pack/bin/verify-change`.
 
 | Option | Meaning |
 | --- | --- |
@@ -106,7 +106,7 @@ Add one line to your agent instructions (`AGENTS.md`, `CLAUDE.md`, Cursor rules,
   with:
     bundler-cache: true
 - name: Get the skill pack
-  run: git clone --depth 1 --branch <tag> https://github.com/shubhamtaywade82/ruby-agent-skills "$RUNNER_TEMP/ras"
+  run: git clone --depth 1 --branch <tag> https://github.com/shubhamtaywade82/agentic-rails-pack "$RUNNER_TEMP/ras"
 - name: Verify change
   run: |
     ruby "$RUNNER_TEMP/ras/bin/verify-change" --base "origin/${{ github.base_ref }}" \

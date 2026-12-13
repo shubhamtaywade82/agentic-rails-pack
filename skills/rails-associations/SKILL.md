@@ -145,7 +145,7 @@ class Patient < ApplicationRecord
 end
 
 # inverse_of keeps both in-memory sides coherent:
-#   clinic.appointments.build(patient: patient).patient.clinic == clinic  # => true
+#   clinic.appointments.build(patient: patient).clinic == clinic  # => true
 ```
 
 ## Agent review checklist
@@ -201,7 +201,7 @@ Report actual verification evidence; never infer relationship correctness from a
 
 ## Rails 8.1 current framework considerations
 
-- Rails 8.1 supports deprecated Active Record associations with reporting modes such as warning, raising, or notification.
+- Rails 8.1 supports deprecated Active Record associations with reporting modes `:warn`, `:raise`, and `:notify`.
 - Use association deprecation as migration evidence: identify callers, transition them to the replacement contract, and remove the deprecated boundary only after usage is eliminated.
 
 ## Source foundation

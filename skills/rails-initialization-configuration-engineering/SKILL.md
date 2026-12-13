@@ -92,6 +92,7 @@ Resolve versions -> inspect configuration/lifecycle -> identify ownership/preced
 
 ## Source foundation
 - Rails Configuring guide: https://guides.rubyonrails.org/configuring.html
+- The Rails Initialization Process guide: https://guides.rubyonrails.org/initialization_process.html
 - Rails Autoloading and Reloading guide: https://guides.rubyonrails.org/autoloading_and_reloading_constants.html
 - Rails Security guide: https://guides.rubyonrails.org/security.html
 - Rails Getting Started guide: https://guides.rubyonrails.org/getting_started.html

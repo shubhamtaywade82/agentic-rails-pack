@@ -187,8 +187,12 @@ Review a proposed or existing schema in this order, and report findings per step
 - For denormalized values, test the update path and the repair job against a deliberately drifted row.
 - For migrations on existing data, follow the verification in `rails-database-engineering`.
 
+## Composite primary keys
+
+Rails 7.1+ supports composite primary keys natively (`self.primary_key = [:account_id, :id]`, composite FK references, `find` with an array key, `where` on both parts). When a table's identity is genuinely multi-part (join facts, per-tenant identifiers, ledger keys), model it as a composite key rather than a fake single surrogate with a unique constraint — but keep the surrogate when an ORM-external consumer, order of insertion, or a foreign key elsewhere in the schema requires it. Query helpers, fixtures, and associations on composite keys have version-specific behavior: verify against the application's Rails version.
+
 ## Source foundation
 
-- Rails guides: Active Record Basics, Associations, Migrations, Validations, and Active Record and PostgreSQL (https://guides.rubyonrails.org/). Resolve version-specific behavior against the application's Rails version.
+- Rails guides: Active Record Basics, Associations, Migrations, Validations, Active Record and PostgreSQL, and Composite Primary Keys: https://guides.rubyonrails.org/active_record_composite_primary_keys.html. Resolve version-specific behavior against the application's Rails version.
 - Relational theory: functional dependencies, normal forms (1NF through BCNF), and update anomalies as described by E. F. Codd and standard database texts.
 - The durable Active Record concepts in *Pro Active Record: Databases with Ruby and Rails* (Apress, 2007): the object-relational mapping model, foreign-key ownership, transactions, locking, migrations as schema history, and legacy-schema mapping. Its API examples predate current Rails and are not used; the legacy reference lists their replacements.

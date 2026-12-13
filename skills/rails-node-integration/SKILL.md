@@ -115,7 +115,7 @@ module Api
       rescue ActiveRecord::RecordInvalid => e
         render_problem(422, "https://example.com/errors/validation",
                         "Validation failed.",
-                        e.record.errors.map { |attr, msg| { field: attr, message: msg } })
+                        e.record.errors.map { |error| { field: error.attribute, message: error.message } })
       end
 
       private
@@ -127,9 +127,7 @@ module Api
       end
 
       def refund_params
-        params.expect(order: { refunds_attributes: [[:amount_cents, :reason]] })
-              .require(:refunds_attributes)
-              .map { |attrs| attrs.permit(:amount_cents, :reason) }
+        params.expect(refund: [:amount_cents, :reason])
       end
     end
   end
@@ -165,7 +163,7 @@ const response = await fetch(`${railsBaseUrl}/api/v1/orders/${orderId}/refunds`,
     "X-CSRF-Token": csrfToken,                  // forwarded from the token endpoint
     "X-Request-ID": requestId,                  // correlation ID propagates
   },
-  body: JSON.stringify({ order: { refunds_attributes: [{ amount_cents, reason }] } }),
+  body: JSON.stringify({ refund: { amount_cents, reason } }),
 });
 if (!response.ok) {
   const problem = await response.json();       // RFC 9457 problem+json from Rails
@@ -175,7 +173,7 @@ if (!response.ok) {
 
 ## Source foundation
 
-- Rails guides: `api_only.md`, `routing.md`, `action_controller_overview.md`, `serializers.html.erb` (Rails 8 ships `ActiveModel::Serializers::JSON`).
+- Rails guides: `api_app.md` (API-only apps), `routing.md`, `action_controller_overview.md`; serialization via the `ActiveModel::Serializers::JSON` API (api.rubyonrails.org/classes/ActiveModel/Serializers/JSON.html).
 - RFC 9457 (Problem Details for HTTP APIs) — the canonical error envelope.
 - RFC 9110 (HTTP Semantics) — `SameSite`, `credentials: 'include'`, `Vary`.
 - W3C Trace Context (`traceparent` header) — the cross-language correlation ID standard.

@@ -240,7 +240,6 @@ Composed repository skills:
 - `rails-observability` skill
 - `rails-production-runtime` skill
 - `rails-test-engineering` skill
-- `rails-test-engineering` skill
 
 ## Rails Active Storage changes
 

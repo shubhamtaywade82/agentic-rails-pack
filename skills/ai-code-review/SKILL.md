@@ -22,7 +22,7 @@ Review and report. Do not edit reviewed code, apply fixes, commit, merge, approv
 
 Do not use whole-repository audit mode unless requested or clearly implied. Use debugging for a known failing test; use the owning implementation skill when the user asks to change code rather than review it.
 
-## 1. Select the review mode
+## Select the review mode
 
 Use `references/mode-selection-guide.md` to choose the mode and read its reference before reviewing:
 
@@ -46,7 +46,7 @@ Read `AGENTS.md`, `CLAUDE.md`, contribution guides, and applicable local instruc
 
 Inspect the complete target/diff plus relevant callers, public interfaces, tests, schema/migrations, configuration, and side-effect paths. Do not infer behavior from a changed line in isolation. Pin the actual review boundary; for branch reviews, use the repository's documented merge-base comparison.
 
-## 3. Two independent assessments
+## Two independent assessments
 
 Follow `change-review` and preserve two independent axes:
 
@@ -55,7 +55,7 @@ Follow `change-review` and preserve two independent axes:
 
 Good style cannot compensate for implementing the wrong feature. Matching the ticket does not excuse broken authorization, data integrity, or compatibility. If no specification is available, say that Specification is unassessed; do not invent requirements.
 
-## 4. Review procedure
+## Review procedure
 
 ### Pass A — Independent assessment
 
@@ -71,7 +71,7 @@ Apply `references/three-pass-method.md`. For every candidate, verify the changed
 
 AI is a source of hypotheses, not ground truth. The reviewer remains accountable.
 
-## 5. Select relevant domain skills
+## Select relevant domain skills
 
 Use the smallest set that covers the real change. Add `ruby-clean-code` for maintainability and `ruby-tdd-refactoring` / `rails-test-engineering` for behavioral and test review. Route to the owning Ruby/Rails skill for touched boundaries, for example:
 
@@ -84,7 +84,7 @@ Use the smallest set that covers the real change. Add `ruby-clean-code` for main
 
 Domain references in this skill are review lenses, not replacement contracts. Use the owning skill for authoritative framework rules. Do not load every specialist skill for every task.
 
-## 6. Risk-driven defect search
+## Risk-driven defect search
 
 Use `references/review-checklist.md` and `references/defect-catalogue.md` as prompts to investigate the relevant categories:
 
@@ -101,7 +101,7 @@ Use `references/review-checklist.md` and `references/defect-catalogue.md` as pro
 
 A checklist item is a prompt to inspect, never proof that a defect exists. Every confirmed finding needs a real execution path.
 
-## 7. Validate findings and severity
+## Validate findings and severity
 
 For every candidate:
 
@@ -116,7 +116,15 @@ For every candidate:
 
 Use the team's severity taxonomy if present. Otherwise use P0 Critical, P1 High, P2 Medium, P3 Low, and Nit/Suggestion. Calibrate severity by impact, exploitability/preconditions, affected scope, and recoverability. Do not elevate style preferences to blockers. For comment structure, use `references/comment-examples.md`.
 
-## 8. Tools and report
+## Tech-lead review lenses
+
+After the defect search, apply the lenses in `references/tech-lead-lenses.md` only where the change touches that area: correctness, design quality, Rails idiomaticity, Ruby object-model state, data integrity, concurrency, jobs, and deployment safety. Each lens is a question. It produces a finding only with a trigger, an impact, and evidence.
+
+## A smell is not a finding
+
+A code smell is a judgement. Report it as a smell, labelled "possible", unless it has a trigger and an impact or breaks a documented standard. Do not rank smells alongside defects. Never manufacture findings to fill a report: an empty result for an area whose checks were run is a valid outcome.
+
+## Tools and report
 
 Use `scripts/format_findings.py` to validate findings and produce `findings.json` plus a Markdown report. Use `scripts/audit_findings.py` to aggregate repository-audit findings. The shell helpers gather read-only Git context/inventory and run a focused test only when a repository's test runner can be identified conservatively.
 
@@ -124,7 +132,7 @@ Return: (1) concise disposition; (2) Standards assessment; (3) Specification ass
 
 Use `references/review-ledger-template.md` to preserve review evidence and learning; use `references/training-curriculum.md` for deliberate reviewer practice.
 
-## 9. Minimality and side-effect boundaries
+## Minimality and side-effect boundaries
 
 Only after correctness and security have been assessed, review whether code, dependencies, indirection, or speculative flexibility can be removed without weakening the contract. Smaller code is not automatically safer. Never simplify away authorization, validation, accessibility, observability, tests, transactions, database constraints, or recovery controls.
 
@@ -186,6 +194,7 @@ This is an illustrative report shape, not a claim about any real repository. Onl
 | Running the independent/AI/adjudication sequence | [three-pass-method.md](references/three-pass-method.md) | Repeatable AI-assisted review discipline. |
 | Asking AI for a skeptical second pass | [skeptical-reviewer-prompt.md](references/skeptical-reviewer-prompt.md) | Reusable, evidence-oriented prompt. |
 | Choosing review depth | [review-checklist.md](references/review-checklist.md) | Category-based review questions. |
+| Tech-lead review of a change | [tech-lead-lenses.md](references/tech-lead-lenses.md) | Eight review lenses, each with its check and its non-findings. |
 | Security-sensitive changes | [security-and-authorization.md](references/security-and-authorization.md) | Authentication, authorization, tenant scope, untrusted-input boundaries, secrets. |
 | Test review | [test-engineering.md](references/test-engineering.md) | Assertions, test boundaries, negative cases, determinism, and verification evidence. |
 | Active Record and database changes | [active-record-and-db.md](references/active-record-and-db.md) | Validations, constraints, transactions, callbacks, queries, migrations, and concurrency. |

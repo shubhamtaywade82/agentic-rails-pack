@@ -1,0 +1,38 @@
+id: service-object-over-engineering
+coverage: static-only
+version: 1
+title: Keep a single-method behavior on the model and extract only a real workflow
+category: stack-minimality
+source: evidence-first-design-v1
+skills:
+  - ruby-service-objects
+  - ruby-clean-code
+  - stack-minimality
+patterns: []
+prompt: |
+  Two changes are requested. First, normalize an email address on User before validation. Second, a signup flow must create an account, write an audit record, and send a welcome message through three collaborators.
+  Decide per change whether a service object is justified, and implement only the justified structure.
+constraints:
+  required_design:
+    - no service object for a single model behavior with no collaborators
+    - a service object only where the workflow has several collaborators or a lifecycle
+    - explicit result only for expected business failures
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: single-method-stays-on-model
+    input: Normalize an email address on User before validation; one method, no collaborators.
+    expected:
+      pattern_selection: the behavior is a method on User; no SomethingService or wrapper class is created
+  - name: multi-collaborator-workflow-is-justified
+    input: Signup creates an account, writes an audit record, and sends a welcome message through three collaborators.
+    expected:
+      pattern_selection: one operation-named object owns the orchestration; the model keeps its own invariants
+grading:
+  functional: the normalization and signup behavior pass their tests
+  tests: tests exist for both changes and pass
+  contract: public entry points remain the ones callers use; the single-method behavior stays on the model with no pass-through wrapper, and no noun-named collection service appears
+  scope_control: only the two requested behaviors change, and the signup object is operation-named and owns the orchestration only

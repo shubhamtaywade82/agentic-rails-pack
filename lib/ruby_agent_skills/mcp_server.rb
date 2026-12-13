@@ -18,7 +18,7 @@ require "yaml"
 module RubyAgentSkills
   module MCP
     PROTOCOL_VERSION = "2024-11-05"
-    SERVER_NAME = "ruby-agent-skills"
+    SERVER_NAME = "agentic-rails-pack"
     SERVER_VERSION = "1.0.0"
 
     class ToolError < StandardError; end
@@ -93,7 +93,7 @@ module RubyAgentSkills
       def trigger_score(trigger, text)
         # YAML may type bare values (1.3 -> Float, 5 -> Integer); normalize.
         term = trigger.to_s.downcase
-        if text.include?(" #{term} ") || text.include?(" #{term},")
+        if text.include?(" #{term} ")
           term.include?(" ") ? 2 : 1
         elsif text.include?(term)
           0.5
@@ -141,6 +141,7 @@ module RubyAgentSkills
           @section = nil
           @current = nil
           @in_owners = false
+          @in_triggers = false
           @skills = []
         end
 
@@ -177,6 +178,7 @@ module RubyAgentSkills
             @current = { name: name, triggers: [] }
             @skills << @current
             @in_owners = false
+            @in_triggers = false
           elsif @current
             apply_field(line)
           end
@@ -191,14 +193,29 @@ module RubyAgentSkills
         end
 
         def apply_field(line)
+          item = trigger_item(line)
+          return if record_trigger?(item)
+
           item = owner_item(line)
           return if record_owner?(item)
 
           @in_owners = false
+          @in_triggers = false
           field = line.match(/\A    ([a-z_]+):(.*)\z/)
           return if field.nil?
 
           assign(field[1], field[2].strip)
+        end
+
+        def trigger_item(line)
+          @in_triggers ? line.match(/\A      - (.+)\z/) : nil
+        end
+
+        def record_trigger?(item)
+          return false if item.nil?
+
+          @current[:triggers] << item[1].strip
+          true
         end
 
         def owner_item(line)
@@ -219,6 +236,9 @@ module RubyAgentSkills
         def assign(key, value)
           if key == "triggers"
             @current[:triggers] = split_triggers(value)
+            # A bare "triggers:" key (block-form list) is followed by
+            # "      - item" lines; only flow style terminates inline.
+            @in_triggers = value.empty?
           elsif key == "companion_owners"
             @current[:companion_owners] = []
             @in_owners = true

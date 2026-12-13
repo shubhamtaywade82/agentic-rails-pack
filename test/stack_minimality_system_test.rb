@@ -68,7 +68,7 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
     entry = manifest.fetch("evaluations").fetch("stack-minimality")
     paths = Array(entry.fetch("paths"))
 
-    assert_equal 13, paths.length
+    assert_equal 15, paths.length
     paths.each { |path| assert File.file?(File.join(ROOT, path)) }
   end
 

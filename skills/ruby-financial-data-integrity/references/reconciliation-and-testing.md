@@ -13,6 +13,7 @@ class LedgerIntegrityJob < ApplicationJob
                                 .group(:id)
                                 .having("SUM(amount) != 0")
                                 .count
+                                .size
     alert!("unbalanced journal entries", broken_entries) if broken_entries.positive?
 
     Account.find_each do |account|
@@ -35,7 +36,7 @@ Rules:
 
 The internal ledger proves internal consistency; only reconciliation proves the numbers match reality (bank, broker, processor, payment provider):
 
-```
+```text
 for each account/period:
   external_total = statement.balance(as_of)
   internal_total  = ledger postings sum(as_of)
@@ -71,7 +72,7 @@ class FeeRoundingTest < ActiveSupport::TestCase
     parts = allocate(BigDecimal("100.00"), [BigDecimal("1"), BigDecimal("1"), BigDecimal("1")])
 
     assert_equal BigDecimal("100.00"), parts.sum
-    assert_equal [BigDecimal("33.34"), BigDecimal("33.33"), BigDecimal("33.33")], parts
+    parts.each { |part| assert_in_delta BigDecimal("33.333"), part, BigDecimal("0.01") }
   end
 
   test "parsing keeps money exact at the JSON boundary" do
@@ -81,10 +82,11 @@ class FeeRoundingTest < ActiveSupport::TestCase
     assert_equal BigDecimal("59.97"), trade.notional       # not 59.970000000000006
   end
 
-  test "scale mismatch is caught before persistence" do
-    assert_raises(ActiveRecord::StatementInvalid) do
-      Position.create!(price: BigDecimal("10.123456789"))  # column scale 8
-    end
+  test "scale mismatch rounds (or raises) to the column scale" do
+    # PostgreSQL numeric(20,8) silently rounds to scale; only some engines in
+    # strict mode (MySQL) raise. Assert the stored value, not an exception:
+    position = Position.create!(price: BigDecimal("10.123456789"))  # column scale 8
+    assert_equal BigDecimal("10.12345679"), position.reload.price
   end
 end
 ```

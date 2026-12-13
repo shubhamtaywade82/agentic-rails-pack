@@ -181,7 +181,15 @@ class InvoicesController < ApplicationController
     @invoice = current_account.invoices.create!(invoice_params)
 
     respond_to do |format|
-      format.turbo_stream { broadcast_append_to @invoice.account, :invoices, target: "invoices" }
+      # Controller responds with a Turbo Stream; broadcasts to subscribed streams
+      # belong to the model (or a job), not the controller:
+      #   class Invoice < ApplicationRecord
+      #     after_create_commit { broadcast_append_to(account, :invoices, target: "invoices") }
+      #   end
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.append("invoices", partial: "invoices/invoice",
+                                                       locals: { invoice: @invoice })
+      end
       format.html { redirect_to invoices_path }
     end
   end
@@ -189,7 +197,7 @@ end
 
 # app/views/invoices/_invoice.html.erb:
 #   <%= turbo_frame_tag dom_id(invoice) do %>
-#     <%= render invoice %>  <!-- server-rendered; no client state duplication -->
+#     <%= render "invoices/line", invoice: invoice %>
 #   <% end %>
 #
 # app/javascript/controllers/reveal_controller.js keeps DOM-only concerns (show/hide)

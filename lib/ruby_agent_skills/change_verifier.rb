@@ -55,7 +55,7 @@ module RubyAgentSkills
     RUBY_BASENAMES = %w[Gemfile Rakefile config.ru].freeze
     FRONTEND_EXTENSIONS = %w[.ts .tsx .js .jsx .mjs .cjs .css .scss].freeze
 
-    Result = Struct.new(:status, :exit_code, :stdout, :stderr, :duration, :timed_out,
+    Result = Struct.new(:status, :exit_code, :stdout, :stderr, :duration, :timed_out, :termsig,
                         keyword_init: true)
 
     # Runs one argv (no shell) with a timeout, killing the whole process group
@@ -78,7 +78,8 @@ module RubyAgentSkills
         end
 
         Result.new(status: :ran, exit_code: status.exitstatus, stdout: stdout, stderr: stderr,
-                   duration: monotonic_now - started, timed_out: timed_out)
+                   duration: monotonic_now - started, timed_out: timed_out,
+                   termsig: status.termsig)
       rescue Errno::ENOENT, Errno::EACCES => e
         Result.new(status: :not_found, exit_code: nil, stdout: "", stderr: e.message,
                    duration: monotonic_now - started, timed_out: false)
@@ -454,8 +455,17 @@ module RubyAgentSkills
 
       if result.timed_out
         evidence.merge("status" => "fail", "reason" => "#{label} timed out after #{@timeout}s")
-      elsif result.exit_code.zero?
+      elsif result.exit_code&.zero?
         evidence.merge("status" => "pass")
+      elsif result.exit_code.nil?
+        # A process killed by a signal has no exitstatus; report it distinctly
+        # instead of raising NoMethodError on nil.
+        reason = if result.termsig
+                   "#{label} was terminated by signal #{result.termsig}"
+                 else
+                   "#{label} exited without a reportable status"
+                 end
+        evidence.merge("status" => "fail", "reason" => reason)
       else
         evidence.merge("status" => "fail", "reason" => "#{label} exited #{result.exit_code}")
       end

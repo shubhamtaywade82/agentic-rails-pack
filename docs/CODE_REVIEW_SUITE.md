@@ -23,7 +23,7 @@ bash bin/install --agent claude
 Or install just this skill with the compatible CLI:
 
 ```bash
-npx skills add shubhamtaywade82/ruby-agent-skills --skill ai-code-review -a claude-code
+npx skills add shubhamtaywade82/agentic-rails-pack --skill ai-code-review -a claude-code
 ```
 
 When reviewing a change, first establish the target and base/head. Read the specification and repository instructions. Complete the independent pass before using the skeptical reviewer prompt, adjudicate candidate findings against real code and observed tests, and report only evidence actually gathered.

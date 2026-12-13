@@ -160,7 +160,7 @@ end
 State problem -> inspect current graph -> identify invariant/data owners -> compare alternatives -> choose smallest effective boundary -> define migration/recovery -> add architecture fitness checks -> run representative behavior tests -> review operational/security/performance effects -> inspect CI evidence.
 
 ## Source foundation
-- https://guides.rubyonrails.org/application.html
+- https://guides.rubyonrails.org/getting_started.html
 - https://guides.rubyonrails.org/engines.html
 - https://guides.rubyonrails.org/autoloading_and_reloading_constants.html
 - https://guides.rubyonrails.org/active_job_basics.html

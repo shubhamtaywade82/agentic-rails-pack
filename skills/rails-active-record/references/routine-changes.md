@@ -4,7 +4,7 @@ Reference for the `rails-active-record` skill. Load it on demand when the change
 
 ## Routine model, migration, and query changes
 
-_Merged from the retired `rails-active-record` skill._
+_Merged from the retired `rails-activerecord` skill._
 
 ### Repository inspection
 

@@ -192,7 +192,7 @@ Four corpus rules have no cop and stay with review skills: intention-revealing s
 
 ### Scaffolding scope decision
 
-Derived material has repeatedly proposed building the corpus prose scaffolding inside this repository: a numbered `docs/01-ruby-fundamentals/…` tree, `.agent/AGENT_CONTEXT.md` and `.cursorrules`, a `ruby-agent-skills.gemspec` with `lib/`, `spec/`, `templates/`, a `Rakefile` and `.yardopts`, plus `lint`, `test` and `docs` GitHub workflows. **This was considered and rejected, and it remains rejected.** The proposal is recorded here so it is not re-litigated each time the same material arrives.
+Derived material has repeatedly proposed building the corpus prose scaffolding inside this repository: a numbered `docs/01-ruby-fundamentals/…` tree, `.agent/AGENT_CONTEXT.md` and `.cursorrules`, a `agentic-rails-pack.gemspec` with `lib/`, `spec/`, `templates/`, a `Rakefile` and `.yardopts`, plus `lint`, `test` and `docs` GitHub workflows. **This was considered and rejected, and it remains rejected.** The proposal is recorded here so it is not re-litigated each time the same material arrives.
 
 - `docs/` already holds the unnumbered coverage documents that the sections above and `audit_release_readiness` index by name. A second numbered tree would compete with them and orphan those references.
 - This repository is not a gem: it has no `gemspec`, `lib/`, `spec/`, `Rakefile` or `.yardopts`. Its gate is `bin/validate` and `test/`, so the proposed `lint.yml`, `test.yml` and `docs.yml` would duplicate checks that already run.
@@ -398,7 +398,7 @@ Operational artifacts:
 
 Primary references:
 - https://guides.rubyonrails.org/caching_with_rails.html
-- https://guides.rubyonrails.org/performance_testing.html
+- https://guides.rubyonrails.org/testing.html
 - https://ruby-doc.org/
 - https://github.com/tmm1/stackprof
 - https://github.com/ruby-prof/ruby-prof

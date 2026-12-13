@@ -4,7 +4,7 @@ Reference for the `rails-test-engineering` skill. Load it on demand when decidin
 
 ## Test placement for routine changes
 
-_Merged from the retired `rails-test-engineering` skill._
+_Merged from the retired `rails-testing` skill._
 
 ### Repository inspection
 

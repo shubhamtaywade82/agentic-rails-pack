@@ -5,7 +5,7 @@ This repository incorporates the current plugin taxonomy published by RuboCop.
 Source:
 https://docs.rubocop.org/rubocop/latest/plugins.html
 
-The current documentation page is for RuboCop 1.89 and lists 11 official plugins and 7 third-party plugins.
+The documentation page cited here matches RuboCop 1.91 (the version pinned in this repository's Gemfile.lock) and lists 11 official plugins and 7 third-party plugins; the live latest page may catalogue newer third-party plugins.
 
 ## Loading model
 

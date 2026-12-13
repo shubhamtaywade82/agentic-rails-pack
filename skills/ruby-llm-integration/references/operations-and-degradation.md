@@ -21,9 +21,9 @@ ActiveSupport::Notifications.instrument("llm.call",
   feature: prompt.feature, model: @config.model, duration_ms: ms,
   input_tokens: usage.input, output_tokens: usage.output,
   retries: attempt, outcome: outcome,       # ok | unavailable | invalid_output | budget_exhausted
-  request_id: request_id
-end
+  request_id: request_id)
 ```
+
 
 Prompt-content logging is a privacy decision made explicitly: if debugging requires samples, they are truncated, redacted of secrets/PII, opt-in per feature, and retained briefly — the default is the metadata above.
 

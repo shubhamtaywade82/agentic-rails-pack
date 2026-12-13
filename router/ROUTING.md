@@ -49,9 +49,12 @@ This file defines how an agent should select and compose skills.
 | Branch/PR/diff review for standards and spec fidelity | change-review | stack-minimality-review, rubocop, relevant domain skill |
 | Stress-test a plan or design with the user | planning-interview | ruby-domain-modeling |
 | Write a spec from a discussed feature | planning-spec | planning-tracker, owning domain skill |
+| Create or maintain a feature's test-first acceptance contract whose green criteria change only through a change log | acceptance-contracts | planning-spec, planning-tracker, change-review |
 | Break a spec or plan into tickets | planning-tickets | planning-tracker, rails-database-engineering (schema expand–contract) |
 | Chart an effort larger than one session | planning-wayfinder | planning-interview, planning-tracker |
 | Read, create, link, or validate planning items | planning-tracker | the planning skill that owns the item |
+| Establish or maintain the project's normative agent entry (`AGENTS.md`) with per-tool files referencing it | rails-agents-md | agent-workflow, ruby-clean-code |
+| Carry bounded, secret-free state across agent sessions for a multi-session effort | cross-session-memory | planning-wayfinder, planning-tracker, rails-agents-md |
 | Over-engineering review | stack-minimality-review | relevant domain review skill |
 | Whole-repository minimality audit | stack-minimality-audit | stack-minimality |
 | Deliberate simplification debt | stack-minimality-debt | stack-minimality |
@@ -358,7 +361,7 @@ Do not use a pattern simply because it exists. If a direct implementation is cle
       + ruby-api-design
       + pattern:external-api-client
       + pattern:adapter (when provider/legacy transport needs isolation)
-      + ruby-testing/tdd discipline
+      + ruby-tdd-refactoring discipline
 
 ### Rails REST resource
 
@@ -1679,7 +1682,7 @@ When authorization/security changes cross controllers, services, jobs, APIs, Act
 When a task materially changes dependency direction, domain ownership, modularity, data ownership, cross-team boundaries, process/service decomposition, architecture migration, or system-wide tradeoffs:
   -> rails-staff-principal-architecture
   -> rails-architecture for ordinary cross-layer Rails structure
-  -> rails-domain-modeling for domain ownership and invariants
+  -> rails-data-modeling for domain ownership and invariants
   -> rails-cross-boundary-authorization-security for security composition
   -> rails-engines-railties-engineering for Engine/plugin boundaries
   -> rails-distributed-systems for process and consistency boundaries
@@ -1781,7 +1784,7 @@ This pack owns the Rails side of the Rails ↔ Node backend boundary, through `r
 
 ### Cross-pack collision status
 
-`ruby-agent-skills` and `node-agent-skills` share **zero** skill name collisions today, because the Node pack prefixes every skill with `node-`. The collision registry in `skill-manifest.yml`'s `cross_pack.name_collisions` is `[]` for the Node companion (vs. 8 entries for the React companion). Do not introduce a `node-`-prefixed skill name into this pack or a Rails-prefixed skill name into `node-agent-skills` — this collision-free property is load-bearing.
+`agentic-rails-pack` and `node-agent-skills` share **zero** skill name collisions today, because the Node pack prefixes every skill with `node-`. The collision registry in `skill-manifest.yml`'s `cross_pack.name_collisions` is `[]` for the Node companion (vs. 8 entries for the React companion). Do not introduce a `node-`-prefixed skill name into this pack or a Rails-prefixed skill name into `node-agent-skills` — this collision-free property is load-bearing.
 
 ## Stack minimality composition
 

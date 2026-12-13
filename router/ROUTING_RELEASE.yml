@@ -2,9 +2,9 @@ version: 1
 id: skill-routing-release-v1
 campaign:
   id: skill-routing-public-v1
-  expected_case_count: 47
+  expected_case_count: 50
   expected_repetitions: 3
-  expected_runs: 141
+  expected_runs: 150
 gates:
   ci_required: true
   public_campaign_evidence_required: true

@@ -7,9 +7,9 @@
 #
 #   {
 #     "mcpServers": {
-#       "ruby-agent-skills": {
+#       "agentic-rails-pack": {
 #         "command": "ruby",
-#         "args": ["/absolute/path/to/ruby-agent-skills/bin/mcp-server"],
+#         "args": ["/absolute/path/to/agentic-rails-pack/bin/mcp-server"],
 #         "env": {
 #           "RUBY_AGENT_SKILLS_ROOT": "/absolute/path/to/ruby-agent-skills",
 #           "AGENT_SKILLS_PACKS": "/optional/path/to/node-agent-skills"

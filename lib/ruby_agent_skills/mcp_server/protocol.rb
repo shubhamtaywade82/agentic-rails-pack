@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# JSON-RPC 2.0 over stdio for the ruby-agent-skills MCP server.
+# JSON-RPC 2.0 over stdio for the agentic-rails-pack MCP server.
 
 module RubyAgentSkills
   module MCP

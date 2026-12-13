@@ -27,7 +27,7 @@ define workload
 Rails documentation covers performance testing and caching; current Rails caching guidance includes fragment, low-level, SQL, cache-key, conditional-GET, and Solid Cache concepts.
 Sources:
 - https://guides.rubyonrails.org/caching_with_rails.html
-- https://guides.rubyonrails.org/performance_testing.html
+- https://guides.rubyonrails.org/testing.html
 
 ## Activate when
 
@@ -286,7 +286,7 @@ Never claim "faster", "more efficient", "lower memory", or "scales better" witho
 
 - Ruby: https://ruby-doc.org/
 - Rails caching: https://guides.rubyonrails.org/caching_with_rails.html
-- Rails performance testing: https://guides.rubyonrails.org/performance_testing.html
+- Rails performance testing: https://guides.rubyonrails.org/testing.html
 - StackProf: https://github.com/tmm1/stackprof
 - ruby-prof: https://github.com/ruby-prof/ruby-prof
 

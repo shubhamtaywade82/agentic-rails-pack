@@ -35,6 +35,15 @@ Keep engine-owned classes in the engine namespace where isolation is intended. P
 ## Dependencies and compatibility
 Treat the engine gemspec as an executable compatibility contract. Inspect Ruby and Rails requirements, runtime dependencies, transitive framework assumptions, and supported version matrices. Do not depend on private host implementation details without an explicit contract.
 
+## Engine generation and migration lifecycle
+
+The load-bearing mechanics from the Engines guide:
+
+- generate an engine with `bin/rails plugin new <name> --mountable` (namespaced, isolated routes/models) or `--full` (full engine without namespace isolation); a plain plugin lacks the engine boundary;
+- the engine's `app/*` directories (models, controllers, jobs, mailers, views, helpers) are the engine's own namespaced autoload roots — they load through the engine, not the host app;
+- engine-owned migrations are copied into the host by `bin/rails <engine_name>:install:migrations` — only the migrations the host does not already have; re-running installs only new ones; the generic form is `bin/rails railties:install:migrations FROM=<engine>`;
+- the engine's dummy application lives at `test/dummy` and is what proves the engine mounts and routes.
+
 ## Autoloading and load order
 Engine paths and namespaces must satisfy the actual loader contract. Review app directories, lib files, eager loading, autoload roots, reloadable versus once-loaded code, and Railtie/Engine boot timing. Do not add arbitrary require calls to hide structural Zeitwerk errors.
 
@@ -109,6 +118,7 @@ Resolve versions -> classify Engine vs Railtie -> inspect namespace, mount, conf
 
 ## Source foundation
 - https://guides.rubyonrails.org/engines.html
+- https://guides.rubyonrails.org/plugins.html
 - https://api.rubyonrails.org/classes/Rails/Engine.html
 - https://api.rubyonrails.org/classes/Rails/Railtie.html
 - https://guides.rubyonrails.org/autoloading_and_reloading_constants.html

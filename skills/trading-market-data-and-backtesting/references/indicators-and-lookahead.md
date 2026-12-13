@@ -75,7 +75,7 @@ The split discipline: fit any preprocessing (scaling, feature selection, imputat
 
 Keep the layering testable and honest:
 
-```
+```text
 raw candles (validated, gap-logged)
   -> features (pure functions of as-of windows)
   -> signals (pure functions of features)

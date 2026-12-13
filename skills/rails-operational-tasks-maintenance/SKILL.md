@@ -106,7 +106,7 @@ Resolve versions -> inspect existing commands and reusable services -> define ta
 - https://guides.rubyonrails.org/command_line.html
 - https://guides.rubyonrails.org/active_record_migrations.html
 - https://guides.rubyonrails.org/active_job_basics.html
-- https://guides.rubyonrails.org/maintenance.html
+- https://guides.rubyonrails.org/maintenance_policy.html
 
 ## Rails operational task/maintenance changes
 

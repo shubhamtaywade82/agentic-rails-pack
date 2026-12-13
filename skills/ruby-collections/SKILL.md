@@ -103,7 +103,9 @@ puts "destroy blocked: #{!allowed.include?("destroy")}"
 
 # iterator intent beats manual accumulator loops
 words = %w[alpha beta gamma delta]
-grouped = words.each_with_object({}) { |w, acc| acc[w[0]] ||= []; acc[w[0]] << w }
+grouped = words.each_with_object({}) do |w, acc|
+  (acc[w[0]] ||= []) << w
+end
 counts  = words.tally
 puts grouped.inspect
 puts counts.inspect

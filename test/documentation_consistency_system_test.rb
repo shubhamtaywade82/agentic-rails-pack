@@ -175,7 +175,7 @@ class DocumentationDriftSystemTest < Minitest::Test
 
   def test_documentation_audit_detects_stale_routing_inventory_in_publishing_guide
     stderr, status = audit_with(
-      "docs/PUBLISHING.md" => ->(text) { text.sub("47 cases × 3 repetitions = 141", "33 cases × 3 repetitions = 99") }
+      "docs/PUBLISHING.md" => ->(text) { text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99") }
     )
 
     refute_predicate status, :success?

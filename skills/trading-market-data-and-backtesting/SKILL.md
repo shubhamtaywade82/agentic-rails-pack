@@ -14,7 +14,7 @@ A backtest can be mathematically correct and still be a lie — a forward-filled
 
 Core flow:
 
-```
+```text
 define the data contract (OHLCV, instrument, calendar)
 -> validate integrity (gaps, alignment, sessions, timezones)
 -> compute indicators on event-time data with explicit windows

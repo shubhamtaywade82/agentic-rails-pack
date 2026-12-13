@@ -3,7 +3,7 @@
 # Called from .github/workflows/validate.yml (and any other consumer that
 # wants the same guarantees: lint, validate, smoke tests). Also callable
 # from downstream Rails repositories that adopt this pack's CI shape —
-# they pass their own Ruby version and any additional inputs.
+# they may pass additional inputs and inherit the Ruby matrix below.
 #
 # The pattern patterns/rails/autonomous-engineering-platform.md (Batch 2)
 # documents the design: extract the shared Ruby/Rails CI shape into a
@@ -22,7 +22,7 @@ on:
   workflow_call:
     inputs:
       ruby-version:
-        description: "Ruby version to install and run against"
+        description: "Accepted for workflow_call compatibility; the job runs the Ruby matrix below"
         required: false
         default: "3.3"
         type: string
@@ -45,8 +45,14 @@ permissions:
 
 jobs:
   lint-and-validate:
-    name: Lint, validate, smoke-test
+    name: Lint, validate, smoke-test (Ruby ${{ matrix.ruby-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Cover the advertised runtime (skill-manifest.yml pack.runtime:
+        # MRI 3.2+) instead of a single pinned interpreter.
+        ruby-version: ["3.2", "3.3", "3.4"]
     # Service containers for downstream Rails consumers that need a real
     # database. ruby-agent-skills itself does not need them — its tests are
     # stdlib-only — but the reusable workflow exposes the slots so consumers
@@ -80,11 +86,11 @@ jobs:
 
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
-          ruby-version: ${{ inputs.ruby-version }}
+          ruby-version: ${{ matrix.ruby-version }}
           # Cache key includes the Ruby version, Gemfile.lock content, and
           # the OS — so the same commit produces the same bundle.
           bundler-cache: true
-          cache-version: ${{ inputs.ruby-version }}
+          cache-version: ${{ matrix.ruby-version }}
 
       - name: Lint Ruby (RuboCop)
         run: bundle exec rubocop

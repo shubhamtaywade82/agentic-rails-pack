@@ -1,0 +1,52 @@
+# stack-pack/agentic-rails-pack/pack.yml
+#
+# The kit's stack pack for this repository (RFC 0001, identity per Phase 5). The kit admits it with its own strict
+# schema (agentic-sdlc-kit packages/contracts/src/stack-pack/manifest.ts). Two rules come from that loader:
+#   - the directory name must equal the id, so this file lives under stack-pack/agentic-rails-pack/;
+#   - the pack claims the stack `agentic-rails` and supersedes `ruby-rails`, so when this pack's detection holds,
+#     ruby-rails' claim is removed rather than run alongside it.
+# The schema has no scanner-policy field. Scanner defaults (rubocop, brakeman, bundle-audit) are kit data
+# (review-presets.json), not pack data, so they are not declared here.
+schemaVersion: 1
+id: agentic-rails-pack
+name: Agentic Rails Pack
+description: Evidence-first Ruby on Rails engineering guidance, with Rails command policy and code intelligence
+version: 0.1.0
+stacks: ['agentic-rails']
+aliases: []
+kitCompatibility: '>=1.32.1'
+supersedes: ['ruby-rails']
+detection:
+  - stack: agentic-rails
+    requires:
+      allOf:
+        - exists: config/application.rb
+        - exists: Gemfile
+tools:
+  - id: rspec
+    requires:
+      exists: .rspec
+  - id: rubocop
+    requires:
+      exists: .rubocop.yml
+# The first applicable entry per step is used, so list order is precedence.
+commands:
+  test:
+    - when: rspec
+      argv: ['bundle', 'exec', 'rspec']
+    - argv: ['bin/rails', 'test']
+  lint:
+    - when: rubocop
+      argv: ['bundle', 'exec', 'rubocop']
+# Carried over from the shipped ruby-rails pack so that superseding it does not drop the rails-flow-explorer
+# integration. The provider and health contract are unchanged.
+codeIntelligence:
+  provider: rails-flow-explorer
+  serverId: rails-flow-explorer
+  failOpen: true
+  requireFreshRevision: true
+  health:
+    tool: rfe_health
+    schemaVersion: '1.0'
+    okStatus: reachable
+    label: rails-ai-context

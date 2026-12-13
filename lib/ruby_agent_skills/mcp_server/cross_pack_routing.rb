@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Cross-pack routing helpers for the ruby-agent-skills MCP server's
+# Cross-pack routing helpers for the agentic-rails-pack MCP server's
 # route_cross_pack tool. Extracted from Server to keep both files focused.
 
 module RubyAgentSkills

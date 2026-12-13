@@ -40,7 +40,7 @@ module RubyAgentSkills
     }.freeze
 
     TOOLS_DESCRIPTIONS = {
-      list_skills: "List every skill in ruby-agent-skills with family, path, language, version, " \
+      list_skills: "List every skill in agentic-rails-pack with family, path, language, version, " \
                    "and companion owners.",
       get_skill: "Load one SKILL.md by skill name.",
       route_prompt: "Route a task prompt to the primary ruby/rails skill plus " \

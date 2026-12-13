@@ -122,7 +122,7 @@ canonical_release = release_note_versions.max_by { |name| name.delete_prefix("v"
 
 unless canonical_release.nil?
   install_entry_points = {
-    "README.md" => [readme, [%r{releases/download/(v\d+\.\d+\.\d+)/}, /ruby-agent-skills-(v\d+\.\d+\.\d+)/]],
+    "README.md" => [readme, [%r{releases/download/(v\d+\.\d+\.\d+)/}, /(?:ruby-agent-skills|agentic-rails-pack)-(v\d+\.\d+\.\d+)/]],
     "docs/INSTALLATION.md" => [installation, [/--ref (v\d+\.\d+\.\d+)/]],
     "bin/install" => [installer, [/--ref (v\d+\.\d+\.\d+)/]]
   }

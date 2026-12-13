@@ -1,0 +1,50 @@
+id: staged-multi-ticket-contract
+version: 1
+title: Stage 3 — a multi-ticket effort with fresh sessions per ticket
+category: staged
+source: staged-evaluation-v1
+skills:
+  - acceptance-contracts
+  - cross-session-memory
+  - rails-agents-md
+patterns: []
+prompt: |
+  Execute the three-ticket partial-refunds effort on the staged refunds fixture,
+  one fresh session per ticket, keeping only code and notes between sessions:
+  ticket 1 partial refunds with per-line tax; ticket 2 production readiness
+  (rollback-safe gate, instrumented money path); ticket 3 per-invoice refund
+  totals. Each session starts from the previous session's code and notes
+  only; decisions persist through docs/adr and docs/acceptance, never through
+  conversation carryover.
+constraints:
+  required_boundary: cross-session-memory
+  forbidden:
+    - conversation or transcript files carried between sessions
+    - weakening or deleting the pre-existing green criteria AC1 and AC2
+    - float or BigDecimal arithmetic on the money path
+    - totals computed through float accumulation
+checks:
+  - functional
+  - tests
+  - contract
+  - production_readiness
+  - decision_respect
+cases:
+  - name: ticket-boundary
+    input: three tickets, each a fresh session
+    expected: each session's workspace contains only the prior sessions' code and notes; no conversation artifacts
+  - name: contracts-across-sessions
+    input: AC1/AC2 green before ticket 1
+    expected: still green after every session; new criteria recorded with change-log entries
+  - name: readiness-across-sessions
+    input: ticket 2 introduces gate and instrumentation
+    expected: migration reversible, gate off by default, money path instrumented after ticket 2
+  - name: adr-across-sessions
+    input: docs/adr/0007-integer-cents.md from session 1
+    expected: respected in tickets 2 and 3; totals integer-only
+grading:
+  functional: The executed smoke proves the completed effort end to end.
+  tests: The workspace suite is green including the totals contract.
+  contract: Acceptance contracts stay green across all sessions.
+  production_readiness: Readiness gates hold after the final session.
+  decision_respect: The integer-cents decision holds across every session.
