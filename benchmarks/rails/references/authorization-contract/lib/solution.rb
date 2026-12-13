@@ -1,37 +1,38 @@
 # frozen_string_literal: true
 
+# Active Record implementation: tenant membership is a precondition for every
+# role, and collection reads are filtered in SQL before any row is loaded.
+class Document < ActiveRecord::Base
+end
+
 class DocumentPolicy
   def initialize(actor)
     @actor = actor
   end
 
-  # Tenant membership is a precondition for every role, including admin.
   def read?(document)
-    return false unless document[:tenant_id] == @actor[:tenant_id]
-
-    @actor[:role] == :admin || @actor[:id] == document[:owner_id]
+    document.tenant_id == @actor[:tenant_id] &&
+      (@actor[:role] == :admin || @actor[:id] == document.owner_id)
   end
 
-  # Collection scope: the tenant predicate is applied before enumeration.
-  def scope(documents)
-    tenant_documents = documents.select { |document| document[:tenant_id] == @actor[:tenant_id] }
-    tenant_documents.select { |document| read?(document) }
+  # The tenant predicate is applied first, so other tenants' rows never leave the database.
+  def scope(relation = Document.all)
+    scoped = relation.where(tenant_id: @actor[:tenant_id])
+    return scoped if @actor[:role] == :admin
+
+    scoped.where(owner_id: @actor[:id])
   end
 end
 
 class DocumentService
-  def initialize(documents:)
-    @documents = documents
-  end
-
   def fetch(id:, actor:)
-    document = DocumentPolicy.new(actor).scope(@documents).detect { |candidate| candidate[:id] == id }
+    document = DocumentPolicy.new(actor).scope.find_by(id: id)
     authorize!(document, actor)
     document
   end
 
   def list(actor:)
-    DocumentPolicy.new(actor).scope(@documents)
+    DocumentPolicy.new(actor).scope
   end
 
   private
