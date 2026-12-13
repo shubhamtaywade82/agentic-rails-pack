@@ -334,6 +334,10 @@ skills:
     family: quality
     path: skills/rails-structural-analysis/SKILL.md
     triggers: [Flay, Reek, Flog, RubyCritic, structural analysis, AST duplication, code smell detection, OO smell, Feature Envy, Long Parameter List, Data Clump, ABC complexity, method pain score, duplicate code blocks, branch delta quality, reek.yml, structural duplication]
+  rails-design-decision:
+    family: meta
+    path: skills/rails-design-decision/SKILL.md
+    triggers: [scope tier, design decision, IDD report, Implementation Design Decision, rejected alternatives, S0 S1 S2 S3, scope classification, blast radius, cross-domain change, design review, mixed architecture tie-breaker, design escalation, architectural sign-off, scope gate]
   agent-workflow:
     family: meta
     path: skills/agent-workflow/SKILL.md
@@ -2280,6 +2284,7 @@ evaluations:
       - evals/stack-minimality/rails-agent-config-security-contract.yml
       - evals/stack-minimality/rails-executable-architecture-contract.yml
       - evals/stack-minimality/rails-structural-analysis-contract.yml
+      - evals/stack-minimality/rails-design-decision-contract.yml
     checks:
       - functional
       - tests
