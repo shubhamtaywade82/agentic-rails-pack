@@ -2,11 +2,14 @@
 # frozen_string_literal: true
 
 require "json"
+require "optparse"
 require_relative "../lib/ruby_agent_skills/rails_app_eval"
 
 USAGE = <<~TEXT
   usage: bin/rails-app-eval [--app ROOT] reference
          bin/rails-app-eval [--app ROOT] recorded DIR
+         bin/rails-app-eval [--app ROOT] live --model MODEL --max-budget-usd AMOUNT [--timeout SECONDS]
+                            [--ticket T1,T2] DIR
 
   --app ROOT  A benchmark root laid out like benchmarks/rails-app: ROOT/fixture/ (a bootable Rails
               application) and ROOT/tickets/T*.yml. Default: benchmarks/rails-app.
@@ -14,9 +17,43 @@ USAGE = <<~TEXT
               fails, the reference patch passes, and the T4 mutant passes the tests but is refused by
               the no-service-object policy.
   recorded    Lane B. Grades DIR/<ticket>.patch, the patches an agent produced. A missing patch is not_run.
-
-  The live lane (an agent working in the fixture) is not implemented: this command invokes no agent.
+  live        Lane C. Runs the claude CLI headless inside a disposable copy of the fixture for each ticket,
+              captures its change as a patch in DIR, and grades it with the lane B grader. It spends API
+              money: --model and --max-budget-usd are required and have no defaults. The cap applies per
+              ticket. --timeout bounds each run's wall-clock time (default 900). --ticket limits the run.
 TEXT
+
+LIVE_USAGE = "live needs --model, --max-budget-usd and an output DIR\n#{USAGE}"
+
+# Lane C options. Anything the parser does not know is refused, so a typo cannot silently fall back to a default.
+def parse_live(args, evaluator)
+  options = { ticket_ids: nil, timeout_seconds: nil, model: nil, max_budget_usd: nil }
+  OptionParser.new do |opts|
+    opts.on("--model MODEL") { |value| options[:model] = value }
+    opts.on("--max-budget-usd AMOUNT", Float) { |value| options[:max_budget_usd] = value }
+    opts.on("--timeout SECONDS", Float) { |value| options[:timeout_seconds] = value }
+    opts.on("--ticket IDS", Array) { |value| options[:ticket_ids] = value }
+  end.parse!(args)
+  abort LIVE_USAGE unless args.size == 1
+  options.merge(dir: args.first, evaluator: evaluator)
+rescue OptionParser::ParseError => e
+  warn "rails-app-eval: #{e.message}"
+  warn LIVE_USAGE
+  exit 2
+end
+
+def run_live(evaluator, args)
+  options = parse_live(args, evaluator)
+  agent_options = { model: options[:model], max_budget_usd: options[:max_budget_usd] }
+  agent_options[:timeout_seconds] = options[:timeout_seconds] if options[:timeout_seconds]
+  agent = RubyAgentSkills::RailsAppEval::ClaudeAgent.new(**agent_options)
+  live = RubyAgentSkills::RailsAppEval::LiveLane.new(evaluator: evaluator, agent: agent)
+  results = live.run(options[:dir], ticket_ids: options[:ticket_ids])
+  puts JSON.pretty_generate(lane: "live", root: evaluator.root, model: agent.model,
+                            max_budget_usd: agent.max_budget_usd, dir: File.expand_path(options[:dir]),
+                            tickets: results.map(&:to_h))
+  exit(results.all? { |entry| entry.result.outcome == :pass } ? 0 : 1)
+end
 
 args = ARGV.dup
 root = RubyAgentSkills::RailsAppEval::DEFAULT_ROOT
@@ -29,7 +66,7 @@ if (index = args.index("--app"))
   root = value
   args.slice!(index, 2)
 end
-lane, dir = args
+lane, *rest = args
 evaluator = RubyAgentSkills::RailsAppEval.new(root: root)
 
 begin
@@ -39,14 +76,16 @@ begin
     puts JSON.pretty_generate(lane: "reference", root: evaluator.root, tickets: report)
     exit(report.all? { |entry| entry[:passed] } ? 0 : 1)
   when "recorded"
-    abort USAGE unless dir
-    results = evaluator.recorded_lane(dir).map do |result|
+    abort USAGE unless rest.size == 1
+    results = evaluator.recorded_lane(rest.first).map do |result|
       { ticket: result.ticket_id, outcome: result.outcome,
         reasons: result.reasons, summary: result.summary }
     end
     puts JSON.pretty_generate(lane: "recorded", root: evaluator.root,
-                              dir: File.expand_path(dir), tickets: results)
+                              dir: File.expand_path(rest.first), tickets: results)
     exit(results.all? { |entry| entry[:outcome] == :pass } ? 0 : 1)
+  when "live"
+    run_live(evaluator, rest)
   else
     warn USAGE
     exit 2

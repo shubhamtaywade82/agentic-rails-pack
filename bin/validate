@@ -37,6 +37,7 @@ ruby -I"$ROOT/test" "$ROOT/test/engineering_gates_system_test.rb"
 ruby -I"$ROOT/test" "$ROOT/test/publish_readiness_system_test.rb"
 ruby -I"$ROOT/test" "$ROOT/test/rails_adversarial_benchmark_system_test.rb"
 ruby -I"$ROOT/test" "$ROOT/test/rails_app_eval_system_test.rb"
+ruby -I"$ROOT/test" "$ROOT/test/rails_app_eval_live_lane_test.rb"
 
 ruby -I"$ROOT/test" "$ROOT/test/rails_performance_system_test.rb"
 

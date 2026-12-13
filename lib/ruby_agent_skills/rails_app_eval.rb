@@ -4,6 +4,8 @@ require "tmpdir"
 require "yaml"
 require_relative "rails_app_eval/patch_policy"
 require_relative "rails_app_eval/suite_runner"
+require_relative "rails_app_eval/claude_agent"
+require_relative "rails_app_eval/live_lane"
 
 module RubyAgentSkills
   # Grades a candidate patch against the bootable Rails API fixture in benchmarks/rails-app.
