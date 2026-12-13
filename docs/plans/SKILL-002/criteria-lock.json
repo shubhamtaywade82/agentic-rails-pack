@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "featureId": "SKILL-002",
+  "lockedAt": "2026-12-13T20:58:38.515Z",
+  "lockedBy": {
+    "kind": "agent",
+    "host": "opencode"
+  },
+  "entries": [
+    {
+      "taskId": "TASK-001",
+      "criteria": [
+        "ACC-001",
+        "ACC-002",
+        "ACC-003",
+        "ACC-004",
+        "ACC-005",
+        "ACC-006"
+      ],
+      "criteriaHash": "4bf7050db2786b177e938e332c56c38ecb7ec4fb3c38031e5f0d3c9b493c1df5"
+    },
+    {
+      "taskId": "TASK-002",
+      "criteria": [
+        "ACC-007"
+      ],
+      "criteriaHash": "c7dff4edd723f1b9416d805a73416be3fd7e2a90f63c967cb76c8b1963de5f1d"
+    },
+    {
+      "taskId": "TASK-003",
+      "criteria": [
+        "ACC-008"
+      ],
+      "criteriaHash": "5ba0aba7d824f54d09cd65c991e231f9b52528aa776345d07f42d120eeb3947b"
+    },
+    {
+      "taskId": "TASK-004",
+      "criteria": [
+        "ACC-009"
+      ],
+      "criteriaHash": "9a1741725ede58f804c3902e5e0ce0f949f2b50e8f0e9f8ae126ae9fbc52a457"
+    }
+  ],
+  "lockHash": "0d249e4aef611340eecf6a1639d8242c767f206e07b6b26dbf853a982a442309"
+}

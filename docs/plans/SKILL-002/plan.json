@@ -1,0 +1,86 @@
+{
+  "featureId": "SKILL-002",
+  "title": "Rails Agent Config Security Skill",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Create skills/rails-agent-config-security/SKILL.md with agent-config security guidance",
+      "description": "Author the skill's SKILL.md covering hidden-Unicode scanning, CODEOWNERS governance, the instruction-file vs settings-file distinction, agent settings write-protection, and supply-chain CVE awareness. Keep the body within the 500-line size gate with a scanner template under references/.",
+      "acceptanceCriteria": ["ACC-001", "ACC-002", "ACC-003", "ACC-004", "ACC-005", "ACC-006"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_agent_config_security_skill_test.rb", "skills/rails-agent-config-security/SKILL.md"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": [],
+      "likelyFiles": [
+        "skills/rails-agent-config-security/SKILL.md",
+        "skills/rails-agent-config-security/references/unicode-scanner-template.rb",
+        "test/rails_agent_config_security_skill_test.rb"
+      ],
+      "estimatedScope": "m",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Register the skill in skill-manifest.yml with a routing row",
+      "description": "Add the skill to skill-manifest.yml and add a routing row in router/ROUTING.md.",
+      "acceptanceCriteria": ["ACC-007"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_agent_config_security_skill_test.rb", "skill-manifest.yml"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-001"],
+      "likelyFiles": [
+        "skill-manifest.yml",
+        "router/ROUTING.md",
+        "test/rails_agent_config_security_skill_test.rb"
+      ],
+      "estimatedScope": "s",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Add a static contract evaluation under evals/",
+      "description": "Create a static contract evaluation that checks the skill's key invariants: Unicode codepoints named, CODEOWNERS paths listed, instruction-vs-settings distinction stated.",
+      "acceptanceCriteria": ["ACC-008"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_agent_config_security_skill_test.rb", "evals/stack-minimality/rails-agent-config-security-contract.yml"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-001"],
+      "likelyFiles": [
+        "evals/stack-minimality/rails-agent-config-security-contract.yml",
+        "test/rails_agent_config_security_skill_test.rb"
+      ],
+      "estimatedScope": "s",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-004",
+      "title": "Run the full validation gate",
+      "description": "Execute the repository's full validation gate to confirm all tests pass with all new artifacts.",
+      "acceptanceCriteria": ["ACC-009"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_agent_config_security_skill_test.rb", "router/ROUTING.md"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-001", "TASK-002", "TASK-003"],
+      "likelyFiles": [
+        "router/ROUTING.md",
+        "test/rails_agent_config_security_skill_test.rb"
+      ],
+      "estimatedScope": "s",
+      "risk": "low"
+    }
+  ],
+  "edges": [
+    {"from": "TASK-001", "to": "TASK-002", "reason": "The skill must exist before it can be registered."},
+    {"from": "TASK-001", "to": "TASK-003", "reason": "The contract evaluation asserts the skill's content."},
+    {"from": "TASK-002", "to": "TASK-004", "reason": "The routing must be in place before final verification."},
+    {"from": "TASK-003", "to": "TASK-004", "reason": "The evaluation must exist before final verification."}
+  ],
+  "verticalSlices": [
+    ["TASK-001", "TASK-002"],
+    ["TASK-003", "TASK-004"]
+  ]
+}

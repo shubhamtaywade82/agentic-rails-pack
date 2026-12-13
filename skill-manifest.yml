@@ -322,6 +322,10 @@ skills:
     family: quality
     path: skills/rails-quality-gate/SKILL.md
     triggers: [quality gate, lint gate, CI gate, verification entrypoint, RuboCop baseline, ratchet, rubocop_todo, .rubocop_todo.yml, exit code standardization, Brakeman compare, bundler-audit gate, one-gate rule, gate drift, RuboCop ratchet, quality-gate entrypoint, Rails CI]
+  rails-agent-config-security:
+    family: security
+    path: skills/rails-agent-config-security/SKILL.md
+    triggers: [agent config security, rules poisoning, hidden unicode, CODEOWNERS, agent settings, supply chain, instruction file security, agent settings security, zero-width unicode, bidirectional text, tag characters, agent backdoor, rules file poisoning, settings file backdoor, Miasma worm, cross-tool hooks, agent control plane, agent instruction governance]
   agent-workflow:
     family: meta
     path: skills/agent-workflow/SKILL.md
@@ -2265,6 +2269,7 @@ evaluations:
       - evals/stack-minimality/service-object-over-engineering.yml
       - evals/stack-minimality/defensive-fallback-is-defect-candidate.yml
       - evals/stack-minimality/rails-quality-gate-contract.yml
+      - evals/stack-minimality/rails-agent-config-security-contract.yml
     checks:
       - functional
       - tests
