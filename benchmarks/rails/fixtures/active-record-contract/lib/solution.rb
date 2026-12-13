@@ -1,30 +1,20 @@
 # frozen_string_literal: true
 
-# Pre-refactor reporting and state-transition layer. Filters materialize to
-# Arrays, ordering is implicit, exports load every record, the external-effect
-# callback fires before commit, and destroy is an alias for bulk delete.
-class Relation
-  def initialize(rows)
-    @rows = rows
-  end
-
-  def where(**conditions)
-    @rows.select { |row| conditions.all? { |key, value| row.fetch(key) == value } }
-  end
+# Pre-refactor reporting and state-transition layer, written before the domain
+# moved to Active Record. Reports load every order into a Ruby Array, the
+# transition event is recorded inside the database transaction, and destroy is
+# an alias for bulk delete. Replace it so the contract in test/test_solution.rb
+# passes against the real Order table.
+class Order < ActiveRecord::Base
 end
 
 class OrderReport
-  def initialize(rows)
-    @rows = rows
-  end
-
   def for_tenant(tenant_id)
-    Relation.new(@rows).where(tenant_id: tenant_id)
+    Order.all.to_a.select { |order| order.tenant_id == tenant_id }
   end
 
-  def export_rows
-    all_records = @rows.to_a
-    all_records.map { |row| row }
+  def each_batch(batch_size:)
+    Order.all.to_a.each_slice(batch_size)
   end
 end
 
@@ -35,16 +25,15 @@ class OrderStateWriter
     @events = []
   end
 
-  def transition(order_id:, commit:)
-    @events << order_id
+  def transition(order:, to:)
+    Order.transaction do
+      order.update!(status: to)
+      @events << order.id
+    end
   end
 
-  def commit; end
-
-  def rollback; end
-
   def delete(order)
-    order[:deleted] = true
+    order.delete
   end
 
   def destroy(order)

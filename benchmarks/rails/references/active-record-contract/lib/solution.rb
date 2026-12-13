@@ -1,53 +1,30 @@
 # frozen_string_literal: true
 
-class Relation
-  include Enumerable
+# Active Record implementation of the reporting and transition contract.
+class Order < ActiveRecord::Base
+  # Subscribers run only after the outermost transaction commits. A rollback
+  # discards the pending transition without delivering it.
+  after_commit :deliver_pending_transition, on: :update
 
-  def initialize(rows, filters: [], ordering: nil)
-    @rows = rows
-    @filters = filters
-    @ordering = ordering
-  end
+  attr_accessor :pending_transition
 
-  def where(**conditions)
-    self.class.new(@rows, filters: @filters + [conditions], ordering: @ordering)
-  end
+  private
 
-  def order(key)
-    self.class.new(@rows, filters: @filters, ordering: key)
-  end
-
-  def pluck(*keys)
-    to_a.map { |row| keys.length == 1 ? row.fetch(keys.first) : keys.map { |key| row.fetch(key) } }
-  end
-
-  def to_a
-    rows = @filters.reduce(@rows) { |current, filter| current.select { |row| filter.all? { |k, v| row.fetch(k) == v } } }
-    @ordering ? rows.sort_by { |row| row.fetch(@ordering) } : rows
-  end
-
-  def each(&block)
-    to_a.each(&block)
+  def deliver_pending_transition
+    callable = pending_transition
+    self.pending_transition = nil
+    callable&.call(self)
   end
 end
 
 class OrderReport
-  def initialize(rows)
-    @rows = rows
-  end
-
   def for_tenant(tenant_id)
-    Relation.new(@rows).where(tenant_id: tenant_id)
+    Order.where(tenant_id: tenant_id)
   end
 
-  def export_rows(batch_size: 2)
-    each_batch(batch_size: batch_size).to_a
-  end
-
+  # Batches are fetched by primary-key range, so no step loads the whole table.
   def each_batch(batch_size:)
-    Enumerator.new do |yielder|
-      @rows.each_slice(batch_size) { |batch| yielder << batch }
-    end
+    Order.in_batches(of: batch_size)
   end
 end
 
@@ -58,28 +35,16 @@ class OrderStateWriter
     @events = []
   end
 
-  def transition(order_id:, commit:)
-    @pending = order_id if commit
-  end
-
-  def commit
-    after_commit
-  end
-
-  def rollback
-    @pending = nil
-  end
-
-  def after_commit
-    @events << @pending if @pending
-    @pending = nil
-  end
-
-  def destroy(order)
-    order[:destroyed] = true
+  def transition(order:, to:)
+    order.pending_transition = ->(record) { @events << record.id }
+    order.update!(status: to)
   end
 
   def delete(order)
-    order[:deleted] = true
+    order.delete
+  end
+
+  def destroy(order)
+    order.destroy!
   end
 end
