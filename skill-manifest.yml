@@ -338,6 +338,10 @@ skills:
     family: meta
     path: skills/rails-design-decision/SKILL.md
     triggers: [scope tier, design decision, IDD report, Implementation Design Decision, rejected alternatives, S0 S1 S2 S3, scope classification, blast radius, cross-domain change, design review, mixed architecture tie-breaker, design escalation, architectural sign-off, scope gate]
+  rails-host-adapters:
+    family: meta
+    path: skills/rails-host-adapters/SKILL.md
+    triggers: [host adapters, agent hooks, Claude Code hooks, Cursor hooks, OpenCode plugins, Codex hooks, Antigravity hooks, PreToolUse, PostToolUse, Stop hook, thin adapter, hook fail-closed, stop_hook_active, agent lifecycle hooks, host-specific hook wiring, tool.execute.before, tool.execute.after, agent adapter templates]
   agent-workflow:
     family: meta
     path: skills/agent-workflow/SKILL.md
@@ -2285,6 +2289,7 @@ evaluations:
       - evals/stack-minimality/rails-executable-architecture-contract.yml
       - evals/stack-minimality/rails-structural-analysis-contract.yml
       - evals/stack-minimality/rails-design-decision-contract.yml
+      - evals/stack-minimality/rails-host-adapters-contract.yml
     checks:
       - functional
       - tests

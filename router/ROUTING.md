@@ -118,6 +118,7 @@ This file defines how an agent should select and compose skills.
 | ArchSpec, Packwerk, architecture specification, layer boundaries, or domain boundaries | rails-executable-architecture | rails-architecture, rails-quality-gate, stack-minimality |
 | Flay, Reek, Flog, RubyCritic, structural duplication, OO smells, or complexity pain | rails-structural-analysis | rails-quality-gate, stack-minimality, ruby-clean-code |
 | Scope tier classification, IDD report, design decision, or mixed-architecture tie-breaking | rails-design-decision | planning-spec, rails-executable-architecture, stack-minimality |
+| Host adapter hooks, agent hooks for Claude Code, Cursor, OpenCode, Codex, or Antigravity | rails-host-adapters | rails-quality-gate, rails-agent-config-security |
 | Test-driven change | ruby-tdd-refactoring | relevant implementation skill |
 | Primitive with domain behavior | ruby-data-types | ruby-oop, pattern:value-object |
 | Multi-step application workflow | ruby-service-objects | ruby-poro, ruby-domain-modeling, pattern:service-object, pattern:application-service, ruby-tdd-refactoring |
