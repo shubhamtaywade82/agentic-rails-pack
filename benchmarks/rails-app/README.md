@@ -30,5 +30,6 @@ The grader never accepts a patch's own claim of success.
 - Lane A and B boot Rails and need the gems in `fixture/Gemfile.lock` (Ruby 3.3, Rails 8.1.4.1).
 - `bin/validate` does not boot the fixture. Its system test checks the policy, the ticket registry, and that
   every reference patch applies. The boot lane runs when `RAILS_APP_EVAL_BOOT=1` is set.
-- The `--app PATH` option from the plan is not implemented: tickets are bound to this fixture's domain.
+- `--app ROOT` selects another benchmark root laid out like this one (`ROOT/fixture/`, `ROOT/tickets/`). The
+  default is this directory. The tickets are bound to this fixture's domain, so another root needs its own tickets.
 - Ticket definitions are this lane's own design. They are not taken from an external benchmark.
