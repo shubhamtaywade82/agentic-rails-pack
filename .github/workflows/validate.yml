@@ -64,6 +64,12 @@ jobs:
         with:
           ruby-version: "3.3"
 
+      - name: Pin Bundler to the version the fixture lockfiles record
+        run: |
+          gem install bundler -v 4.0.18 --no-document
+          test "$(bundle _4.0.18_ --version)" = "4.0.18"
+          ruby -e 'Dir["benchmarks/rails/fixtures/*/Gemfile.lock"].each { |f| abort "#{f} does not record Bundler 4.0.18" unless File.read(f).match?(/^BUNDLED WITH\n\s+4\.0\.18$/) }'
+
       - name: Install bundles for rails_application fixtures
         run: ruby bin/rails-fixtures install
 
