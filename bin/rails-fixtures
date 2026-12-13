@@ -36,11 +36,13 @@ end
 def install(eval_id, root)
   env = { "BUNDLE_GEMFILE" => File.join(root, "Gemfile"), "BUNDLE_FROZEN" => "true" }
   out, err, status = Open3.capture3(env, "bundle", "install", chdir: root)
-  return puts("installed #{eval_id}") if status.success?
-
-  warn "#{eval_id}: bundle install failed"
-  warn((out + err).lines.last(20).join)
-  false
+  if status.success?
+    puts "installed #{eval_id}"
+  else
+    warn "#{eval_id}: bundle install failed"
+    warn((out + err).lines.last(20).join)
+  end
+  status
 end
 
 command = ARGV.fetch(0, "install")
@@ -52,5 +54,5 @@ if fixtures.empty?
   exit 0
 end
 
-failed = fixtures.reject { |eval_id, root| install(eval_id, root) }.map(&:first)
+failed = fixtures.reject { |eval_id, root| install(eval_id, root).success? }.map(&:first)
 abort "#{failed.length} fixture bundle(s) failed: #{failed.join('; ')}" unless failed.empty?
