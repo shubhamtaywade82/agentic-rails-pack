@@ -43,7 +43,9 @@ module RubyAgentSkills
 
     def introduced_roots
       policy = (@data || {}).fetch("policy", {})
-      roots = policy.is_a?(Hash) ? policy.fetch("introduced_scan_roots", ["patterns"]) : ["patterns"]
+      return ["patterns"] unless policy.is_a?(Hash)
+
+      roots = policy.fetch("introduced_scan_roots", ["patterns"])
       roots.is_a?(Array) ? roots : ["patterns"]
     end
 
