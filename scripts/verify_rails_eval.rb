@@ -19,6 +19,8 @@ registry = YAML.safe_load(
   aliases: false
 )
 fixture = registry.fetch("fixtures").fetch(evaluation.fetch("id"))
+# A bootable application runs under its own Gemfile; plain fixtures run as before.
+bundled = fixture.fetch("execution_model", registry.fetch("execution_model", "plain_ruby_model")) == "rails_application"
 
 def check(status, evidence = nil)
   result = { "status" => status }
@@ -50,16 +52,16 @@ begin
     root: ROOT, evaluation_set: "rails", fixture_root: "benchmarks/rails/fixtures"
   ).path(evaluation.fetch("id"))
   graded = RubyAgentSkills::FixtureTestRun.call(
-    workspace: WORKSPACE, fixture_root: fixture_root, test_file: fixture.fetch("test_file")
+    workspace: WORKSPACE, fixture_root: fixture_root, test_file: fixture.fetch("test_file"),
+    support_paths: Array(fixture["support_paths"]), bundled: bundled
   )
 
   checks["functional"] =
     graded.success? ? check("pass", "fixture contract tests passed") :
       check("fail", tail(graded.output, 4000))
 
-  stdout, stderr, status = Open3.capture3(
-    "ruby", "-Ilib", fixture.fetch("test_file"),
-    chdir: WORKSPACE
+  stdout, stderr, status = RubyAgentSkills::FixtureTestRun.execute(
+    dir: WORKSPACE, test_file: fixture.fetch("test_file"), bundled: bundled
   )
   test_source = File.file?(test_file) ? File.read(test_file, encoding: "UTF-8") : ""
   checks["tests"] =

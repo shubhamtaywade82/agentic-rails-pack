@@ -38,6 +38,7 @@ module RubyAgentSkills
       @evaluation_set = evaluation_set.to_s
       @fixture_root = File.expand_path(fixture_root, @root)
       @registry_path = File.join(@root, "benchmarks", @evaluation_set, "fixtures.yml")
+      @execution_model_default = "plain_ruby_model"
       @fixtures = load_fixtures
     end
 
@@ -111,12 +112,27 @@ module RubyAgentSkills
       files.compact.map(&:to_s)
     end
 
+    # Fixture-relative files the grader restores from the pristine fixture
+    # before running the test (see FixtureTestRun). Plain fixtures declare none.
+    def support_paths(eval_id)
+      Array(entry(eval_id)["support_paths"]).map(&:to_s)
+    end
+
+    # The entry's execution model, inheriting the registry-wide default when the
+    # entry does not declare one. audit_benchmark_quality.rb validates the value.
+    def execution_model(eval_id)
+      entry(eval_id).fetch("execution_model") { @execution_model_default }.to_s
+    end
+
     private
 
     def load_fixtures
       return {} unless registered?
 
       data = YAML.safe_load(File.read(registry_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+      if data.is_a?(Hash) && data.key?("execution_model")
+        @execution_model_default = data.fetch("execution_model").to_s
+      end
       fixtures = data.is_a?(Hash) ? data.fetch("fixtures", {}) : {}
       raise Error, "#{registry_path}: fixtures must be a mapping" unless fixtures.is_a?(Hash)
 
