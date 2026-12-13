@@ -115,6 +115,7 @@ This file defines how an agent should select and compose skills.
 | Quality gate, lint gate, CI gate, or verification entrypoint setup | rails-quality-gate | rubocop, rails-security, rails-security-engineering, rails-test-engineering |
 | RuboCop baseline, ratchet, or .rubocop_todo.yml enforcement | rails-quality-gate | rubocop, rails-architecture |
 | Agent config security, rules poisoning, hidden unicode, or CODEOWNERS for agent files | rails-agent-config-security | rails-security, rails-security-engineering, rails-quality-gate |
+| ArchSpec, Packwerk, architecture specification, layer boundaries, or domain boundaries | rails-executable-architecture | rails-architecture, rails-quality-gate, stack-minimality |
 | Test-driven change | ruby-tdd-refactoring | relevant implementation skill |
 | Primitive with domain behavior | ruby-data-types | ruby-oop, pattern:value-object |
 | Multi-step application workflow | ruby-service-objects | ruby-poro, ruby-domain-modeling, pattern:service-object, pattern:application-service, ruby-tdd-refactoring |

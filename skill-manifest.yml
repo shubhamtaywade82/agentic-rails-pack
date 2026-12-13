@@ -326,6 +326,10 @@ skills:
     family: security
     path: skills/rails-agent-config-security/SKILL.md
     triggers: [agent config security, rules poisoning, hidden unicode, CODEOWNERS, agent settings, supply chain, instruction file security, agent settings security, zero-width unicode, bidirectional text, tag characters, agent backdoor, rules file poisoning, settings file backdoor, Miasma worm, cross-tool hooks, agent control plane, agent instruction governance]
+  rails-executable-architecture:
+    family: quality
+    path: skills/rails-executable-architecture/SKILL.md
+    triggers: [ArchSpec, Packwerk, architecture specification, layer boundaries, domain boundaries, architecture drift, package boundaries, archspec_todo, enforce_dependencies, executable architecture, vertical layer rules, horizontal domain rules, pack public API, cannot_use, must_be_empty, cannot_reference_constants, monolith packages]
   agent-workflow:
     family: meta
     path: skills/agent-workflow/SKILL.md
@@ -2270,6 +2274,7 @@ evaluations:
       - evals/stack-minimality/defensive-fallback-is-defect-candidate.yml
       - evals/stack-minimality/rails-quality-gate-contract.yml
       - evals/stack-minimality/rails-agent-config-security-contract.yml
+      - evals/stack-minimality/rails-executable-architecture-contract.yml
     checks:
       - functional
       - tests
