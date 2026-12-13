@@ -16,9 +16,11 @@ The public campaign now covers all 29 evaluation files. The benchmark-quality au
 
 ## Execution model
 
-The registered Rails fixtures are 29 plain-Ruby boundary models. Each runs a Minitest contract against a Ruby implementation seam. None boots Rails, Active Record, Active Support or a database, so a passing result shows that the implementation satisfies the boundary contract. It does not show that the code works inside a Rails application.
+The registered Rails fixtures are 28 plain-Ruby boundary models and one bootable Rails application. Each plain fixture runs a Minitest contract against a Ruby implementation seam. None boots Rails, Active Record, Active Support or a database, so a passing result shows only that the implementation satisfies the boundary contract. It does not show that the code works inside a Rails application.
 
-`benchmarks/rails/fixtures.yml` declares `execution_model` for the registry. `scripts/audit_benchmark_quality.rb` rejects a declaration that disagrees with the fixture files, so a fixture that gains a bootable Rails application must be declared `rails_application`. No such fixture exists yet.
+`active-record-contract` is declared `execution_model: rails_application`. It boots Rails 8.1.4.1 with sqlite3 under its own `Gemfile` and `Gemfile.lock`, and its five claims run against real Active Record. Its bundle is installed with `ruby bin/rails-fixtures install`, and its controls run only at the rails gate: `RUBY_AGENT_RAILS_FIXTURES=1 ruby test/benchmark_fixture_controls_system_test.rb`. The default `bin/validate` gate does not boot it.
+
+`benchmarks/rails/fixtures.yml` declares `execution_model` for each entry. `scripts/audit_benchmark_quality.rb` rejects a declaration that disagrees with the fixture files, and it requires every `rails_application` fixture to list its `Gemfile`, `Gemfile.lock` and `config` in `support_paths`. The grader restores those paths from the pristine fixture, so an agent cannot change how the application boots.
 
 ## Campaign contract
 
