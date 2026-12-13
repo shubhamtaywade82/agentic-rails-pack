@@ -342,6 +342,14 @@ skills:
     family: meta
     path: skills/rails-host-adapters/SKILL.md
     triggers: [host adapters, agent hooks, Claude Code hooks, Cursor hooks, OpenCode plugins, Codex hooks, Antigravity hooks, PreToolUse, PostToolUse, Stop hook, thin adapter, hook fail-closed, stop_hook_active, agent lifecycle hooks, host-specific hook wiring, tool.execute.before, tool.execute.after, agent adapter templates]
+  rails-gradual-typing:
+    family: quality
+    path: skills/rails-gradual-typing/SKILL.md
+    triggers: [Sorbet, RBS, Steep, gradual typing, type signatures, sig blocks, tapioca, RBI generation, typed strict, selective seam typing, type safety payments, auth boundary typing, pack API typing, steepfile, rbs_rails, static typing Rails, nil crash prevention, interface drift]
+  rails-git-hooks:
+    family: quality
+    path: skills/rails-git-hooks/SKILL.md
+    triggers: [git hooks, lefthook, pre-commit, pre-push, strong_migrations, Bullet, N+1 detection, strict_loading, migration safety, zero downtime migration, expand contract migration, hook enforcement, git hook configuration, dangerous migration blocking]
   agent-workflow:
     family: meta
     path: skills/agent-workflow/SKILL.md
@@ -2290,6 +2298,8 @@ evaluations:
       - evals/stack-minimality/rails-structural-analysis-contract.yml
       - evals/stack-minimality/rails-design-decision-contract.yml
       - evals/stack-minimality/rails-host-adapters-contract.yml
+      - evals/stack-minimality/rails-gradual-typing-contract.yml
+      - evals/stack-minimality/rails-git-hooks-contract.yml
     checks:
       - functional
       - tests

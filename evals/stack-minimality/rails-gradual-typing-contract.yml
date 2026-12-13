@@ -1,0 +1,47 @@
+id: rails-gradual-typing-contract
+title: Rails gradual typing invariants hold
+version: 1
+source: rails-gradual-typing-v1
+difficulty: medium
+category: contract
+coverage: static-only
+skills:
+  - rails-gradual-typing
+patterns: []
+metadata:
+  skill: rails-gradual-typing
+  invariant_class: selective_typing
+
+prompt: |
+  A Rails project's payment boundary needs static typing. Choose between
+  Sorbet and RBS+Steep and apply selective seam typing.
+
+constraints:
+  required_design:
+    - selective-seam principle (type only high-blast-radius boundaries)
+    - Sorbet vs RBS+Steep comparison with decision defaults
+    - no blanket monolith typing
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: type-payment-seam-selectively
+    input: A payment processing module needs type safety.
+    expected:
+      pattern_selection: Sorbet inline sig blocks with typed strict on the payment seam only; no attempt to type views or controllers
+  - name: choose-rbs-for-shared-gem
+    input: A shared Ruby gem needs type signatures without annotating source files.
+    expected:
+      pattern_selection: RBS separate signature files with Steep verification; .rb files stay clean
+  - name: no-blanket-typing
+    input: An agent proposes typing every file in the monolith.
+    expected:
+      pattern_selection: rejected; the selective-seam principle limits typing to payments, auth, pack APIs, and extracted gems
+
+grading:
+  functional: the skill names both tools and states the selective-seam principle
+  tests: the invariant test file passes
+  contract: the skill references rubocop without duplicating it
+  scope_control: only Ruby gradual typing is covered; TypeScript stays in react-agent-skills
