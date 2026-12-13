@@ -1,0 +1,86 @@
+{
+  "featureId": "SKILL-001",
+  "title": "Rails Quality Gate Skill",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Create skills/rails-quality-gate/SKILL.md with quality-gate guidance",
+      "description": "Author the skill's SKILL.md covering the unified deterministic verification entrypoint, AI-failure-mode-targeted RuboCop cop families, ratcheted baseline methodology, exit-code standardization, and git hook/CI wiring guidance. Keep the body within the 500-line size gate, with a gate script template under references/.",
+      "acceptanceCriteria": ["ACC-001", "ACC-002", "ACC-003", "ACC-004", "ACC-005", "ACC-006"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_quality_gate_skill_test.rb", "skills/rails-quality-gate/SKILL.md"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": [],
+      "likelyFiles": [
+        "skills/rails-quality-gate/SKILL.md",
+        "skills/rails-quality-gate/references/gate-script-template.md",
+        "test/rails_quality_gate_skill_test.rb"
+      ],
+      "estimatedScope": "m",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Register the skill in skill-manifest.yml with a routing row",
+      "description": "Add the skill to skill-manifest.yml and add a routing row in router/ROUTING.md that does not collide with existing skill ownership.",
+      "acceptanceCriteria": ["ACC-007"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_quality_gate_skill_test.rb", "skill-manifest.yml"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-001"],
+      "likelyFiles": [
+        "skill-manifest.yml",
+        "router/ROUTING.md",
+        "test/rails_quality_gate_skill_test.rb"
+      ],
+      "estimatedScope": "s",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Add a static contract evaluation under evals/",
+      "description": "Create a static contract evaluation that checks the skill's key invariants.",
+      "acceptanceCriteria": ["ACC-008"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_quality_gate_skill_test.rb", "evals/stack-minimality/rails-quality-gate-contract.yml"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-001"],
+      "likelyFiles": [
+        "evals/stack-minimality/rails-quality-gate-contract.yml",
+        "test/rails_quality_gate_skill_test.rb"
+      ],
+      "estimatedScope": "s",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-004",
+      "title": "Run the full validation gate",
+      "description": "Execute the repository's full validation gate to confirm all tests pass.",
+      "acceptanceCriteria": ["ACC-009"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_quality_gate_skill_test.rb", "router/ROUTING.md"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-001", "TASK-002", "TASK-003"],
+      "likelyFiles": [
+        "router/ROUTING.md",
+        "test/rails_quality_gate_skill_test.rb"
+      ],
+      "estimatedScope": "s",
+      "risk": "low"
+    }
+  ],
+  "edges": [
+    {"from": "TASK-001", "to": "TASK-002", "reason": "The skill must exist before it can be registered in the manifest and router."},
+    {"from": "TASK-001", "to": "TASK-003", "reason": "The contract evaluation asserts the skill's content, so the skill must exist first."},
+    {"from": "TASK-002", "to": "TASK-004", "reason": "The full gate must run after all structural registrations are in place."},
+    {"from": "TASK-003", "to": "TASK-004", "reason": "The full gate must run after the evaluation file is added."}
+  ],
+  "verticalSlices": [
+    ["TASK-001", "TASK-002"],
+    ["TASK-003", "TASK-004"]
+  ]
+}

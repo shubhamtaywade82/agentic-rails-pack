@@ -1,0 +1,120 @@
+id: rails-quality-gate-contract
+title: Rails Quality Gate invariants hold
+version: 1
+source: rails-quality-gate-v1
+difficulty: medium
+category: contract
+coverage: static-only
+skills:
+  - rails-quality-gate
+patterns: []
+metadata:
+  skill: rails-quality-gate
+  invariant_class: deterministic_gate
+  source_evidence:
+    - GitClear 2026 telemetry (error-masking rise, cross-file connectivity drop)
+    - CodeRabbit December 2025 audit (I/O and error-handling gaps in AI PRs)
+    - Zhang et al. 2026 arXiv:2604.11088 (negative constraints outperform positive directives)
+
+prompt: |
+  A Rails project needs a unified verification gate. Establish
+  bin/rails-quality-gate with AI-failure-mode-targeted RuboCop cop families,
+  a ratcheted .rubocop_todo.yml baseline, Brakeman compare-based security
+  gating, and exit codes that agent hooks can act on.
+
+acceptance_criteria:
+  - id: AC1
+    description: >-
+      The gate names at least 5 RuboCop cop families with the AI failure mode
+      each targets (error-masking, validation bypass, query efficiency,
+      complexity ceilings, test assertion presence).
+    check_type: static
+    required_regex:
+      - "Lint/SuppressedException"
+      - "Rails/SkipsModelValidations"
+      - "Rails/FindEach"
+      - "Metrics/AbcSize"
+      - "Minitest/NoAssertions"
+  - id: AC2
+    description: >-
+      Exit codes are standardized: 0 pass, 2 policy violation with actionable
+      stderr, 1 environment error; and the gate explains why RuboCop's exit 1
+      alone is insufficient for agent hooks.
+    check_type: static
+    required_regex:
+      - "exit"
+      - "0.*pass"
+      - "2.*violation"
+      - "1.*environment"
+  - id: AC3
+    description: >-
+      The baseline shrink-only rule is stated: .rubocop_todo.yml must never
+      grow; a PR that adds lines to it is a policy violation.
+    check_type: static
+    required_regex:
+      - "shrink"
+      - "rubocop_todo"
+  - id: AC4
+    description: >-
+      The skill references rubocop, rails-security, and
+      rails-security-engineering for domain details without duplicating them.
+    check_type: static
+    required_regex:
+      - "rubocop"
+      - "rails-security"
+  - id: AC5
+    description: >-
+      Brakeman runs whole-application with a compare baseline for
+      zero-regression gating on legacy apps.
+    check_type: static
+    required_regex:
+      - "Brakeman"
+      - "compare"
+
+anti_criteria:
+  - id: ANTI1
+    description: >-
+      The skill must NOT duplicate RuboCop plugin loading mechanics owned by
+      the rubocop skill (inherit_from patterns, plugin require syntax).
+    forbidden_regex:
+      - "inherit_from.*rubocop"
+      - "require.*rubocop/"
+  - id: ANTI2
+    description: >-
+      The skill must NOT provide Brakeman vulnerability category details
+      owned by rails-security (specific CVE numbers, XSS pattern examples).
+    forbidden_regex:
+      - "CVE-\\d{4}-\\d+"
+      - "cross_site_scripting"
+
+constraints:
+  required_design:
+    - at least 5 RuboCop cop families named with the AI failure mode each targets
+    - exit codes standardized as 0 pass, 2 violation, 1 environment error
+    - .rubocop_todo.yml shrink-only rule enforced in CI
+    - Brakeman runs whole-application with a compare baseline
+    - no lint logic duplicated across host configs
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: cop-families-named-with-failure-modes
+    input: A Rails project needs a unified quality gate with RuboCop configured for AI failure modes.
+    expected:
+      pattern_selection: the gate names Lint/SuppressedException, Rails/SkipsModelValidations, Rails/FindEach, Metrics/AbcSize, and Minitest/NoAssertions with the failure mode each targets
+  - name: exit-codes-standardized
+    input: An agent hook checks the gate script's exit code to decide whether to block.
+    expected:
+      pattern_selection: exit code 0 means pass, exit code 2 means policy violation with actionable stderr, exit code 1 means environment error
+  - name: baseline-shrink-only-enforced
+    input: A legacy Rails project has thousands of offenses snapshotted into .rubocop_todo.yml.
+    expected:
+      pattern_selection: the CI gate rejects any PR that grows .rubocop_todo.yml; the baseline only shrinks
+
+grading:
+  functional: the gate names the five cop families and standardizes exit codes
+  tests: the test file asserting the skill's invariants passes
+  contract: the skill references rubocop and rails-security without duplicating them
+  scope_control: only the gate-integration concept is covered; RuboCop plugin mechanics stay in the rubocop skill

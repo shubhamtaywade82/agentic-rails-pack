@@ -318,6 +318,10 @@ skills:
     family: quality
     path: skills/rubocop/SKILL.md
     triggers: [RuboCop, RuboCop plugin, linting, Ruby lint, static analysis, rubocop.yml, cop]
+  rails-quality-gate:
+    family: quality
+    path: skills/rails-quality-gate/SKILL.md
+    triggers: [quality gate, lint gate, CI gate, verification entrypoint, RuboCop baseline, ratchet, rubocop_todo, .rubocop_todo.yml, exit code standardization, Brakeman compare, bundler-audit gate, one-gate rule, gate drift, RuboCop ratchet, quality-gate entrypoint, Rails CI]
   agent-workflow:
     family: meta
     path: skills/agent-workflow/SKILL.md
@@ -2260,6 +2264,7 @@ evaluations:
       - evals/stack-minimality/stack-minimality-derived-state.yml
       - evals/stack-minimality/service-object-over-engineering.yml
       - evals/stack-minimality/defensive-fallback-is-defect-candidate.yml
+      - evals/stack-minimality/rails-quality-gate-contract.yml
     checks:
       - functional
       - tests
