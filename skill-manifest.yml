@@ -330,6 +330,10 @@ skills:
     family: quality
     path: skills/rails-executable-architecture/SKILL.md
     triggers: [ArchSpec, Packwerk, architecture specification, layer boundaries, domain boundaries, architecture drift, package boundaries, archspec_todo, enforce_dependencies, executable architecture, vertical layer rules, horizontal domain rules, pack public API, cannot_use, must_be_empty, cannot_reference_constants, monolith packages]
+  rails-structural-analysis:
+    family: quality
+    path: skills/rails-structural-analysis/SKILL.md
+    triggers: [Flay, Reek, Flog, RubyCritic, structural analysis, AST duplication, code smell detection, OO smell, Feature Envy, Long Parameter List, Data Clump, ABC complexity, method pain score, duplicate code blocks, branch delta quality, reek.yml, structural duplication]
   agent-workflow:
     family: meta
     path: skills/agent-workflow/SKILL.md
@@ -2275,6 +2279,7 @@ evaluations:
       - evals/stack-minimality/rails-quality-gate-contract.yml
       - evals/stack-minimality/rails-agent-config-security-contract.yml
       - evals/stack-minimality/rails-executable-architecture-contract.yml
+      - evals/stack-minimality/rails-structural-analysis-contract.yml
     checks:
       - functional
       - tests
