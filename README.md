@@ -117,9 +117,9 @@ skills/rails-active-record/
 
 | Capability | Count |
 |---|---:|
-| Skills | **107** |
+| Skills | **115** |
 | Implementation patterns | **454** |
-| Evaluation cases | **648** |
+| Evaluation cases | **672** |
 | Dedicated system/contract tests | **127** |
 | Manifest version | **2** (cross-pack schema v3) |
 
@@ -523,7 +523,7 @@ Each evaluation can specify:
 - scope control
 - expected failure modes
 
-Current validated evaluation inventory: **648 cases**.
+Current validated evaluation inventory: **672 cases**.
 
 Important evaluation families include:
 
@@ -665,7 +665,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **107 skills**, **454 implementation patterns**, **648 evaluation cases**, and **127 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **115 skills**, **454 implementation patterns**, **672 evaluation cases**, and **127 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 

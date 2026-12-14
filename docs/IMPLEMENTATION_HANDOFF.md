@@ -6,9 +6,9 @@ The skill library, pattern library, corpus-quality audit, routing infrastructure
 
 Current inventory:
 
-- 107 skills
+- 115 skills
 - 454 implementation patterns
-- 648 evaluation cases
+- 672 evaluation cases
 - 127 system/contract tests
 
 ## Corpus quality and evaluation coverage
