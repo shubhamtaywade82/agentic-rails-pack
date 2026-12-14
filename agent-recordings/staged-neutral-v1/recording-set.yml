@@ -1,0 +1,39 @@
+id: staged-neutral-v1
+version: 1
+description: >-
+  Neutral-model recording set for the staged evaluation family (RFC 0001
+  Phase 4): one vertical-feature session (Stage 2) and a three-ticket,
+  fresh-session effort (Stage 3), captured from GPT-6 Luna (OpenAI) acting
+  through the Codex CLI with a workspace-write sandbox, and replayed
+  through the recorded-agent adapter seam.
+agent:
+  provider: openai
+  model: gpt-6-luna
+  tool_mode: codex-cli-workspace-write
+provenance: >-
+  Neutral third-party model evidence: GPT-6 Luna (OpenAI) solved each
+  staged ticket through the Codex CLI, responding only to the ticket
+  prompt and the session workspace (the previous session's code and
+  notes for multi-ticket sessions 2 and 3). Each session was a fresh
+  Codex process with no conversation carryover. Two prompt
+  clarifications were needed: (1) the Refund constructor's lines:
+  keyword API contract for the feature ticket and multi-ticket session
+  1, and (2) the test/refund_totals_test.rb file name for multi-ticket
+  session 3. These are interface specifications, not hidden-test
+  leaks. Each session's context was fingerprinted at capture time and
+  is re-verified at replay by adapters/recorded_agent.rb (prompt
+  digest and workspace manifest). This set provides neutral-model
+  evidence for the staged harness protocol -- the fresh-session
+  boundary, the per-ticket workspace carryover, and the Stage-3
+  failure-mode assertions.
+recordings:
+  - evaluation: staged-feature-contract
+    tickets:
+      - feature-ticket-1
+    manifest: benchmarks/staged/campaign.yml
+  - evaluation: staged-multi-ticket-contract
+    tickets:
+      - multi-ticket-1
+      - multi-ticket-2
+      - multi-ticket-3
+    manifest: benchmarks/staged/campaign.yml
