@@ -14,7 +14,7 @@ description: Evidence-first Ruby on Rails engineering guidance, with Rails comma
 version: 0.1.0
 stacks: ['agentic-rails']
 aliases: []
-kitCompatibility: '>=1.32.1'
+kitCompatibility: '>=2.0.0'
 supersedes: ['ruby-rails']
 detection:
   - stack: agentic-rails
