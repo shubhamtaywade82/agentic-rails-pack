@@ -92,7 +92,7 @@ module RubyAgentSkills
         "impact_paths" => paths.uniq,
         "risk" => "R2",
         "risk_hints" => ["discovery-grade: RFE FeatureGraph"],
-        "provenance" => [{ "kind" => "discovery", "confidence" => "medium",
+        "provenance" => [{ "kind" => "rails_metadata", "confidence" => "inferred",
                            "source" => "rfe" }]
       }
     end
