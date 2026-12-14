@@ -3,7 +3,7 @@ title: Rails structural analysis invariants hold
 version: 1
 source: rails-structural-analysis-v1
 difficulty: medium
-category: contract
+category: stack-minimality
 coverage: static-only
 skills:
   - rails-structural-analysis

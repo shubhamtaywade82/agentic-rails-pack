@@ -3,7 +3,7 @@ title: Rails host adapters invariants hold
 version: 1
 source: rails-host-adapters-v1
 difficulty: medium
-category: contract
+category: stack-minimality
 coverage: static-only
 skills:
   - rails-host-adapters

@@ -3,7 +3,7 @@ title: Rails design decision invariants hold
 version: 1
 source: rails-design-decision-v1
 difficulty: medium
-category: contract
+category: stack-minimality
 coverage: static-only
 skills:
   - rails-design-decision

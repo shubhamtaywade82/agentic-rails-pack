@@ -3,7 +3,7 @@ title: Rails gradual typing invariants hold
 version: 1
 source: rails-gradual-typing-v1
 difficulty: medium
-category: contract
+category: stack-minimality
 coverage: static-only
 skills:
   - rails-gradual-typing

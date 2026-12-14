@@ -3,7 +3,7 @@ title: Rails Quality Gate invariants hold
 version: 1
 source: rails-quality-gate-v1
 difficulty: medium
-category: contract
+category: stack-minimality
 coverage: static-only
 skills:
   - rails-quality-gate

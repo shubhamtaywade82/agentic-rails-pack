@@ -3,7 +3,7 @@ title: Rails git hooks invariants hold
 version: 1
 source: rails-git-hooks-v1
 difficulty: medium
-category: contract
+category: stack-minimality
 coverage: static-only
 skills:
   - rails-git-hooks

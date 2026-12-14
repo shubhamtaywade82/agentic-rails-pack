@@ -3,7 +3,7 @@ title: Rails executable architecture invariants hold
 version: 1
 source: rails-executable-architecture-v1
 difficulty: medium
-category: contract
+category: stack-minimality
 coverage: static-only
 skills:
   - rails-executable-architecture

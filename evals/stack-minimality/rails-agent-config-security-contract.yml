@@ -3,7 +3,7 @@ title: Rails agent-config security invariants hold
 version: 1
 source: rails-agent-config-security-v1
 difficulty: medium
-category: contract
+category: stack-minimality
 coverage: static-only
 skills:
   - rails-agent-config-security
