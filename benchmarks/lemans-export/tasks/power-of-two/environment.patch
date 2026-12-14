@@ -1,0 +1,44 @@
+diff --git a/lib/solution.rb b/lib/solution.rb
+new file mode 100644
+index 0000000..e7707b6
+--- /dev/null
++++ b/lib/solution.rb
+@@ -0,0 +1,3 @@
++# frozen_string_literal: true
++
++# Implement the benchmark contract in this file.
+diff --git a/test/test_solution.rb b/test/test_solution.rb
+new file mode 100644
+index 0000000..59b8329
+--- /dev/null
++++ b/test/test_solution.rb
+@@ -0,0 +1,29 @@
++# frozen_string_literal: true
++require "minitest/autorun"
++require_relative "../lib/solution"
++
++class PowerOfTwoTest < Minitest::Test
++  def test_one
++    assert PowerOfTwo.new.check?(1)
++  end
++
++  def test_two
++    assert PowerOfTwo.new.check?(2)
++  end
++
++  def test_four
++    assert PowerOfTwo.new.check?(4)
++  end
++
++  def test_zero
++    refute PowerOfTwo.new.check?(0)
++  end
++
++  def test_negative
++    refute PowerOfTwo.new.check?(-2)
++  end
++
++  def test_three
++    refute PowerOfTwo.new.check?(3)
++  end
++end
