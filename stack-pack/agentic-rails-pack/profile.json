@@ -1,0 +1,29 @@
+{
+  "id": "agentic-rails-pack",
+  "stack": "agentic-rails",
+  "impactRules": [
+    { "pattern": "app/models/**/*.rb", "risk": "R2" },
+    { "pattern": "app/controllers/**/*.rb", "risk": "R2" },
+    { "pattern": "app/views/**/*.erb", "risk": "R1" },
+    { "pattern": "db/migrate/**/*.rb", "risk": "R3" },
+    { "pattern": "Gemfile*", "risk": "R2" },
+    { "pattern": "lib/**/*.rb", "risk": "R2" },
+    { "pattern": ".github/workflows/**/*.yml", "risk": "R1" }
+  ],
+  "commands": {
+    "test": ["bundle", "exec", "rspec"],
+    "lint": ["bundle", "exec", "rubocop"],
+    "security": ["bundle", "exec", "brakeman", "-q"]
+  },
+  "significance": {
+    "maxRuntimeMs": 300000,
+    "maxOutputBytes": 1048576
+  },
+  "conventions": [
+    "Keep authentication and authorization separate at every boundary",
+    "Use RuboCop as the executable style baseline (.rubocop.yml)",
+    "Prefer RSpec request specs for API authorization",
+    "Migrations must document compatibility and rollback",
+    "Never weaken a validator or test to make a run green"
+  ]
+}
