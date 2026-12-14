@@ -30,4 +30,20 @@ class RfeDiscoveryAdapterSystemTest < Minitest::Test
     assert_kind_of Array, names
     assert_equal names.size, names.uniq.size, "duplicate tool names"
   end
+
+  def test_map_to_task_impact_shape
+    graph = { "nodes" => [{ "file" => "app/models/user.rb" }, { "file" => "app/controllers/users_controller.rb" }] }
+    report = @adapter.map_to_task_impact(task_id: "NEM-001", stack: "agentic-rails", graph: graph)
+    assert_equal "NEM-001", report["taskId"]
+    assert_equal "agentic-rails", report["stack"]
+    assert_equal 2, report["impact_paths"].size
+    assert %w[R0 R1 R2 R3 R4].include?(report["risk"])
+    assert_kind_of Array, report["provenance"]
+  end
+
+  def test_session_token_returns_nil_when_unavailable
+    # No RFE server required; just ensure no crash on refused connection.
+    tok = @adapter.session_token("http://127.0.0.1:1")
+    assert_nil tok
+  end
 end
