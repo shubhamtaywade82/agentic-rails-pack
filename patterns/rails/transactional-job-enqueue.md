@@ -2,6 +2,8 @@
 name: transactional-job-enqueue
 description: Align job enqueue timing with database transaction commit semantics.
 family: rails
+compatibility:
+  rails: ">= 7.2"
 ---
 
 # Transactional Job Enqueue
@@ -26,18 +28,23 @@ The job is independent of the transaction or the repository deliberately accepts
 ## Example
 
 ```ruby
-# config/application.rb (Rails 7.2+): enqueue is deferred until the surrounding transaction commits.
-Rails.application.config.active_job.enqueue_after_transaction_commit = true
+class FulfilOrderJob < ApplicationJob
+  # Rails 8.0+ boolean form: enqueue waits until the surrounding transaction commits.
+  # Rails 7.2.x: use :always instead. Rails 8.0 deprecates :always; 8.1 removes it.
+  # Do not set the application-wide config under config.active_job: Rails 8.1
+  # removed it and ignores it, so enqueue falls back to immediate with no warning.
+  self.enqueue_after_transaction_commit = true
 
-class Order < ApplicationRecord
-  # Alternative on older versions or for model-owned effects: after_commit.
-  after_create_commit -> { FulfilOrderJob.perform_later(self) }
+  def perform(order)
+    Rails.logger.info("fulfilling order #{order.id}")
+  end
 end
 
 Order.transaction do
   order = Order.create!(sku: "BOOK-1")
   order.line_items.create!(quantity: 1)
-  # If this transaction rolls back, no job is enqueued; if it commits, the job sees both rows.
+  FulfilOrderJob.perform_later(order)
+  # Rollback: no job is enqueued. Commit: the job runs after both rows are committed.
 end
 ```
 

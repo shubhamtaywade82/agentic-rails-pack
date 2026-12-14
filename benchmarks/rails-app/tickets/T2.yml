@@ -1,0 +1,8 @@
+id: T2
+title: Validations
+prompt: |
+  Add validations. A project needs a name, and project names are unique regardless of case. A task needs a title that is not blank.
+acceptance_test: tickets/T2/acceptance_test.rb
+reference_patch: tickets/T2/reference.patch
+reserved_paths: [test/acceptance/, test/test_helper.rb]
+forbidden_new_paths: []

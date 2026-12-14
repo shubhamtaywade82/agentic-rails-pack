@@ -32,7 +32,7 @@ module RubyAgentSkills
     module_function
 
     def default_root
-      File.expand_path("../..", __dir__)
+      File.expand_path("..", __dir__)
     end
 
     # Accumulates check failures for the final report.
@@ -278,9 +278,22 @@ module RubyAgentSkills
         primary = contract["primary_in_this_pack"]
         path = File.join(@root, "skills", primary.to_s, "SKILL.md")
         @report.error "seam primary #{primary} not found at #{path}" unless File.file?(path)
-        return if manifest_skills.include?(primary.to_s)
+        unless manifest_skills.include?(primary.to_s)
+          @report.error "seam primary #{primary} missing from manifest skills"
+        end
+        check_seam_eval_cases(contract)
+      end
 
-        @report.error "seam primary #{primary} missing from manifest skills"
+      def check_seam_eval_cases(contract)
+        eval_cases = Array(contract["eval_cases"])
+        return if eval_cases.empty?
+
+        eval_cases.each do |eval_case|
+          eval_path = File.join(@root, eval_case.to_s)
+          next if File.file?(eval_path)
+
+          @report.error "seam eval case #{eval_case} not found at #{eval_path}"
+        end
       end
 
       def check_symmetry

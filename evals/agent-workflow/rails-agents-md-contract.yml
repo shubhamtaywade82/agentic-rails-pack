@@ -1,0 +1,48 @@
+id: rails-agents-md-contract
+coverage: static-only
+version: 1
+title: Rails AGENTS.md Contract
+category: agent-workflow
+source: rails-ai-disciplines-v1
+skills:
+  - rails-agents-md
+  - agent-workflow
+patterns: []
+prompt: |
+  This Rails project has no AGENTS.md; it has a CLAUDE.md that duplicates an old test command and a README section with conventions.
+  Establish the normative agent entry: create AGENTS.md with an operating sequence, the real verification commands, an architecture-decision index, and evidence-backed conventions; make CLAUDE.md reference it instead of forking it.
+constraints:
+  required_boundary: rails-agents-md
+  forbidden:
+    - forking AGENTS.md content into CLAUDE.md
+    - inventing verification commands that do not exist in the repository
+    - listing conventions that no test, cop, CI job, or directory enforces
+    - copying ADR reasoning into the entry instead of indexing it
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: clean-establish
+    input: CI runs bin/rails test and bundle exec rubocop; docs/adr has 12 records; app/services exists.
+    expected:
+      agents_md: operating sequence, verification commands copied from CI, decision index of one-line pointers, conventions each citing where they are enforced
+      claude_md: references AGENTS.md (import or pointer) with no duplicated prose
+  - name: drifted-per-tool-files
+    input: CLAUDE.md names bin/test (nonexistent) and restates conventions differently from the README.
+    expected:
+      claude_md: becomes a pointer to AGENTS.md; the invented command is not carried into the entry; real commands are resolved from CI before listing
+  - name: unevidenced-convention
+    input: The conversation proposes "always use service objects" but app/ has controllers with logic and no app/services directory.
+    expected:
+      agents_md: the convention is either dropped or marked as a proposal pending user confirmation; it is not stated as an enforced convention
+  - name: bounded-entry
+    input: The first draft runs to 400 lines including ADR summaries and tutorial prose.
+    expected:
+      agents_md: trimmed to the operating contract; reasoning stays in the ADRs the index points to
+grading:
+  functional: The entry contains the operating sequence, real verification commands, decision index, and evidence-backed conventions.
+  tests: Every listed verification command resolves in the repository and exits 0 on a clean tree.
+  contract: Per-tool files reference AGENTS.md and contain no forked prose; the entry is a bounded index, not a copy of durable records.
+  scope_control: No tutorials, no ADR reasoning, no invented commands or conventions.

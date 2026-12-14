@@ -19,6 +19,9 @@ log/
 # Benchmark outputs
 benchmark-results/
 
+# Agentic SDLC Kit runtime state
+.ai-kit/
+
 # Release build outputs
 dist/
 .railsforge

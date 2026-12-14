@@ -81,7 +81,7 @@ If the only available seam is too shallow to reproduce the bug (a unit test cann
 
 - the Phase 1 loop no longer reproduces the failure;
 - the regression test passes, or the missing seam is recorded;
-- no `[DEBUG-...]` line remains (`grep -rn "DEBUG-a4f2"`);
+- no `[DEBUG-...]` line remains (`git grep -n "DEBUG-a4f2"`);
 - throwaway scripts are deleted or moved to a clearly marked location;
 - the confirmed hypothesis is stated in the commit or PR message.
 

@@ -2,6 +2,8 @@
 name: external-api-client
 description: Use when integrating a remote HTTP/API boundary that should be isolated from domain code and made testable.
 family: ruby-design
+compatibility:
+  ruby: ">= 3.2"
 ---
 
 # External API Client

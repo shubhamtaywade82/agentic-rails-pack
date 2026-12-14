@@ -363,7 +363,6 @@ Composed repository skills:
 - `rails-i18n` skill
 - `rails-api-integration` skill
 - `rails-test-engineering` skill
-- `rails-test-engineering` skill
 
 ## Rails Active Model changes
 

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require "rubygems/version"
 require "yaml"
+require_relative "version_constraint"
 
 module RubyAgentSkills
   class FrameworkDriftRegistry
@@ -8,6 +10,10 @@ module RubyAgentSkills
       framework status version symbol match example
       replacement source_url source_section
     ].freeze
+    INTRODUCED_FIELDS = %w[
+      framework version symbol match example source_url source_section
+    ].freeze
+    FRAMEWORKS = %w[rails ruby].freeze
 
     def initialize(path)
       @data = YAML.safe_load(
@@ -18,15 +24,40 @@ module RubyAgentSkills
     end
 
     def entries
-      @data.fetch("entries")
+      value = (@data || {}).fetch("entries", {})
+      value.is_a?(Hash) ? value : {}
     end
 
     def roots
-      @data.fetch("policy").fetch("scan_roots")
+      policy = (@data || {}).fetch("policy", {})
+      roots = policy.is_a?(Hash) ? policy.fetch("scan_roots", []) : []
+      roots.is_a?(Array) ? roots : []
+    end
+
+    # Positive records: the version in which an API was introduced, each with an
+    # official source. Checked by FrameworkIntroducedCheck, not by fence scanning.
+    def introduced
+      value = (@data || {}).fetch("introduced", {})
+      value.is_a?(Hash) ? value : {}
+    end
+
+    def introduced_roots
+      policy = (@data || {}).fetch("policy", {})
+      return ["patterns"] unless policy.is_a?(Hash)
+
+      roots = policy.fetch("introduced_scan_roots", ["patterns"])
+      roots.is_a?(Array) ? roots : ["patterns"]
+    end
+
+    # Records that pass validation. Invalid records are reported by validation_errors
+    # and are excluded here so the version check never sees an unparseable version.
+    def valid_introduced
+      introduced.select { |id, record| validate_introduced(id, record).empty? }
     end
 
     def validation_errors
-      entries.flat_map { |id, entry| validate_entry(id, entry) }
+      entries.flat_map { |id, entry| validate_entry(id, entry) } +
+        introduced.flat_map { |id, record| validate_introduced(id, record) }
     end
 
     private
@@ -42,27 +73,61 @@ module RubyAgentSkills
       errors
     end
 
-    def validate_source_url(id, entry, errors)
-      return if entry["source_url"].to_s.start_with?("https://")
+    def validate_introduced(id, record)
+      return ["introduced #{id} must be a mapping"] unless record.is_a?(Hash)
 
-      errors << "entry #{id} source_url must be HTTPS"
+      missing = INTRODUCED_FIELDS.filter_map do |field|
+        "introduced #{id} missing #{field}" if record[field].to_s.strip.empty?
+      end
+      return missing if missing.any?
+
+      validate_introduced_fields(id, record) + validate_match(id, record, label: "introduced")
     end
 
-    def validate_match(id, entry)
-      match = entry.fetch("match")
+    def validate_introduced_fields(id, record)
+      errors = []
+      unless FRAMEWORKS.include?(record["framework"])
+        errors << "introduced #{id} framework must be one of #{FRAMEWORKS.join(', ')}"
+      end
+      unless dotted_version?(record["version"])
+        errors << "introduced #{id} version must be a dotted version, " \
+                  "got #{record['version'].inspect}"
+      end
+      validate_source_url(id, record, errors, label: "introduced")
+      errors
+    end
+
+    def dotted_version?(value)
+      Gem::Version.new(value.to_s)
+      true
+    rescue ArgumentError
+      false
+    end
+
+    def validate_source_url(id, entry, errors, label: "entry")
+      return if entry["source_url"].to_s.start_with?("https://")
+
+      errors << "#{label} #{id} source_url must be HTTPS"
+    end
+
+    def validate_match(id, entry, label: "entry")
+      # Tolerant reads: a missing/typed match or example was already reported
+      # as a "missing <field>" validation error above; the audit must still
+      # complete and report it instead of raising KeyError here.
+      match = entry["match"].to_s
       if match.bytes.any? { |byte| byte <= 31 || byte == 127 }
         return [
-          "entry #{id} match contains control characters; quote regexes with YAML single quotes"
+          "#{label} #{id} match contains control characters; quote regexes with YAML single quotes"
         ]
       end
 
       # A regex that cannot match its own example detects nothing; this guards
       # against over-escaping (e.g. '\\b' inside YAML single quotes).
-      return [] if Regexp.new(match).match?(entry.fetch("example", "").to_s)
+      return [] if Regexp.new(match).match?(entry["example"].to_s)
 
-      ["entry #{id} match does not match its example"]
+      ["#{label} #{id} match does not match its example"]
     rescue RegexpError => e
-      ["entry #{id} has invalid match: #{e.message}"]
+      ["#{label} #{id} has invalid match: #{e.message}"]
     end
 
     def valid_source_url?(entry)
@@ -136,14 +201,27 @@ module RubyAgentSkills
     def scan_block(path, start_line, lines)
       @entries.flat_map do |id, entry|
         next [] if suppressed?(id, lines)
+        # Entries that fail validation (non-mapping, missing or invalid match)
+        # are already reported by the registry; scanning must not crash.
+        next [] unless entry.is_a?(Hash)
 
-        matcher = Regexp.new(entry.fetch("match"))
+        matcher = regexp_for(entry["match"].to_s)
+        next [] unless matcher
+
         lines.each_with_index.filter_map do |line, offset|
           next unless matcher.match?(line)
 
           finding(path, start_line + offset, id, entry)
         end
       end
+    end
+
+    def regexp_for(source)
+      return nil if source.empty?
+
+      Regexp.new(source)
+    rescue RegexpError
+      nil
     end
 
     def suppressed?(id, lines)
@@ -153,33 +231,109 @@ module RubyAgentSkills
     end
 
     def finding(path, line, id, entry)
+      framework = entry["framework"].to_s
       format(
         FINDING_FORMAT.join,
         relative: path.delete_prefix("#{@root}/"),
         line: line,
         id: id,
-        framework: FRAMEWORK_LABELS.fetch(entry.fetch("framework"), entry.fetch("framework")),
-        **entry.slice("status", "version", "symbol", "replacement").transform_keys(&:to_sym)
+        framework: FRAMEWORK_LABELS.fetch(framework, framework),
+        **finding_fields(entry)
       )
+    end
+
+    # Tolerant read: a malformed entry missing a finding field was already
+    # reported by validation; the scan must render the finding anyway.
+    def finding_fields(entry)
+      %w[status version symbol replacement].to_h { |key| [key.to_sym, entry[key].to_s] }
+    end
+  end
+
+  # A version-gated API used in a file must be covered by a declared floor in that
+  # file's frontmatter. Only contradictions are rejected: a file that declares no
+  # floor is not flagged, because whether its guidance needs one is a judgment.
+  class FrameworkIntroducedCheck
+    FRONTMATTER = /\A---\n(.*?)\n---\n/m
+
+    def initialize(root:, records:, scan_roots:)
+      @root = root
+      @records = records
+      @scan_roots = scan_roots
+    end
+
+    def call
+      @scan_roots.flat_map { |relative| scan_root(relative) }
+    end
+
+    private
+
+    def scan_root(relative)
+      path = File.join(@root, relative)
+      return [] unless Dir.exist?(path)
+
+      Dir[File.join(path, "**", "*.md")].flat_map { |file| check_file(file) }
+    end
+
+    def check_file(file)
+      text = File.read(file, encoding: "UTF-8")
+      compatibility = frontmatter_compatibility(text)
+      relative = file.delete_prefix("#{@root}/")
+
+      @records.filter_map do |id, record|
+        contradiction(relative, id, record, text, compatibility)
+      end
+    end
+
+    def contradiction(relative, id, record, text, compatibility)
+      return unless text.match?(Regexp.new(record.fetch("match")))
+
+      framework = record.fetch("framework")
+      requirement = compatibility[framework]
+      return if requirement.nil? || floor_admits?(requirement, record.fetch("version"))
+
+      "#{relative} declares #{framework} #{requirement.inspect} " \
+        "but uses #{id}, introduced in #{record.fetch('version')}"
+    end
+
+    def floor_admits?(requirement, version)
+      floor = RubyAgentSkills::VersionConstraint.minimum(requirement)
+      !floor.nil? && floor >= Gem::Version.new(version)
+    rescue RubyAgentSkills::VersionConstraint::InvalidRequirement
+      false
+    end
+
+    def frontmatter_compatibility(text)
+      match = FRONTMATTER.match(text)
+      return {} unless match
+
+      data = YAML.safe_load(match[1], permitted_classes: [], aliases: false)
+      compatibility = data.is_a?(Hash) ? data["compatibility"] : nil
+      compatibility.is_a?(Hash) ? compatibility : {}
+    rescue Psych::Exception
+      # validate_patterns.rb reports malformed frontmatter; this check declares no floor.
+      {}
     end
   end
 
   class FrameworkDriftAudit
     def initialize(root:, registry_path:)
       @registry = FrameworkDriftRegistry.new(registry_path)
-      @scanner = FrameworkDriftScanner.new(
-        root: root,
-        entries: @registry.entries,
-        scan_roots: @registry.roots
-      )
+      @scanner = FrameworkDriftScanner.new(root: root, entries: @registry.entries,
+                                           scan_roots: @registry.roots)
+      @introduced = FrameworkIntroducedCheck.new(root: root, records: @registry.valid_introduced,
+                                                 scan_roots: @registry.introduced_roots)
+    end
+
+    def errors
+      @registry.validation_errors + @scanner.call + @introduced.call
     end
 
     def call
-      errors = @registry.validation_errors + @scanner.call
-      return success_message if errors.empty?
+      findings = errors
+      return success_message if findings.empty?
 
-      errors.each { |error| warn "ERROR: #{error}" }
-      abort "#{errors.length} framework drift finding(s)"
+      findings.each { |error| warn "ERROR: #{error}" }
+      abort "#{findings.length} framework drift finding(s)"
     end
 
     private
@@ -188,6 +342,7 @@ module RubyAgentSkills
       roots = @registry.roots.length
       [
         "Framework drift audit passed: #{@registry.entries.length} registry entries",
+        "and #{@registry.valid_introduced.length} introduced records",
         "scanned across #{roots} roots."
       ].join(" ")
     end

@@ -77,4 +77,43 @@ class McpPreflightPolicySystemTest < McpPreflightTestCase
     assert_equal "denied", result[:decision]
     assert_match(/unclassified/, result[:reason])
   end
+
+  def test_alias_capability_navigate_is_allowed_under_browser_automation_profile
+    result = run_preflight(
+      server: "playwright",
+      tool: "navigate",
+      tools: %w[navigate],
+      profile: "browser_automation"
+    )
+
+    assert_equal "healthy", result.dig(:health, :status)
+    assert_equal "allowed", result[:decision]
+    assert_equal "browser_automation", result[:capability]
+  end
+
+  def test_alias_capability_navigate_is_denied_under_version_control_profile
+    result = run_preflight(
+      server: "playwright",
+      tool: "navigate",
+      tools: %w[navigate],
+      profile: "version_control"
+    )
+
+    assert_equal "denied", result[:decision]
+    assert_equal "source_read", result[:capability]
+    assert_match(/source_read is not allowed by profile version_control/, result[:reason])
+  end
+
+  def test_profile_referenced_alias_execute_sql_stays_approval_required
+    result = run_preflight(
+      server: "postgres-mcp-pro",
+      tool: "execute_sql",
+      tools: %w[execute_sql],
+      profile: "database_admin",
+      isolated: true
+    )
+
+    assert_equal "approval_required", result[:decision]
+    assert_equal "database_admin_write", result[:capability]
+  end
 end

@@ -8,6 +8,11 @@ require_relative "../lib/ruby_agent_skills/fixture_registry"
 ROOT = File.expand_path("..", __dir__)
 BENCHMARK_ROOT = File.join(ROOT, "benchmarks")
 EVAL_ROOT = File.join(ROOT, "evals")
+EXECUTION_MODELS = %w[plain_ruby_model rails_application].freeze
+# Families whose fixtures must declare an execution model. Rails boundary
+# fixtures are classified first because their coverage claims are the most
+# easily overstated; other families join this list once they are classified.
+EXECUTION_MODEL_REQUIRED_FAMILIES = %w[rails].freeze
 
 errors = []
 warnings = []
@@ -80,6 +85,41 @@ campaign_files.each do |campaign_path|
     # campaign runner can execute every fixture.
     resolver = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
     fixture_root = resolver.declared_root(eval_id)
+
+    if EXECUTION_MODEL_REQUIRED_FAMILIES.include?(family)
+      declared_model = fixture.fetch("execution_model", registry["execution_model"]).to_s
+      unless EXECUTION_MODELS.include?(declared_model)
+        errors << "#{relative_campaign}: fixture #{eval_id} execution_model #{declared_model.inspect} must be one of #{EXECUTION_MODELS.join(", ")}"
+      end
+
+      gemfile = File.join(fixture_root, "Gemfile")
+      boots_rails = File.file?(File.join(fixture_root, "config", "application.rb")) ||
+                    (File.file?(gemfile) && File.read(gemfile, encoding: "UTF-8").match?(/^\s*gem\s+["']rails["']/))
+      if declared_model == "rails_application" && !boots_rails
+        errors << "#{relative_campaign}: fixture #{eval_id} declares rails_application but has no Rails application (config/application.rb or a Gemfile with gem \"rails\")"
+      end
+      if declared_model == "plain_ruby_model" && boots_rails
+        errors << "#{relative_campaign}: fixture #{eval_id} declares plain_ruby_model but is a Rails application; set execution_model: rails_application"
+      end
+
+      # The grader restores these from the pristine fixture before it boots the
+      # application, so an agent cannot change the Gemfile, lockfile, config or
+      # helper that decides how the contract runs.
+      if declared_model == "rails_application"
+        support_paths = Array(fixture["support_paths"]).map(&:to_s)
+        %w[Gemfile Gemfile.lock config].each do |required_support|
+          next if support_paths.include?(required_support)
+
+          errors << "#{relative_campaign}: fixture #{eval_id} rails_application must list #{required_support} in support_paths so the grader restores the application it boots"
+        end
+        support_paths.each do |relative|
+          next if File.exist?(File.join(fixture_root, relative))
+
+          errors << "#{relative_campaign}: fixture #{eval_id} support path #{relative} does not exist"
+        end
+      end
+    end
+
     begin
       resolver.path(eval_id)
     rescue RubyAgentSkills::FixtureRegistry::Error => e

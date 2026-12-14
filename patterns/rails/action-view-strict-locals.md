@@ -2,6 +2,8 @@
 name: action-view-strict-locals
 description: Use strict Action View local signatures to make reusable templates explicit and reduce accidental rendering variants.
 family: rails
+compatibility:
+  rails: ">= 7.1"
 ---
 
 # Action View Strict Locals

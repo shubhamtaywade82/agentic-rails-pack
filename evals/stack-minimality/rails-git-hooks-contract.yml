@@ -1,0 +1,48 @@
+id: rails-git-hooks-contract
+title: Rails git hooks invariants hold
+version: 1
+source: rails-git-hooks-v1
+difficulty: medium
+category: stack-minimality
+coverage: static-only
+skills:
+  - rails-git-hooks
+patterns: []
+metadata:
+  skill: rails-git-hooks
+  invariant_class: git_hook_enforcement
+
+prompt: |
+  Configure git hooks for a Rails project so human and agent commits
+  execute identical quality checks, with strong_migrations for migration
+  safety and Bullet for N+1 detection.
+
+constraints:
+  required_design:
+    - lefthook with parallel pre-commit and pre-push jobs
+    - strong_migrations blocking dangerous migration operations
+    - Bullet or strict_loading for N+1 detection in development
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: pre-commit-matches-ci
+    input: A developer commits a Ruby file change.
+    expected:
+      pattern_selection: lefthook pre-commit runs bin/rails-quality-gate --mode=staged on the staged files
+  - name: dangerous-migration-blocked
+    input: A migration removes a column from a large live table.
+    expected:
+      pattern_selection: strong_migrations blocks the operation and suggests the expand-contract alternative
+  - name: n-plus-one-detected
+    input: A new endpoint iterates over project.tasks without eager loading.
+    expected:
+      pattern_selection: Bullet flags the N+1 in development; the fix uses includes with strict_loading
+
+grading:
+  functional: the skill names lefthook, strong_migrations, and Bullet
+  tests: the invariant test file passes
+  contract: the skill references rails-quality-gate without duplicating it
+  scope_control: only git hook and verification tool wiring is covered

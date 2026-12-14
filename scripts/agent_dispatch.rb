@@ -13,8 +13,11 @@
 #   2. Sanitize: strip secret-shaped strings from the payload before it
 #      reaches the prompt. Agents never see credentials.
 #   3. Bound: cap attempts (3 by default), wall clock (15 minutes), and
-#      output size. Escalate — exit 1 with an actionable message — when a
-#      limit is reached. Silent failure is unacceptable.
+#      output size. Each attempt is a bounded spawn: a watchdog kills the
+#      child's process group after AGENT_TIMEOUT seconds, so a hung agent
+#      cannot outlive the documented wall clock. Escalate — exit 1 with an
+#      actionable message — when a limit is reached. Silent failure is
+#      unacceptable.
 #   4. Audit: append one JSON line per attempt to the audit log so every
 #      prompt, exit code, and duration is reviewable. The audit log is
 #      append-only from the agent's perspective; the agent cannot rewrite
@@ -40,21 +43,21 @@ ROLES = %w[issue-triage ci-investigator pr-reviewer].freeze
 
 ROLE_PROMPTS = {
   "issue-triage" => <<~PROMPT,
-    You are the issue-triage agent for ruby-agent-skills.
+    You are the issue-triage agent for agentic-rails-pack.
     Categorize the issue (bug, feature, documentation, benchmark, question),
     label it with the closest existing labels, identify priority
     (low/medium/high/urgent), and list any missing information a reproducer
     would need. Post one structured comment. Do not change code.
   PROMPT
   "ci-investigator" => <<~PROMPT,
-    You are the ci-investigator agent for ruby-agent-skills.
+    You are the ci-investigator agent for agentic-rails-pack.
     Read the sanitized failure summary, identify the most likely root cause,
     and propose a bounded fix as a diff in a comment. Do not push branches,
     do not open pull requests, do not modify repository state: you propose,
     a human applies. If you cannot identify a root cause, say so plainly.
   PROMPT
   "pr-reviewer" => <<~PROMPT
-    You are the pr-reviewer agent for ruby-agent-skills.
+    You are the pr-reviewer agent for agentic-rails-pack.
     Review the diff for correctness, edge cases, and missing tests. Post
     advisory comments only. You never approve, never request changes
     through the review API, and never merge: required reviews come from
@@ -112,6 +115,65 @@ rescue Errno::EACCES, Errno::ENOENT
   warn "agent_dispatch: audit log not writable: #{path}"
 end
 
+# Bounded spawn for one attempt, modelled on ChangeVerifier::CommandRunner:
+# process-group spawn, concurrent stdout/stderr draining, and a watchdog
+# that kills the whole child process group when the wall clock expires.
+AttemptResult = Struct.new(:stdout, :stderr, :status, :timed_out)
+
+def run_attempt(prompt, command, timeout)
+  result = AttemptResult.new(+"", +"", nil, false)
+  spawn_with_watchdog(prompt, command, timeout, result)
+  result
+end
+
+# Process-group spawn under /bin/sh with concurrent stdout/stderr draining
+# and a watchdog that kills the whole child process group on expiry.
+# Sets result.timed_out when the wall clock expires.
+def spawn_with_watchdog(prompt, command, timeout, result)
+  Open3.popen3({ "AGENT_PROMPT" => prompt }, "/bin/sh", "-c", command,
+               pgroup: true) do |stdin, out, err, wait|
+    stdin.close
+    readers = drain_pipes(out, err, result)
+    result.timed_out = wait.join(timeout).nil?
+    terminate(wait) if result.timed_out
+    readers.each { |reader| reader.join(5) }
+    result.status = wait.value
+  end
+end
+
+# Both pipes must drain concurrently; draining them sequentially can
+# deadlock on a chatty child (mirrors ChangeVerifier::CommandRunner).
+def drain_pipes(out, err, result)
+  [drain(out, result.stdout), drain(err, result.stderr)]
+end
+
+def drain(io, buffer)
+  Thread.new do # rubocop:disable ThreadSafety/NewThread -- per-call readers, no shared state
+    io.each_line { |line| buffer << line }
+  rescue IOError
+    nil
+  end
+end
+
+def terminate(wait)
+  signal_group("TERM", wait.pid)
+  return if wait.join(5)
+
+  signal_group("KILL", wait.pid)
+end
+
+def signal_group(signal, pid)
+  Process.kill(signal, -pid)
+rescue Errno::ESRCH, Errno::EPERM
+  nil
+end
+
+# A process killed by a signal has a nil exitstatus; 128 + termsig keeps
+# such an attempt unmistakably non-zero instead of reading as success.
+def exit_code_for(status)
+  status.exitstatus || (128 + status.termsig.to_i)
+end
+
 # --- Fail-safe: no agent configured => skip, never fail ------------------
 if command.empty?
   reason = "AGENT_COMMAND is not configured; #{role} skipped (fail-safe)"
@@ -148,34 +210,40 @@ begin
   puts "agent_dispatch: #{role} attempt #{attempt}/#{max_attempts}"
 
   # AGENT_COMMAND is a shell command line: run it through /bin/sh -c with
-  # the sanitized prompt exported as AGENT_PROMPT.
-  stdout, stderr, status = Open3.capture3({ "AGENT_PROMPT" => prompt },
-                                          "/bin/sh", "-c", command)
+  # the sanitized prompt exported as AGENT_PROMPT, under a per-attempt
+  # wall-clock watchdog.
+  run = run_attempt(prompt, command, timeout_seconds)
+  exit_code = exit_code_for(run.status)
 
   duration = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at).round(3)
 
   audit_write(options[:audit_log],
               "ts" => Time.now.utc.iso8601, "role" => role, "event" => "attempt",
-              "attempt" => attempt, "exit_code" => status.exitstatus.to_i,
-              "duration_seconds" => duration, "stdout_bytes" => stdout.bytesize,
-              "stderr_bytes" => stderr.bytesize)
+              "attempt" => attempt, "exit_code" => exit_code,
+              "timed_out" => run.timed_out, "duration_seconds" => duration,
+              "stdout_bytes" => run.stdout.bytesize, "stderr_bytes" => run.stderr.bytesize)
 
-  if status.success?
+  if run.timed_out
+    warn "agent_dispatch: attempt #{attempt} exceeded #{timeout_seconds}s wall clock; terminated"
+    raise "agent attempt #{attempt} timed out after #{timeout_seconds}s"
+  end
+
+  if run.status.success?
     # Cap the output the workflow exposes; an agent that emits megabytes is
     # a runaway, not a helper.
-    if stdout.bytesize > 1_000_000
+    if run.stdout.bytesize > 1_000_000
       warn "agent_dispatch: output exceeds 1MB; truncated"
-      stdout = stdout[0, 1_000_000]
+      run.stdout = run.stdout[0, 1_000_000]
     end
-    puts stdout
+    puts run.stdout
     exit 0
   end
 
-  warn "agent_dispatch: attempt #{attempt} failed (exit #{status.exitstatus})"
+  warn "agent_dispatch: attempt #{attempt} failed (exit #{exit_code})"
   # Always raise on failure so the rescue block owns the retry-or-escalate
   # decision. Without this, a failed attempt falls through the begin block
   # and the dispatcher would exit 0 — a silent failure.
-  raise "agent attempt #{attempt} failed with exit #{status.exitstatus}"
+  raise "agent attempt #{attempt} failed with exit #{exit_code}"
 rescue StandardError => e
   duration = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at).round(3)
   if duration > timeout_seconds

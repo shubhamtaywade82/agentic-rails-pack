@@ -48,3 +48,94 @@ jobs:
             '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"route_prompt","arguments":{"prompt":"add a migration with an index"}}}' \
             '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_companions","arguments":{}}}' \
             | ruby bin/mcp-server
+
+  # Bootable Rails fixtures need gems from rubygems, so they run here rather
+  # than in bin/validate, which stays hermetic. The job installs each fixture's
+  # bundle frozen to its committed Gemfile.lock, then runs the benchmark controls
+  # with the rails gate enabled, so a fixture that stops booting fails CI.
+  rails-fixtures:
+    name: Rails application fixtures (bundled gate)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: "3.3"
+
+      - name: Pin Bundler to the version the fixture lockfiles record
+        run: |
+          gem install bundler -v 4.0.18 --no-document
+          test "$(bundle _4.0.18_ --version)" = "4.0.18"
+          ruby -e 'Dir["benchmarks/rails/fixtures/*/Gemfile.lock"].each { |f| abort "#{f} does not record Bundler 4.0.18" unless File.read(f).match?(/^BUNDLED WITH\n\s+4\.0\.18$/) }'
+
+      - name: Install bundles for rails_application fixtures
+        run: ruby bin/rails-fixtures install
+
+      - name: Run benchmark controls with the rails gate enabled
+        env:
+          RUBY_AGENT_RAILS_FIXTURES: "1"
+        run: ruby -Itest test/benchmark_fixture_controls_system_test.rb
+
+  # Pack-side structural conformance for the kit stack pack (stack-pack/agentic-rails-pack/pack.yml). It mirrors the
+  # kit's strict schema so a drift fails here without a Node toolchain. The kit-pack-conformance job below is the
+  # authority: it runs the kit's own loader on the pack.
+  stack-pack-contract:
+    name: Stack Pack contract (v1)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: "3.3"
+
+      - name: Stack pack structural conformance (mirrors the kit schema)
+        run: ruby scripts/kit_stack_pack_conformance.rb
+
+  # The kit's loader is the authority on the pack's shape (ADR-0045). This job builds the kit at a pinned commit and
+  # runs `kit packs install` on the pack. Admission enforces the strict schema, the directory-name-equals-id rule, the
+  # shipped pack set, and the supersedes checks. A refusal fails the job.
+  kit-pack-conformance:
+    name: Kit admits the stack pack
+    runs-on: ubuntu-latest
+    env:
+      # agentic-sdlc-kit commit that ships `kit packs` (the project pack registry).
+      KIT_REF: 67d8b8ec2dda88e5bddc24127835b7e3ba20eba6
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Checkout the kit at the pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: shubhamtaywade82/agentic-sdlc-kit
+          ref: ${{ env.KIT_REF }}
+          path: kit
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 12.21.0
+
+      - name: Setup Node 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: kit/pnpm-lock.yaml
+
+      - name: Build the kit
+        working-directory: kit
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Admit the stack pack with the kit loader
+        run: |
+          project="$(mktemp -d)"
+          cd "$project"
+          node "$GITHUB_WORKSPACE/kit/packages/cli/dist/index.js" packs install "$GITHUB_WORKSPACE/stack-pack/agentic-rails-pack"
+          node "$GITHUB_WORKSPACE/kit/packages/cli/dist/index.js" packs list

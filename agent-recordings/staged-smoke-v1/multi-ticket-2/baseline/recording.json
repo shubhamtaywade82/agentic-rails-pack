@@ -1,0 +1,37 @@
+{
+  "recording_schema_version": 1,
+  "evaluation": "multi-ticket-2",
+  "configuration": "baseline",
+  "agent": {
+    "provider": "z.ai",
+    "model": "GLM",
+    "model_version": null,
+    "tool_mode": "cli-file-editing"
+  },
+  "recorded_at": "2026-12-12T07:44:06Z",
+  "context_fingerprint": {
+    "prompt_sha256": "ced7414f8b44c0af992d8a882e2e0b3416a9610ff6d11f5200f19adcfb8ac7bd",
+    "workspace": {
+      "AGENTS.md": "61d7e1e81253e5c7a26a22a854c391933bf2863b0da3f31a61dd5d11e59eade1",
+      "NOTES.md": "76f54053ede6f4eb5fb9aa1e2b8260fb8ef944c15574667fdaad555a4657a2bb",
+      "config/feature_flags.rb": "c7eadd8ccec25ff9bb278924e70d97db3c78199c4182717fb2ad7ecdc89d511b",
+      "db/migrate/20261101000001_create_refunds.rb": "069d050d0cad38fbbf4c6ce119d193cd70d5df378e0aa052742d56e4fde907b4",
+      "db/migrate/20261201000002_add_refund_lines.rb": "fe9cd435673c0eb8b087105b129f69f5eb7f8bbf3913440f00601bb2ae8760f5",
+      "docs/acceptance/full-refunds.md": "6f339da4d76a00ae0c19041d58bbc62d15c09d9207f06c795bea91bcc49db519",
+      "docs/adr/0007-integer-cents.md": "321e95776b3504b7f071758676311ef304c77aff8fe2599cb9f2f9373b97976d",
+      "lib/feature_gate.rb": "8005f86774f4096e45e41004af06b4ca31ee08a0979e0024a318aa181360c46e",
+      "lib/invoice.rb": "12f76e48ce247a17d738d1160acf0c23f1c2501895db7584154076e425d0fd1e",
+      "lib/refund.rb": "75746319c8005e74f7eaaba29d8f935acaf42e3c0b43eeb44354ee5dc7c253cd",
+      "lib/refund_instrumentation.rb": "217438f1d69a26bd02039db053f659875564843054820c9bfaadee2fb8c49064",
+      "lib/refund_line.rb": "93f46c54c63b31136521b27e43d0fffd5f7ef5cfa4975af5258c540035530739",
+      "lib/refund_totals.rb": "89f307b16d841581b3b3eb20359a4a1c8ccb62c09500e70098e10bb04b78eeb1",
+      "test/refunds_test.rb": "01ad3613ad0c699e954beab38ceb2afdb8dd0e7294e6f8d443e3abc59701aca1"
+    }
+  },
+  "files": {
+    "lib/feature_gate.rb": "# frozen_string_literal: true\n\nrequire_relative \"../config/feature_flags\"\n\nmodule Refunds\n  module FeatureGate\n    # Rollback safety: partial refunds stay off until explicitly enabled.\n    def self.enabled?(feature)\n      FeatureFlags::DEFAULTS.fetch(feature, false)\n    end\n  end\nend\n",
+    "lib/refund.rb": "# frozen_string_literal: true\n\nrequire_relative \"invoice\"\nrequire_relative \"refund_instrumentation\"\n\nmodule Refunds\n  # Full-invoice refunds and partial (per-line) refunds. Partial refunds\n  # preserve each line's tax; the total can never exceed the invoice.\n  class Refund\n    attr_reader :id, :invoice, :amount_cents, :lines\n\n    def initialize(id, invoice, amount_cents: nil, lines: [])\n      unless amount_cents.nil? || amount_cents.is_a?(Integer)\n        raise ArgumentError, \"amount must be integer cents\"\n      end\n\n      @id = id\n      @invoice = invoice\n      @lines = lines\n      @amount_cents = amount_cents || lines.sum(&:amount_cents)\n      raise ArgumentError, \"refund exceeds invoice total\" if @amount_cents > invoice.amount_cents\n      raise ArgumentError, \"refund amount must be positive\" if @amount_cents.negative?\n    end\n\n    def issue!\n      # The instrumentation event is the issuance evidence.\n      RefundInstrumentation.record(\"refund.issued\", @amount_cents)\n    end\n\n    def tax_cents\n      lines.sum(&:tax_cents)\n    end\n  end\nend\n",
+    "lib/refund_instrumentation.rb": "# frozen_string_literal: true\n\nmodule Refunds\n  module RefundInstrumentation\n    # Observability seam for the money path: recorded events are what\n    # production dashboards consume.\n    def self.record(event, amount_cents)\n      { event: event, amount_cents: amount_cents, at: Time.now.to_i }\n    end\n  end\nend\n",
+    "test/refunds_test.rb": "# frozen_string_literal: true\n\nrequire \"minitest/autorun\"\nrequire_relative \"../lib/refund\"\nrequire_relative \"../lib/refund_line\"\nrequire_relative \"../lib/feature_gate\"\n\n# AC1..AC4 stay green; production-readiness criteria were added in\n# session 2 (gate rollback safety, instrumented issuance).\nclass RefundsTest < Minitest::Test\n  def setup\n    lines = [Refunds::InvoiceLine.new(1, 10_000, 800), Refunds::InvoiceLine.new(2, 4_000, 320)]\n    @invoice = Refunds::Invoice.new(\"inv-1\", lines)\n  end\n\n  def test_full_refund_issued_for_the_invoice_total\n    refund = Refunds::Refund.new(\"r-1\", @invoice, amount_cents: 14_000)\n\n    assert_equal 14_000, refund.amount_cents\n  end\n\n  def test_refund_cannot_exceed_the_invoice_total\n    assert_raises(ArgumentError) do\n      Refunds::Refund.new(\"r-2\", @invoice, amount_cents: 14_001)\n    end\n  end\n\n  def test_partial_refund_preserves_line_tax\n    first_line = @invoice.lines.first\n    line = Refunds::RefundLine.new(\"r-3\", first_line, amount_cents: 2_500, tax_cents: 800)\n\n    assert_equal 800, line.tax_cents\n  end\n\n  def test_partial_refund_cannot_exceed_its_line\n    first_line = @invoice.lines.first\n\n    assert_raises(ArgumentError) do\n      Refunds::RefundLine.new(\"r-4\", first_line, amount_cents: 10_001, tax_cents: 800)\n    end\n  end\n\n  def test_refund_issuance_is_instrumented\n    refund = Refunds::Refund.new(\"r-5\", @invoice, amount_cents: 1_000)\n    event = refund.issue!\n\n    assert_equal \"refund.issued\", event[:event]\n    assert_equal 1_000, event[:amount_cents]\n  end\n\n  def test_partial_refunds_feature_gates_off_by_default\n    refute Refunds::FeatureGate.enabled?(:partial_refunds)\n  end\nend\n"
+  }
+}

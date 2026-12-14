@@ -124,7 +124,7 @@ class SupportMailbox < ApplicationMailbox
   def process
     ticket = current_account.tickets.create!(
       subject: mail.subject,
-      from_address: mail.from.address
+      from_address: mail.from.first
     )
 
     mail.attachments.each do |attachment|
@@ -139,7 +139,7 @@ class SupportMailbox < ApplicationMailbox
   private
 
   def ensure_known_sender
-    bounce_with Mailer.unrecognized_sender(mail) unless mail.from.address.end_with?("@example.com")
+    bounce_with Mailer.unrecognized_sender(mail) unless mail.from.first&.end_with?("@example.com")
   end
 end
 ```
@@ -242,7 +242,6 @@ Composed repository skills:
 - `rails-observability` skill
 - `rails-reliability-engineering` skill
 - `rails-incident-engineering` skill
-- `rails-test-engineering` skill
 - `rails-test-engineering` skill
 
 ## Rails Action Mailbox changes

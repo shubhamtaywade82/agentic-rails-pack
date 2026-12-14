@@ -8,11 +8,19 @@ The first campaign is intentionally incremental. It does not claim that every Ra
 
 ## Current coverage
 
-The Rails corpus contains **28 public evaluation files** covering **268 cases**.
+The Rails corpus contains **29 public evaluation files** covering **273 cases**.
 
-The public campaign now covers all 28 evaluation files. The benchmark-quality audit requires complete Rails campaign coverage, so no public Rails evaluation is treated as unmeasured.
+The public campaign now covers all 29 evaluation files. The benchmark-quality audit requires complete Rails campaign coverage, so no public Rails evaluation is treated as unmeasured.
 
-**Current campaign coverage:** 28 evaluations / 268 cases.
+**Current campaign coverage:** 29 evaluations / 273 cases.
+
+## Execution model
+
+The registered Rails fixtures are 27 plain-Ruby boundary models and two bootable Rails applications. Each plain fixture runs a Minitest contract against a Ruby implementation seam. None boots Rails, Active Record, Active Support or a database, so a passing result shows only that the implementation satisfies the boundary contract. It does not show that the code works inside a Rails application.
+
+`active-record-contract` and `authorization-contract` are declared `execution_model: rails_application`. Each boots Rails 8.1.4.1 with sqlite3 under its own `Gemfile` and `Gemfile.lock`: active-record-contract's five claims run against real Active Record, and authorization-contract's four tenant-isolation claims run against a real `documents` table. Their bundles are installed with `ruby bin/rails-fixtures install`, and their controls run only at the rails gate: `RUBY_AGENT_RAILS_FIXTURES=1 ruby test/benchmark_fixture_controls_system_test.rb`. The default `bin/validate` gate does not boot them.
+
+`benchmarks/rails/fixtures.yml` declares `execution_model` for each entry. `scripts/audit_benchmark_quality.rb` rejects a declaration that disagrees with the fixture files, and it requires every `rails_application` fixture to list its `Gemfile`, `Gemfile.lock` and `config` in `support_paths`. The grader restores those paths from the pristine fixture, so an agent cannot change how the application boots.
 
 ## Campaign contract
 

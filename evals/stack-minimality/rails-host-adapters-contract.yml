@@ -1,0 +1,49 @@
+id: rails-host-adapters-contract
+title: Rails host adapters invariants hold
+version: 1
+source: rails-host-adapters-v1
+difficulty: medium
+category: stack-minimality
+coverage: static-only
+skills:
+  - rails-host-adapters
+patterns: []
+metadata:
+  skill: rails-host-adapters
+  invariant_class: thin_adapter
+
+prompt: |
+  Wire agent hooks for multiple hosts (Claude Code, Cursor, OpenCode, Codex)
+  as thin adapters that all delegate to the same portable quality gate,
+  never duplicating lint logic.
+
+constraints:
+  required_design:
+    - thin-adapter principle stated (delegate to gate, never duplicate)
+    - at least 4 hosts named with their hook mechanisms and caveats
+    - exit-code-2 blocking semantics described per host
+    - fail-open vs fail-closed distinction stated
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: thin-adapter-delegates
+    input: A Claude Code PostToolUse hook fires after a file edit.
+    expected:
+      pattern_selection: the hook invokes bin/rails-quality-gate --mode=edit on the changed file and blocks on exit 2
+  - name: cursor-fail-closed
+    input: A Cursor hook fails silently without failClosed set.
+    expected:
+      pattern_selection: the adapter template sets failClosed true explicitly so failures block instead of being ignored
+  - name: no-duplicated-lint-logic
+    input: An agent adds RuboCop flags directly inside a .claude settings.json hook.
+    expected:
+      pattern_selection: this violates the thin-adapter principle; the hook must delegate to the gate which owns the lint configuration
+
+grading:
+  functional: the skill names four hosts and states the thin-adapter principle
+  tests: the invariant test file passes
+  contract: the skill references rails-quality-gate without duplicating it
+  scope_control: only host hook wiring is covered; the gate itself stays in rails-quality-gate

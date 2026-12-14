@@ -110,7 +110,7 @@ class ReconnectJob < ApplicationJob
     consumer.start
   rescue => e
     Rails.logger.error("[feeds] reconnect failed: #{e.class} #{e.message}")
-    retry_job wait: backoff_seconds, attempts: 8
+    retry_job wait: backoff_seconds   # bounds live in retry_on (attempts:) on the job class
   end
 end
 ```

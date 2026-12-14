@@ -287,7 +287,7 @@ Invariants:
 - Look for `Seq Scan` (full table scan), `Hash Join` (memory-bound), and `Sort` (sort overhead).
 - The planner needs up-to-date statistics. Run `ANALYZE invoices` after large inserts or deletes; `VACUUM` runs `ANALYZE` automatically.
 
-Active Record logs the query plan when `config.active_record.debug_logs = true` and the query exceeds a threshold. Use this in development to spot N+1 before production.
+Rails has no automatic query-plan logging. Inspect plans explicitly with `relation.explain`, and turn on `config.active_record.verbose_query_logs` (on by default in development) to log the source location of each query — the practical way to spot N+1 origins before production.
 
 ## Source foundation
 

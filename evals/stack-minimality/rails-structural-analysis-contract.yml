@@ -1,0 +1,49 @@
+id: rails-structural-analysis-contract
+title: Rails structural analysis invariants hold
+version: 1
+source: rails-structural-analysis-v1
+difficulty: medium
+category: stack-minimality
+coverage: static-only
+skills:
+  - rails-structural-analysis
+patterns: []
+metadata:
+  skill: rails-structural-analysis
+  invariant_class: structural_analysis
+
+prompt: |
+  A Rails project's CI needs structural analysis: Flay for AST duplication,
+  Reek for OO smells, Flog for complexity pain, unified via RubyCritic
+  with branch-delta gating.
+
+constraints:
+  required_design:
+    - Flay, Reek, and Flog named with their AI failure modes
+    - RubyCritic as the CI unifier with mode-ci branch-delta gating
+    - Rails-friendly .reek.yml with false-positive exclusions
+    - advisory vs blocking distinction stated
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: flay-detects-renamed-duplication
+    input: An agent copies a method and renames all variables.
+    expected:
+      pattern_selection: Flay flags the duplicated AST structure despite renamed variables
+  - name: rubycritic-fails-on-quality-decrease
+    input: A branch introduces new duplication and a higher Flog score.
+    expected:
+      pattern_selection: RubyCritic mode-ci fails the branch because quality decreased versus the base ref
+  - name: coincidental-vs-authoritative-duplication
+    input: Two methods look identical but serve different business rules.
+    expected:
+      pattern_selection: the agent does NOT deduplicate coincidental similarity; it waits for the rule of three or a shared reason-to-change
+
+grading:
+  functional: the skill names all three tools with failure modes and describes RubyCritic CI gating
+  tests: the invariant test file passes
+  contract: the skill references rails-quality-gate without duplicating it
+  scope_control: only structural analysis tools are covered; RuboCop metrics stay in the rubocop skill

@@ -306,7 +306,7 @@ Then run request/integration/system tests that own the affected endpoint. Review
 
 ## Source foundation
 
-Derived from the Rails Routing Guide's resource routing, helper generation, controller namespaces/scopes, nested resources, routing concerns, constraints, direct routes, resolve, Rack mounting, route inspection, and routing-test contracts; supplemented by the repository's existing routing/REST/testing/security material.
+Derived from the Rails Routing Guide (https://guides.rubyonrails.org/routing.html)'s resource routing, helper generation, controller namespaces/scopes, nested resources, routing concerns, constraints, direct routes, resolve, Rack mounting, route inspection, and routing-test contracts; supplemented by the repository's existing routing/REST/testing/security material.
 
 ## Rails Routing changes
 

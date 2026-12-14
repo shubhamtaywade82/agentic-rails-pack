@@ -47,7 +47,7 @@ ruby bin/mcp-preflight \
 | `--policy PATH` | Permission policy YAML; defaults to this pack's `mcp/permissions.yml` |
 | `--server NAME` | Exact key under `mcpServers` |
 | `--tool NAME` | Exact name returned by the live `tools/list` response |
-| `--profile NAME` | `inspect`, `test`, `debug`, `console`, or `maintenance` |
+| `--profile NAME` | `inspect`, `test`, `debug`, `console`, `maintenance`, or a companion profile (`database_admin`, `browser_automation`, `version_control`, `external_context`) |
 | `--environment NAME` | `development`, `test`, `staging`, or `production` |
 | `--cwd PATH` | Override the STDIO server's working directory |
 | `--timeout SECONDS` | Per-request timeout, default 5 seconds, maximum 30 |
@@ -74,7 +74,7 @@ The default policy is `mcp/permissions.yml`. Copy it into the consuming project 
 | `version_control` | Issue/PR/Actions reads | Open/close/merge PRs, push branches, dispatch workflows, edit release artifacts |
 | `external_context` | Documentation and reasoning reads | External network fetches, generated content fed into model context |
 
-Test execution, debugger control, arbitrary code evaluation, shell execution, dependency writes, filesystem writes, database writes, external network, `database_admin` non-SELECT operations, `browser_automation` write actions, and `version_control` write operations also require `--isolated`. For the test profile, use `--environment test` and attest isolation only when the test database and process are actually disposable. For `database_admin`, point the tool at a non-production replica or sandbox. For `browser_automation`, scope the driven URL to test/staging. For `version_control`, never auto-merge PRs that change public contracts or release artifacts.
+Test execution, debugger control, arbitrary code evaluation, shell execution, dependency writes, filesystem writes, database writes, external network, external-context fetches, `database_admin` non-SELECT operations, `browser_automation` write actions, and `version_control` write operations also require `--isolated`. For the test profile, use `--environment test` and attest isolation only when the test database and process are actually disposable. For `database_admin`, point the tool at a non-production replica or sandbox. For `browser_automation`, scope the driven URL to test/staging. For `version_control`, never auto-merge PRs that change public contracts or release artifacts.
 
 `production` is denied by the evaluator before a server process starts or an HTTP request is made. `production_access` and `credential_export` are unconditional denies even if mistakenly added to a profile's allow list. Capabilities absent from a profile are denied.
 

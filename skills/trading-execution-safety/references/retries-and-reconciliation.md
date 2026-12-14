@@ -70,11 +70,11 @@ Design rules for reconciliation:
 
 Positions are derived state and drift silently: missed events, duplicate applications, restarts mid-stream. The position check is the invariant that catches all of them:
 
-```
+```text
 venue_position == local_position (from ledger of applied fills)
 ```
 
-```
+```text
 for each (account, symbol):
   venue_qty = broker.positions[account][symbol]
   local_qty = executed_buy_qty - executed_sell_qty (from execution reports ledger)

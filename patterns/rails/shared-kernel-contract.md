@@ -2,6 +2,8 @@
 name: shared-kernel-contract
 description: Shared Kernel Contract
 family: architecture
+compatibility:
+  ruby: ">= 3.2"
 ---
 # Shared Kernel Contract
 

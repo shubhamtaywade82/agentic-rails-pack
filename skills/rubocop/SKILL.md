@@ -40,7 +40,7 @@ Prefer the repository's installed versions and configuration over generic latest
 
 Use this sequence:
 
-```
+```text
 inspect dependencies
   -> identify actual frameworks/libraries
   -> select only matching plugins
@@ -298,6 +298,6 @@ RSpec Style Guide: https://rspec.rubystyle.guide/
 
 RuboCop RSpec extension: https://docs.rubocop.org/rubocop-rspec/
 
-Current upstream plugin taxonomy and loading guidance: RuboCop documentation, version 1.89, Plugins page. The page states that RuboCop 1.72 introduced the plugin system and recommends it for extensions that support it; it lists the official and third-party plugins catalogued by this repository.
+Current upstream plugin taxonomy and loading guidance: RuboCop documentation, version 1.91 (the version pinned in this repository's Gemfile.lock), Plugins page. The page states that RuboCop 1.72 introduced the plugin system and recommends it for extensions that support it; it lists the official and third-party plugins catalogued by this repository.
 
 Source: https://docs.rubocop.org/rubocop/latest/plugins.html

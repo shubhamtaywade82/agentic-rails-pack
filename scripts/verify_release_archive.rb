@@ -5,7 +5,7 @@
 # builder's self-test.
 #
 # Usage:
-#   ruby scripts/verify_release_archive.rb dist/ruby-agent-skills-vX.Y.Z.tar.gz
+#   ruby scripts/verify_release_archive.rb dist/agentic-rails-pack-vX.Y.Z.tar.gz
 #   ruby scripts/verify_release_archive.rb ARCHIVE --checksums dist/SHA256SUMS
 #   ruby scripts/verify_release_archive.rb ARCHIVE --check-files
 #
@@ -54,7 +54,7 @@ REQUIRED_PATHS = %w[
   docs/SKILL_CONTRACT.md router/ROUTING.md skill-manifest.yml RELEASE.json
 ].freeze
 REQUIRED_DIRS = %w[skills patterns].freeze
-ARCHIVE_NAME = /\Aruby-agent-skills-(v\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?)\.tar\.gz\z/
+ARCHIVE_NAME = /\Aagentic-rails-pack-(v\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?)\.tar\.gz\z/
 
 options = { checksums: nil, check_files: false }
 OptionParser.new do |opts|
@@ -97,7 +97,7 @@ else
 end
 
 if errors.empty?
-  Dir.mktmpdir("ruby-agent-skills-release-verify") do |tmp|
+  Dir.mktmpdir("agentic-rails-pack-release-verify") do |tmp|
     extract = File.join(tmp, "extract")
     FileUtils.mkdir_p(extract)
 
@@ -137,7 +137,7 @@ if errors.empty?
 
       errors << "RELEASE.json protocol_version must be #{PROTOCOL_VERSION}" unless metadata["protocol_version"] == PROTOCOL_VERSION
       version = metadata.fetch("version")
-      errors << "archive version directory mismatch" unless File.basename(archive_root) == "ruby-agent-skills-#{version}"
+      errors << "archive version directory mismatch" unless File.basename(archive_root) == "agentic-rails-pack-#{version}"
       errors << "archive filename/version mismatch" if filename_version && version != filename_version
       errors << "invalid release git SHA" unless metadata.fetch("git_sha").to_s.match?(/\A[0-9a-f]{40}\z/)
 

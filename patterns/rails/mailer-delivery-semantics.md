@@ -41,7 +41,8 @@ class OrdersController < ApplicationController
   def create
     @order = Current.account.orders.create!(order_params)
     # deliver_later enqueues after this transaction; with enqueue_after_transaction_commit
-    # (Rails 7.2+ default) the job cannot run before the order row is visible.
+    # set to :always, or to :default where the adapter supports it (load_defaults "7.2"),
+    # the job cannot run before the order row is visible.
     OrderMailer.confirmation(@order).deliver_later
     redirect_to @order
   end

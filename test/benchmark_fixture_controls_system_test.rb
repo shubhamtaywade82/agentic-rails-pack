@@ -42,11 +42,51 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     )
   end
 
+  RAILS_GATE = "RUBY_AGENT_RAILS_FIXTURES"
+
+  # Bootable fixtures boot a Bundler environment that needs network installs,
+  # so they run only at the rails gate: `ruby bin/rails-fixtures install`, then
+  # RUBY_AGENT_RAILS_FIXTURES=1. The default gate stays hermetic.
+  def rails_gate_enabled?
+    ENV[RAILS_GATE] == "1"
+  end
+
   def each_fixture
     campaigns.each do |campaign|
       registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
-      campaign.fetch("evaluations").each { |eval_id| yield campaign, registry, eval_id }
+      campaign.fetch("evaluations").each do |eval_id|
+        next if registry.execution_model(eval_id) == "rails_application" && !rails_gate_enabled?
+
+        yield campaign, registry, eval_id
+      end
     end
+  end
+
+  def bundle_ready?(root)
+    env = { "BUNDLE_GEMFILE" => File.join(root, "Gemfile") }
+    _out, _err, status = Open3.capture3(env, "bundle", "check", chdir: root)
+    status.success?
+  end
+
+  # Names the excluded fixtures in the default run and, at the gate, requires
+  # every bundle to be installed. A skip is visible in the output, not silent.
+  def test_rails_application_fixtures_run_only_at_the_rails_gate
+    bundled = []
+    campaigns.each do |campaign|
+      registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+      campaign.fetch("evaluations").each do |eval_id|
+        bundled << [eval_id, registry.path(eval_id)] if registry.execution_model(eval_id) == "rails_application"
+      end
+    end
+    skip "no rails_application fixtures are registered" if bundled.empty?
+    unless rails_gate_enabled?
+      skip "#{bundled.length} rails_application fixture(s) run only with #{RAILS_GATE}=1 " \
+           "after ruby bin/rails-fixtures install"
+    end
+
+    unready = bundled.reject { |_eval_id, root| bundle_ready?(root) }.map(&:first)
+
+    assert_empty unready, "bundles not installed; run ruby bin/rails-fixtures install"
   end
 
   def test_every_campaign_evaluation_resolves_to_a_fixture

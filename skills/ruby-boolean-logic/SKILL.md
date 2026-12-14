@@ -67,8 +67,8 @@ Request = Struct.new(:user, :tenant) do
 
   private
 
-  def owned_by_actor?  = user && user.owner
-  def actor_is_admin?  = user && user.admin
+  def owned_by_actor? = user && user.owner
+  def actor_is_admin? = user && user.admin
 end
 
 User = Struct.new(:owner, :admin)

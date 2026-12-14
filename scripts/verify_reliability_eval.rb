@@ -72,7 +72,13 @@ test_file = File.join(WORKSPACE, fixture.fetch("test_file"))
 stdout, stderr, status = Open3.capture3("ruby", test_file, chdir: WORKSPACE)
 test_source = File.file?(test_file) ? File.read(test_file, encoding: "UTF-8") : ""
 checks["tests"] =
-  if test_source.match?(/Minitest|assert|refute|def test_/) && status.success?
+  if graded&.test_weakened
+    check(
+      "fail",
+      "workspace test removes or alters original fixture assertions; " \
+      "the fixture test may only be extended"
+    )
+  elsif test_source.match?(/Minitest|assert|refute|def test_/) && status.success?
     check("pass", "workspace tests pass")
   else
     check(

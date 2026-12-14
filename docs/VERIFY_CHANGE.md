@@ -14,7 +14,7 @@ It never reports a check as passed when it did not run. A check that applies but
 
     ruby bin/verify-change [PATH] [options]
 
-`PATH` defaults to the current directory. From an installed pack (`bin/install`), the same tool is at `<agent-skill-root>/.ruby-agent-skills/bin/verify-change`.
+`PATH` defaults to the current directory. From an installed pack (`bin/install`), the same tool is at `<agent-skill-root>/.agentic-rails-pack/bin/verify-change`.
 
 | Option | Meaning |
 | --- | --- |

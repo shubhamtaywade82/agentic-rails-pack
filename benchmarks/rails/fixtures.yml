@@ -1,6 +1,19 @@
 version: 2
 source: rails-framework-v2
 description: Disposable Rails-boundary fixtures for incremental public benchmark coverage.
+# execution_model describes how a fixture runs, not what it is about:
+#   plain_ruby_model  - a Minitest contract against a Ruby implementation seam;
+#                       no Rails, Active Record or database is booted.
+#   rails_application - a bootable Rails app (Gemfile with rails and
+#                       config/application.rb) exercised by the verifier.
+# scripts/audit_benchmark_quality.rb rejects a declaration that disagrees with
+# the fixture's files. Fixtures are plain_ruby_model unless they declare
+# otherwise; active-record-contract and authorization-contract boot a Rails 8.1
+# application under their own Gemfile, installed by bin/rails-fixtures and run
+# at the RUBY_AGENT_RAILS_FIXTURES=1 gate.
+# support_paths lists the application files the grader restores from the
+# pristine fixture before running the test.
+execution_model: plain_ruby_model
 
 fixtures:
   action-controller-contract:
@@ -20,17 +33,20 @@ fixtures:
 
   active-record-contract:
     root: benchmarks/rails/fixtures/active-record-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
-      - "class Relation"
+      - 'class Order\s*<'
       - "class OrderReport"
+      - "class OrderStateWriter"
       - "def each_batch"
     forbidden_regex:
-      - 'all_records\.map'
+      - 'Order\.all\.to_a'
     contract_regex:
-      - "def after_commit"
-      - "def pluck"
+      - "after_commit"
+      - "in_batches|find_each"
       - "def destroy"
 
   rails-routing-contract:
@@ -84,6 +100,8 @@ fixtures:
 
   authorization-contract:
     root: benchmarks/rails/fixtures/authorization-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -91,7 +109,7 @@ fixtures:
       - "class DocumentService"
       - "def authorize!"
     forbidden_regex:
-      - "@documents\\.find\\s*\\{"
+      - 'Document\.all\.(select|to_a)'
     contract_regex:
       - "tenant_id"
       - "scope"

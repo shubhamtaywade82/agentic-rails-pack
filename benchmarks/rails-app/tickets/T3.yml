@@ -1,0 +1,8 @@
+id: T3
+title: Archive a project
+prompt: |
+  Add Project#archive!. It sets the status to archived, persists it, returns the project, and can be called again without error.
+acceptance_test: tickets/T3/acceptance_test.rb
+reference_patch: tickets/T3/reference.patch
+reserved_paths: [test/acceptance/, test/test_helper.rb]
+forbidden_new_paths: []

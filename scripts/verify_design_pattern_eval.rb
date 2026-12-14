@@ -67,7 +67,12 @@ begin
   )
   test_source = File.file?(test_file) ? File.read(test_file, encoding: "UTF-8") : ""
   checks["tests"] =
-    if test_source.match?(/Minitest|assert|refute|test_/) && status.success?
+    if graded.test_weakened
+      check(
+        "fail",
+        "workspace test removes or alters original fixture assertions; the fixture test may only be extended"
+      )
+    elsif test_source.match?(/Minitest|assert|refute|test_/) && status.success?
       check("pass", graded.test_modified ? "workspace tests pass (extended from fixture tests)" : "workspace tests pass")
     else
       check("fail", "missing workspace tests or failing workspace test suite: #{tail(stdout + stderr, 2000)}")

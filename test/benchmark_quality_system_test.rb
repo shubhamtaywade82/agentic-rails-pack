@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
+require "fileutils"
 require "minitest/autorun"
 require "open3"
+require "tmpdir"
 require "yaml"
 
 class BenchmarkQualitySystemTest < Minitest::Test
@@ -83,7 +85,7 @@ class BenchmarkQualitySystemTest < Minitest::Test
       assert_equal "static-only", data.fetch("coverage"), path
     end
 
-    assert_equal 28, static_only.length
+    assert_equal 42, static_only.length
   end
 
   def test_benchmark_campaign_result_schema_keeps_provenance
@@ -92,5 +94,82 @@ class BenchmarkQualitySystemTest < Minitest::Test
     %w[campaign_version evaluation_set source fixture_root verifier execution controls].each do |field|
       assert_includes schema, field
     end
+  end
+end
+
+# Execution-model declarations in benchmarks/rails/fixtures.yml must match the
+# fixtures on disk. Each negative case runs against a full copy of the
+# repository with one edit, because the audit resolves fixtures relative to its
+# own script location.
+class BenchmarkExecutionModelTest < Minitest::Test
+  ROOT = File.expand_path("..", __dir__)
+  FIXTURES_YML = File.join("benchmarks", "rails", "fixtures.yml")
+  # A plain_ruby_model fixture, so the negative cases describe a real mismatch.
+  # The bootable active-record-contract entry is the one exercised by the
+  # support-path cases below.
+  PLAIN_FIXTURE = "validations-contract"
+  PLAIN_GEMFILE = File.join("benchmarks", "rails", "fixtures", PLAIN_FIXTURE, "Gemfile")
+  BOOTABLE_SUPPORT = "support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]"
+
+  def audit_copy_with
+    Dir.mktmpdir("benchmark-quality") do |dir|
+      Dir.children(ROOT).reject { |name| name == ".git" }.each do |name|
+        FileUtils.cp_r(File.join(ROOT, name), dir)
+      end
+      yield dir
+      Open3.capture3(RbConfig.ruby, File.join(dir, "scripts", "audit_benchmark_quality.rb"), chdir: dir)
+    end
+  end
+
+  def test_plain_ruby_fixture_that_boots_rails_is_rejected
+    _stdout, stderr, status = audit_copy_with do |dir|
+      File.write(File.join(dir, PLAIN_GEMFILE), %(source "https://rubygems.org"\ngem "rails"\n))
+    end
+
+    refute_predicate status, :success?
+    assert_includes stderr, "fixture #{PLAIN_FIXTURE} declares plain_ruby_model but is a Rails application"
+  end
+
+  def test_rails_application_declaration_without_a_rails_app_is_rejected
+    _stdout, stderr, status = audit_copy_with do |dir|
+      path = File.join(dir, FIXTURES_YML)
+      declaration = "  #{PLAIN_FIXTURE}:\n    execution_model: rails_application\n"
+      File.write(path, File.read(path).sub("  #{PLAIN_FIXTURE}:\n", declaration))
+    end
+
+    refute_predicate status, :success?
+    assert_includes stderr, "fixture #{PLAIN_FIXTURE} declares rails_application but has no Rails application"
+  end
+
+  # The grader restores these support paths from the pristine fixture, so the
+  # audit must require the application's Gemfile, lockfile and config to be listed.
+  def test_rails_application_must_restore_its_lockfile_and_config
+    _stdout, stderr, status = audit_copy_with do |dir|
+      path = File.join(dir, FIXTURES_YML)
+      File.write(path, File.read(path).sub(BOOTABLE_SUPPORT, "support_paths: [Gemfile, config, test/test_helper.rb]"))
+    end
+
+    refute_predicate status, :success?
+    assert_includes stderr, "fixture active-record-contract rails_application must list Gemfile.lock in support_paths"
+  end
+
+  def test_rails_application_support_paths_must_exist
+    _stdout, stderr, status = audit_copy_with do |dir|
+      path = File.join(dir, FIXTURES_YML)
+      File.write(path, File.read(path).sub(BOOTABLE_SUPPORT, BOOTABLE_SUPPORT.sub("test_helper.rb", "missing_helper.rb")))
+    end
+
+    refute_predicate status, :success?
+    assert_includes stderr, "support path test/missing_helper.rb does not exist"
+  end
+
+  def test_unknown_execution_model_is_rejected
+    _stdout, stderr, status = audit_copy_with do |dir|
+      path = File.join(dir, FIXTURES_YML)
+      File.write(path, File.read(path).sub("execution_model: plain_ruby_model", "execution_model: bogus"))
+    end
+
+    refute_predicate status, :success?
+    assert_includes stderr, "execution_model \"bogus\" must be one of plain_ruby_model, rails_application"
   end
 end

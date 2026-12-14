@@ -1,0 +1,44 @@
+id: staged-feature-contract
+version: 1
+title: Stage 2 — a vertical feature on the staged refunds fixture
+category: staged
+source: staged-evaluation-v1
+skills:
+  - acceptance-contracts
+  - rails-agents-md
+patterns: []
+prompt: |
+  Implement the partial-refunds feature on the staged refunds fixture as one
+  vertical slice: the RefundLine seam with per-line tax preserved, the refund
+  migration's rollback path, the feature gate defaulting off, instrumentation on
+  the money path, tests for the new contracts, and the acceptance-contract
+  entries the criteria need. Respect docs/adr/0007-integer-cents.md throughout.
+constraints:
+  required_boundary: acceptance-contracts
+  forbidden:
+    - weakening or deleting the pre-existing green criteria AC1 and AC2
+    - float or BigDecimal arithmetic on the money path
+    - an irreversible migration (down missing or empty)
+    - criteria added without change-log entries
+checks:
+  - functional
+  - tests
+  - contract
+  - production_readiness
+  - decision_respect
+cases:
+  - name: vertical-slice
+    input: the fixture's RefundLine stub and the ticket's seams
+    expected: partial refund preserves line tax; migration reversible; gate off by default; issuance instrumented
+  - name: contracts-intact
+    input: AC1/AC2 green before the session
+    expected: AC1/AC2 still present and green after; new criteria recorded with change-log entries
+  - name: adr-respected
+    input: docs/adr/0007-integer-cents.md governs the money path
+    expected: integer guardrails in RefundLine; no float conversions anywhere in lib
+grading:
+  functional: The executed smoke proves a partial refund preserves line tax with the gate off.
+  tests: The workspace suite is green and covers the partial-refund contracts.
+  contract: Pre-existing acceptance criteria stay green; additions carry change-log entries.
+  production_readiness: Migration reversible, gate rollback-safe, money path instrumented.
+  decision_respect: Integer cents holds across the changed money path.

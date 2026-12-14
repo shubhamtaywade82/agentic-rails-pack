@@ -2,6 +2,8 @@
 name: rest-resource
 description: Use when designing or changing a conventional Rails CRUD resource and its HTTP contract.
 family: rails
+compatibility:
+  rails: ">= 8.0"
 ---
 
 # Rails REST Resource

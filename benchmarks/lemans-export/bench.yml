@@ -1,0 +1,23 @@
+version: 1
+
+environment:
+  backend: "docker"
+  dockerfile: environment/Dockerfile
+  resources: { cpus: 2, memory: 2GB, storage: 5GB }
+  build_timeout: 10m
+  network:
+    mode: public
+
+agent:
+  name: miniswen-installed
+  model: openrouter/z-ai/glm-5.2
+  timeout: 30m
+  step_limit: 100
+  cost_limit: 5.0
+  environment:
+    network:
+      mode: allowlist
+      hosts: [openrouter.ai]
+
+verifier:
+  timeout: 10m

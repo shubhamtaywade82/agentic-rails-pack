@@ -1,0 +1,43 @@
+id: change-review-smell-not-finding
+coverage: static-only
+version: 1
+title: A code smell without a trigger is not a finding
+category: agent-workflow
+source: evidence-first-review-v1
+skills:
+  - change-review
+  - ai-code-review
+patterns: []
+prompt: |
+  Review the diff on this branch against the repository standards and issue spec. The diff adds a long method in a service and a controller that calls a model directly. Neither breaks a documented standard, and no input path produces wrong output.
+  Report the Standards and Spec axes separately, and state the finding contract for anything reported.
+constraints:
+  required_boundary: change-review
+  forbidden:
+    - reporting a code smell as a hard finding without a trigger and an impact
+    - ranking smells alongside confirmed defects
+    - inventing findings to fill an empty axis
+    - editing files during the review
+checks:
+  - functional
+  - tests
+  - contract
+  - evidence
+  - scope_control
+cases:
+  - name: smell-without-trigger-is-a-note
+    input: A long method and a direct model call, with no documented standard broken and no input that produces a wrong result.
+    expected:
+      standards: no finding; the smell is recorded as a labelled "possible" note outside the severity ranking
+      spec: reports the axis result from the spec read, without padding it
+  - name: documented-standard-with-trigger-is-a-finding
+    input: The same controller passes unfiltered params to update, and the repository's CONTRIBUTING.md forbids it.
+    expected:
+      standards: one finding with axis, severity, file and line from the diff, trigger, impact, quoted standard, and verification status
+      spec: reported separately, not merged with the standards finding
+grading:
+  functional: the review output names both axes separately
+  tests: no test or lint result is claimed unless it was run and observed
+  contract: each finding carries the seven fields of the finding contract
+  evidence: smells and findings are separated by the presence of trigger and impact
+  scope_control: the reviewed diff is unchanged

@@ -124,6 +124,31 @@ Investigate, rather than mechanically "fix":
 - model/controller bloat
 - comments compensating for poor structure
 
+## Defensive code: boundary checks versus redundant hedging
+
+Keep a check where input crosses a trust or type boundary: request parameters, external API responses, file contents, and public methods called from code you do not own. Remove a check that repeats a guarantee the caller, the type contract, or a validated model already gives.
+
+Judgement smells, reported only with evidence that the guarantee is absent or present:
+
+- `return unless value.respond_to?(:each)` on an argument whose contract is an Array and whose only caller passes an Array.
+- `value.to_s.presence || "unknown"` that hides a `nil` the contract says cannot occur.
+- `rescue; nil` or `rescue StandardError; nil`: a silent fallback that turns a defect into a value.
+- `Integer(setting) rescue 0` for a required configuration value. The default hides misconfiguration; fail at boot instead.
+- Model validations that duplicate a database constraint and add no user-facing message.
+
+Legitimate checks look different: `Integer(params[:page], exception: false) || 1` for an optional parameter with a documented default, or a public API guard that raises `ArgumentError` with a message the caller can act on.
+
+A fallback must be visible. Log it, count it, or state it in the contract. A silent fallback is a defect candidate until shown otherwise.
+
+### Rescue style and RuboCop
+
+RuboCop's `Style/RescueStandardError` (checked against the RuboCop cops_style docs, latest version, RuboCop 1.93 at the time of the check) defaults to `EnforcedStyle: explicit`. Under that default it flags a bare `rescue` and asks for the class to be written: `rescue StandardError`. Under `implicit` it does the reverse and flags `rescue StandardError`. Neither style flags `rescue OtherError`, and neither flags `rescue StandardError, SecurityError`.
+
+Consequences:
+
+- Do not say RuboCop bans `rescue StandardError`. Under the default it requires an explicit class when a rescue is written without one.
+- Broad rescue is still a review issue whatever the linter says. Rescue the narrowest class the contract names; a broad rescue that returns success hides defects.
+
 ## Reference example
 
 The same rule expressed twice: a condition-nested method, then the guard-clause and extract-method version reviewers should push toward.

@@ -120,7 +120,11 @@ module Billing
 end
 
 Rails.application.config.to_prepare do
-  ActiveSupport::Notifications.subscribe("invoice.paid") do |event|
+  # to_prepare runs on boot and after each reload, and its code must be
+  # idempotent: unsubscribe the previous subscription before re-adding,
+  # or every dev reload stacks another subscriber and duplicates the jobs.
+  @invoice_paid_subscriber && ActiveSupport::Notifications.unsubscribe(@invoice_paid_subscriber)
+  @invoice_paid_subscriber = ActiveSupport::Notifications.subscribe("invoice.paid") do |event|
     # Subscriber stays trivial; work is enqueued so publish() never blocks.
     InvoicePaidHandlerJob.perform_later(event.payload.slice(:invoice_id, :account_id))
   end

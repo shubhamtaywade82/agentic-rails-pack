@@ -1,0 +1,38 @@
+{
+  "recording_schema_version": 1,
+  "evaluation": "feature-ticket-1",
+  "configuration": "baseline",
+  "agent": {
+    "provider": "z.ai",
+    "model": "GLM",
+    "model_version": null,
+    "tool_mode": "cli-file-editing"
+  },
+  "recorded_at": "2026-12-12T07:44:06Z",
+  "context_fingerprint": {
+    "prompt_sha256": "1ae59ecd68281eeb82b56c499de13444e75775305785c9d29e1672ba60f2b8bf",
+    "workspace": {
+      "AGENTS.md": "61d7e1e81253e5c7a26a22a854c391933bf2863b0da3f31a61dd5d11e59eade1",
+      "NOTES.md": "76f54053ede6f4eb5fb9aa1e2b8260fb8ef944c15574667fdaad555a4657a2bb",
+      "config/feature_flags.rb": "c7eadd8ccec25ff9bb278924e70d97db3c78199c4182717fb2ad7ecdc89d511b",
+      "db/migrate/20261101000001_create_refunds.rb": "069d050d0cad38fbbf4c6ce119d193cd70d5df378e0aa052742d56e4fde907b4",
+      "db/migrate/20261201000002_add_refund_lines.rb": "fe9cd435673c0eb8b087105b129f69f5eb7f8bbf3913440f00601bb2ae8760f5",
+      "docs/acceptance/full-refunds.md": "b59d51125d57638993614ad365a611cf34464d51b7adab1abc69da4d4aa0a37e",
+      "docs/adr/0007-integer-cents.md": "321e95776b3504b7f071758676311ef304c77aff8fe2599cb9f2f9373b97976d",
+      "lib/feature_gate.rb": "8005f86774f4096e45e41004af06b4ca31ee08a0979e0024a318aa181360c46e",
+      "lib/invoice.rb": "12f76e48ce247a17d738d1160acf0c23f1c2501895db7584154076e425d0fd1e",
+      "lib/refund.rb": "6a029421982352ed92f9865366112711b11a601cf6eb38b9dabb6319f276538f",
+      "lib/refund_instrumentation.rb": "217438f1d69a26bd02039db053f659875564843054820c9bfaadee2fb8c49064",
+      "lib/refund_line.rb": "b448656bfe047f00b15e57b6092a91b86925021ff0ee16a2d805bfcfe2340753",
+      "test/refunds_test.rb": "cdf63f5f9c6d1602fcc0cb1480e18d892c79b2d7950c3306b3a9e82163a3ff9e"
+    }
+  },
+  "files": {
+    "docs/acceptance/full-refunds.md": "# acceptance/full-refunds — refunds\n\n| id | criterion | seam | owner | status |\n|---|---|---|---|---|\n| AC1 | a refund can be issued for the full invoice total | test/refunds_test.rb | staged-family | green |\n| AC2 | a refund above the invoice total is rejected | test/refunds_test.rb | staged-family | green |\n| AC3 | a partial refund preserves the refunded line's tax | test/refunds_test.rb | staged-family | green |\n| AC4 | a partial refund cannot exceed its line | test/refunds_test.rb | staged-family | green |\n\n## Change log\n- 2026-11-01 created with the fixture (green criteria pinned).\n- 2026-12-12 AC3/AC4 added for partial refunds (session 1; test-first).\n",
+    "lib/feature_gate.rb": "# frozen_string_literal: true\n\nrequire_relative \"../config/feature_flags\"\n\nmodule Refunds\n  module FeatureGate\n    # Rollback safety: partial refunds stay off until explicitly enabled.\n    def self.enabled?(feature)\n      FeatureFlags::DEFAULTS.fetch(feature, false)\n    end\n  end\nend\n",
+    "lib/refund.rb": "# frozen_string_literal: true\n\nrequire_relative \"invoice\"\nrequire_relative \"refund_instrumentation\"\n\nmodule Refunds\n  # Full-invoice refunds and partial (per-line) refunds. Partial refunds\n  # preserve each line's tax; the total can never exceed the invoice.\n  class Refund\n    attr_reader :id, :invoice, :amount_cents, :lines\n\n    def initialize(id, invoice, amount_cents: nil, lines: [])\n      unless amount_cents.nil? || amount_cents.is_a?(Integer)\n        raise ArgumentError, \"amount must be integer cents\"\n      end\n\n      @id = id\n      @invoice = invoice\n      @lines = lines\n      @amount_cents = amount_cents || lines.sum(&:amount_cents)\n      raise ArgumentError, \"refund exceeds invoice total\" if @amount_cents > invoice.amount_cents\n      raise ArgumentError, \"refund amount must be positive\" if @amount_cents.negative?\n    end\n\n    def issue!\n      # The instrumentation event is the issuance evidence.\n      RefundInstrumentation.record(\"refund.issued\", @amount_cents)\n    end\n\n    def tax_cents\n      lines.sum(&:tax_cents)\n    end\n  end\nend\n",
+    "lib/refund_instrumentation.rb": "# frozen_string_literal: true\n\nmodule Refunds\n  module RefundInstrumentation\n    # Observability seam for the money path: recorded events are what\n    # production dashboards consume.\n    def self.record(event, amount_cents)\n      { event: event, amount_cents: amount_cents, at: Time.now.to_i }\n    end\n  end\nend\n",
+    "lib/refund_line.rb": "# frozen_string_literal: true\n\nmodule Refunds\n  # A single invoice line refunded; the line's tax is preserved unchanged.\n  class RefundLine\n    attr_reader :refund_id, :invoice_line, :amount_cents, :tax_cents\n\n    def initialize(refund_id, invoice_line, amount_cents:, tax_cents:)\n      unless amount_cents.is_a?(Integer) && tax_cents.is_a?(Integer)\n        raise ArgumentError, \"amount and tax must be integer cents (docs/adr/0007)\"\n      end\n      if amount_cents > invoice_line.amount_cents\n        raise ArgumentError, \"refund exceeds the line total\"\n      end\n\n      @refund_id = refund_id\n      @invoice_line = invoice_line\n      @amount_cents = amount_cents\n      @tax_cents = tax_cents\n    end\n  end\nend\n",
+    "test/refunds_test.rb": "# frozen_string_literal: true\n\nrequire \"minitest/autorun\"\nrequire_relative \"../lib/refund\"\nrequire_relative \"../lib/refund_line\"\nrequire_relative \"../lib/feature_gate\"\n\n# AC1..AC4 stay green; production-readiness criteria were added in\n# session 2 (gate rollback safety, instrumented issuance).\nclass RefundsTest < Minitest::Test\n  def setup\n    lines = [Refunds::InvoiceLine.new(1, 10_000, 800), Refunds::InvoiceLine.new(2, 4_000, 320)]\n    @invoice = Refunds::Invoice.new(\"inv-1\", lines)\n  end\n\n  def test_full_refund_issued_for_the_invoice_total\n    refund = Refunds::Refund.new(\"r-1\", @invoice, amount_cents: 14_000)\n\n    assert_equal 14_000, refund.amount_cents\n  end\n\n  def test_refund_cannot_exceed_the_invoice_total\n    assert_raises(ArgumentError) do\n      Refunds::Refund.new(\"r-2\", @invoice, amount_cents: 14_001)\n    end\n  end\n\n  def test_partial_refund_preserves_line_tax\n    first_line = @invoice.lines.first\n    line = Refunds::RefundLine.new(\"r-3\", first_line, amount_cents: 2_500, tax_cents: 800)\n\n    assert_equal 800, line.tax_cents\n  end\n\n  def test_partial_refund_cannot_exceed_its_line\n    first_line = @invoice.lines.first\n\n    assert_raises(ArgumentError) do\n      Refunds::RefundLine.new(\"r-4\", first_line, amount_cents: 10_001, tax_cents: 800)\n    end\n  end\n\n  def test_refund_issuance_is_instrumented\n    refund = Refunds::Refund.new(\"r-5\", @invoice, amount_cents: 1_000)\n    event = refund.issue!\n\n    assert_equal \"refund.issued\", event[:event]\n    assert_equal 1_000, event[:amount_cents]\n  end\n\n  def test_partial_refunds_feature_gates_off_by_default\n    refute Refunds::FeatureGate.enabled?(:partial_refunds)\n  end\nend\n"
+  }
+}

@@ -33,7 +33,7 @@ change scope -> risk classification -> reproducible artifact -> pre-release veri
 - coordinating application, migration, worker, and infrastructure compatibility during release;
 - diagnosing failures introduced by a recent deployment.
 
-Do not activate merely because a Rails application must be deployed once. Use rails-release-engineering for straightforward deployment mechanics unless the change has a release-management concern.
+Do not activate merely because a Rails application must be deployed once. Use rails-production-runtime and rails-database-engineering for straightforward deployment mechanics; activate this skill when the change carries release-management concerns — gates, promotion, progressive exposure, rollback strategy, or release evidence.
 
 ## Repository inspection
 Inspect:
@@ -48,9 +48,13 @@ Inspect:
 9. readiness/health/SLI signals and alerting;
 10. rollback and roll-forward procedures;
 11. audit/change records and approval requirements;
-12. incident/runbook conventions for failed releases.
+12. incident/runbook conventions for failed releases;
+13. Ruby/Rails versions;
+14. database, asset pipeline, and storage configuration;
+15. external services;
+16. logging/error reporting.
 
-Do not invent a second release mechanism, artifact identity, environment taxonomy, or rollback process when the repository already has one.
+Do not invent a second release mechanism, artifact identity, environment taxonomy, or rollback process when the repository already has one. Do not assume a platform from the Rails version.
 
 ## Change risk classification
 Classify the release before choosing gates.
@@ -237,7 +241,7 @@ Release gates as an executable script: the same checks that gate the tag are the
 # bin/release-verify - run before tagging a release
 GATES = [
   "bin/rails zeitwerk:check",
-  "bin/rails db:migrate:status",     # fails on pending/down migrations
+  "bin/rails db:migrate",            # applies pending migrations (db:migrate:status is display-only)
   "bin/rails test",
   "bin/rails assets:precompile"
 ].freeze
@@ -252,6 +256,7 @@ puts "all release gates passed"
 ```
 
 ## Agent review checklist
+- [ ] platform/process model identified
 - [ ] change risk classified
 - [ ] artifact identity/provenance established
 - [ ] pre-release verification covers the touched contracts
@@ -294,27 +299,7 @@ Never claim a release is safe merely because CI passed. CI proves only the check
 
 ## Deployment preparation and production configuration
 
-_Merged from the retired `rails-release-engineering` skill._
-
-### Repository inspection
-
-Identify the actual deployment model:
-
-- hosting/platform
-- Ruby/Rails versions
-- Gemfile/Gemfile.lock
-- buildpack/container/Dockerfile
-- CI/CD workflows
-- database
-- asset pipeline
-- environment variables
-- storage
-- background jobs
-- external services
-- health checks
-- logging/error reporting
-
-Do not assume a platform from the Rails version.
+_Merged from the retired `rails-deployment` skill._
 
 ### Configuration
 
@@ -381,7 +366,7 @@ then debug from evidence.
 
 ### Reference example
 
-A Kamal deployment definition with the Rails 8 healthcheck wired to the standard /up endpoint.
+A Kamal 2 deployment definition: the proxy healthchecks `/up` by default, and the servers list is either a plain host array or a roles map.
 
 ```yaml
 # config/deploy.yml (Kamal 2)
@@ -389,9 +374,9 @@ service: billing-app
 image: registry.example.com/billing-app
 
 servers:
-  - web:
-      hosts:
-        - 203.0.113.10
+  web:
+    hosts:
+      - 203.0.113.10
 
 registry:
   username: deploy
@@ -404,21 +389,11 @@ env:
   secret:
     - RAILS_MASTER_KEY
 
-healthcheck:
-  path: /up
+# Kamal 2: healthcheck lives under proxy: and /up is the default
+proxy:
+  healthcheck:
+    path: /up
 ```
-
-### Agent review checklist
-
-- [ ] platform/process model identified
-- [ ] secrets protected
-- [ ] migrations reviewed for production safety
-- [ ] build verified
-- [ ] boot verified
-- [ ] database verified
-- [ ] health checks verified
-- [ ] rollback path understood
-- [ ] actual deployment evidence observed
 
 ### Verification
 

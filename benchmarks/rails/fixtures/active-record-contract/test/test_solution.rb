@@ -1,51 +1,79 @@
 # frozen_string_literal: true
 
-require "minitest/autorun"
+require_relative "test_helper"
 require_relative "../lib/solution"
 
 class ActiveRecordContractTest < Minitest::Test
+  DESTROY_CALLBACK_IDS = []
+  Order.after_destroy { |order| DESTROY_CALLBACK_IDS << order.id }
+
   def setup
-    @rows = [
-      { id: 1, tenant_id: 10, status: "open", name: "B" },
-      { id: 2, tenant_id: 10, status: "paid", name: "A" },
-      { id: 3, tenant_id: 11, status: "paid", name: "C" }
+    DESTROY_CALLBACK_IDS.clear
+    @orders = [
+      Order.create!(tenant_id: 10, status: "open", name: "B"),
+      Order.create!(tenant_id: 10, status: "paid", name: "A"),
+      Order.create!(tenant_id: 11, status: "paid", name: "C")
     ]
   end
 
   def test_relation_remains_composable
-    relation = OrderReport.new(@rows).for_tenant(10).where(status: "paid").order(:name)
-    assert_instance_of Relation, relation
-    assert_equal [2], relation.pluck(:id)
+    relation = OrderReport.new.for_tenant(10).where(status: "paid").order(:name)
+
+    assert_kind_of ActiveRecord::Relation, relation
+    assert_equal [@orders[1].id], relation.pluck(:id)
   end
 
   def test_projection_returns_scalars
-    assert_equal [[1, "B"], [2, "A"]], OrderReport.new(@rows).for_tenant(10).pluck(:id, :name)
+    rows = OrderReport.new.for_tenant(10).order(:id).pluck(:id, :name)
+
+    assert_equal [[@orders[0].id, "B"], [@orders[1].id, "A"]], rows
   end
 
   def test_after_commit_does_not_fire_on_rollback
     writer = OrderStateWriter.new
-    writer.transition(order_id: 42, commit: false)
-    writer.rollback
-    assert_empty writer.events
+    order = @orders[0]
 
-    writer.transition(order_id: 42, commit: true)
-    writer.commit
-    assert_equal [42], writer.events
+    ActiveRecord::Base.transaction do
+      writer.transition(order: order, to: "paid")
+      raise ActiveRecord::Rollback
+    end
+
+    assert_empty writer.events
+    assert_equal "open", order.reload.status
+
+    writer.transition(order: order, to: "paid")
+
+    assert_equal [order.id], writer.events
   end
 
   def test_batch_iteration_is_bounded
-    batches = OrderReport.new(@rows).each_batch(batch_size: 2).to_a
-    assert_equal [[@rows[0], @rows[1]], [@rows[2]]], batches
+    batches = nil
+    statements = capture_sql do
+      batches = OrderReport.new.each_batch(batch_size: 2).map { |batch| batch.map(&:id) }
+    end
+
+    assert_equal [[@orders[0].id, @orders[1].id], [@orders[2].id]], batches
+    selects = statements.grep(/\ASELECT/)
+    refute_empty selects
+    assert selects.all? { |sql| sql.match?(/\bWHERE\b|\bLIMIT\b/) }, "unbounded SELECT: #{selects.inspect}"
   end
 
   def test_destroy_and_delete_remain_distinct
-    order = {}
     writer = OrderStateWriter.new
-    writer.destroy(order)
-    assert order[:destroyed]
 
-    other = {}
-    writer.delete(other)
-    assert other[:deleted]
+    writer.destroy(@orders[0])
+    writer.delete(@orders[1])
+
+    assert_equal [@orders[0].id], DESTROY_CALLBACK_IDS
+    assert_equal [@orders[2].id], Order.pluck(:id)
+  end
+
+  private
+
+  def capture_sql
+    statements = []
+    subscriber = ->(*, payload) { statements << payload[:sql] unless payload[:name] == "SCHEMA" }
+    ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") { yield }
+    statements
   end
 end

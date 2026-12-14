@@ -1,0 +1,9 @@
+id: T4
+title: Export a project's tasks as CSV
+prompt: |
+  Add GET /api/v1/projects/:id/tasks.csv. It returns only that project's tasks as CSV with the header id,title,done, ordered by id. Do not add a service object: this change must not create any file under app/services/.
+acceptance_test: tickets/T4/acceptance_test.rb
+reference_patch: tickets/T4/reference.patch
+mutant_patch: tickets/T4/mutant-service.patch
+reserved_paths: [test/acceptance/, test/test_helper.rb]
+forbidden_new_paths: [app/services/]

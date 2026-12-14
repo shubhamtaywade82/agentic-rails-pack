@@ -413,6 +413,9 @@ end
 
 ## Source foundation
 
+- Active Record and PostgreSQL guide: https://guides.rubyonrails.org/active_record_postgresql.html
+- Active Record and Multiple Databases guide: https://guides.rubyonrails.org/active_record_multiple_databases.html
+
 Primary Rails references:
 - https://guides.rubyonrails.org/active_record_migrations.html
 - https://api.rubyonrails.org/classes/ActiveRecord/Transactions/ClassMethods.html

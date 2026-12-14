@@ -5,7 +5,7 @@ on:
     branches: ["main"]
   pull_request:
   schedule:
-    # Weekly cron: Sunday 02:00 Asia/Kolkata. Catches new advisories on
+    # Weekly cron: Sunday 01:30 Asia/Kolkata. Catches new advisories on
     # dependencies that have not changed in the repo.
     - cron: "0 20 * * 6"
   workflow_dispatch:

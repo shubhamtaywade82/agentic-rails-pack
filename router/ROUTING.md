@@ -49,9 +49,12 @@ This file defines how an agent should select and compose skills.
 | Branch/PR/diff review for standards and spec fidelity | change-review | stack-minimality-review, rubocop, relevant domain skill |
 | Stress-test a plan or design with the user | planning-interview | ruby-domain-modeling |
 | Write a spec from a discussed feature | planning-spec | planning-tracker, owning domain skill |
+| Create or maintain a feature's test-first acceptance contract whose green criteria change only through a change log | acceptance-contracts | planning-spec, planning-tracker, change-review |
 | Break a spec or plan into tickets | planning-tickets | planning-tracker, rails-database-engineering (schema expand–contract) |
 | Chart an effort larger than one session | planning-wayfinder | planning-interview, planning-tracker |
 | Read, create, link, or validate planning items | planning-tracker | the planning skill that owns the item |
+| Establish or maintain the project's normative agent entry (`AGENTS.md`) with per-tool files referencing it | rails-agents-md | agent-workflow, ruby-clean-code |
+| Carry bounded, secret-free state across agent sessions for a multi-session effort | cross-session-memory | planning-wayfinder, planning-tracker, rails-agents-md |
 | Over-engineering review | stack-minimality-review | relevant domain review skill |
 | Whole-repository minimality audit | stack-minimality-audit | stack-minimality |
 | Deliberate simplification debt | stack-minimality-debt | stack-minimality |
@@ -109,6 +112,15 @@ This file defines how an agent should select and compose skills.
 | Rails code-quality review | rails-architecture | relevant Rails skill, ruby-clean-code, rails-test-engineering, pattern:rails-best-practice-review |
 | Code review/refactor | ruby-clean-code | ruby-method-design, ruby-tdd-refactoring |
 | RuboCop/linting review | rubocop | ruby-clean-code, relevant implementation skill, pattern:rubocop-review |
+| Quality gate, lint gate, CI gate, or verification entrypoint setup | rails-quality-gate | rubocop, rails-security, rails-security-engineering, rails-test-engineering |
+| RuboCop baseline, ratchet, or .rubocop_todo.yml enforcement | rails-quality-gate | rubocop, rails-architecture |
+| Agent config security, rules poisoning, hidden unicode, or CODEOWNERS for agent files | rails-agent-config-security | rails-security, rails-security-engineering, rails-quality-gate |
+| ArchSpec, Packwerk, architecture specification, layer boundaries, or domain boundaries | rails-executable-architecture | rails-architecture, rails-quality-gate, stack-minimality |
+| Flay, Reek, Flog, RubyCritic, structural duplication, OO smells, or complexity pain | rails-structural-analysis | rails-quality-gate, stack-minimality, ruby-clean-code |
+| Scope tier classification, IDD report, design decision, or mixed-architecture tie-breaking | rails-design-decision | planning-spec, rails-executable-architecture, stack-minimality |
+| Host adapter hooks, agent hooks for Claude Code, Cursor, OpenCode, Codex, or Antigravity | rails-host-adapters | rails-quality-gate, rails-agent-config-security |
+| Sorbet, RBS, Steep, gradual typing, or type signatures for Rails seams | rails-gradual-typing | rubocop, rails-executable-architecture |
+| Git hooks, lefthook, strong_migrations, Bullet, or N+1 detection wiring | rails-git-hooks | rails-quality-gate, rails-database-engineering, rails-performance |
 | Test-driven change | ruby-tdd-refactoring | relevant implementation skill |
 | Primitive with domain behavior | ruby-data-types | ruby-oop, pattern:value-object |
 | Multi-step application workflow | ruby-service-objects | ruby-poro, ruby-domain-modeling, pattern:service-object, pattern:application-service, ruby-tdd-refactoring |
@@ -358,7 +370,7 @@ Do not use a pattern simply because it exists. If a direct implementation is cle
       + ruby-api-design
       + pattern:external-api-client
       + pattern:adapter (when provider/legacy transport needs isolation)
-      + ruby-testing/tdd discipline
+      + ruby-tdd-refactoring discipline
 
 ### Rails REST resource
 
@@ -1679,7 +1691,7 @@ When authorization/security changes cross controllers, services, jobs, APIs, Act
 When a task materially changes dependency direction, domain ownership, modularity, data ownership, cross-team boundaries, process/service decomposition, architecture migration, or system-wide tradeoffs:
   -> rails-staff-principal-architecture
   -> rails-architecture for ordinary cross-layer Rails structure
-  -> rails-domain-modeling for domain ownership and invariants
+  -> rails-data-modeling for domain ownership and invariants
   -> rails-cross-boundary-authorization-security for security composition
   -> rails-engines-railties-engineering for Engine/plugin boundaries
   -> rails-distributed-systems for process and consistency boundaries
@@ -1781,7 +1793,7 @@ This pack owns the Rails side of the Rails ↔ Node backend boundary, through `r
 
 ### Cross-pack collision status
 
-`ruby-agent-skills` and `node-agent-skills` share **zero** skill name collisions today, because the Node pack prefixes every skill with `node-`. The collision registry in `skill-manifest.yml`'s `cross_pack.name_collisions` is `[]` for the Node companion (vs. 8 entries for the React companion). Do not introduce a `node-`-prefixed skill name into this pack or a Rails-prefixed skill name into `node-agent-skills` — this collision-free property is load-bearing.
+`agentic-rails-pack` and `node-agent-skills` share **zero** skill name collisions today, because the Node pack prefixes every skill with `node-`. The collision registry in `skill-manifest.yml`'s `cross_pack.name_collisions` is `[]` for the Node companion (vs. 8 entries for the React companion). Do not introduce a `node-`-prefixed skill name into this pack or a Rails-prefixed skill name into `node-agent-skills` — this collision-free property is load-bearing.
 
 ## Stack minimality composition
 

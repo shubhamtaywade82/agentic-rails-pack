@@ -8,6 +8,8 @@ module RubyAgentSkills
     class InvalidRequirement < ArgumentError; end
     class InvalidVersion < ArgumentError; end
 
+    LOWER_BOUND_OPERATORS = %w[>= > = ~>].freeze
+
     module_function
 
     def satisfies?(version, requirement)
@@ -36,6 +38,16 @@ module RubyAgentSkills
       Gem::Requirement.new(*requirements)
     rescue ArgumentError => e
       raise InvalidRequirement, e.message
+    end
+
+    # The lowest version a requirement admits, or nil when it sets no lower bound
+    # (for example "< 9"). The bound is the greatest version named by a lower-bound
+    # operator, so ">= 7.1, < 8" yields 7.1 and "~> 7.2" yields 7.2.
+    def minimum(requirement)
+      bounds = validate(requirement).requirements.filter_map do |operator, version|
+        version if LOWER_BOUND_OPERATORS.include?(operator)
+      end
+      bounds.max
     end
 
     def normalized_version(value)

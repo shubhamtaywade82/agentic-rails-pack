@@ -27,7 +27,7 @@ From a clean `main` at the commit you want to release, with the user-facing rele
 Pushing the tag triggers `.github/workflows/release.yml`, which:
 
 1. Runs `bin/validate` and the smoke tests on the tagged commit.
-2. Builds `ruby-agent-skills-vX.Y.Z.tar.gz` and verifies an offline install from it (install + verify + doctor).
+2. Builds `agentic-rails-pack-vX.Y.Z.tar.gz` and verifies an offline install from it (install + verify + doctor).
 3. Rebuilds the archive and asserts byte-identical output (reproducibility).
 4. Creates the GitHub Release with the archive, `SHA256SUMS`, and generated release notes. Per-version notes come from `docs/releases/vX.Y.Z.md`.
 
@@ -43,7 +43,7 @@ The archive carries the agent-facing surface only — no git history, no evaluat
 
 | Path | Purpose |
 | --- | --- |
-| `skills/` | 104 agent-executable skills (`SKILL.md` per skill) |
+| `skills/` | 115 agent-executable skills (`SKILL.md` per skill) |
 | `patterns/` | 454 implementation patterns |
 | `skill-manifest.yml` | Canonical skill inventory and routing metadata |
 | `router/ROUTING.md` | Routing contract |
@@ -62,8 +62,8 @@ The archive carries the agent-facing surface only — no git history, no evaluat
 
 Consumers who download the archive from the GitHub Release do not need git or network access:
 
-    tar xzf ruby-agent-skills-vX.Y.Z.tar.gz
-    cd ruby-agent-skills-vX.Y.Z
+    tar xzf agentic-rails-pack-vX.Y.Z.tar.gz
+    cd agentic-rails-pack-vX.Y.Z
     bash bin/install --agent claude
 
 The installer detects the plain extracted directory, reads `RELEASE.json`, and records the release version and the commit the archive was cut from in `INSTALLATION.json`.

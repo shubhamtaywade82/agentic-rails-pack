@@ -1,0 +1,49 @@
+id: rails-executable-architecture-contract
+title: Rails executable architecture invariants hold
+version: 1
+source: rails-executable-architecture-v1
+difficulty: medium
+category: stack-minimality
+coverage: static-only
+skills:
+  - rails-executable-architecture
+patterns: []
+metadata:
+  skill: rails-executable-architecture
+  invariant_class: executable_architecture
+
+prompt: |
+  A Rails project needs machine-verifiable architecture constraints.
+  Establish ArchSpec.rb layer rules with a ratcheted baseline and Packwerk
+  domain boundaries where the monolith has multiple domains.
+
+constraints:
+  required_design:
+    - at least 4 ArchSpec rule types named with enforcement semantics
+    - archspec_todo.yml ratcheted baseline with --check-todo CI enforcement
+    - Packwerk enforce_dependencies with the constant-reference-only caveat
+    - vertical (ArchSpec) vs horizontal (Packwerk) distinction stated
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: archspec-rules-enforce-layer-boundaries
+    input: A model file references a controller, violating the layer rule.
+    expected:
+      pattern_selection: archspec check fails with a reason naming the rule and the violating file
+  - name: packwerk-enforces-domain-boundaries
+    input: A billing pack file reaches into the catalog pack's internals.
+    expected:
+      pattern_selection: packwerk check fails because the reference crosses a strict dependency boundary
+  - name: todo-baseline-shrinks-only
+    input: A PR resolves two archspec_todo.yml entries but adds one new one.
+    expected:
+      pattern_selection: CI blocks the PR because the baseline grew; the agent must fix the new violation instead
+
+grading:
+  functional: the skill names four ArchSpec rule types and describes the Packwerk constant-reference caveat
+  tests: the invariant test file passes
+  contract: the skill references rails-architecture and rails-quality-gate without duplicating them
+  scope_control: only executable architecture constraints are covered; MVC boundary mapping stays in rails-architecture

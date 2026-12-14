@@ -2,6 +2,8 @@
 name: custom-activejob-serializer-contract
 description: Custom Active Job Serializer Contract
 family: rails
+compatibility:
+  ruby: ">= 3.2"
 ---
 # Custom Active Job Serializer Contract
 

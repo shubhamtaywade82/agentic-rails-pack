@@ -26,14 +26,14 @@ module RubyAgentSkills
     end
 
     def evaluations
-      evaluation_files.map { |path| load_evaluation(path) }
+      evaluation_files.filter_map { |path| load_evaluation(path) }
     end
 
     def find(id)
-      path = evaluation_files.find { |candidate| safe_load(candidate)["id"].to_s == id }
-      raise Error, "evaluation not found: #{id}" unless path
+      found = evaluations.find { |evaluation| evaluation["id"].to_s == id }
+      raise Error, "evaluation not found: #{id}" unless found
 
-      load_evaluation(path)
+      found
     end
 
     def packet(id)
@@ -93,8 +93,19 @@ module RubyAgentSkills
 
     def load_evaluation(path)
       data = safe_load(path)
+      # A non-mapping eval YAML (list, string, empty document) has no "id";
+      # skip it with a report instead of crashing discovery, mirroring
+      # scripts/validate_evals.rb.
+      return warn_skip(path) unless data.is_a?(Hash)
+
       data["__path"] = path.delete_prefix(root + "/") if path.start_with?(root + "/")
       data
+    end
+
+    def warn_skip(path)
+      relative = path.delete_prefix(root + "/")
+      warn "eval_runner: skipping #{relative}: top-level value must be a mapping"
+      nil
     end
 
     def base_result(evaluation, agent_command, verify_command, skills_enabled)
@@ -213,18 +224,22 @@ module RubyAgentSkills
 
       Open3.popen3(env, command, chdir: chdir) do |stdin, out, err, wait_thread|
         stdin.close
+        # Drain both pipes concurrently (reader threads joined after the
+        # process exits, mirroring change_verifier.rb): sequential blocking
+        # reads can deadlock when a chatty child fills a pipe buffer while
+        # the other pipe stays open. The Timeout below remains the backstop.
+        readers = [drain_output(out, stdout), drain_output(err, stderr)]
         begin
           require "timeout"
           Timeout.timeout(timeout) do
-            stdout = out.read
-            stderr = err.read
+            status = wait_thread.value
           end
-          status = wait_thread.value
         rescue Timeout::Error
           timed_out = true
           Process.kill("TERM", wait_thread.pid) rescue nil
           Process.wait(wait_thread.pid) rescue nil
         end
+        readers.each { |reader| reader.join(5) }
       end
 
       target["exit_code"] = status&.exitstatus
@@ -232,6 +247,14 @@ module RubyAgentSkills
       target["stdout"] = utf8(stdout)
       target["stderr"] = utf8(stderr)
       target["duration_seconds"] = elapsed(started)
+    end
+
+    def drain_output(io, buffer)
+      Thread.new do # rubocop:disable ThreadSafety/NewThread -- per-call readers, no shared state
+        io.each_line { |line| buffer << line }
+      rescue IOError
+        nil
+      end
     end
 
     # Captured process output carries Encoding.default_external, which is
@@ -283,8 +306,6 @@ module RubyAgentSkills
       result["verification"]["reported_result"] = parsed.fetch("metadata", {})
     rescue JSON::ParserError => e
       result["verification"]["reported_result_error"] = "invalid verifier JSON: #{e.message}"
-    rescue KeyError
-      result["verification"]["reported_result_error"] = "verifier JSON must contain a checks mapping"
     end
 
     def apply_agent_metadata(result, metadata_path)

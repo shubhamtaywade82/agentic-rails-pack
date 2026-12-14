@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Tool implementations for the ruby-agent-skills MCP server.
+# Tool implementations for the agentic-rails-pack MCP server.
 
 module RubyAgentSkills
   module MCP

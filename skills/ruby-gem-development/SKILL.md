@@ -86,10 +86,11 @@ Keep application-specific configuration, models, credentials, and deployment ass
 
 The gemspec is the package contract.
 
-Verify:
+Verify the built artifact: `gem specification` reads an installed gem name or a built `.gem` file, not a `.gemspec` source file.
 
 ```bash
-gem specification GEM.gemspec
+gem build GEM_NAME.gemspec
+gem specification GEM_NAME-VERSION.gem name    # fields of the built artifact
 ```
 
 Review:
@@ -171,8 +172,9 @@ gem build GEM.gemspec
 Then inspect:
 
 ```bash
-gem specification GEM_FILE
-gem contents GEM_FILE
+gem specification GEM_NAME-VERSION.gem   # inspect the built artifact's metadata
+gem unpack GEM_NAME-VERSION.gem         # inspect files without installing
+gem install GEM_NAME-VERSION.gem && gem contents GEM_NAME  # contents lists the installed gem by name
 ```
 
 Install into an isolated target when possible:

@@ -192,6 +192,7 @@ Report actual test and CI evidence; never infer success from a clean diff.
 Primary current Rails sources:
 
 - Rails Guide: Action Controller Overview — https://guides.rubyonrails.org/action_controller_overview.html
+- Rails Guide: Action Controller Advanced Topics — https://guides.rubyonrails.org/action_controller_advanced_topics.html
 - ActionController::Parameters API — https://api.rubyonrails.org/classes/ActionController/Parameters.html
 - ActionController::Redirecting API — https://api.rubyonrails.org/classes/ActionController/Redirecting.html
 - ActionController::ConditionalGet API — https://api.rubyonrails.org/classes/ActionController/ConditionalGet.html

@@ -4,7 +4,7 @@ Reference for the `rails-action-controller` skill. Load it on demand when the ch
 
 ## Routine controller action changes
 
-_Merged from the retired `rails-action-controller` skill._
+_Merged from the retired `rails-controllers` skill._
 
 ### Repository inspection
 

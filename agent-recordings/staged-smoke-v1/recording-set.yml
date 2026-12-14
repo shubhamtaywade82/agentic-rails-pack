@@ -1,0 +1,35 @@
+id: staged-smoke-v1
+version: 1
+description: >-
+  Smoke recording set for the staged evaluation family (RFC 0001 Phase 4):
+  one vertical-feature session (Stage 2) and a three-ticket, fresh-session
+  effort (Stage 3), all replayed through the recorded-agent adapter seam.
+agent:
+  provider: z.ai
+  model: GLM
+  tool_mode: cli-file-editing
+provenance: >-
+  Maintainer-model evidence by construction, exactly as
+  agent-recordings/recorded-model-campaign-v1: the recordings capture the
+  file edits the repository's maintaining model (Z.ai GLM, acting through a
+  CLI file-editing loop) made for each staged ticket, responding only to
+  the ticket prompt and the session workspace. Each session's context was
+  fingerprinted at capture time and is re-verified at replay by
+  adapters/recorded_agent.rb (prompt digest and workspace manifest). This
+  set validates the staged harness protocol end to end -- the
+  fresh-session boundary, the per-ticket workspace carryover, and the
+  Stage-3 failure-mode assertions -- and it is NOT a capability
+  measurement of any third-party model. Smoke is protocol evidence, never
+  capability evidence.
+recordings:
+  - evaluation: staged-feature-contract
+    tickets:
+      - feature-ticket-1
+    manifest: benchmarks/staged/campaign.yml
+  - evaluation: staged-multi-ticket-contract
+    tickets:
+      - multi-ticket-1
+      - multi-ticket-2
+      - multi-ticket-3
+    manifest: benchmarks/staged/campaign.yml
+configuration: baseline

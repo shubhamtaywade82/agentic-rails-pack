@@ -265,7 +265,3 @@ For authorization changes:
 - never log credentials or sensitive policy inputs merely to explain an authorization decision;
 - add deterministic allow/deny, cross-tenant, collection-scope, direct-service, job, API/realtime, and IDOR regression tests;
 - verify the actual repository contract and report only observed validation evidence.
-
-## Authentication and authorization boundary
-
-authentication and authorization remain separate concerns: authentication establishes identity and session state; authorization decides permitted actions within that context.

@@ -23,7 +23,7 @@ Staleness detection has exactly three inputs worth trusting:
 
 The detector combines them into states:
 
-```
+```text
 fresh:      last acceptable event within contract
 degraded:   last event older than contract, feed still connected
 disconnected: connection-level failure observed

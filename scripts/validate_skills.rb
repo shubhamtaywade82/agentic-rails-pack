@@ -40,7 +40,7 @@ manifest_path = File.join(ROOT, "skill-manifest.yml")
 
 abort "missing skill-manifest.yml" unless File.file?(manifest_path)
 
-manifest = YAML.load_file(manifest_path)
+manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
 skills_manifest = manifest.fetch("skills")
 
 skill_files = Dir[File.join(ROOT, "skills", "*", "SKILL.md")].sort

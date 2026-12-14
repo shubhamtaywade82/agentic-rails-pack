@@ -13,7 +13,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
   INSTALLER = File.join(ROOT, "bin", "install")
 
   VERSION = "v9.9.9-test"
-  ARCHIVE_DIR = "ruby-agent-skills-#{VERSION}".freeze
+  ARCHIVE_DIR = "agentic-rails-pack-#{VERSION}".freeze
 
   def manifest
     YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
@@ -39,7 +39,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
     )
 
     assert status.success?, "#{out}\n#{err}"
-    File.join(output_dir, "ruby-agent-skills-#{VERSION}.tar.gz")
+    File.join(output_dir, "agentic-rails-pack-#{VERSION}.tar.gz")
   end
 
   def install_from(extracted, project)
@@ -153,9 +153,9 @@ class ReleaseArchiveSystemTest < Minitest::Test
     Dir.mktmpdir("release-archive") do |dir|
       build_archive(dir)
       require "digest"
-      first = Digest::SHA256.file(File.join(dir, "ruby-agent-skills-#{VERSION}.tar.gz")).hexdigest
+      first = Digest::SHA256.file(File.join(dir, "agentic-rails-pack-#{VERSION}.tar.gz")).hexdigest
       build_archive(dir)
-      second = Digest::SHA256.file(File.join(dir, "ruby-agent-skills-#{VERSION}.tar.gz")).hexdigest
+      second = Digest::SHA256.file(File.join(dir, "agentic-rails-pack-#{VERSION}.tar.gz")).hexdigest
 
       assert_equal first, second
     end

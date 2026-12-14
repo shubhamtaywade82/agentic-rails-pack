@@ -1,0 +1,55 @@
+id: rails-agent-config-security-contract
+title: Rails agent-config security invariants hold
+version: 1
+source: rails-agent-config-security-v1
+difficulty: medium
+category: stack-minimality
+coverage: static-only
+skills:
+  - rails-agent-config-security
+patterns: []
+metadata:
+  skill: rails-agent-config-security
+  invariant_class: agent_config_security
+  source_evidence:
+    - Cloud Security Alliance October 2026 multi-agent repository threat note
+    - Pillar Security March 2025 hidden-Unicode backdoor disclosure
+    - CVE-2026-48124 Cursor cross-tool hook execution
+
+prompt: |
+  A Rails project uses multiple coding-agent hosts. Secure the agent
+  instruction and settings files against supply-chain attacks: hidden-Unicode
+  rules poisoning, CODEOWNERS governance, settings write-protection, and
+  cross-tool execution risks.
+
+constraints:
+  required_design:
+    - dangerous Unicode codepoint ranges named with attack mechanisms
+    - CODEOWNERS covers all agent control-plane paths
+    - instruction-file vs settings-file threat distinction stated
+    - agent settings write-protection described
+    - cross-tool execution risks with CVE references
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: unicode-codepoints-named
+    input: An agent scans AGENTS.md and .cursor/rules for hidden-Unicode poisoning.
+    expected:
+      pattern_selection: zero-width (U+200B-200F), bidi (U+202A-202E), and tag characters (U+E0000-E007F) are named with their attack mechanisms
+  - name: codeowners-covers-agent-paths
+    input: A security reviewer sets up CODEOWNERS for a multi-host agent repository.
+    expected:
+      pattern_selection: AGENTS.md, .claude/, .cursor/, .codex/, .opencode/, .agents/ are all under mandatory senior review
+  - name: instruction-vs-settings-distinction
+    input: A new team member asks why agent files are a security concern.
+    expected:
+      pattern_selection: instruction files persuade the model; settings files execute code without asking the model
+
+grading:
+  functional: the skill names the dangerous codepoint ranges and the CODEOWNERS paths
+  tests: the test file asserting the skill's invariants passes
+  contract: the skill references rails-security without duplicating it
+  scope_control: only agent-config supply-chain security is covered; application-level security stays in the rails-security skill

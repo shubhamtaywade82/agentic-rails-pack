@@ -36,9 +36,12 @@ manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted
 
 skill_count = Dir[File.join(root, "skills", "*", "SKILL.md")].length
 pattern_count = Dir[File.join(root, "patterns", "**", "*.md")].reject { |path| path.end_with?("/README.md") }.length
+cases_by_eval_id = {}
 evaluation_count = Dir[File.join(root, "evals", "**", "*.yml")].sum do |path|
   data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-  Array(data.fetch("cases")).length
+  cases = Array(data.fetch("cases")).length
+  cases_by_eval_id[data["id"].to_s] = cases if data["id"]
+  cases
 end
 system_test_count = Dir[File.join(root, "test", "*_system_test.rb")].length
 
@@ -119,7 +122,7 @@ canonical_release = release_note_versions.max_by { |name| name.delete_prefix("v"
 
 unless canonical_release.nil?
   install_entry_points = {
-    "README.md" => [readme, [%r{releases/download/(v\d+\.\d+\.\d+)/}, /ruby-agent-skills-(v\d+\.\d+\.\d+)/]],
+    "README.md" => [readme, [%r{releases/download/(v\d+\.\d+\.\d+)/}, /(?:ruby-agent-skills|agentic-rails-pack)-(v\d+\.\d+\.\d+)/]],
     "docs/INSTALLATION.md" => [installation, [/--ref (v\d+\.\d+\.\d+)/]],
     "bin/install" => [installer, [/--ref (v\d+\.\d+\.\d+)/]]
   }
@@ -161,6 +164,73 @@ if File.file?(routing_cases_path) && File.file?(routing_campaign_path)
     end
   else
     errors << "IMPLEMENTATION_HANDOFF.md public routing campaign run-count documentation missing"
+  end
+end
+
+# Current-facing documents state inventory counts in prose. Every stated count
+# must equal the value computed from the repository, so a stale number fails
+# this audit instead of shipping. Historical records (CHANGELOG, release notes,
+# iteration and audit snapshots) are deliberately outside this list.
+CURRENT_FACING_DOCS = %w[README.md CLAUDE.md AGENTS.md RELEASE.md docs/PUBLISHING.md docs/RAILS_BENCHMARK_COVERAGE.md].freeze
+
+rails_campaign_path = File.join(root, "benchmarks", "rails", "campaign.yml")
+rails_campaign = if File.file?(rails_campaign_path)
+                   YAML.safe_load(File.read(rails_campaign_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+                 else
+                   {}
+                 end
+rails_eval_ids = Array(rails_campaign["evaluations"]).map(&:to_s)
+unresolved_rails_ids = rails_eval_ids - cases_by_eval_id.keys
+errors << "benchmarks/rails/campaign.yml references unknown evaluations: #{unresolved_rails_ids.join(", ")}" unless unresolved_rails_ids.empty?
+rails_evaluation_count = rails_eval_ids.length
+rails_case_count = rails_eval_ids.sum { |id| cases_by_eval_id.fetch(id, 0) }
+rails_registry_path = File.join(root, "benchmarks", "rails", "fixtures.yml")
+rails_registry = if File.file?(rails_registry_path)
+                   YAML.safe_load(File.read(rails_registry_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+                 else
+                   {}
+                 end
+plain_model_count = Hash(rails_registry["fixtures"]).count do |_id, fixture|
+  fixture.is_a?(Hash) && fixture.fetch("execution_model", rails_registry["execution_model"]).to_s == "plain_ruby_model"
+end
+
+routing_expected = routing_case_count.nil? ? [] : [routing_case_count, repetitions, routing_case_count * repetitions]
+claim_rules = [
+  { label: "skills", files: CURRENT_FACING_DOCS,
+    pattern: /(\d+)\*{0,2} (?:agent-executable )?skills\b/, expected: [skill_count] },
+  { label: "implementation patterns", files: CURRENT_FACING_DOCS,
+    pattern: /(\d+)\*{0,2}(?: implementation patterns|-pattern catalog)/, expected: [pattern_count] },
+  { label: "evaluation cases", files: %w[README.md CLAUDE.md],
+    pattern: /(\d+)\*{0,2} evaluation cases/, expected: [evaluation_count] },
+  { label: "evaluation inventory", files: %w[README.md],
+    pattern: /evaluation inventory: \*\*(\d+) cases\*\*/, expected: [evaluation_count] },
+  { label: "system/contract tests", files: %w[README.md CLAUDE.md],
+    pattern: /(\d+) (?:dedicated )?system(?:\/contract)? tests/, expected: [system_test_count] },
+  { label: "Rails public evaluations", files: %w[docs/RAILS_BENCHMARK_COVERAGE.md],
+    pattern: /(\d+)\*{0,2} (?:public )?evaluation (?:files|evaluations)\b/, expected: [rails_evaluation_count] },
+  { label: "Rails cases", files: %w[docs/RAILS_BENCHMARK_COVERAGE.md],
+    pattern: /(\d+)\*{0,2} cases\b/, expected: [rails_case_count] },
+  { label: "Rails plain-Ruby boundary models", files: %w[docs/RAILS_BENCHMARK_COVERAGE.md],
+    pattern: /(\d+) plain-Ruby boundary models/, expected: [plain_model_count] }
+]
+unless routing_expected.empty?
+  claim_rules << { label: "routing campaign", files: %w[docs/PUBLISHING.md],
+                   pattern: /(\d+) cases × (\d+) repetitions = (\d+) routing decisions/,
+                   expected: routing_expected }
+end
+
+claim_rules.each do |rule|
+  observed = rule[:files].flat_map do |relative|
+    path = File.join(root, relative)
+    next [] unless File.file?(path)
+
+    File.read(path, encoding: "UTF-8").scan(rule[:pattern]).map { |captures| [relative, captures.map(&:to_i)] }
+  end
+  errors << "#{rule[:label]} count is not stated in #{rule[:files].join(", ")}" if observed.empty?
+  observed.each do |relative, values|
+    next if values == rule[:expected]
+
+    errors << "#{relative} states #{values.inspect} for #{rule[:label]}; the repository computes #{rule[:expected].inspect}"
   end
 end
 

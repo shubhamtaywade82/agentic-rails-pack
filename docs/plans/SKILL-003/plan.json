@@ -1,0 +1,72 @@
+{
+  "featureId": "SKILL-003",
+  "title": "Rails Executable Architecture Skill",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Create skills/rails-executable-architecture/SKILL.md",
+      "description": "Author the skill covering ArchSpec rules, archspec_todo.yml baselines, Packwerk boundaries, and the vertical vs horizontal distinction.",
+      "acceptanceCriteria": ["ACC-001", "ACC-002", "ACC-003", "ACC-004", "ACC-005", "ACC-006"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_executable_architecture_skill_test.rb"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": [],
+      "likelyFiles": ["skills/rails-executable-architecture/SKILL.md", "test/rails_executable_architecture_skill_test.rb"],
+      "estimatedScope": "m",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-002",
+      "title": "Register in manifest and routing",
+      "description": "Add to skill-manifest.yml and router/ROUTING.md.",
+      "acceptanceCriteria": ["ACC-007"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_executable_architecture_skill_test.rb"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-001"],
+      "likelyFiles": ["skill-manifest.yml", "router/ROUTING.md", "test/rails_executable_architecture_skill_test.rb"],
+      "estimatedScope": "s",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-003",
+      "title": "Add contract evaluation",
+      "description": "Create a static contract evaluation under evals/.",
+      "acceptanceCriteria": ["ACC-008"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_executable_architecture_skill_test.rb"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-001"],
+      "likelyFiles": ["evals/stack-minimality/rails-executable-architecture-contract.yml", "test/rails_executable_architecture_skill_test.rb"],
+      "estimatedScope": "s",
+      "risk": "low"
+    },
+    {
+      "id": "TASK-004",
+      "title": "Full validation gate",
+      "description": "Run the repository's full validation gate.",
+      "acceptanceCriteria": ["ACC-009"],
+      "verification": {
+        "command": ["ruby", "-Itest", "test/rails_executable_architecture_skill_test.rb"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": ["TASK-002", "TASK-003"],
+      "likelyFiles": [],
+      "estimatedScope": "s",
+      "risk": "low"
+    }
+  ],
+  "edges": [
+    {"from": "TASK-001", "to": "TASK-002", "reason": "Skill must exist before registration."},
+    {"from": "TASK-001", "to": "TASK-003", "reason": "Eval asserts the skill's content."},
+    {"from": "TASK-002", "to": "TASK-004", "reason": "Registration must be complete before final gate."},
+    {"from": "TASK-003", "to": "TASK-004", "reason": "Eval must exist before final gate."}
+  ],
+  "verticalSlices": [
+    ["TASK-001", "TASK-002"],
+    ["TASK-003", "TASK-004"]
+  ]
+}

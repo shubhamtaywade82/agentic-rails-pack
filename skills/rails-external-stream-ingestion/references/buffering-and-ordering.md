@@ -4,7 +4,7 @@
 
 Every place a burst of inbound events can wait is a buffer, and every buffer needs a bound. The bound is a capacity decision backed by arithmetic, not a constant pulled from a hat:
 
-```
+```text
 bound >= arrival_rate_peak * downstream_latency_peak
 ```
 
@@ -18,10 +18,10 @@ Ruby's `SizedQueue` is the primitive for bounded hand-off between a callback thr
 @client.on_tick do |payload|
   event = normalize(payload) or next
   begin
-    @buffer << event              # non-blocking push
+    @buffer.push(event, true)      # non_block: raises ThreadError when full
   rescue ThreadError
     dropped_oldest = @buffer.shift # drop-oldest policy: bounded by design
-    @buffer << event
+    @buffer.push(event, false)
     count_drop(:overflow, dropped_oldest)
   end
 end
@@ -148,7 +148,7 @@ Business code consuming feed events should be testable without any feed machiner
 
 Keep the direction of dependency strict:
 
-```
+```text
 provider client -> normalization (validate, stamp, dedupe) -> bounded buffer
               -> workers/jobs -> domain services -> persistence/cache
 ```

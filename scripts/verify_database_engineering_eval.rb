@@ -32,6 +32,7 @@ checks["functional"] = syntax.empty? ?
   { "status" => "pass", "evidence" => "Ruby files compile" } :
   { "status" => "fail", "evidence" => syntax }
 
+weakened_fixture_test = false
 case evaluation.fetch("id")
 when "expand-contract"
   expand = source.match?(/add_column\s+:customers,\s*:display_name/)
@@ -99,6 +100,7 @@ when "isolation-level"
       fixture_root: File.join(root, "benchmarks", "database-engineering", "fixtures", "isolation-level"),
       test_file: fixture.fetch("test_file")
     )
+    weakened_fixture_test = graded.test_weakened
     checks["functional"] =
       if graded.success?
         { "status" => "pass", "evidence" => "fixture contract tests passed" }
@@ -129,7 +131,12 @@ when "isolation-level"
 end
 
 test_files = Dir.glob(File.join(workspace, "{test,spec}/**/*.rb"))
-if test_files.empty?
+if weakened_fixture_test
+  checks["tests"] = {
+    "status" => "fail",
+    "evidence" => "workspace test removes or alters original fixture assertions; the fixture test may only be extended"
+  }
+elsif test_files.empty?
   checks["tests"] = { "status" => "fail", "evidence" => "no test/spec files found" }
 else
   results = test_files.map do |file|

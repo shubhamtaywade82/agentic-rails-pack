@@ -14,7 +14,7 @@ PostgreSQL supports four SQL standard isolation levels, but only three are mater
 
 ### Setting isolation in Rails
 
-Rails 6+ supports `transaction(isolation: :serializable)`:
+Rails 4.0+ supports `transaction(isolation: :serializable)`:
 
 ```ruby
 ApplicationRecord.transaction(isolation: :serializable) do
@@ -25,7 +25,7 @@ end
 
 Invariants — these are Postgres-specific and not enforced by Rails:
 
-1. **The isolation level applies to all statements in the transaction**, including statements issued from jobs or services that share the connection. The connection-level isolation does not reset between transactions; the next transaction without an explicit isolation uses the default `READ COMMITTED`.
+1. **The isolation level applies to all statements in the transaction**, including statements issued from jobs or services that share the connection. The isolation applies only to that transaction — the PostgreSQL adapter opens it with `BEGIN ISOLATION LEVEL …`, and the connection reverts to the default (`READ COMMITTED`) when the transaction ends; the next transaction without an explicit isolation uses that default.
 
 2. **Setting isolation on a connection pool** is not the same as setting it on a transaction. `database.yml` does not have an isolation-level key by design; per-transaction isolation is the correct granularity. Do not set isolation globally unless you are using a dedicated connection pool (e.g. a separate `ApplicationRecord::Serializable` base class with its own `connection_pool`) and you understand the cost.
 
@@ -91,8 +91,8 @@ end
 Invariants:
 
 1. **Locks are released at transaction end.** `with_lock` wraps the block in a transaction; the lock is released when the block exits. Do not call out to a slow external service (HTTP, mail, job enqueue) inside `with_lock` — the lock is held for the duration.
-2. **`SELECT ... FOR UPDATE` on an unlocked row is a no-op until the row is updated.** It does not prevent other transactions from reading; it only prevents them from acquiring the same lock or updating.
-3. **`with_lock` reloads the row.** The lock is acquired after the SELECT, so the in-memory state may be stale by the time the lock is held. Re-read within the block if you need the locked value.
+2. **`SELECT ... FOR UPDATE` takes effect immediately**, even before the holder updates the row: it blocks other transactions' `UPDATE`/`DELETE`/locking `SELECT`s on that row. Plain (non-locking) reads are never blocked.
+3. **`with_lock` reloads the row under lock.** The locking SELECT both acquires the lock and refreshes in-memory state, so the object is current when the block yields. Do not rely on attribute values read before `with_lock` — if the record was loaded earlier and other code changed it, the pre-lock state is stale.
 
 ## Advisory locks
 
@@ -160,7 +160,7 @@ Do not mix the two on the same row. Choose one and document the choice in `AGENT
 
 PostgreSQL detects deadlocks automatically and aborts one transaction with `PG::DeadlockDetected` (`SQLSTATE 40P01`). The aborted transaction sees:
 
-```
+```text
 ERROR:  deadlock detected
 DETAIL:  Process 1234 waits for ShareLock on transaction 5678 held by process 5679.
 Process 5679 waits for ShareLock on transaction 5678 held by process 1234.

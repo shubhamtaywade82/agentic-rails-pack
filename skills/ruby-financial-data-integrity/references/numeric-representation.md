@@ -39,7 +39,7 @@ Boundary checklist:
 - **database**: decimal columns already round-trip `BigDecimal`; integer columns hold minor units;
 - **serialization out**: emit strings or scale-fixed values; never `to_json` a `Float` conversion of money.
 
-`BigDecimal("0.1")` and `BigDecimal(0.1)` are different numbers — the second wraps the float's error. Constructor-from-string only; `BigDecimal(0.1.to_s)` is the rescue for values already polluted.
+A Float argument is a precision hazard, not a shortcut: bigdecimal through 3.1.x (bundled with Ruby 3.2-3.4) raises `ArgumentError: can't omit precision for a Float` without an explicit precision; since bigdecimal 3.2.3 (the removal landed via GH-314, 2025-02) a Float converts via the shortest round-trip decimal. Constructor-from-string only: `BigDecimal("0.1")`, or `BigDecimal(float.to_s)` for values already polluted — never bare Floats.
 
 ## Precision and scale
 

@@ -1,0 +1,29 @@
+diff --git a/app/controllers/api/v1/projects_controller.rb b/app/controllers/api/v1/projects_controller.rb
+index 24267f0..e1d9cd0 100644
+--- a/app/controllers/api/v1/projects_controller.rb
++++ b/app/controllers/api/v1/projects_controller.rb
+@@ -1,6 +1,11 @@
+ module Api
+   module V1
+     class ProjectsController < ApplicationController
++      def index
++        projects = Project.order(:name).map { |project| project.slice(:id, :name, :status) }
++        render json: projects
++      end
++
+       def show
+         project = Project.find(params[:id])
+         render json: project.slice(:id, :name, :status)
+diff --git a/config/routes.rb b/config/routes.rb
+index f4e9ee9..7fd6cbf 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,7 +1,7 @@
+ Rails.application.routes.draw do
+   namespace :api do
+     namespace :v1 do
+-      resources :projects, only: [:show] do
++      resources :projects, only: %i[index show] do
+         resources :tasks, only: [:index]
+       end
+     end

@@ -23,9 +23,12 @@ when "show"
   puts "Checks:"
   evaluation.fetch("checks").each { |check| puts "- #{check}" }
 when "packet"
-  id = ARGV.shift
+  # Parse options first, then take the first remaining positional, mirroring
+  # the "run" subcommand: shifting the id before parse! made --output PATH
+  # consume PATH as the id.
   output = nil
   OptionParser.new { |opts| opts.on("--output PATH") { |value| output = value } }.parse!(ARGV)
+  id = ARGV.shift
   abort "usage: bin/eval packet EVAL_ID --output PATH" unless id && output
   runner.write_packet(id, output: output)
   puts output

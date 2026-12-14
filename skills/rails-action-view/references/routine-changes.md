@@ -4,7 +4,7 @@ Reference for the `rails-action-view` skill. Load it on demand when the change i
 
 ## Routine view, partial, helper, and form changes
 
-_Merged from the retired `rails-action-view` skill._
+_Merged from the retired `rails-views` skill._
 
 ### Repository inspection
 

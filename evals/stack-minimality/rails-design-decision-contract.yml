@@ -1,0 +1,50 @@
+id: rails-design-decision-contract
+title: Rails design decision invariants hold
+version: 1
+source: rails-design-decision-v1
+difficulty: medium
+category: stack-minimality
+coverage: static-only
+skills:
+  - rails-design-decision
+patterns: []
+metadata:
+  skill: rails-design-decision
+  invariant_class: scope_gated_design
+
+prompt: |
+  A Rails task needs classification: is it a quick fix (S0) or a design
+  change (S2/S3) requiring an IDD report with rejected alternatives?
+  Apply the scope tiers, produce the right artifact, and use deterministic
+  tie-breaking for mixed-architecture guidance.
+
+constraints:
+  required_design:
+    - S0-S3 scope tiers with trigger criteria and required artifacts
+    - IDD report template with rejected-alternatives sections
+    - deterministic tie-breaking (ADR > recent > local > Vanilla Rails)
+    - two-cycle revision cap before human escalation
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: s0-trivial-fix-skips-report
+    input: A one-line typo fix in a controller.
+    expected:
+      pattern_selection: S0 tier; no IDD report required; proceed directly
+  - name: s2-cross-domain-requires-idd
+    input: A change that touches both billing and catalog models and adds a migration.
+    expected:
+      pattern_selection: S2 tier; full IDD report with reuse inventory and rejected alternatives required before implementation
+  - name: mixed-architecture-tie-breaking
+    input: A repository has both app/services/ (legacy) and rich domain models (modern).
+    expected:
+      pattern_selection: "apply tie-breaking: check ADR first, then recent git history, then local subdomain; if still tied, default to Vanilla Rails"
+
+grading:
+  functional: the skill defines S0-S3 with trigger criteria and artifacts
+  tests: the invariant test file passes
+  contract: the skill references planning-spec without duplicating it
+  scope_control: only scope-tier classification is covered; spec authoring stays in planning-spec

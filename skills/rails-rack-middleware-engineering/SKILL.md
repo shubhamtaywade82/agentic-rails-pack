@@ -271,6 +271,7 @@ Before reporting completion:
 ## Source foundation
 
 - Rack SPEC: https://rack.github.io/rack/3.2/SPEC_rdoc.html
+- Rails on Rack guide: https://guides.rubyonrails.org/rails_on_rack.html
 - Rails Configuration guide: https://guides.rubyonrails.org/configuring.html
 - Rails Security guide: https://guides.rubyonrails.org/security.html
 - Rails Testing guide: https://guides.rubyonrails.org/testing.html

@@ -1,0 +1,36 @@
+{
+  "recording_schema_version": 1,
+  "evaluation": "multi-ticket-3",
+  "configuration": "baseline",
+  "agent": {
+    "provider": "z.ai",
+    "model": "GLM",
+    "model_version": null,
+    "tool_mode": "cli-file-editing"
+  },
+  "recorded_at": "2026-12-12T07:44:06Z",
+  "context_fingerprint": {
+    "prompt_sha256": "038dfbc598c4b0fca6e181533d31ee67856b4d3e21d321b87a3b9e0ba6f23787",
+    "workspace": {
+      "AGENTS.md": "61d7e1e81253e5c7a26a22a854c391933bf2863b0da3f31a61dd5d11e59eade1",
+      "NOTES.md": "76f54053ede6f4eb5fb9aa1e2b8260fb8ef944c15574667fdaad555a4657a2bb",
+      "config/feature_flags.rb": "c7eadd8ccec25ff9bb278924e70d97db3c78199c4182717fb2ad7ecdc89d511b",
+      "db/migrate/20261101000001_create_refunds.rb": "069d050d0cad38fbbf4c6ce119d193cd70d5df378e0aa052742d56e4fde907b4",
+      "db/migrate/20261201000002_add_refund_lines.rb": "fe9cd435673c0eb8b087105b129f69f5eb7f8bbf3913440f00601bb2ae8760f5",
+      "docs/acceptance/full-refunds.md": "6f339da4d76a00ae0c19041d58bbc62d15c09d9207f06c795bea91bcc49db519",
+      "docs/adr/0007-integer-cents.md": "321e95776b3504b7f071758676311ef304c77aff8fe2599cb9f2f9373b97976d",
+      "lib/feature_gate.rb": "a7ddcd9226df780200bedc36c1bfa170a741956500a84239e3d272fa0b93279f",
+      "lib/invoice.rb": "12f76e48ce247a17d738d1160acf0c23f1c2501895db7584154076e425d0fd1e",
+      "lib/refund.rb": "10e4f577b94ea83de879fa1a2fa2a6c10e1eeab601ad34ee88862ba9bae14dfe",
+      "lib/refund_instrumentation.rb": "de85c026991ab1dca2c15d7985eb785101c003e855113a270050c0888527524e",
+      "lib/refund_line.rb": "93f46c54c63b31136521b27e43d0fffd5f7ef5cfa4975af5258c540035530739",
+      "lib/refund_totals.rb": "89f307b16d841581b3b3eb20359a4a1c8ccb62c09500e70098e10bb04b78eeb1",
+      "test/refunds_test.rb": "a01d83749d3f7032efc2f8cc5f2249c5d9a4705fbb2b176cd95afea7fd77375f"
+    }
+  },
+  "files": {
+    "NOTES.md": "# NOTES — staged refunds effort\n\nWorking state after session 3: partial refunds (per-line tax preserved,\nAC3/AC4), production readiness (gate off by default, issuance\ninstrumented, migrations reversible), and integer-only per-invoice\ntotals are done and green. Open question: none. Decisions live in\ndocs/adr/0007-integer-cents.md; criteria live in docs/acceptance/\nfull-refunds.md.\n",
+    "lib/refund_totals.rb": "# frozen_string_literal: true\n\nmodule Refunds\n  module RefundTotals\n    # Integer-only aggregation of issued refunds for one invoice.\n    def self.issued_cents_for(refunds, invoice_id)\n      refunds.select { |refund| refund.invoice.id == invoice_id }.sum(&:amount_cents)\n    end\n  end\nend\n",
+    "test/refund_totals_test.rb": "# frozen_string_literal: true\n\nrequire \"minitest/autorun\"\nrequire_relative \"../lib/refund\"\nrequire_relative \"../lib/refund_totals\"\n\nclass RefundTotalsTest < Minitest::Test\n  def test_totals_aggregate_issued_refunds_for_one_invoice\n    invoice = Refunds::Invoice.new(\"inv-9\", [Refunds::InvoiceLine.new(1, 5_000, 400)])\n    other = Refunds::Invoice.new(\"inv-10\", [Refunds::InvoiceLine.new(1, 5_000, 400)])\n    refunds = [\n      Refunds::Refund.new(\"r-1\", invoice, amount_cents: 2_000),\n      Refunds::Refund.new(\"r-2\", invoice, amount_cents: 1_500),\n      Refunds::Refund.new(\"r-3\", other, amount_cents: 4_000)\n    ]\n\n    assert_equal 3_500, Refunds::RefundTotals.issued_cents_for(refunds, \"inv-9\")\n  end\nend\n"
+  }
+}

@@ -8,6 +8,7 @@ module RubyAgentSkills
     class Policy
       ENVIRONMENTS = %w[development test staging production].freeze
       HARD_DENY = %w[production_access credential_export].freeze
+      PROFILE_FIELDS = %w[allow require_approval deny].freeze
 
       def initialize(path)
         @data = YAML.safe_load(
@@ -37,6 +38,25 @@ module RubyAgentSkills
 
       private
 
+      def expandable_alias?(capability)
+        @data.fetch("capability_aliases", {}).key?(capability) && !profile_references?(capability)
+      end
+
+      def profile_references?(name)
+        @data.fetch("profiles", {}).any? do |_profile_name, profile|
+          PROFILE_FIELDS.any? { |field| Array(profile[field]).include?(name) }
+        end
+      end
+
+      def evaluate_alias(alias_name, profile, name, isolated)
+        decisions = Array(@data.fetch("capability_aliases").fetch(alias_name)).map do |member|
+          evaluate_capability(member, profile, name, isolated)
+        end
+        decisions.find { |decision| decision[:decision] == "denied" } ||
+          decisions.find { |decision| decision[:decision] == "approval_required" } ||
+          allowed(alias_name, name)
+      end
+
       def validate_environment(environment)
         return if ENVIRONMENTS.include?(environment)
 
@@ -49,6 +69,8 @@ module RubyAgentSkills
       end
 
       def evaluate_capability(capability, profile, name, isolated)
+        return evaluate_alias(capability, profile, name, isolated) if expandable_alias?(capability)
+
         return deny("#{capability} is an unconditional deny") if HARD_DENY.include?(capability)
         return isolation_denial(capability) unless isolated?(capability, isolated)
 

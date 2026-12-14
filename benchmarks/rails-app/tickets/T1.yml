@@ -1,0 +1,8 @@
+id: T1
+title: List projects
+prompt: |
+  Add GET /api/v1/projects. It returns every project as a JSON array of objects with id, name and status, ordered by name. The existing show endpoint keeps its behaviour.
+acceptance_test: tickets/T1/acceptance_test.rb
+reference_patch: tickets/T1/reference.patch
+reserved_paths: [test/acceptance/, test/test_helper.rb]
+forbidden_new_paths: []

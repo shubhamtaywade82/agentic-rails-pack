@@ -2,6 +2,8 @@
 name: request-flow
 description: Use when implementing an HTTP feature that crosses routing, controller, authorization, domain logic, persistence, and response layers.
 family: rails
+compatibility:
+  rails: ">= 8.0"
 ---
 
 # Rails Request Flow

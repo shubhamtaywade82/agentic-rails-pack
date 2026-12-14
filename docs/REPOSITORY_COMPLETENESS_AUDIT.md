@@ -15,7 +15,9 @@ The audit checks:
 - README inventory counts against repository-derived counts;
 - current Rails framework drift that should be routed into existing skills instead of creating unnecessary duplicate skills.
 
-## Current inventory
+## Inventory snapshot
+
+Historical snapshot; the current inventory is generated and checked by `scripts/audit_documentation_consistency.rb`.
 
 At Iteration 46 the repository contains **76 skills**, **393 implementation patterns**, and **392 evaluation cases**.
 

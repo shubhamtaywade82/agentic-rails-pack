@@ -84,7 +84,7 @@ The correctness rules:
 
 ## Sign conventions and the posting layer
 
-Money math gets its signs from the accounting model: `+` for credit (source of funds), `-` for debit (use of funds). Trade events post symmetrically:
+Money math gets its signs from the accounting model: `+` increases the account's tracked balance, `-` decreases it; every entry's postings must sum to zero. Trade events post symmetrically:
 
 | Event | Cash account | Position/PnL accounts |
 |---|---|---|

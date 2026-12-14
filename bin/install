@@ -189,7 +189,7 @@ puts JSON.generate(paths.map { |path|
 # Executables (and the library files they load) installed under
 # .ruby-agent-skills/ and hash-verified by skill-pack-verify. Only files that
 # exist in the source are installed, so older sources still install.
-TOOL_PATHS="bin/stack-minimality bin/verify-change bin/skill-pack-compatibility lib/ruby_agent_skills/change_verifier.rb lib/ruby_agent_skills/runtime_profile.rb lib/ruby_agent_skills/version_constraint.rb"
+TOOL_PATHS="bin/stack-minimality bin/verify-change bin/skill-pack-compatibility lib/ruby_agent_skills/change_verifier.rb lib/ruby_agent_skills/runtime_profile.rb lib/ruby_agent_skills/skill_pack.rb lib/ruby_agent_skills/version_constraint.rb"
 TOOL_METADATA="$(ruby -rdigest -rjson -e '
 root = ARGV.shift
 puts JSON.generate(ARGV.select { |path| File.file?(File.join(root, path)) }.map { |path|
@@ -211,8 +211,8 @@ if [[ -f "$OLD_INSTALLATION" ]]; then
     [[ "$old_skill" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || continue
     [[ -d "$REPO_DIR/skills/$old_skill" ]] && continue
     rm -rf "$TARGET_ROOT/$old_skill"
-    replacement="$(ruby -ryaml -e 'print YAML.safe_load(File.read(ARGV.fetch(0))).fetch("retired_skills", nil).to_h.fetch(ARGV.fetch(1), "")' "$REPO_DIR/skill-manifest.yml" "$old_skill")"
-    relocation="$(ruby -ryaml -e 'print YAML.safe_load(File.read(ARGV.fetch(0))).fetch("relocated_skills", nil).to_h.fetch(ARGV.fetch(1), "")' "$REPO_DIR/skill-manifest.yml" "$old_skill")"
+    replacement="$(ruby -ryaml -e 'print YAML.safe_load(File.read(ARGV.fetch(0))).fetch("retired_skills", {}).to_h.fetch(ARGV.fetch(1), "")' "$REPO_DIR/skill-manifest.yml" "$old_skill")"
+    relocation="$(ruby -ryaml -e 'print YAML.safe_load(File.read(ARGV.fetch(0))).fetch("relocated_skills", {}).to_h.fetch(ARGV.fetch(1), "")' "$REPO_DIR/skill-manifest.yml" "$old_skill")"
     if [[ -n "$replacement" ]]; then
       echo "Removed retired skill $old_skill (merged into $replacement)."
     elif [[ -n "$relocation" ]]; then

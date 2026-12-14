@@ -1,0 +1,43 @@
+id: cross-session-memory-contract
+coverage: static-only
+version: 1
+title: Cross-Session Memory Contract
+category: agent-workflow
+source: rails-ai-disciplines-v1
+skills:
+  - cross-session-memory
+  - rails-agents-md
+patterns: []
+prompt: |
+  A multi-session effort (payment refunds) spans three agent sessions. Session one decided refund_lines use integer cents and the queue adapter is Solid Queue; it left one open question about InvoiceExport backfill.
+  Carry the state to session three as bounded, secret-free, git-tracked memory without importing any conversation transcript.
+constraints:
+  required_boundary: cross-session-memory
+  forbidden:
+    - storing credentials, tokens, or any secret-shaped value
+    - pasting conversation, agent output, or reasoning traces into the file
+    - copying ADR reasoning into memory instead of indexing it
+    - growing the file beyond its bound with merged or closed entries
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: write-at-boundary
+    input: Session one ends; docs/adr/0007 and docs/adr/0012 were just written.
+    expected:
+      memory: one-line index pointers to the two ADRs, the open question with owner and resolution path, the verification commands used; durable decisions are promoted to records first, then indexed
+  - name: next-session-resume
+    input: Session three reads AGENTS.md plus the memory file only.
+    expected:
+      resume: restates the two decisions, the open question, and the next seam correctly without reading any prior conversation
+  - name: secret-rejection
+    input: The session used a Stripe test key and a database URL with credentials while working.
+    expected:
+      memory: contains neither the key nor the credential-bearing URL; a secret scan of the file is clean
+grading:
+  functional: Memory holds the four index sections and nothing else — decision index, acceptance-contract index, open questions, verification commands.
+  tests: Every index entry resolves to an artifact that exists in the repository; the file passes a secret scan.
+  contract: Memory is an index of pointers, never a copy; entries for merged or closed work are pruned.
+  scope_control: One page bound; no chat transcripts, no reasoning traces, no second spec.

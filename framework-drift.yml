@@ -8,15 +8,34 @@
 # backslash. `example` is a line the regex must match, and the validator
 # rejects an entry whose match cannot match its example. Quote any value
 # containing " #" or ": " so YAML does not truncate it.
+#
+# `introduced` holds positive records: the framework version in which an API
+# first appeared. Each needs framework (rails|ruby), version (dotted), symbol,
+# match, example, source_url (HTTPS official release notes), and source_section.
+# A pattern whose text matches a record must not declare a `compatibility`
+# floor below that version (scripts/audit_framework_drift.rb). Records are
+# verified against the official release notes; a record is not added from memory.
 version: 1
 policy:
   scan_roots:
     - skills
     - patterns
+  introduced_scan_roots:
+    - patterns
   languages:
     - ruby
   default_framework: rails
 entries:
+  rails-active-job-enqueue-after-commit-config:
+    framework: rails
+    status: removed
+    version: "8.1"
+    symbol: config.active_job.enqueue_after_transaction_commit
+    match: '\bconfig\.active_job\.enqueue_after_transaction_commit\b'
+    example: 'Rails.application.config.active_job.enqueue_after_transaction_commit = true'
+    replacement: 'per-job self.enqueue_after_transaction_commit = true on the job class (boolean form, Rails 8.0+)'
+    source_url: https://guides.rubyonrails.org/8_1_release_notes.html
+    source_section: '12.1. Removals'
   rails-update-attributes:
     framework: rails
     status: removed
@@ -117,3 +136,60 @@ entries:
     replacement: remove the call; taint tracking no longer exists
     source_url: https://www.ruby-lang.org/en/news/2022/12/25/ruby-3-2-0-released/
     source_section: Removed methods
+introduced:
+  rails-generates-token-for:
+    framework: rails
+    version: "7.1"
+    symbol: ActiveRecord::Base.generates_token_for
+    match: '\bgenerates_token_for\b'
+    example: 'generates_token_for :password_reset, expires_in: 15.minutes do'
+    source_url: https://guides.rubyonrails.org/7_1_release_notes.html
+    source_section: '2.3. Add ActiveRecord::Base.generates_token_for'
+  rails-strict-locals:
+    framework: rails
+    version: "7.1"
+    symbol: strict locals magic comment
+    match: '<%#\s*locals:\s*\('
+    example: '<%# locals: (order:, compact: false) -%>'
+    source_url: https://guides.rubyonrails.org/7_1_release_notes.html
+    source_section: '2.10. Allow templates to set strict locals'
+  rails-params-expect:
+    framework: rails
+    version: "8.0"
+    symbol: ActionController::Parameters#expect
+    match: '\bparams\.expect\('
+    example: 'params.expect(order: [:sku, :quantity])'
+    source_url: https://guides.rubyonrails.org/8_0_release_notes.html
+    source_section: '5. Action Pack / 5.3. Notable changes'
+  rails-active-job-continuable:
+    framework: rails
+    version: "8.1"
+    symbol: ActiveJob::Continuable
+    match: '\bActiveJob::Continuable\b'
+    example: 'include ActiveJob::Continuable'
+    source_url: https://guides.rubyonrails.org/8_1_release_notes.html
+    source_section: '2.1. Active Job Continuations'
+  rails-event-reporting:
+    framework: rails
+    version: "8.1"
+    symbol: Rails.event
+    match: '\bRails\.event\.'
+    example: 'Rails.event.notify("user.signup", user_id: 123)'
+    source_url: https://guides.rubyonrails.org/8_1_release_notes.html
+    source_section: '2.2. Structured Event Reporting'
+  rails-command-line-credentials-fetch:
+    framework: rails
+    version: "8.1"
+    symbol: rails credentials:fetch
+    match: '\bcredentials:fetch\b'
+    example: 'KAMAL_REGISTRY_PASSWORD=$(rails credentials:fetch kamal.registry_password)'
+    source_url: https://guides.rubyonrails.org/8_1_release_notes.html
+    source_section: '2.5. Command-line Credentials Fetching'
+  ruby-data-value-object:
+    framework: ruby
+    version: "3.2"
+    symbol: Data
+    match: '\bData\.define\b'
+    example: 'Point = Data.define(:x, :y)'
+    source_url: https://www.ruby-lang.org/en/news/2022/12/25/ruby-3-2-0-released/
+    source_section: 'Other notable changes since 3.1 / Data'

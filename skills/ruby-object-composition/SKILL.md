@@ -70,7 +70,7 @@ class Report
     @formatter = formatter
   end
 
-  def render = @formatter.(rows)
+  def render = @formatter.call(rows)
 end
 
 csv = Struct.new(:rows).new([%w[a b], %w[c d]])

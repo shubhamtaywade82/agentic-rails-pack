@@ -2,6 +2,8 @@
 name: active-model-validation-contract
 description: Define validation and error semantics for non-persisted Active Model objects.
 family: rails
+compatibility:
+  rails: ">= 8.0"
 ---
 
 # Active Model Validation Contract

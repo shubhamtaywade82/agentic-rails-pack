@@ -126,9 +126,9 @@ Metrics/ClassLength:
 Rails/FilePath:
   EnforcedStyle: arguments
 
-# Rails 7.1 renamed the development environment to `local`. For a 7.1+ target,
-# include `local`; for older targets list the environments the app actually
-# defines.
+# Rails ships development, test, and production environments. List any
+# additional environment names the application actually defines (e.g.
+# `local` or `staging`) so Rails/UnknownEnv accepts them.
 Rails/UnknownEnv:
   Environments: __KNOWN_ENVIRONMENTS__
 

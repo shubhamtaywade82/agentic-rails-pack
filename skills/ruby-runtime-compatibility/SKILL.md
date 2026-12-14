@@ -169,11 +169,13 @@ Version gates decide between APIs instead of rescue-ing NoMethodError; requireme
 ```ruby
 require "rubygems/version"
 
-RUBY_FLOOR = Gem::Version.new("3.1")
+RUBY_FLOOR = Gem::Version.new("2.6")
 raise "requires Ruby >= #{RUBY_FLOOR}" if Gem::Version.new(RUBY_VERSION) < RUBY_FLOOR
 
 def filter_present(list)
-  if RUBY_VERSION >= "3.4"          # targeted adoption of newer stdlib
+  # filter_map ships in Ruby 2.7; always compare versions with Gem::Version,
+  # never the String form ("2.10" < "2.7" lexicographically):
+  if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("2.7")
     list.filter_map { |v| v unless v.empty? }
   else                              # documented fallback for the floor
     list.reject(&:empty?)
@@ -221,4 +223,4 @@ It must report evidence and conflicts rather than silently selecting a version.
 Never claim compatibility has been established unless the relevant runtime/tool evidence was actually observed.
 
 ## Source foundation
-This skill is repository-process guidance synthesized for AI coding agents. It intentionally does not hard-code a single Ruby or Rails version. Runtime truth comes from the target application's configuration, lockfile, CI, and deployment evidence.
+This skill is repository-process guidance synthesized for AI coding agents. It intentionally does not hard-code a single Ruby or Rails version. Runtime truth comes from the target application's configuration, lockfile, CI, and deployment evidence. For Rails upgrade mechanics (`app:update`, upgrade report, deprecation remediation), follow the official Upgrading Ruby on Rails guide: https://guides.rubyonrails.org/upgrading_ruby_on_rails.html

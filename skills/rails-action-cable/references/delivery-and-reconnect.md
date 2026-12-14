@@ -58,8 +58,6 @@ On reconnect, determine whether the client must:
 - request a snapshot;
 - reconcile missed state changes.
 
-Do not claim a single broadcast after reconnect repairs all missed state.
-
 Do not assume a single broadcast after reconnect repairs all missed state.
 
 Where a monotonic version/sequence is available, use it to detect stale client state and trigger reconciliation.

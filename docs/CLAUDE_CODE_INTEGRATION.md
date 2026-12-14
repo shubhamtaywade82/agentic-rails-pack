@@ -2,7 +2,7 @@
 
 **Audience**: developers using Claude Code (https://claude.com/claude-code) as their AI coding assistant, who want to wire this skill pack in so Claude Code can discover and apply the pack's skills automatically.
 
-This guide is **pack-agnostic**: it works identically for `ruby-agent-skills`, `node-agent-skills`, and `react-agent-skills`. Where the steps differ, the differences are called out in a per-pack table.
+This guide is **pack-agnostic**: it works identically for `agentic-rails-pack`, `node-agent-skills`, and `react-agent-skills`. Where the steps differ, the differences are called out in a per-pack table.
 
 ## What Claude Code looks for
 
@@ -30,7 +30,7 @@ Most skill packs (including this one) ship `AGENTS.md` as their canonical agent 
 
 | Pack | Installer command | Default install location | Verifier |
 |---|---|---|---|
-| `ruby-agent-skills` | `bash bin/install --agent claude` | `~/.claude/skills/` (user scope) or `./.claude/skills/` (project scope) | `ruby bin/skill-pack-verify --root ~/.claude/skills` |
+| `agentic-rails-pack` | `bash bin/install --agent claude` | `~/.claude/skills/` (user scope) or `./.claude/skills/` (project scope) | `ruby bin/skill-pack-verify --root ~/.claude/skills` |
 | `node-agent-skills` | `npx skills add shubhamtaywade82/node-agent-skills -a claude-code` OR `node bin/skills.mjs` (in-repo) | `~/.claude/skills/` | `npm test && npm run validate` (in-repo) |
 | `react-agent-skills` | `npx skills add shubhamtaywade82/react-agent-skills -a claude-code` | `~/.claude/skills/` | (per companion pack's own verifier) |
 
@@ -69,7 +69,7 @@ To register the **node pack's** server with Claude Code, add the following to `~
       "args": ["/absolute/path/to/node-agent-skills/lib/mcp-server.mjs"],
       "env": {
         "NODE_AGENT_SKILLS_ROOT": "/absolute/path/to/node-agent-skills",
-        "AGENT_SKILLS_PACKS": "/absolute/path/to/ruby-agent-skills"
+        "AGENT_SKILLS_PACKS": "/absolute/path/to/agentic-rails-pack"
       }
     }
   }
@@ -81,11 +81,11 @@ To register the **ruby pack's** server:
 ```json
 {
   "mcpServers": {
-    "ruby-agent-skills": {
+    "agentic-rails-pack": {
       "command": "ruby",
-      "args": ["/absolute/path/to/ruby-agent-skills/bin/mcp-server"],
+      "args": ["/absolute/path/to/agentic-rails-pack/bin/mcp-server"],
       "env": {
-        "RUBY_AGENT_SKILLS_ROOT": "/absolute/path/to/ruby-agent-skills",
+        "RUBY_AGENT_SKILLS_ROOT": "/absolute/path/to/agentic-rails-pack",
         "AGENT_SKILLS_PACKS": "/absolute/path/to/node-agent-skills"
       }
     }
@@ -93,13 +93,13 @@ To register the **ruby pack's** server:
 }
 ```
 
-The `*_ROOT` env vars let either server resolve its pack without relying on script-relative paths, so the server binary can be installed anywhere. `AGENT_SKILLS_PACKS` (colon- or comma-separated) tells `route_cross_pack` where companion packs live; sibling directories named after declared companions are also discovered automatically (e.g. `/repos/node-agent-skills` finds `/repos/ruby-agent-skills`). If the env vars are absent, both servers fall back to script-relative roots (legacy behavior; unchanged).
+The `*_ROOT` env vars let either server resolve its pack without relying on script-relative paths, so the server binary can be installed anywhere. `AGENT_SKILLS_PACKS` (colon- or comma-separated) tells `route_cross_pack` where companion packs live; sibling directories named after declared companions are also discovered automatically (e.g. `/repos/node-agent-skills` finds `/repos/agentic-rails-pack`). If the env vars are absent, both servers fall back to script-relative roots (legacy behavior; unchanged).
 
 After registering, restart Claude Code. Verify with `/mcp` in the Claude Code prompt — you should see both servers listed with 5 tools each.
 
 ### External Ruby/Rails developer-tool MCP servers
 
-The `ruby-agent-skills` server above exposes **skill discovery and routing only**. It does not inspect a consuming Rails application's runtime or execute its tests. For optional app-aware tools (Rails structure, test/database feedback, a local console, a paused-process debugger, or an app-owned network MCP API), use the [Ruby and Rails MCP developer-tools guide](../skills/agent-workflow/references/ruby-rails-mcp-tools.md). Choose servers by task and permission scope; do not enable a console/debugger or production credentials by default. Before using an external server, classify the exact server key and tool name in `mcp/permissions.yml` and review the [MCP permission and preflight guide](../skills/agent-workflow/references/mcp-governance-and-preflight.md). Running `bin/mcp-preflight --probe` starts the registered STDIO command or contacts its HTTP URL; use it only after reviewing that registration. The preflight lists tools but never invokes `tools/call`, and it is not a substitute for approval enforced by the MCP host.
+The `agentic-rails-pack` server above exposes **skill discovery and routing only**. It does not inspect a consuming Rails application's runtime or execute its tests. For optional app-aware tools (Rails structure, test/database feedback, a local console, a paused-process debugger, or an app-owned network MCP API), use the [Ruby and Rails MCP developer-tools guide](../skills/agent-workflow/references/ruby-rails-mcp-tools.md). Choose servers by task and permission scope; do not enable a console/debugger or production credentials by default. Before using an external server, classify the exact server key and tool name in `mcp/permissions.yml` and review the [MCP permission and preflight guide](../skills/agent-workflow/references/mcp-governance-and-preflight.md). Running `bin/mcp-preflight --probe` starts the registered STDIO command or contacts its HTTP URL; use it only after reviewing that registration. The preflight lists tools but never invokes `tools/call`, and it is not a substitute for approval enforced by the MCP host.
 
 ### The `route_cross_pack` tool (v3.1)
 
@@ -115,7 +115,7 @@ Both servers expose `route_cross_pack`, which routes a prompt across every insta
 }
 ```
 
-The `file` argument enables language-aware scoring: skills whose language matches the file's extension are boosted (x2) and non-matching skills are demoted (x0.5), so `app/models/order.rb` routes to `ruby-agent-skills/rails-active-record` while `src/order.ts` routes to `node-agent-skills/node-postgresql-persistence` for the same prompt. When the task crosses a pack boundary, the response's `seam` field names both sides to load:
+The `file` argument enables language-aware scoring: skills whose language matches the file's extension are boosted (x2) and non-matching skills are demoted (x0.5), so `app/models/order.rb` routes to `agentic-rails-pack/rails-active-record` while `src/order.ts` routes to `node-agent-skills/node-postgresql-persistence` for the same prompt. When the task crosses a pack boundary, the response's `seam` field names both sides to load:
 
 ```json
 {
@@ -141,14 +141,14 @@ bash bin/install --agent claude
 # 2. Node pack second (its skills don't collide by name with ruby's; all node- prefixed).
 npx skills add shubhamtaywade82/node-agent-skills -a claude-code
 
-# 3. React pack last (resolves the documented agent-workflow + 7 React/TS skill name collisions in ruby's favor per the ruby pack's INSTALLATION.md; react wins).
+# 3. React pack last — the 8 documented ruby↔react name collisions resolve in react's favor (last install wins per docs/INSTALLATION.md).
 npx skills add shubhamtaywade82/react-agent-skills -a claude-code
 ```
 
 After installing, run the cross-pack verifier (shipped with each pack as of v3):
 
 ```bash
-# From the ruby-agent-skills checkout:
+# From the agentic-rails-pack checkout:
 ruby bin/cross-pack-verify --root ~/.claude/skills --companions ~/.claude/skills
 
 # From the node-agent-skills checkout:
@@ -174,7 +174,7 @@ The ruby pack documents 8 name collisions with `react-agent-skills` in its `data
 - `typescript-runtime-contracts`
 - `typescript-type-design`
 
-`ruby-agent-skills` and `node-agent-skills` have **zero** name collisions today (the node pack prefixes every skill with `node-`). This is by design; do not introduce a `node-`-prefixed skill name into the ruby pack or vice versa.
+`agentic-rails-pack` and `node-agent-skills` have **zero** name collisions today (the node pack prefixes every skill with `node-`). This is by design; do not introduce a `node-`-prefixed skill name into the ruby pack or vice versa.
 
 ## Activating skills from a Claude Code session
 
@@ -186,16 +186,16 @@ Three ways to bring a skill into the agent's context window:
 
 3. **MCP `route_prompt` / `route_cross_pack` tools** — call `route_prompt` with the task description (plus the active file as `file` for language-aware boosting); the server returns the primary + secondary + candidates. For a task that may cross a language boundary, call `route_cross_pack` and load both sides named by the returned `seam` contract. The agent uses the returned `path` field to `@`-reference the resolved skill.
 
-For the ruby pack without its MCP server registered, the agent reads `skill-manifest.yml` and matches `triggers:` against the task description. The ruby pack's `router/ROUTING.md` has a 116-row routing matrix that handles common Rails tasks; the agent should consult it before falling back to trigger matching.
+For the ruby pack without its MCP server registered, the agent reads `skill-manifest.yml` and matches `triggers:` against the task description. The ruby pack's `router/ROUTING.md` has a 118-row routing matrix that handles common Rails tasks; the agent should consult it before falling back to trigger matching.
 
 ## Per-pack quick-start
 
-### ruby-agent-skills
+### agentic-rails-pack
 
 ```bash
 # Clone & install (user scope)
 git clone https://github.com/shubhamtaywade82/agentic-rails-pack
-cd ruby-agent-skills
+cd agentic-rails-pack
 bash bin/install --agent claude                 # installs to ~/.claude/skills/
 
 # Verify
@@ -256,7 +256,7 @@ node bin/cross-pack-verify.mjs --root ~/.claude/skills --companions ~/.claude/sk
 
 ### `bin/cross-pack-verify` reports "stale snapshot"
 
-- The companion snapshot file (`data/cross-pack/<companion>.snapshot.yml`) has a `captured_at` date older than 90 days. Re-capture: `ruby scripts/capture-companion-snapshot.rb --companion <pack>` (ruby pack) or `node scripts/capture-companion-snapshot.mjs --companion <pack>` (node pack). Until recaptured, the verifier still passes but warns.
+- The companion snapshot file (`data/cross-pack/<companion>.snapshot.yml`) has a `captured_at` date older than 90 days. Re-capture by refreshing the snapshot from the companion pack's current `skill-manifest.yml` (update `captured_at` plus the skill/collision lists it pins), then re-run `bin/cross-pack-verify`. Until recaptured, the verifier still passes but warns.
 
 ### Claude Code does not see `AGENTS.md`
 
@@ -268,4 +268,3 @@ node bin/cross-pack-verify.mjs --root ~/.claude/skills --companions ~/.claude/sk
 - `docs/CROSS_PACK_SCHEMA.md` — the unified manifest schema (v3) that both packs use.
 - `docs/INSTALLATION.md` (ruby) / `docs/RUNTIME_INTEGRATION.md` (node) — pack-native install docs.
 - `router/ROUTING.md` — the cross-stack routing matrix.
-- `INTEGRATION_LAYER.md` (top-level, ships alongside this pack's tarball) — how to use this pack alongside the other pack in a Claude Code session.

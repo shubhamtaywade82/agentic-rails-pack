@@ -83,7 +83,7 @@ class RailsAuthorizationSystemTest < Minitest::Test
     assert_includes routing, "authorized-scope-boundary"
 
     assert_includes change_contract, "Rails authorization changes"
-    assert_includes change_contract, "authentication and authorization remain separate"
+    assert_includes change_contract, "keep authentication and authorization separate"
     assert_includes change_contract, "tenant isolation"
     assert_includes change_contract, "cross-tenant"
   end
