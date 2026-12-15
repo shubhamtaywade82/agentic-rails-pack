@@ -188,17 +188,12 @@ end
 - [ ] final diff reviewed
 
 ## Verification
-Use repository-configured tooling first. When installed:
-```bash
-bundle exec brakeman
-bundle exec bundler-audit check
-```
-For machine-readable reports where supported:
-```bash
-bundle exec brakeman -o tmp/brakeman.json
-bundle exec brakeman -o tmp/brakeman.sarif
-bundle exec bundler-audit check --format json
-```
+Use repository-configured tooling first. The pack owns the scanner argv
+(`agentic-rails-pack#commands.security`, resolved from
+`stack-pack/agentic-rails-pack/profile.json`): Brakeman and bundler-audit.
+Run those commands when the tools are installed.
+For machine-readable reports where supported, append output flags to the
+same argv (`-o tmp/brakeman.json`, `-o tmp/brakeman.sarif`, `--format json`).
 Never claim a clean security scan unless it actually ran.
 
 ## Source foundation

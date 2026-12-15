@@ -54,14 +54,15 @@ bundle exec ruby -e 'puts Gem.loaded_specs["rubocop-rails"].metadata["default_li
 #        - rubocop-minitest
 
 # 3. Review findings for the changed files only, then decide each one.
-bundle exec rubocop $(git diff --name-only --diff-filter=AM origin/main -- '*.rb')
+#    (The lint argv resolves from the pack: agentic-rails-pack#commands.lint.)
+<pack lint command> $(git diff --name-only --diff-filter=AM origin/main -- '*.rb')
 
 # 4. Autocorrect only safe, behaviour-neutral cops, and review the diff.
-bundle exec rubocop -a --only Layout/SpaceAfterComma,Layout/EmptyLineAfterGuardClause app/models/order.rb
+<pack lint command> -a --only Layout/SpaceAfterComma,Layout/EmptyLineAfterGuardClause app/models/order.rb
 git diff --stat
 
 # 5. Adopt RuboCop on an existing codebase with a baseline instead of a mass rewrite.
-bundle exec rubocop --auto-gen-config --no-exclude-limit
+<pack lint command> --auto-gen-config --no-exclude-limit
 ```
 
 ## Failure modes

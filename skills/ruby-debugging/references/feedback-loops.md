@@ -7,7 +7,7 @@ Reference for the `ruby-debugging` skill. Load it on demand when building or tig
 Try these roughly in order; the first one that reaches the bug's code path and asserts the reported symptom wins.
 
 1. **Failing test at the seam that reaches the bug.** Use the repository's framework and run one example:
-   `bin/rails test test/models/invoice_test.rb:42` or `bundle exec rspec spec/requests/invoices_spec.rb:17`.
+   the pack test command (`agentic-rails-pack#commands.test`) on `test/models/invoice_test.rb:42` (minitest) or `spec/requests/invoices_spec.rb:17` (RSpec).
    Prefer the highest seam that still reproduces: a request or integration test when the bug needs routing, middleware, or several callers.
 2. **Runner script.** A throwaway `script/repro_<topic>.rb` run with `bin/rails runner script/repro_<topic>.rb` (or `bundle exec ruby -Ilib repro.rb` outside Rails) that prints PASS or FAIL and exits non-zero on failure.
 3. **HTTP script against a local server.** `curl` against `bin/rails server`, asserting on status, headers, or body with `grep -q` or `jq -e`.
@@ -25,7 +25,7 @@ Treat the loop as a product. Once one exists:
 
 - **Faster**: run one file or example, skip unrelated setup, and avoid booting the whole app when a plain Ruby harness reaches the code.
 - **Sharper**: assert the specific symptom (the wrong total, the exact exception class and message), never "did not crash".
-- **More deterministic**: pin the seed (`bin/rails test --seed 1234`, `rspec --seed 1234`), freeze time with `travel_to`, seed `Random`, block real HTTP with WebMock or the repository's equivalent, and run with `PARALLEL_WORKERS=1` while diagnosing.
+- **More deterministic**: pin the seed (the pack test command with `--seed 1234`, RSpec or minitest form — `agentic-rails-pack#commands.test`), freeze time with `travel_to`, seed `Random`, block real HTTP with WebMock or the repository's equivalent, and run with `PARALLEL_WORKERS=1` while diagnosing.
 
 A two-second deterministic loop is tight. A thirty-second flaky one is barely better than none.
 
@@ -33,7 +33,7 @@ A two-second deterministic loop is tight. A thirty-second flaky one is barely be
 
 The goal is a higher reproduction rate, not a clean single reproduction:
 
-- run the loop many times and count failures, for example `for i in $(seq 100); do bin/rails test test/models/invoice_test.rb || echo FAIL; done | grep -c FAIL`;
+- run the loop many times and count failures, for example `for i in $(seq 100); do <pack test command> test/models/invoice_test.rb || echo FAIL; done | grep -c FAIL`;
 - for order-dependent failures, find the minimal order with `rspec --bisect`, or the `minitest-bisect` gem when the repository has it;
 - raise contention on purpose: run in parallel, add load, narrow timing windows, or inject short sleeps at suspected race points while diagnosing only;
 - look at shared state first: class-level caches, `Current` attributes, global configuration, database rows left by other examples, and time-dependent code.

@@ -122,7 +122,7 @@ For Bundler-managed development:
 ```bash
 bundle install
 bundle exec rake test
-bundle exec rubocop
+<pack lint command>   # agentic-rails-pack#commands.lint
 ```
 
 Use the gem's declared test/lint conventions rather than imposing another stack.

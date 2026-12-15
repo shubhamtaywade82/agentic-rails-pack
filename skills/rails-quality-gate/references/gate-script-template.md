@@ -1,5 +1,9 @@
 # Gate Script Template
 
+<!-- cd04-exempt: generated-artifact template for third-party repos; its argv
+     (with gate-specific flags) is the template's product, not pack authority.
+     Pack-managed repos resolve argv from agentic-rails-pack#commands.*. -->
+
 Adapt this Bash template for the consuming Rails project. It standardizes
 exit codes (0 pass, 2 violation, 1 environment) and wraps RuboCop, Brakeman,
 bundler-audit, and the test suite behind one entrypoint with mode flags.

@@ -35,8 +35,9 @@ rules below.
 - inventory the existing agent-entry files: `AGENTS.md`, `CLAUDE.md`,
   `.cursorrules`, `.cursor/rules`, `.codex`, `.github/copilot-instructions.md`
 - read `bin/`, `Rakefile`, and `lib/tasks` to find the real test and lint
-  commands the project runs (`bin/rails test`, `bin/rails test:system`,
-  `bundle exec rubocop`, custom rake tasks)
+  commands the project runs (its stack pack's command data first, e.g.
+  `agentic-rails-pack#commands`; then `bin/rails test:system` and custom
+  rake tasks)
 - read CI workflows (`.github/workflows/`) for the commands that actually
   gate a merge, and prefer those over local conveniences
 - read `config/` for Rails mode facts that shape agent work: API-only vs
@@ -94,9 +95,10 @@ One paragraph: what the app does, Rails mode, who it serves.
 5. Run the verification commands below before reporting.
 
 ## Verification commands
-- bin/rails test <path>          # focused
+Resolved from the stack pack (`agentic-rails-pack#commands`):
+- pack test command on <path>          # focused
 - bin/rails test:system <path>    # system, needs JS driver
-- bundle exec rubocop             # lint gate (CI runs it)
+- pack lint command               # lint gate (CI runs it)
 - bin/rails db:migrate:status     # migrations clean?
 
 ## Conventions (with evidence)
@@ -146,7 +148,7 @@ One paragraph: what the app does, Rails mode, who it serves.
 
 ```bash
 grep -l "AGENTS.md" CLAUDE.md .cursorrules 2>/dev/null  # pointers exist
-bin/rails test && bundle exec rubocop                   # listed commands run
+<pack test command> && <pack lint command>              # listed commands run
 ```
 
 - every command listed in the entry executes in this repository and exits 0

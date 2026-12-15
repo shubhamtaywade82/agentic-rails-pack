@@ -95,7 +95,7 @@ git log main..HEAD --oneline
   skips callbacks and the audit event without an explicit bypass note. (hard)
 - app/services/refund_builder.rb:10-31 — possible Feature Envy: reads six
   Invoice attributes to compute a value Invoice could own. (judgement)
-- RuboCop: `bundle exec rubocop` run, no offenses.
+- RuboCop: the pack lint command (`agentic-rails-pack#commands.lint`) runs clean, no offenses.
 
 ## Spec
 - Missing: "partial refunds must keep the original tax split" (issue #214, line 9);

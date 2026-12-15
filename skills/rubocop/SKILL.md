@@ -279,13 +279,13 @@ Rails/Output:
 
 ## Verification
 
-Use the repository's configured RuboCop command first. When no command exists, prefer `bundle exec rubocop` for bundled applications.
+Use the repository's configured RuboCop command first. For pack-managed Rails repositories that is the pack lint command (`agentic-rails-pack#commands.lint`, resolved from `stack-pack/agentic-rails-pack/profile.json`).
 
 For plugin-specific work, verify both:
 
 ```bash
-bundle exec rubocop --show-cops
-bundle exec rubocop path/to/changed/files
+<pack lint command> --show-cops
+<pack lint command> path/to/changed/files
 ```
 
 Then run the repository's full lint/test checks.
