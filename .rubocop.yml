@@ -66,6 +66,7 @@ AllCops:
     - 'vendor/**/*'
     - '.ruby-agent-eval/**/*'
     - 'benchmarks/**/*'
+    - 'agent-recordings/**/*'
 
 # RSpec style guide policy. These cops are linked to
 # https://rspec.rubystyle.guide/ by rubocop-rspec.
