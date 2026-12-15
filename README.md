@@ -120,7 +120,7 @@ skills/rails-active-record/
 | Skills | **115** |
 | Implementation patterns | **454** |
 | Evaluation cases | **672** |
-| Dedicated system/contract tests | **127** |
+| Dedicated system/contract tests | **129** |
 | Manifest version | **2** (cross-pack schema v3) |
 
 The exact inventory is governed by `skill-manifest.yml`; `bin/validate` is the source of truth for library-contract validation.
@@ -665,7 +665,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **115 skills**, **454 implementation patterns**, **672 evaluation cases**, and **127 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **115 skills**, **454 implementation patterns**, **672 evaluation cases**, and **129 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 
