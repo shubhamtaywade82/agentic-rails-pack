@@ -300,7 +300,7 @@ Run, as applicable:
 
     bin/rails routes
     bin/rails routes -g users
-    bin/rails test test/routing_test.rb
+    <pack test command> test/routing_test.rb   # agentic-rails-pack#commands.test
 
 Then run request/integration/system tests that own the affected endpoint. Review generated helpers and actual dispatch behavior. For version-sensitive routing APIs, verify against the resolved Rails version and official guide/API documentation.
 

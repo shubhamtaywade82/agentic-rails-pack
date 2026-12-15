@@ -106,8 +106,9 @@ dependency-advisory database; this skill covers the integration pattern.
   `--exit-on-warn --compare config/brakeman.baseline.json` so the gate fails
   only on *new* warnings introduced by the current PR, enabling immediate
   adoption on legacy apps.
-- **bundler-audit**: run `bundle-audit check --update` to catch vulnerable
-  Gemfile.lock entries and insecure gem sources.
+- **bundler-audit**: part of the pack's security scanners
+  (`agentic-rails-pack#commands.security`); run it with `--update` to catch
+  vulnerable Gemfile.lock entries and insecure gem sources.
 
 ## Gate script modes
 

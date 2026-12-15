@@ -242,7 +242,7 @@ Release gates as an executable script: the same checks that gate the tag are the
 GATES = [
   "bin/rails zeitwerk:check",
   "bin/rails db:migrate",            # applies pending migrations (db:migrate:status is display-only)
-  "bin/rails test",
+  "<pack test command>",             # agentic-rails-pack#commands.test
   "bin/rails assets:precompile"
 ].freeze
 

@@ -131,7 +131,9 @@ the same commit that lands the passing test. A change-log entry uses:
   as deliberate commits, not drive-by edits
 
 ```bash
-bin/rails test <seam files for this contract>   # proves the green rows
+<pack test command> <seam files for this contract>   # proves the green rows
+# agentic-rails-pack#commands.test, resolved from
+# stack-pack/agentic-rails-pack/profile.json
 ```
 
 ## Source foundation

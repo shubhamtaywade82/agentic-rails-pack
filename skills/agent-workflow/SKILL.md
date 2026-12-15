@@ -211,6 +211,6 @@ The implementation loop (test-first at agreed seams, focused tests per slice, on
 
 For Ruby on Rails tasks, align workflow and token budget with [Rails and AI](https://rubyonrails.org/ai):
 
-- **Convention Over Configuration:** Follow standard Rails directory, naming, and command conventions (`app/*`, `config/routes.rb`, `bin/rails test` / `bundle exec rspec`) before introducing extra abstractions.
+- **Convention Over Configuration:** Follow standard Rails directory and naming conventions (`app/*`, `config/routes.rb`) before introducing extra abstractions; run verification through the pack-owned commands (`agentic-rails-pack#commands`).
 - **Token Efficiency:** Prefer concise, idiomatic Ruby/Rails and bounded code-intelligence queries over broad file dumps — e.g. `rfe_get_source` (rails-flow-explorer) or `ask-rails-harness-mcp`'s `schema_graph` / `read_model`, all catalogued in `references/ruby-rails-mcp-tools.md`.
 - **Official Primary References:** Verify framework behavior against [Rails Guides](https://guides.rubyonrails.org/), [Rails API](https://api.rubyonrails.org/), and the official [Rails Reference Apps](https://rubyonrails.org/docs/reference-apps) (Campfire, Writebook, Fizzy).

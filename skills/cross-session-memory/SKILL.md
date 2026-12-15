@@ -93,7 +93,7 @@ wins and the memory is corrected.
   owner: <who>; resolve by: spec review in docs/planning/0042
 
 ## Verification commands used this effort
-- bin/rails test test/models/refund_test.rb
+- pack test command (agentic-rails-pack#commands.test) on test/models/refund_test.rb
 - bin/rails test:system test/system/partial_refunds_test.rb
 ```
 

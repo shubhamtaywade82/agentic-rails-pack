@@ -49,7 +49,7 @@ bin/rails generate scaffold Article title:string body:text account:references --
 #  - add null: false / foreign key / index constraints to the migration
 #  - delete unused actions and views (e.g. edit/update if articles are immutable)
 #  - replace the generated fixture/tests with behavior tests for the real contract
-bin/rails db:migrate && bin/rails test test/controllers/articles_controller_test.rb
+bin/rails db:migrate && <pack test command> test/controllers/articles_controller_test.rb
 ```
 
 ## Failure modes

@@ -29,7 +29,7 @@ Before applying this audit:
 5. Identify the factory backend: `factory_bot_rails` vs hand-rolled fixtures vs no persistence layer.
 6. Inspect test-data volume: how many records are created per example, in which contexts.
 7. Inspect HTTP-boundary stubbing: `webmock`, `vcr`, `stub_request` usage.
-8. Inspect CI test runner: `bundle exec rspec`, `bin/rails test`, Guard, or single-shot.
+8. Inspect CI test runner: the pack test command (`agentic-rails-pack#commands.test`), Guard, or single-shot.
 
 ## Upstream coverage (Iteration 153)
 
@@ -43,12 +43,12 @@ This audit pattern is the cross-reference layer that maps all 19 betterspecs.org
 
 ## Implementation procedure
 
-1. Run `bundle exec rubocop --only RSpec` on the changed spec files; collect every `RSpec/*` offense.
+1. Run the pack lint command (`agentic-rails-pack#commands.lint`) with `--only RSpec` on the changed spec files; collect every `RSpec/*` offense.
 2. Cross-reference each offense against the mapping table below.
 3. For rules marked **pattern**, load the named pattern in `patterns/testing/` and apply its procedure.
 4. For rules marked **reference**, load the named file in `skills/rails-test-engineering/references/`.
 5. For rules marked **out of scope**, decide explicitly whether to adopt the rule at the repository level (e.g. add a `lib/tasks/test_speed.rake` or a Guardfile); do not silently enforce or silently ignore.
-6. Re-run `bundle exec rubocop --only RSpec` and the focused spec file until clean.
+6. Re-run that lint command (`agentic-rails-pack#commands.lint` with `--only RSpec`) and the focused spec file until clean.
 
 ## Mapping table: betterspecs.org → existing enforcement
 
@@ -73,7 +73,7 @@ The `RSpec/*` cops added to the rows below are verified present in `rubocop-rspe
 | 13 | **Shared examples** — DRY repeated contracts with `it_behaves_like` | executable | `patterns/testing/rspec-shared-examples-contract.md` pattern; `RSpec/SharedExamples` enforces shared-example-group naming; eval `rspec-request-contract` requires `shared_examples` + `it_behaves_like` for the 422 contract. | The pattern explicitly forbids shared examples used to deduplicate unrelated assertions. |
 | 14 | **Test what you see** — request/integration specs over controller specs | executable | `patterns/testing/rspec-request-spec.md` pattern; `skills/rails-test-engineering/references/rspec.md` rule: *"Prefer request specs (`type: :request`) over controller specs"*. The eval verifier rejects `type: :controller` and `assigns(`. For projects that adopt `rubocop-rspec_rails`, `RSpecRails/HaveHttpStatus` checks the status-code assertion (department is `RSpecRails`, not `RSpec/Rails`). | This is the most directly enforced betterspecs rule in the pack. |
 | 15 | **Don't use `should`** — present tense, not "should" | executable | `RSpec/ExampleWording` cop; `should_clean` / `should_not` gems (referenced by betterspecs) for migration. | Loaded in this repo's `.rubocop.yml`. |
-| 16 | **Automatic tests with guard** — `bundle exec guard` watches files and runs affected specs | out of scope | No pattern, no cop. The pack does not own developer-workflow tooling. | Adopt at the project level if wanted; add a `Guardfile` and document in `README.md`. The pack's `data/test-engineering/tools.yml` documents `bin/rails test` as the canonical runner. |
+| 16 | **Automatic tests with guard** — `bundle exec guard` watches files and runs affected specs | out of scope | No pattern, no cop. The pack does not own developer-workflow tooling. | Adopt at the project level if wanted; add a `Guardfile` and document in `README.md`. The pack's `data/test-engineering/tools.yml` documents the canonical runner. |
 | 17 | **Faster tests (preloading Rails)** — Zeus / Spin / Spork preload Rails to keep single-spec runs fast | out of scope | No pattern, no cop. The referenced tools (Zeus, Spork) are abandoned; Spring (Rails' default preloader) is the modern equivalent. | Spring is the modern Rails preloader; if your repo has `spring-commands-rspec` in the `Gemfile` `:development` group, you have this. The pack does not own preloader choice. |
 | 18 | **Stubbing HTTP requests** — use `webmock` / `vcr` for external HTTP | partial | `patterns/testing/rspec-verifying-doubles.md` says: *"For HTTP boundaries, prefer a fake transport or recorded response over stubbing the client."* `data/observability/tools.yml` documents `bin/rails runner` but not `webmock` directly. | The pack recommends a fake transport or recorded response; betterspecs recommends `webmock` directly. Compatible, not identical. Add `webmock` / `vcr` to your Gemfile and configure in `spec/support/webmock.rb`. |
 | 19 | **Useful formatter** — `fuubar` for readable progress output | out of scope | No pattern, no cop. Formatter choice is a developer-experience concern. | Add `gem "fuubar"` to `:development, :test` group and `--format Fuubar` to `.rspec`. The pack does not own formatter choice. |
@@ -117,7 +117,7 @@ RSpec.describe "POST /orders", type: :request do        # betterspecs #14: reque
 end
 ```
 
-Runs green with rspec-rails 8.0 on Rails 8.0. After the audit, `bundle exec rubocop --only RSpec` should be clean and the eval `rspec-request-contract` should pass all four checks (`functional`, `contract`, `tests`, `scope_control`).
+Runs green with rspec-rails 8.0 on Rails 8.0. After the audit, the pack lint command (`agentic-rails-pack#commands.lint`) with `--only RSpec` should be clean and the eval `rspec-request-contract` should pass all four checks (`functional`, `contract`, `tests`, `scope_control`).
 
 ## Failure modes
 
@@ -146,7 +146,7 @@ ruby /home/z/my-project/ruby-agent-skills/scripts/verify_test_engineering_eval.r
 # (workspace = benchmarks/test-engineering/references/rspec-request-contract/)
 ```
 
-`bundle exec rubocop --only RSpec` on the audited spec file should produce zero offenses after applying the patterns listed in the mapping table.
+The pack lint command (`agentic-rails-pack#commands.lint`) with `--only RSpec` on the audited spec file should produce zero offenses after applying the patterns listed in the mapping table.
 
 ## Review checklist
 

@@ -210,7 +210,7 @@ When available, verify:
 ruby --version
 bundle --version
 bundle exec rails --version
-bundle exec rubocop --version
+<pack lint command> --version   # agentic-rails-pack#commands.lint
 ```
 
 For the repository-independent profile generator, use:

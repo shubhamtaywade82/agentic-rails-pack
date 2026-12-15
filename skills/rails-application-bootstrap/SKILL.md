@@ -154,7 +154,7 @@ bin/rails --version
 bin/rails about
 bin/rails runner 'puts Rails.version'
 bin/rails db:prepare
-bin/rails test
+<pack test command>   # agentic-rails-pack#commands.test
 ```
 
 Run only tasks supported by the selected application shape.

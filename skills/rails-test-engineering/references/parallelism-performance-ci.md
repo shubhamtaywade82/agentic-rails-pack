@@ -79,7 +79,7 @@ fast focused tests
 -> eager-load verification
 -> lint/security/static checks
 
-Rails documents that bin/rails test does not run system tests by default; bin/rails test:system or bin/rails test:all can include them. Rails also documents eager loading during CI as a way to detect load failures before production.
+Rails documents that the pack test fallback (`agentic-rails-pack#commands.test`, minitest form) does not run system tests by default; `bin/rails test:system` or `bin/rails test:all` can include them. Rails also documents eager loading during CI as a way to detect load failures before production.
 
 Use repository-specific CI commands rather than assuming these exact commands apply.
 
