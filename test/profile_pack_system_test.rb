@@ -12,66 +12,67 @@ class ProfilePackSystemTest < Minitest::Test
   PATH = File.join(ROOT, "stack-pack", "agentic-rails-pack", "profile.json")
   RISK_BANDS = %w[R0 R1 R2 R3 R4].freeze
 
+  def data
+    @data ||= JSON.parse(File.read(PATH))
+  end
+
   def test_artifact_exists_and_parses
-    assert File.exist?(PATH), "profile.json missing"
-    data = JSON.parse(File.read(PATH))
+    assert_path_exists PATH, "profile.json missing"
+
     assert_kind_of Hash, data
   end
 
   def test_required_top_level_keys
-    data = JSON.parse(File.read(PATH))
     %w[id stack impactRules commands significance conventions].each do |k|
       assert data.key?(k), "missing key #{k}"
     end
   end
 
   def test_id_and_stack
-    data = JSON.parse(File.read(PATH))
     assert_equal "agentic-rails-pack", data["id"]
     assert_equal "agentic-rails", data["stack"]
   end
 
-  def test_impact_rules_shape
-    data = JSON.parse(File.read(PATH))
-    rules = data["impactRules"]
-    assert_kind_of Array, rules
-    refute_empty rules
-    rules.each do |r|
-      assert_kind_of Hash, r
-      assert r.key?("pattern") && r["pattern"].is_a?(String) && !r["pattern"].empty?
-      assert RISK_BANDS.include?(r["risk"]), "invalid risk band #{r['risk']}"
+  def test_impact_rules_is_non_empty_array
+    assert_kind_of Array, data["impactRules"]
+    refute_empty data["impactRules"]
+  end
+
+  def test_impact_rules_have_pattern_and_risk
+    data["impactRules"].each do |rule|
+      assert rule.key?("pattern") && rule["pattern"].is_a?(String) && !rule["pattern"].empty?
+      assert_includes RISK_BANDS, rule["risk"], "invalid risk band #{rule['risk']}"
     end
   end
 
   def test_commands_shape
-    data = JSON.parse(File.read(PATH))
     cmds = data["commands"]
+
     assert_kind_of Hash, cmds
     refute_empty cmds
-    cmds.each do |name, argv|
-      assert name.is_a?(String) && !name.empty?
-      assert_kind_of Array, argv
-      refute_empty argv
-      argv.each { |a| assert a.is_a?(String) && !a.empty? }
-    end
+    cmds.each { |name, argv| assert_argv_entry(name, argv) }
   end
 
   def test_significance_shape
-    data = JSON.parse(File.read(PATH))
     sig = data["significance"]
+
     assert_kind_of Hash, sig
-    if sig.key?("maxRuntimeMs")
-      assert sig["maxRuntimeMs"].is_a?(Integer) && sig["maxRuntimeMs"] > 0
-    end
-    if sig.key?("maxOutputBytes")
-      assert sig["maxOutputBytes"].is_a?(Integer) && sig["maxOutputBytes"] > 0
-    end
+    assert sig["maxRuntimeMs"].is_a?(Integer) && sig["maxRuntimeMs"].positive?
+    assert sig["maxOutputBytes"].is_a?(Integer) && sig["maxOutputBytes"].positive?
   end
 
   def test_conventions_shape
-    data = JSON.parse(File.read(PATH))
     convs = data["conventions"]
+
     assert_kind_of Array, convs
     convs.each { |c| assert c.is_a?(String) && !c.empty? }
+  end
+
+  private
+
+  def assert_argv_entry(name, argv)
+    assert name.is_a?(String) && !name.empty?
+    assert_kind_of Array, argv
+    assert(argv.all? { |a| a.is_a?(String) && !a.empty? })
   end
 end
