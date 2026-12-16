@@ -9,15 +9,15 @@ environment:
     mode: public
 
 agent:
-  name: miniswen-installed
-  model: openrouter/z-ai/glm-5.2
+  name: miniswen
+  model: ollama/beam:cloud
   timeout: 30m
   step_limit: 100
   cost_limit: 5.0
   environment:
     network:
       mode: allowlist
-      hosts: [openrouter.ai]
+      hosts: [localhost, ollama.com]
 
 verifier:
   timeout: 10m
