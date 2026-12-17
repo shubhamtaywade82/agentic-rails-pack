@@ -66,6 +66,14 @@ class ProfilePackSystemTest < Minitest::Test
 
     assert_kind_of Array, convs
     convs.each { |c| assert c.is_a?(String) && !c.empty? }
+    assert(convs.any? { |c| c.include?("Minitest") && c.include?("RSpec") })
+  end
+
+  def test_commands_include_minitest_and_security_audit
+    cmds = data["commands"]
+
+    assert_equal %w[bin/rails test], cmds["test_minitest"]
+    assert_equal %w[bundle exec bundler-audit check], cmds["audit"]
   end
 
   private

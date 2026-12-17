@@ -41,7 +41,7 @@ Inspect, in order:
 
 1. `.ruby-version`, `.tool-versions`, or other runtime declarations;
 2. Gemfile/Gemfile.lock and Rails dependency constraints;
-3. existing application type, frontend/build strategy, database, and test stack when bootstrapping an existing repository;
+3. existing application type, `config/application.rb` (`load_defaults`), frontend/build strategy, database, test runner (Minitest vs RSpec), and `.ai-kit/` presence when bootstrapping an existing repository;
 4. CI/deployment setup when reproducing an existing project's bootstrap;
 5. target directory state before running `rails new`.
 

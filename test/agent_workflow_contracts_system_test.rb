@@ -127,3 +127,56 @@ class AgentWorkflowContractsSystemTest < Minitest::Test
     assert_includes validator, "test/agent_workflow_contracts_system_test.rb"
   end
 end
+
+class RuntimeDetectionAndQualityContractTest < Minitest::Test
+  ROOT = File.expand_path("..", __dir__)
+
+  def test_agents_md_detects_runtime_and_stays_under_budget
+    agents = read_doc("AGENTS.md")
+    tokens = %w[.ruby-version Gemfile.lock load_defaults Minitest RSpec .ai-kit/ RuboCop Brakeman
+                bundler-audit]
+
+    assert_operator agents.lines.length, :<=, 150
+    assert_tokens(agents, tokens)
+  end
+
+  def test_agent_workflow_detects_runtime_and_test_runner
+    workflow = read_doc("skills/agent-workflow/SKILL.md")
+    tokens = %w[.ruby-version Gemfile.lock config/application.rb Minitest RSpec .ai-kit/
+                brakeman bundler-audit]
+
+    assert_tokens(workflow, tokens)
+  end
+
+  def test_bootstrap_checks_ai_kit_and_dual_runners
+    bootstrap = read_doc("skills/rails-application-bootstrap/SKILL.md")
+
+    assert_tokens(bootstrap, %w[.ai-kit/ Minitest RSpec])
+  end
+
+  def test_poro_and_clean_code_encode_small_surface_bounds
+    poro = read_doc("skills/ruby-poro/SKILL.md")
+    clean = read_doc("skills/ruby-clean-code/SKILL.md")
+
+    assert_includes poro, "Data.define"
+    assert_tokens(clean, ["30 lines", "3 nesting"])
+  end
+
+  def test_method_design_encodes_parameter_and_length_bounds
+    method_design = read_doc("skills/ruby-method-design/SKILL.md")
+
+    assert_tokens(method_design, ["4 parameters", "30 lines"])
+  end
+
+  private
+
+  def read_doc(relative_path)
+    File.read(File.join(ROOT, relative_path), encoding: "UTF-8")
+  end
+
+  def assert_tokens(text, tokens)
+    missing = tokens.reject { |tok| text.include?(tok) }
+
+    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+  end
+end

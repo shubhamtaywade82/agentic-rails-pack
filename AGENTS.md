@@ -9,7 +9,7 @@ Framework- and domain-specific rules (Active Record, Action Controller, Action C
 ## Operating sequence
 
 1. **Discover** the applicable repository skills from `skill-manifest.yml`.
-2. **Inspect** the repository, current implementation, tests, runtime/version constraints, and existing conventions before proposing a design.
+2. **Inspect** the repository, current implementation, `.ruby-version`, `Gemfile.lock`, Rails `load_defaults`, test runner (Minitest vs RSpec), `.ai-kit/` presence, and existing conventions before proposing a design.
 3. **Resolve ambiguity** before changing code. Do not silently choose between conflicting requirements.
 4. **Select patterns only when earned.** Existing repository patterns take precedence over generic preferences. A pattern is guidance, not a mandatory abstraction.
 5. **Implement incrementally** in the smallest coherent slice.
@@ -24,7 +24,7 @@ Framework- and domain-specific rules (Active Record, Action Controller, Action C
 ## Context rules
 
 - Read only the smallest useful source slice first; expand context when evidence requires it.
-- Resolve Ruby/Rails versions from repository configuration rather than memory.
+- Resolve Ruby/Rails versions, test runner, and `.ai-kit/` ownership from repository configuration rather than memory.
 - Prefer official/source-backed guidance for framework-sensitive behavior.
 - Treat `.rubocop.yml` as the executable Ruby/Rails style baseline; inspect plugin applicability before interpreting findings.
 - Treat security scanner output as evidence requiring trust-boundary/data-flow analysis, not as an automatic verdict.
@@ -47,6 +47,7 @@ Framework- and domain-specific rules (Active Record, Action Controller, Action C
 - Prefer the simplest implementation satisfying the contract.
 - Reuse an existing repository abstraction before introducing a new one.
 - Introduce POROs, services, strategies, adapters, policies, presenters, factories, or other patterns only when the responsibility or variation justifies the boundary.
+- Keep Ruby units small-surface (target <= 30 lines/method, <= 3 nesting levels, <= 4 params) and run RuboCop, Brakeman, and `bundler-audit` where applicable.
 - Keep domain behavior out of controllers/views when it does not belong there.
 - Keep persistence integrity in database constraints where application validation alone cannot guarantee it.
 - Do not create abstractions solely to satisfy a pattern vocabulary.
