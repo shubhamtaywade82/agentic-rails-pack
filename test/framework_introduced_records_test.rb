@@ -153,28 +153,72 @@ class FrameworkIntroducedRecordsTest < Minitest::Test # rubocop:disable Metrics/
     assert_empty errors
   end
 
+  def test_rejects_skill_section_marker_below_introduced_version
+    body = "## Fallback notes\n\n<!-- compatibility: rails >= 7.0 -->\n\n" \
+           "#{fenced_ruby(GENERATES_TOKEN_FOR)}"
+    errors = audit_errors(
+      { "skills/sample/SKILL.md" => skill_doc(body) },
+      scan_introduced_roots: %w[patterns skills]
+    )
+
+    assert_equal 1, errors.length
+    assert_includes errors.first, "skills/sample/SKILL.md"
+    assert_includes errors.first, "rails-generates-token-for"
+  end
+
+  def test_rejects_versioned_skill_heading_below_introduced_version
+    body = "## Rails 7.0 fallback\n\n#{fenced_ruby(GENERATES_TOKEN_FOR)}\n\n" \
+           "## Rails 8.1 considerations\n\n#{fenced_ruby('include ActiveJob::Continuable')}"
+    errors = audit_errors(
+      { "skills/sample/SKILL.md" => skill_doc(body) },
+      scan_introduced_roots: %w[patterns skills]
+    )
+
+    assert_equal 1, errors.length
+    assert_includes errors.first, "rails-generates-token-for"
+  end
+
+  def test_committed_registry_scans_skills_and_covers_modern_drift
+    data = YAML.safe_load_file(File.join(ROOT, "framework-drift.yml"))
+    roots = data.dig("policy", "introduced_scan_roots")
+
+    assert_includes roots, "skills"
+    %w[rails-application-secrets rails-read-encrypted-secrets ruby-cgi-full-library].each do |id|
+      assert data.fetch("entries").key?(id), "missing entry #{id}"
+    end
+    %w[rails-allow-browser rails-local-ci rails-deprecated-associations
+       ruby-ractor-port ruby-box].each do |id|
+      assert data.fetch("introduced").key?(id), "missing introduced #{id}"
+    end
+  end
+
   private
 
-  def audit_errors(files, introduced: generates_token_record, entries: {})
+  def audit_errors(files, introduced: generates_token_record, entries: {},
+                   scan_introduced_roots: %w[patterns])
     Dir.mktmpdir do |root|
-      files.each do |relative, text|
-        path = File.join(root, relative)
-        FileUtils.mkdir_p(File.dirname(path))
-        File.write(path, text)
-      end
+      write_fixture_tree(root, files)
       registry_path = File.join(root, "framework-drift.yml")
-      File.write(registry_path, registry(introduced: introduced, entries: entries))
-
+      File.write(registry_path, registry(introduced: introduced, entries: entries,
+                                         scan_introduced_roots: scan_introduced_roots))
       RubyAgentSkills::FrameworkDriftAudit.new(root: root, registry_path: registry_path).errors
     end
   end
 
-  def registry(introduced:, entries:)
+  def write_fixture_tree(root, files)
+    files.each do |relative, text|
+      path = File.join(root, relative)
+      FileUtils.mkdir_p(File.dirname(path))
+      File.write(path, text)
+    end
+  end
+
+  def registry(introduced:, entries:, scan_introduced_roots: %w[patterns])
     YAML.dump(
       "version" => 1,
       "policy" => {
         "scan_roots" => %w[skills patterns],
-        "introduced_scan_roots" => %w[patterns],
+        "introduced_scan_roots" => scan_introduced_roots,
         "default_framework" => "rails"
       },
       "entries" => entries,
@@ -234,6 +278,10 @@ class FrameworkIntroducedRecordsTest < Minitest::Test # rubocop:disable Metrics/
 
   def compatibility_yaml(compatibility)
     YAML.dump("compatibility" => compatibility).delete_prefix("---\n")
+  end
+
+  def skill_doc(body)
+    "---\nname: sample\ndescription: Use when testing.\n---\n\n# Sample\n\n#{body}"
   end
 
   def fenced_ruby(code)

@@ -173,6 +173,34 @@ class FrameworkDriftSystemTest < Minitest::Test
       assert_includes stderr, "does not match its example"
     end
   end
+
+  def test_detects_ruby4_removed_cgi_but_allows_cgi_escape
+    with_fixture(<<~MARKDOWN) do |root, _|
+      # Example
+
+      ```ruby
+      require "cgi/escape"
+      CGI.escape("a b")
+      ```
+    MARKDOWN
+      stdout, stderr, status = run_audit(root, File.join(ROOT, "framework-drift.yml"))
+
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
+    end
+
+    with_fixture(<<~MARKDOWN) do |root, _|
+      # Example
+
+      ```ruby
+      require "cgi"
+      ```
+    MARKDOWN
+      stdout, stderr, status = run_audit(root, File.join(ROOT, "framework-drift.yml"))
+
+      refute_predicate status, :success?, stdout
+      assert_includes stderr, "ruby-cgi-full-library"
+    end
+  end
 end
 
 # rubocop:enable Metrics/ClassLength, Metrics/MethodLength

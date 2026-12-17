@@ -22,6 +22,7 @@ policy:
     - patterns
   introduced_scan_roots:
     - patterns
+    - skills
   languages:
     - ruby
   default_framework: rails
@@ -136,6 +137,36 @@ entries:
     replacement: remove the call; taint tracking no longer exists
     source_url: https://www.ruby-lang.org/en/news/2022/12/25/ruby-3-2-0-released/
     source_section: Removed methods
+  rails-application-secrets:
+    framework: rails
+    status: removed
+    version: "7.2"
+    symbol: Rails.application.secrets
+    match: '\bRails\.application\.secrets\b'
+    example: 'Rails.application.secrets.secret_key_base'
+    replacement: Rails.application.credentials (config/credentials.yml.enc)
+    source_url: https://guides.rubyonrails.org/7_2_release_notes.html
+    source_section: '3.1. Removals'
+  rails-read-encrypted-secrets:
+    framework: rails
+    status: removed
+    version: "8.0"
+    symbol: config.read_encrypted_secrets
+    match: '\bconfig\.read_encrypted_secrets\b'
+    example: 'config.read_encrypted_secrets = true'
+    replacement: Rails.application.credentials (config/credentials.yml.enc)
+    source_url: https://guides.rubyonrails.org/8_0_release_notes.html
+    source_section: '3.1. Removals'
+  ruby-cgi-full-library:
+    framework: ruby
+    status: removed
+    version: "4.0"
+    symbol: 'CGI library (beyond cgi/escape)'
+    match: '\b(?:require\s+[''"]cgi[''"]|CGI\.new\b)'
+    example: 'require "cgi"'
+    replacement: 'require "cgi/escape" (CGI.escape / CGI.unescape / CGI.escapeHTML) or Rack::Request / URI'
+    source_url: https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/
+    source_section: Stdlib compatibility issues
 introduced:
   rails-generates-token-for:
     framework: rails
@@ -193,3 +224,43 @@ introduced:
     example: 'Point = Data.define(:x, :y)'
     source_url: https://www.ruby-lang.org/en/news/2022/12/25/ruby-3-2-0-released/
     source_section: 'Other notable changes since 3.1 / Data'
+  rails-allow-browser:
+    framework: rails
+    version: "7.2"
+    symbol: ActionController::Base.allow_browser
+    match: '\ballow_browser\b'
+    example: 'allow_browser versions: :modern'
+    source_url: https://guides.rubyonrails.org/7_2_release_notes.html
+    source_section: '2.2. Add browser version guard by default'
+  rails-local-ci:
+    framework: rails
+    version: "8.1"
+    symbol: ActiveSupport::ContinuousIntegration
+    match: '\bActiveSupport::ContinuousIntegration\b'
+    example: 'ActiveSupport::ContinuousIntegration.run do'
+    source_url: https://guides.rubyonrails.org/8_1_release_notes.html
+    source_section: '2.3. Local CI'
+  rails-deprecated-associations:
+    framework: rails
+    version: "8.1"
+    symbol: 'Active Record deprecated: association option'
+    match: '\b(?:has_many|has_one|belongs_to)\b[^\n]*\bdeprecated:\s*(?:true|:warn|:raise)\b'
+    example: 'has_many :posts, deprecated: true'
+    source_url: https://guides.rubyonrails.org/8_1_release_notes.html
+    source_section: '2.6. Deprecated Associations'
+  ruby-ractor-port:
+    framework: ruby
+    version: "4.0"
+    symbol: Ractor::Port
+    match: '\bRactor::Port\b'
+    example: 'port = Ractor::Port.new'
+    source_url: https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/
+    source_section: Ractor Improvements
+  ruby-box:
+    framework: ruby
+    version: "4.0"
+    symbol: Ruby::Box
+    match: '\bRuby::Box\b'
+    example: 'box = Ruby::Box.new'
+    source_url: https://www.ruby-lang.org/en/news/2025/12/25/ruby-4-0-0-released/
+    source_section: Ruby Box
