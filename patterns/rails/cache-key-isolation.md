@@ -71,4 +71,4 @@ Assert that distinct required identities produce distinct entries and that equiv
 
 ## Related skills
 
-rails-caching, rails-security, rails-security-engineering, rails-authentication, rails-test-engineering
+rails-caching, rails-security, rails-authentication, rails-test-engineering

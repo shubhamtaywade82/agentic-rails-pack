@@ -53,4 +53,4 @@ Invoke the service directly and through each public caller.
 [ ] direct call secured [ ] capability explicit [ ] parity tested
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-authorization
+rails-authorization

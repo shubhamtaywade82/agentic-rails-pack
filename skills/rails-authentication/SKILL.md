@@ -234,7 +234,7 @@ The current Rails Security Guide documents the Rails 8+ authentication generator
 Repository composition:
 
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-action-controller` skill
 - `rails-api-integration` skill
 - `rails-observability` skill

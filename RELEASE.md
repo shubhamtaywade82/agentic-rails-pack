@@ -43,7 +43,7 @@ The archive carries the agent-facing surface only — no git history, no evaluat
 
 | Path | Purpose |
 | --- | --- |
-| `skills/` | 115 agent-executable skills (`SKILL.md` per skill) |
+| `skills/` | 108 agent-executable skills (`SKILL.md` per skill) |
 | `patterns/` | 454 implementation patterns |
 | `skill-manifest.yml` | Canonical skill inventory and routing metadata |
 | `router/ROUTING.md` | Routing contract |

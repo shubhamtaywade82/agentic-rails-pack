@@ -58,4 +58,4 @@ Test unauthorized subscriptions, revocation, reconnect, and sensitive actions.
 [ ] connection auth [ ] stream auth [ ] mutation auth [ ] revocation
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-action-cable, rails-authorization
+rails-authorization, rails-action-cable

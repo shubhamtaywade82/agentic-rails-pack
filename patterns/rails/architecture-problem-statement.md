@@ -45,4 +45,4 @@ Review whether the stated problem is supported by repository evidence.
 [ ] problem concrete [ ] evidence [ ] invariants [ ] success criteria
 
 ## Related skills
-rails-staff-principal-architecture, rails-architecture
+rails-architecture

@@ -6,7 +6,8 @@ require "yaml"
 class RailsCrossBoundaryAuthorizationSecuritySystemTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   REQUIRED_PATHS = %w[
-    skills/rails-cross-boundary-authorization-security/SKILL.md
+    skills/rails-authorization/SKILL.md
+    skills/rails-authorization/references/cross-boundary-composition.md
     patterns/rails/authorization-context-contract.md
     patterns/rails/authorization-decision-boundary.md
     patterns/rails/authorized-resource-resolution.md
@@ -28,48 +29,54 @@ class RailsCrossBoundaryAuthorizationSecuritySystemTest < Minitest::Test
     REQUIRED_PATHS.each { |p| assert File.file?(File.join(ROOT, p)), "missing #{p}" }
   end
 
-  def test_manifest_registration
+  def test_manifest_registration_and_retirement
     m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
-    s = m.fetch("skills").fetch("rails-cross-boundary-authorization-security")
+    s = m.fetch("skills").fetch("rails-authorization")
+    eval_paths = m.fetch("evaluations").fetch("rails-authorization").fetch("paths")
 
-    assert_equal "skills/rails-cross-boundary-authorization-security/SKILL.md", s.fetch("path")
-    %w[authorization cross-boundary policy tenant service job API Action Cable engine operational command event capability denial cache audit].each { |t| assert_includes s.fetch("triggers"), t }
+    assert_equal "rails-authorization",
+                 m.fetch("retired_skills").fetch("rails-cross-boundary-authorization-security")
+    assert_equal "skills/rails-authorization/SKILL.md", s.fetch("path")
+    assert_includes eval_paths, "evals/rails/cross-boundary-authorization-contract.yml"
+  end
+
+  def test_manifest_registers_cross_boundary_patterns
+    m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes rails, p }
-    assert_includes m.fetch("evaluations").fetch("rails-cross-boundary-authorization-security").fetch("paths"), "evals/rails/cross-boundary-authorization-contract.yml"
   end
 
-  def test_router_agents_validator
+  def test_router_and_validator_reference_consolidated_owner
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-cross-boundary-authorization-security/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-authorization/SKILL.md"), encoding: "UTF-8")
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     assert_includes routing, "Rails Cross-Boundary Authorization and Security Composition"
-    assert_includes routing, "rails-cross-boundary-authorization-security"
-    assert_includes change_contract, "Rails cross-boundary authorization/security changes"
-    assert_includes change_contract, "re-authorize"
+    assert_includes skill, "cross-boundary-composition.md"
     assert_includes validator, "rails_cross_boundary_authorization_security_system_test.rb"
   end
 
   def test_evaluation_contract
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/cross-boundary-authorization-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(
+      File.read(File.join(ROOT, "evals/rails/cross-boundary-authorization-contract.yml"),
+                encoding: "UTF-8")
+    )
 
-    assert_includes e.fetch("skills"), "rails-cross-boundary-authorization-security"
+    assert_includes e.fetch("skills"), "rails-authorization"
     assert_includes e.fetch("patterns"), "background-reauthorization-composition"
-    assert_includes e.fetch("patterns"), "authorization-cache-composition"
     assert_equal "scope_control", e.fetch("checks").last
   end
 
-  def test_skill_contract
-    s = File.read(File.join(ROOT, "skills/rails-cross-boundary-authorization-security/SKILL.md"), encoding: "UTF-8")
+  def test_reference_covers_cross_boundary_contracts
+    ref = File.read(
+      File.join(ROOT, "skills/rails-authorization/references/cross-boundary-composition.md"),
+      encoding: "UTF-8"
+    )
+    terms = ["Resource lookup", "Controller and service parity",
+             "Background jobs & event consumers", "Action Cable & realtime",
+             "Capability propagation", "Authorization caching"]
 
-    [
-      "Authorization composition model", "Resource resolution", "Controller and service parity",
-      "Background re-authorization", "API composition", "Realtime composition", "Engine composition",
-      "Operational and administrative commands", "Event and message consumers", "Capability propagation",
-      "Denial semantics", "Authorization caching", "Audit and evidence", "Security testing strategy"
-    ].each { |x| assert_includes s, x }
-    assert_includes s, "Never treat a controller check as proof that a service, job, event consumer, engine, task, or channel is authorized."
+    assert(terms.all? { |term| ref.include?(term) })
   end
 end

@@ -89,6 +89,13 @@ retired_skills:
   rails-testing: rails-test-engineering
   rails-best-practices: rails-architecture
   rails-deployment: rails-release-engineering
+  rails-security-engineering: rails-security
+  rails-cross-boundary-authorization-security: rails-authorization
+  rails-staff-principal-architecture: rails-architecture
+  stack-minimality-audit: stack-minimality-review
+  stack-minimality-debt: stack-minimality
+  stack-minimality-evidence: stack-minimality
+  stack-minimality-help: stack-minimality
 
 # Skills removed from this pack because another pack now owns them. When a
 # deprecated skill is deleted, move its entry here from `deprecations:` with
@@ -286,14 +293,10 @@ skills:
     family: rails
     path: skills/rails-active-storage/SKILL.md
     triggers: [Active Storage, ActiveStorage, has_one_attached, has_many_attached, file upload, file uploads, direct upload, Active Storage direct upload, storage service, S3 upload, GCS upload, blob, attachment, file serving, signed blob URL, authenticated file access, file variant, image variant, preview file, file analysis, purge attachment, purge blob, unattached blobs, storage mirror, storage migration]
-  rails-security-engineering:
-    family: security
-    path: skills/rails-security-engineering/SKILL.md
-    triggers: [security engineering, threat model, threat modeling, security architecture, trust boundary, authorization matrix, tenant isolation, secret management, secret rotation, SSRF architecture, outbound network security, dependency supply chain, CI security, build security, abuse case, security regression, defense in depth, residual risk]
   rails-security:
     family: security
     path: skills/rails-security/SKILL.md
-    triggers: [security, Rails security, Brakeman, bundler-audit, authentication security, authorization security, CSRF, XSS, SQL injection, SSRF, command injection, security review]
+    triggers: [security, Rails security, Brakeman, bundler-audit, authentication security, authorization security, CSRF, XSS, SQL injection, SSRF, command injection, security review, security engineering, threat model, threat modeling, security architecture, trust boundary, authorization matrix, tenant isolation, secret management, secret rotation, SSRF architecture, outbound network security, dependency supply chain, CI security, build security, abuse case, security regression, defense in depth, residual risk]
   ruby-concurrency:
     family: concurrency
     path: skills/ruby-concurrency/SKILL.md
@@ -376,7 +379,7 @@ skills:
   ai-code-review:
     family: meta
     path: skills/ai-code-review/SKILL.md
-    triggers: [AI code review, automated code review, AI-generated code review, review AI-generated changes, adversarial PR review, code review task, review generated diff, correctness and security review]
+    triggers: [AI code review, automated code review, adversarial code review, single-file review, snippet review, repository audit, three-pass review, skeptical review]
   planning-tracker:
     family: planning
     path: skills/planning-tracker/SKILL.md
@@ -408,23 +411,7 @@ skills:
   stack-minimality-review:
     family: architecture-quality
     path: skills/stack-minimality-review/SKILL.md
-    triggers: [minimality review, over-engineering review, simplify diff, delete list, unnecessary complexity]
-  stack-minimality-audit:
-    family: architecture-quality
-    path: skills/stack-minimality-audit/SKILL.md
-    triggers: [repo bloat audit, over-engineering audit, simplify repository, what can we delete]
-  stack-minimality-debt:
-    family: architecture-quality
-    path: skills/stack-minimality-debt/SKILL.md
-    triggers: [minimality debt, deferred simplification, stack-minimality markers, shortcuts ledger]
-  stack-minimality-evidence:
-    family: architecture-quality
-    path: skills/stack-minimality-evidence/SKILL.md
-    triggers: [minimality evidence, measure diff, actual savings, dependency delta, change size, performance evidence]
-  stack-minimality-help:
-    family: architecture-quality
-    path: skills/stack-minimality-help/SKILL.md
-    triggers: [minimality help, minimality skills, simplification commands]
+    triggers: [minimality review, over-engineering review, simplify diff, delete list, unnecessary complexity, repo bloat audit, over-engineering audit, simplify repository]
   ruby-core:
     family: ruby
     path: skills/ruby-core/SKILL.md
@@ -517,7 +504,7 @@ skills:
   rails-architecture:
     family: rails
     path: skills/rails-architecture/SKILL.md
-    triggers: [Rails feature, MVC, resource, REST, application structure, Rails best practices, Rails code quality, rails_best_practices, Rails review, Rails maintainability]
+    triggers: [Rails feature, MVC, resource, REST, application structure, Rails best practices, Rails code quality, rails_best_practices, Rails review, Rails maintainability, architecture, staff architecture, principal architecture, architectural decision, modular monolith, bounded context, dependency direction, data ownership, shared kernel, change coupling, service extraction, distributed boundary, architecture migration, ADR, architecture fitness, architecture tradeoff, architecture ownership, staff, principal, modular, monolith, bounded, context, dependency, direction, data, ownership, coupling, extraction, migration, fitness, tradeoff]
   rails-routing:
     family: rails
     path: skills/rails-routing/SKILL.md
@@ -559,11 +546,7 @@ skills:
   rails-authorization:
     family: rails
     path: skills/rails-authorization/SKILL.md
-    triggers: [authorization, policy, Pundit, CanCanCan, authorization policy, authorized scope, object-level authorization, IDOR, tenant isolation, role, permission, capability, ownership authorization, policy scope, access control, tenant]
-  rails-cross-boundary-authorization-security:
-    family: security
-    path: skills/rails-cross-boundary-authorization-security/SKILL.md
-    triggers: [cross-boundary authorization, authorization composition, authorization context, decision boundary, authorized resource, service authorization, controller service authorization, background re-authorization, API authorization, Action Cable authorization, realtime authorization, engine authorization, operational authorization, event authorization, capability propagation, authorization denial, authorization cache, authorization audit, authorization, cross-boundary, policy, tenant, service, job, API, Action, Cable, engine, operational, command, event, capability, denial, cache, audit]
+    triggers: [authorization, policy, Pundit, CanCanCan, authorization policy, authorized scope, object-level authorization, IDOR, tenant isolation, role, permission, capability, ownership authorization, policy scope, access control, tenant, cross-boundary authorization, authorization composition, authorization context, decision boundary, authorized resource, service authorization, controller service authorization, background re-authorization, API authorization, Action Cable authorization, realtime authorization, engine authorization, operational authorization, event authorization, capability propagation, authorization denial, authorization cache, authorization audit]
   rails-asset-build-engineering:
     family: rails
     path: skills/rails-asset-build-engineering/SKILL.md
@@ -584,10 +567,6 @@ skills:
     family: rails
     path: skills/rails-operational-tasks-maintenance/SKILL.md
     triggers: [Rake, task, lib/tasks, bin/rails runner, runner, maintenance, cleanup, backfill, repair, reconciliation, data repair, dry-run, idempotent, checkpoint, batch, lock, runbook, operational task, bin/rails]
-  rails-staff-principal-architecture:
-    family: architecture
-    path: skills/rails-staff-principal-architecture/SKILL.md
-    triggers: [architecture, staff architecture, principal architecture, architectural decision, modular monolith, bounded context, dependency direction, data ownership, shared kernel, change coupling, service extraction, distributed boundary, architecture migration, ADR, architecture fitness, architecture tradeoff, architecture ownership, staff, principal, modular, monolith, bounded, context, dependency, direction, data, ownership, coupling, extraction, migration, fitness, tradeoff]
   rails-initialization-configuration-engineering:
     family: rails
     path: skills/rails-initialization-configuration-engineering/SKILL.md
@@ -1734,22 +1713,11 @@ evaluations:
       - contract
       - scope_control
 
-  rails-staff-principal-architecture:
+  rails-architecture:
     source: rails-staff-principal-architecture-v1
     schema: docs/EVAL_SCHEMA.md
     paths:
       - evals/rails/staff-principal-architecture-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  rails-cross-boundary-authorization-security:
-    source: rails-cross-boundary-authorization-security-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/rails/cross-boundary-authorization-contract.yml
     checks:
       - functional
       - tests
@@ -2041,6 +2009,7 @@ evaluations:
     schema: docs/EVAL_SCHEMA.md
     paths:
       - evals/rails/authorization-contract.yml
+      - evals/rails/cross-boundary-authorization-contract.yml
     checks:
       - functional
       - tests

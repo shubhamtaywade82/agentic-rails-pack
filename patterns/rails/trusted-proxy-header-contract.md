@@ -49,4 +49,4 @@ Test direct clients, trusted proxy requests, malformed headers, and multi-hop be
 [ ] security consumer verified
 
 ## Related skills
-rails-rack-middleware-engineering, rails-security-engineering, rails-release-engineering
+rails-rack-middleware-engineering, rails-security, rails-release-engineering

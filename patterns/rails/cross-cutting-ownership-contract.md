@@ -52,4 +52,4 @@ Test representative boundaries and the shared policy.
 [ ] policy owner [ ] adapters [ ] alternate paths [ ] semantics consistent
 
 ## Related skills
-rails-staff-principal-architecture, rails-cross-boundary-authorization-security
+rails-architecture, rails-authorization

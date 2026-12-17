@@ -88,4 +88,4 @@ Test authorized/unauthorized editors and viewers, cross-tenant references, delet
 
 ## Related skills
 
-rails-action-text, rails-active-storage, rails-security, rails-security-engineering
+rails-action-text, rails-active-storage, rails-security

@@ -209,7 +209,7 @@ Primary Rails guidance:
 Composed repository skills:
 
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-active-job` skill
 - `rails-event-driven-messaging` skill
 - `rails-distributed-systems` skill

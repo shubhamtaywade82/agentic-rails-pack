@@ -47,4 +47,4 @@ Test approved and rejected invocation contexts plus audit evidence where applica
 [ ] operator boundary [ ] environment gate [ ] capability [ ] audit
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-operational-tasks-maintenance
+rails-authorization, rails-operational-tasks-maintenance

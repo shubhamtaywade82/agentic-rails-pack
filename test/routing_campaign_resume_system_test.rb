@@ -18,7 +18,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
         "protocol_version" => 1,
         "case_id" => ENV.fetch("RUBY_AGENT_ROUTING_CASE_ID"),
         "primary_skill" => "rails-authentication",
-        "secondary_skills" => ["rails-security-engineering", "rails-test-engineering"],
+        "secondary_skills" => ["rails-security", "rails-test-engineering"],
         "reason" => "Authentication owns password recovery; security and testing are dependent constraints."
       }
       File.write(ENV.fetch("RUBY_AGENT_ROUTING_RESULT_FILE"), JSON.generate(result))

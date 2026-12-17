@@ -55,4 +55,4 @@ Test normal, rejected, and exceptional requests and assert log/trace context whe
 [ ] downstream propagation verified
 
 ## Related skills
-rails-rack-middleware-engineering, rails-observability, rails-security-engineering
+rails-rack-middleware-engineering, rails-observability, rails-security

@@ -79,4 +79,4 @@ Use fake/provider transport tests for success, timeout, authentication, rate-lim
 
 ## Related skills
 
-rails-action-mailer, rails-api-integration, rails-security-engineering, ruby-dependency-injection
+rails-action-mailer, rails-api-integration, rails-security, ruby-dependency-injection

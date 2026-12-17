@@ -46,4 +46,4 @@ Test the owner and a real consumer.
 [ ] owner [ ] namespace [ ] default/required [ ] consumer
 
 ## Related skills
-rails-initialization-configuration-engineering, rails-security-engineering
+rails-initialization-configuration-engineering, rails-security

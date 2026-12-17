@@ -71,4 +71,4 @@ Test irregular inflections, missing constants, allowlist rejection, and actual f
 
 - skills/rails-active-support/SKILL.md
 - skills/rails-zeitwerk/SKILL.md
-- skills/rails-security-engineering/SKILL.md
+- skills/rails-security/SKILL.md

@@ -165,7 +165,7 @@ The preflight is a guardrail for agent reasoning, **not a reference monitor**. I
 | Select a Ruby/Rails MCP server | `ruby-rails-mcp-tools.md` in the agent-workflow reference index |
 | Configure profiles, tool mappings, or health checks | This reference + `agent-workflow` |
 | Test execution and test isolation | `rails-test-engineering` + owning implementation skill |
-| Shell/console/debugger and credentials | `ruby-debugging`, `rails-security`, `rails-security-engineering` |
+| Shell/console/debugger and credentials | `ruby-debugging`, `rails-security` |
 | Application-owned MCP tools and authorization | `rails-api-integration`, `rails-security`, `rails-authorization` |
 | LLM tool calls made by application code | `ruby-llm-integration` |
 

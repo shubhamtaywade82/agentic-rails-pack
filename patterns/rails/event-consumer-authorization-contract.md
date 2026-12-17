@@ -54,4 +54,4 @@ Test replay after revocation and events from the wrong tenant.
 [ ] current policy check [ ] replay-safe [ ] tenant context
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-event-driven-messaging, rails-authorization
+rails-authorization, rails-event-driven-messaging

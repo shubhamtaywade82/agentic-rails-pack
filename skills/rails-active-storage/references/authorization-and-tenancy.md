@@ -38,4 +38,4 @@ Do not expose a generic `ActiveStorage::Blob.find(params[:id])` endpoint for ten
 
 A blob can outlive the controller/request that created it, so authorization must be applied at every access boundary.
 
-Use `rails-security` and `rails-security-engineering` for threat modeling and tenant-isolation review.
+Use `rails-security` for threat modeling and tenant-isolation review.

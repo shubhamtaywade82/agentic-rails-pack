@@ -210,7 +210,7 @@ Verify:
 - invalidation occurs when access rights change;
 - cache logs and diagnostics do not expose payloads.
 
-Coordinate with `rails-security` and `rails-security-engineering` for trust/tenant boundaries.
+Coordinate with `rails-security` for trust/tenant boundaries.
 
 ## Observability
 At minimum, make the cache diagnosable without logging sensitive payloads.
@@ -330,7 +330,7 @@ Repository composition:
 - `ruby-performance` skill
 - `rails-observability` skill
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-active-job` skill
 - `cache-boundary` pattern
 - `cache-stampede-control` pattern

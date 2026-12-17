@@ -46,4 +46,4 @@ Test denial semantics per boundary and ensure no sensitive detail leaks.
 [ ] deliberate denial [ ] existence considered [ ] retry semantics [ ] no sensitive detail
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-authorization
+rails-authorization

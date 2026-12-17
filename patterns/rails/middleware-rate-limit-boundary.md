@@ -50,4 +50,4 @@ Test limits, reset behavior, concurrency, multi-process assumptions where possib
 [ ] failure policy explicit
 
 ## Related skills
-rails-rack-middleware-engineering, rails-reliability-engineering, rails-security-engineering
+rails-rack-middleware-engineering, rails-reliability-engineering, rails-security

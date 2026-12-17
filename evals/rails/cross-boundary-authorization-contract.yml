@@ -4,10 +4,9 @@ title: Compose authorization consistently across Rails controllers, services, jo
 category: security
 source: rails-cross-boundary-authorization-security-v1
 skills:
-  - rails-cross-boundary-authorization-security
   - rails-authorization
   - rails-authentication
-  - rails-security-engineering
+  - rails-security
   - rails-active-record
   - rails-active-job
   - rails-action-cable

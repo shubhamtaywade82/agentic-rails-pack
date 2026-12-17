@@ -95,7 +95,7 @@ class RailsAuthenticationSystemTest < Minitest::Test
 
     assert_includes evaluation.fetch("skills"), "rails-authentication"
     assert_includes evaluation.fetch("skills"), "rails-security"
-    assert_includes evaluation.fetch("skills"), "rails-security-engineering"
+    assert_includes evaluation.fetch("skills"), "rails-test-engineering"
     assert_includes evaluation.fetch("patterns"), "session-fixation-rotation"
     assert_includes evaluation.fetch("patterns"), "password-recovery-contract"
     assert_includes evaluation.fetch("patterns"), "browser-api-auth-boundary"

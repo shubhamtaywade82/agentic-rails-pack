@@ -76,4 +76,4 @@ Test authorized, missing, expired, and invalid credentials.
 
 ## Related skills
 
-rails-action-cable, rails-security, rails-authentication, rails-security-engineering
+rails-action-cable, rails-security, rails-authentication

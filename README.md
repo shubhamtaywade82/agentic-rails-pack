@@ -117,7 +117,7 @@ skills/rails-active-record/
 
 | Capability | Count |
 |---|---:|
-| Skills | **115** |
+| Skills | **108** |
 | Implementation patterns | **454** |
 | Evaluation cases | **672** |
 | Dedicated system/contract tests | **130** |
@@ -665,7 +665,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **115 skills**, **454 implementation patterns**, **672 evaluation cases**, and **130 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **108 skills**, **454 implementation patterns**, **672 evaluation cases**, and **130 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 

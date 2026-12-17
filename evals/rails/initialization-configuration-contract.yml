@@ -7,7 +7,7 @@ skills:
   - rails-initialization-configuration-engineering
   - rails-zeitwerk
   - rails-production-runtime
-  - rails-security-engineering
+  - rails-security
   - rails-observability
   - rails-reliability-engineering
   - rails-test-engineering

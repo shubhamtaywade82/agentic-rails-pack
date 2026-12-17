@@ -43,4 +43,4 @@ Test credential access using non-production values and verify missing-key behavi
 [ ] store explicit [ ] key separate [ ] access path documented
 
 ## Related skills
-rails-encryption-credentials-engineering, rails-security-engineering
+rails-encryption-credentials-engineering, rails-security

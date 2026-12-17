@@ -56,4 +56,4 @@ Test orchestration plus domain invariant at their owning boundaries.
 [ ] orchestration [ ] invariant owner [ ] transaction owner [ ] auth boundary
 
 ## Related skills
-rails-staff-principal-architecture, ruby-service-objects, rails-authorization
+rails-architecture, ruby-service-objects, rails-authorization

@@ -6,7 +6,6 @@ source: rails-authentication-v2
 skills:
   - rails-authentication
   - rails-security
-  - rails-security-engineering
   - rails-test-engineering
 patterns:
   - authentication-mechanism-boundary

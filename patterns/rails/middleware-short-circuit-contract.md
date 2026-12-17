@@ -55,4 +55,4 @@ Test both short-circuit and delegated paths plus required headers and body behav
 [ ] telemetry/security preserved
 
 ## Related skills
-rails-rack-middleware-engineering, rails-security-engineering, rails-observability
+rails-rack-middleware-engineering, rails-security, rails-observability

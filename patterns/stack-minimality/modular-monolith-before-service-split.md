@@ -55,4 +55,4 @@ Test module contracts; network extraction also needs failure and compatibility t
 [ ] repository evidence checked [ ] smallest valid boundary chosen [ ] required guarantees preserved
 
 ## Related skills
-rails-staff-principal-architecture, rails-distributed-systems, rails-api-integration, stack-minimality
+rails-architecture, rails-distributed-systems, rails-api-integration, stack-minimality

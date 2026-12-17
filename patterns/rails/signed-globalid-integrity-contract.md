@@ -50,4 +50,4 @@ Test tampering, wrong purpose, expiry, and successful validation.
 [ ] signature [ ] purpose [ ] expiry [ ] authorization
 
 ## Related skills
-rails-serialization-globalid-engineering, rails-security-engineering, rails-authorization
+rails-serialization-globalid-engineering, rails-security, rails-authorization

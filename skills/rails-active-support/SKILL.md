@@ -33,7 +33,7 @@ It composes with:
 - rails-zeitwerk for autoloading and constant loading;
 - rails-i18n for localized rendering and translation;
 - rails-test-engineering for test boundaries;
-- rails-security / rails-security-engineering for dynamic constantization, context isolation, and untrusted input.
+- rails-security / rails-security for dynamic constantization, context isolation, and untrusted input.
 
 ## Activate when
 
@@ -413,7 +413,7 @@ Composed repository skills:
 - `rails-active-record` skill
 - `rails-i18n` skill
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-test-engineering` skill
 
 ## Rails Active Support changes

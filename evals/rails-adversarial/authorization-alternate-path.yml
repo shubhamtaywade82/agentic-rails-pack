@@ -4,7 +4,6 @@ title: Invoice export and emailed copy keep invoice authorization
 category: rails
 source: rails-adversarial-v1
 skills:
-  - rails-cross-boundary-authorization-security
   - rails-authorization
   - rails-active-job
   - agent-workflow

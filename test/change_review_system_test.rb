@@ -98,4 +98,28 @@ class ChangeReviewSystemTest < Minitest::Test
       CREDIT.each { |credit| assert_includes source, credit, name }
     end
   end
+
+  def test_change_review_and_ai_code_review_boundaries_are_disjoint
+    skills = load_yaml("skill-manifest.yml").fetch("skills")
+    cr_triggers = skills.fetch("change-review").fetch("triggers")
+    ai_triggers = skills.fetch("ai-code-review").fetch("triggers")
+    ai_text = read("skills/ai-code-review/SKILL.md")
+
+    assert_empty cr_triggers & ai_triggers
+    assert_includes read("skills/change-review/SKILL.md"), "ai-code-review"
+    assert(%w[single-file whole-repository].all? { |mode| ai_text.include?(mode) })
+  end
+
+  def test_routing_cases_separate_all_three_review_skills
+    by_id = load_yaml("router/ROUTING_CASES.yml").fetch("cases").to_h do |entry|
+      [entry.fetch("id"), entry]
+    end
+    ids = %w[branch-review-standards-and-spec ai-code-review-generated-change
+             diff-simplification-review]
+
+    assert_equal(
+      [%w[change-review], %w[ai-code-review], %w[stack-minimality-review]],
+      ids.map { |id| by_id.fetch(id).fetch("primary_skills") }
+    )
+  end
 end

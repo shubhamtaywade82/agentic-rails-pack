@@ -77,4 +77,4 @@ Test unsupported locale input, unsafe translation HTML, sensitive interpolation,
 
 ## Related skills
 
-rails-i18n, rails-security, rails-security-engineering, rails-caching
+rails-i18n, rails-security, rails-caching

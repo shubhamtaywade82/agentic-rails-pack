@@ -46,4 +46,4 @@ Assert logs/exceptions/job inspection do not contain representative secret value
 [ ] parameters filtered [ ] attributes filtered [ ] tracing reviewed [ ] jobs reviewed
 
 ## Related skills
-rails-encryption-credentials-engineering, rails-observability, rails-security-engineering
+rails-encryption-credentials-engineering, rails-observability, rails-security

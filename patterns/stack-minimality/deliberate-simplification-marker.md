@@ -49,4 +49,4 @@ The marker itself needs no test; the underlying behavior does.
 [ ] repository evidence checked [ ] smallest valid boundary chosen [ ] required guarantees preserved
 
 ## Related skills
-stack-minimality, stack-minimality-debt, ruby-clean-code
+stack-minimality, ruby-clean-code

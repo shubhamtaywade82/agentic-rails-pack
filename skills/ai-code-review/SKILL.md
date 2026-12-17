@@ -20,7 +20,7 @@ Review and report. Do not edit reviewed code, apply fixes, commit, merge, approv
 - an implementation agent has finished and a separate reviewer must inspect its result;
 - a user asks for code-review findings, review training, or a review report.
 
-Do not use whole-repository audit mode unless requested or clearly implied. Use debugging for a known failing test; use the owning implementation skill when the user asks to change code rather than review it.
+Do not use whole-repository audit mode unless requested or clearly implied. Use `change-review` as primary for a straightforward branch/PR diff review scoped to Standards + Spec fidelity without single-file, whole-repository, or adversarial skeptical-pass needs; use debugging for a known failing test; use the owning implementation skill when the user asks to change code rather than review it.
 
 ## Select the review mode
 
@@ -75,7 +75,7 @@ AI is a source of hypotheses, not ground truth. The reviewer remains accountable
 
 Use the smallest set that covers the real change. Add `ruby-clean-code` for maintainability and `ruby-tdd-refactoring` / `rails-test-engineering` for behavioral and test review. Route to the owning Ruby/Rails skill for touched boundaries, for example:
 
-- Security, identity, authorization, or tenant isolation: `rails-security`, `rails-authentication`, `rails-authorization`, `rails-security-engineering`.
+- Security, identity, authorization, or tenant isolation: `rails-security`, `rails-authentication`, `rails-authorization`, `rails-security`.
 - Models, relations, validations, or schema: `rails-active-record`, `rails-associations`, `rails-validations`, `rails-database-engineering`.
 - Jobs, external APIs, messaging, distributed behavior, or failure recovery: `rails-active-job`, `rails-api-integration`, `rails-event-driven-messaging`, `rails-distributed-systems`, `rails-reliability-engineering`.
 - Performance/queries: `rails-performance`.

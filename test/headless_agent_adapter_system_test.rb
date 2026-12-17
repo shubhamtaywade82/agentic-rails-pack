@@ -9,7 +9,7 @@ module HeadlessAdapterFixture
   ROOT = File.expand_path("..", __dir__)
   DECISION = {
     "primary_skill" => "rails-authentication",
-    "secondary_skills" => ["rails-security-engineering"],
+    "secondary_skills" => ["rails-security"],
     "reason" => "password recovery owns authentication"
   }.freeze
   ADAPTERS = {
@@ -58,7 +58,7 @@ module HeadlessAdapterFixture
   end
 
   def manifest_file(dir)
-    body = "skills:\n  rails-authentication: {}\n  rails-security-engineering: {}\n"
+    body = "skills:\n  rails-authentication: {}\n  rails-security: {}\n"
     write_file(dir, "manifest.yml", body)
   end
 

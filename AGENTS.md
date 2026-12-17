@@ -61,7 +61,7 @@ For Ruby + Rails + React + TypeScript + PostgreSQL changes:
 - preserve security, accessibility, boundary validation, database integrity, observability, and required tests;
 - mark deliberate shortcuts with a concrete ceiling and revisit trigger;
 - never report hypothetical line, token, cost, or performance savings as measured evidence;
-- use stack-minimality-review for focused over-engineering review and stack-minimality-audit for repository-wide simplification audits.
+- use stack-minimality-review for focused over-engineering and simplification review.
 
 ## CI toolchain maintenance
 

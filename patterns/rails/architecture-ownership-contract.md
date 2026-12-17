@@ -47,4 +47,4 @@ Verify ownership metadata/documentation matches actual responsibility.
 [ ] behavior owner [ ] data owner [ ] ops owner [ ] compatibility owner
 
 ## Related skills
-rails-staff-principal-architecture, rails-incident-engineering
+rails-architecture, rails-incident-engineering

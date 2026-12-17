@@ -54,4 +54,4 @@ Test shared contract and representative consumers.
 [ ] small surface [ ] stable semantics [ ] owner [ ] consumer evidence
 
 ## Related skills
-rails-staff-principal-architecture, ruby-domain-modeling
+rails-architecture, ruby-domain-modeling

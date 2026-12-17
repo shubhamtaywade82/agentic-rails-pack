@@ -91,4 +91,4 @@ Cover spoofed sender, unauthorized recipient, cross-tenant target, unsafe attach
 
 - skills/rails-action-mailbox/SKILL.md
 - skills/rails-security/SKILL.md
-- skills/rails-security-engineering/SKILL.md
+- skills/rails-security/SKILL.md

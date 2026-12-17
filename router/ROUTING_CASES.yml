@@ -12,7 +12,7 @@ cases:
     primary_skills:
       - rails-authentication
     secondary_skills:
-      - rails-security-engineering
+      - rails-security
       - rails-test-engineering
     boundary: authentication-vs-authorization
 
@@ -24,7 +24,7 @@ cases:
       - rails-authorization
     secondary_skills:
       - rails-active-record
-      - rails-security-engineering
+      - rails-security
       - rails-test-engineering
     boundary: authorization-vs-persistence
 
@@ -33,9 +33,8 @@ cases:
       A queued job deletes a resource after a delay; authorization must still
       be enforced when the job executes.
     primary_skills:
-      - rails-cross-boundary-authorization-security
-    secondary_skills:
       - rails-authorization
+    secondary_skills:
       - rails-active-job
       - rails-test-engineering
     boundary: authorization-vs-background-execution
@@ -48,7 +47,6 @@ cases:
       - rails-action-cable
     secondary_skills:
       - rails-authorization
-      - rails-cross-boundary-authorization-security
       - rails-test-engineering
     boundary: realtime-vs-authorization
 
@@ -59,7 +57,7 @@ cases:
     primary_skills:
       - rails-api-integration
     secondary_skills:
-      - rails-security-engineering
+      - rails-security
       - rails-observability
       - rails-test-engineering
     boundary: api-vs-security
@@ -141,7 +139,7 @@ cases:
       - rails-caching
     secondary_skills:
       - rails-authorization
-      - rails-security-engineering
+      - rails-security
       - rails-test-engineering
     boundary: caching-vs-authorization
 
@@ -165,7 +163,7 @@ cases:
     primary_skills:
       - rails-encryption-credentials-engineering
     secondary_skills:
-      - rails-security-engineering
+      - rails-security
       - rails-reliability-engineering
       - rails-production-runtime
       - rails-test-engineering
@@ -358,9 +356,8 @@ cases:
       Every new path must enforce the same authorization rule as show, and
       the job must re-authorize when it executes.
     primary_skills:
-      - rails-cross-boundary-authorization-security
-    secondary_skills:
       - rails-authorization
+    secondary_skills:
       - rails-active-job
       - rails-test-engineering
     boundary: controller-authorization-vs-background-job-re-authorization
@@ -620,5 +617,5 @@ cases:
       - ruby-clean-code
     secondary_skills:
       - ai-code-review
-      - rails-security-engineering
+      - rails-security
     boundary: boundary-check-vs-silent-fallback

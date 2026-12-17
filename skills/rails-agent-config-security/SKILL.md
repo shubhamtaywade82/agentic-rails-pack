@@ -13,7 +13,7 @@ settings files (.claude/settings.json, .codex/config.toml, .cursor/hooks.json,
 .opencode/plugins/) as **security-sensitive executable code** — because that
 is what they have become. This skill covers the supply-chain attack class
 that targets agent configurations specifically, distinct from application
-code security owned by `rails-security` and `rails-security-engineering`.
+code security owned by `rails-security`.
 
 ## Activate when
 

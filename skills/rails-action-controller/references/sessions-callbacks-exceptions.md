@@ -44,7 +44,7 @@ Coordinate error reporting with rails-observability; do not duplicate global err
 
 ## Security and privacy
 
-Compose rather than duplicate rails-security and rails-security-engineering.
+Compose rather than duplicate rails-security.
 
 Controller-specific checks include strong parameter boundaries, authorization before sensitive lookup/use, open-redirect prevention, cookie/session sensitivity, CSRF behavior for browser sessions, response content-type correctness, download authorization, error-detail exposure, filtered logging, host/proxy trust, and tenant isolation.
 

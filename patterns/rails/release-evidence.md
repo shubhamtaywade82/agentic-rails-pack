@@ -55,4 +55,4 @@ Verify that successful and failed release cases produce complete evidence record
 - [ ] source; - [ ] artifact; - [ ] environment; - [ ] gates; - [ ] stage; - [ ] recovery; - [ ] final state; - [ ] secret-safe.
 
 ## Related skills
-rails-release-engineering, rails-incident-engineering, rails-security-engineering
+rails-release-engineering, rails-incident-engineering, rails-security

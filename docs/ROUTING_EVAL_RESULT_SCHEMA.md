@@ -12,7 +12,7 @@ Example JSON:
   "primary_skill": "rails-authorization",
   "secondary_skills": [
     "rails-active-record",
-    "rails-security-engineering",
+    "rails-security",
     "rails-test-engineering"
   ],
   "reason": "Authorization is the dominant boundary; persistence and security are dependent constraints."

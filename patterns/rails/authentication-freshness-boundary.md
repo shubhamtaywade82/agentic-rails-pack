@@ -77,5 +77,5 @@ Test fresh success, stale rejection, reauthentication success, and revoked-sessi
 
 - rails-authentication
 - rails-security
-- rails-security-engineering
+- rails-security
 

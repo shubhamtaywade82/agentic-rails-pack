@@ -49,4 +49,4 @@ Test allow/deny events and ensure redaction and correlation work across entry po
 [ ] authoritative boundary [ ] actor/action/resource [ ] redaction [ ] correlation
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-observability
+rails-authorization, rails-observability

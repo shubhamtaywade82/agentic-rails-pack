@@ -18,6 +18,7 @@ Turn what the conversation and the repository already establish into a spec that
 
 ## Repository inspection
 
+- check first for `.ai-kit/` at the repository root (indicating `agentic-sdlc-kit` lifecycle governance);
 - read the glossary and decision records so the spec uses the project's terms and respects recorded decisions;
 - inspect the models, schema, routes, jobs, and tests the feature touches;
 - identify the owning skill for each touched boundary (route with `skill-manifest.yml` and `router/ROUTING.md`) and read its `## <Domain> changes` contract;
@@ -31,7 +32,7 @@ Turn what the conversation and the repository already establish into a spec that
 3. **Write for behavior, not files.** Describe modules, interfaces, schema changes, and contracts. Leave out file paths and code, which go stale; the exception is a snippet, such as a schema or state table, that states a decision more precisely than prose.
 4. **Name the Rails boundaries.** For each touched boundary, name the owning skill, and include the data impact: migrations, backfills, and constraints that change.
 5. **Name the regression surface.** For each touched boundary, list what depends on it and whether existing tests already cover that dependent; an uncovered dependent goes in the spec's Notes as a gap to close, not an assumption that it is safe.
-6. **Publish through `planning-tracker`** as a `kind: spec` item with the `ready-for-agent` label, after resolving the backend and confirming any remote write.
+6. **Publish through `planning-tracker` unless `.ai-kit/` governs the repo.** When `.ai-kit/` exists, yield spec ownership and lifecycle to `agentic-sdlc-kit` (`docs/specifications/features/<ID>/SPEC.md`, `kit validate-spec`, `kit elicit <ID>`) rather than writing a duplicate standalone spec item. Otherwise publish as a `kind: spec` item with the `ready-for-agent` label, after resolving the backend and confirming any remote write.
 
 ## Spec template
 

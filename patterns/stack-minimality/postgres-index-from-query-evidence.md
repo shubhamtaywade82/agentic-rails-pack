@@ -48,4 +48,4 @@ Use real EXPLAIN ANALYZE and migration verification.
 [ ] repository evidence checked [ ] smallest valid boundary chosen [ ] required guarantees preserved
 
 ## Related skills
-rails-database-engineering, rails-performance, stack-minimality-evidence, stack-minimality
+rails-database-engineering, rails-performance, stack-minimality

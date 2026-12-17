@@ -49,4 +49,4 @@ Verify clean pin installation/resolution and system-test module loading.
 [ ] no unnecessary bundler introduced
 
 ## Related skills
-rails-asset-build-engineering, rails-hotwire, rails-security-engineering
+rails-asset-build-engineering, rails-hotwire, rails-security

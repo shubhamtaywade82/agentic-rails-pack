@@ -70,4 +70,4 @@ Test authorized, unauthorized, cross-tenant, missing, and malformed subscription
 
 ## Related skills
 
-rails-action-cable, rails-security, rails-security-engineering, rails-authentication
+rails-action-cable, rails-security, rails-authentication

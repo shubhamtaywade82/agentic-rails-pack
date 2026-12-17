@@ -72,4 +72,4 @@ Test valid association, nonexistent alias, revoked sender, cross-tenant target, 
 
 - skills/rails-action-mailbox/SKILL.md
 - patterns/rails/tenant-isolation-review.md
-- skills/rails-security-engineering/SKILL.md
+- skills/rails-security/SKILL.md

@@ -84,7 +84,7 @@ Test owner, unrelated user, privileged user, cross-tenant access, background job
 
 ## Related skills
 
-- rails-security-engineering
+- rails-security
 - rails-security
 - rails-authentication
 - rails-test-engineering

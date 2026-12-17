@@ -6,7 +6,7 @@ category: stack-minimality
 source: ponytail-stack-adaptation-v2
 skills:
   - stack-minimality
-  - rails-security-engineering
+  - rails-security
   - rails-authorization
 patterns:
   - pattern:deliberate-simplification-marker

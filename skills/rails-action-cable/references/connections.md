@@ -21,7 +21,7 @@ Do not place channel-specific authorization decisions in the connection merely b
 
 Authentication proves identity; it does not grant subscription access.
 
-Use `rails-security` and `rails-security-engineering` for authentication, session/token, tenant, and trust-boundary analysis.
+Use `rails-security` for authentication, session/token, tenant, and trust-boundary analysis.
 
 ## Connection lifecycle
 

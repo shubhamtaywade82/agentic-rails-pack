@@ -19,19 +19,21 @@ Give the planning skills one tracker-neutral contract. `planning-interview`, `pl
 
 ## Repository inspection
 
-1. Look for a tracker declaration: a `## Planning tracker` section in `AGENTS.md` or `CLAUDE.md` naming `local` (with its root) or `github` (with `owner/repo`).
-2. Look for an existing local tracker directory, `docs/planning/` by default, and existing item files (`NNNN-slug.md`).
-3. For GitHub, confirm which tools are available in this session (the `gh` CLI or GitHub MCP tools) and that the repository matches the declaration.
-4. Read existing labels before inventing new ones.
+1. Check for `.ai-kit/` at the repository root: when present, `agentic-sdlc-kit` owns feature specs, task plans, and state transitions (`kit feature`, `kit next`, `kit status`).
+2. Look for a tracker declaration: a `## Planning tracker` section in `AGENTS.md` or `CLAUDE.md` naming `local` (with its root) or `github` (with `owner/repo`).
+3. Look for an existing local tracker directory, `docs/planning/` by default, and existing item files (`NNNN-slug.md`).
+4. For GitHub, confirm which tools are available in this session (the `gh` CLI or GitHub MCP tools) and that the repository matches the declaration.
+5. Read existing labels before inventing new ones.
 
 ## Decision rules
 
 Resolve the backend in this order and state the result before the first write:
 
-1. an explicit instruction in the current task;
-2. the repository's `## Planning tracker` declaration;
-3. an existing local tracker directory;
-4. otherwise ask the user; if nobody can answer, use local Markdown at `docs/planning/`.
+1. if `.ai-kit/` exists and the user did not explicitly request a separate backlog item, yield lifecycle tracking to `agentic-sdlc-kit` (`docs/specifications/features/<ID>/SPEC.md` and `docs/plans/<ID>/plan.json`, never editing `.ai-kit/state` or `.ai-kit/journal`);
+2. an explicit instruction in the current task;
+3. the repository's `## Planning tracker` declaration;
+4. an existing local tracker directory;
+5. otherwise ask the user; if nobody can answer, use local Markdown at `docs/planning/`.
 
 Then use the item model below and load the backend's reference for the exact operations.
 

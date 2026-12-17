@@ -78,6 +78,6 @@ Exercise redaction, configuration validation, rotation path, and secret scanning
 
 ## Related skills
 
-- rails-security-engineering
+- rails-security
 - rails-security
 - rails-production-runtime

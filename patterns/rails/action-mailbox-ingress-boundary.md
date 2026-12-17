@@ -81,4 +81,4 @@ Test authentication failure, valid payload acceptance, malformed payload rejecti
 - skills/rails-action-mailbox/SKILL.md
 - skills/rails-api-integration/SKILL.md
 - skills/rails-security/SKILL.md
-- skills/rails-security-engineering/SKILL.md
+- skills/rails-security/SKILL.md

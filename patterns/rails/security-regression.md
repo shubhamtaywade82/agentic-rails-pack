@@ -77,7 +77,7 @@ Prefer request/policy/job/message boundary tests that prove unauthorized access,
 
 ## Related skills
 
-- rails-security-engineering
+- rails-security
 - rails-security
 - rails-test-engineering
 - ruby-tdd-refactoring

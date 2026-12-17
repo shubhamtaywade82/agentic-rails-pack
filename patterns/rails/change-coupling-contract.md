@@ -40,4 +40,4 @@ Compare before/after touched-boundary evidence where practical.
 [ ] recurring coupling [ ] causal mechanism [ ] measurable improvement
 
 ## Related skills
-rails-staff-principal-architecture, agent-workflow
+rails-architecture, agent-workflow

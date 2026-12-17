@@ -51,4 +51,4 @@ Search all writers and test invariant preservation across boundaries.
 [ ] authoritative owner [ ] writers inventoried [ ] read contract [ ] no dual mutation
 
 ## Related skills
-rails-staff-principal-architecture, rails-database-engineering
+rails-architecture, rails-database-engineering

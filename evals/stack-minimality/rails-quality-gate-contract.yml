@@ -57,7 +57,7 @@ acceptance_criteria:
   - id: AC4
     description: >-
       The skill references rubocop, rails-security, and
-      rails-security-engineering for domain details without duplicating them.
+      rails-security for domain details without duplicating them.
     check_type: static
     required_regex:
       - "rubocop"

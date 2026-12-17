@@ -14,7 +14,7 @@ This skill composes existing capabilities:
 
 - `rails-active-job` owns durable asynchronous execution, retry/discard, queue, idempotency, and job lifecycle;
 - `rails-api-integration` owns external provider boundaries, timeouts, provider adapters, and integration contracts;
-- `rails-security` and `rails-security-engineering` own authentication, authorization, tenant isolation, secret, abuse, and trust-boundary controls;
+- `rails-security` own authentication, authorization, tenant isolation, secret, abuse, and trust-boundary controls;
 - `rails-observability` owns logging, error reporting, correlation, and instrumentation;
 - `rails-test-engineering` owns test-boundary and deterministic test strategy;
 - this skill owns Action Mailer-specific content, recipient, delivery, provider, and message lifecycle decisions.
@@ -109,7 +109,7 @@ For `deliver_later`, assume recipient state can change between enqueue and execu
 
 Never treat the mailer itself as the sole authorization boundary for business actions.
 
-Use `rails-security` and `rails-security-engineering` when the message contains sensitive, tenant-scoped, or privileged data.
+Use `rails-security` when the message contains sensitive, tenant-scoped, or privileged data.
 
 ## Delivery mode
 
@@ -440,7 +440,7 @@ Repository composition:
 - `rails-api-integration` skill
 - `rails-observability` skill
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-test-engineering` skill
 
 ## Rails Action Mailer changes
