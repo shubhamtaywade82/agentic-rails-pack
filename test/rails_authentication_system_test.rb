@@ -132,3 +132,16 @@ class RailsAuthenticationSystemTest < Minitest::Test
     assert_includes skill, "Never serialize passwords, session cookies, bearer tokens"
   end
 end
+
+class RailsAuthenticationRails8ContractTest < Minitest::Test
+  ROOT = File.expand_path("..", __dir__)
+
+  def test_rails8_built_in_authentication_defaults_and_fallbacks
+    skill = File.read(File.join(ROOT, "skills/rails-authentication/SKILL.md"), encoding: "UTF-8")
+
+    missing = ["rails generate authentication", "Current.session", "generates_token_for",
+               "rate_limit", "Devise", "Rails 7.1"].reject { |tok| skill.include?(tok) }
+
+    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+  end
+end

@@ -134,3 +134,16 @@ class RailsActionControllerLifecycleSystemTest < Minitest::Test
     assert_includes skill, "Do not treat `||=` memoization as inherently faster"
   end
 end
+
+class RailsActionControllerRails8ContractTest < Minitest::Test
+  ROOT = File.expand_path("..", __dir__)
+
+  def test_rails8_action_pack_defaults_and_fallbacks
+    skill = File.read(File.join(ROOT, "skills/rails-action-controller/SKILL.md"), encoding: "UTF-8")
+    tokens = ["params.expect", "allow_browser", "rate_limit", "Sec-Fetch", "Rails.event",
+              "Rails 7.1"]
+    missing = tokens.reject { |tok| skill.include?(tok) }
+
+    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+  end
+end

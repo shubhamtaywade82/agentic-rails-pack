@@ -40,4 +40,18 @@ class DatabaseEngineeringSystemTest < Minitest::Test
       evaluation.fetch("skills").each { |skill| assert_includes registered, skill }
     end
   end
+
+  def test_postgres_locking_and_invariants_documented
+    skill = File.read(File.join(ROOT, "skills/rails-database-engineering/SKILL.md"),
+                      encoding: "UTF-8")
+    locking = File.read(
+      File.join(ROOT, "skills/rails-database-engineering/references/isolation-and-locking.md"),
+      encoding: "UTF-8"
+    )
+    combined = "#{skill}\n#{locking}"
+    tokens = %w[select_for_update with_lock counter_cache strict_loading partial tenant]
+    missing = tokens.reject { |tok| combined.include?(tok) }
+
+    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+  end
 end

@@ -176,6 +176,12 @@ For Docker/Kubernetes/Kamal/systemd or another manager, verify:
 
 Use the repository's actual deployment system; do not invent platform configuration.
 
+## Rails 8.1 current framework considerations
+
+- **Local CI (`bin/ci`)**: Rails 8.1 introduces `ActiveSupport::ContinuousIntegration` (`bin/ci` + `config/ci.rb`); keep local CI steps aligned with hosted CI gates rather than weakening local checks.
+- **Kamal 2 & Thruster**: Behind Kamal 2 + Thruster, preserve `/up` as a cheap unauthenticated liveness/readiness probe, size Puma/Solid Queue worker memory and `SIGTERM` shutdown budgets inside Kamal's `drain_timeout`, and never rely on container-local ephemeral state.
+- **SQLite vs PostgreSQL in production**: SQLite (with WAL mode and dedicated DB files for `Solid Queue`/`Solid Cache`/`Solid Cable`) fits single-host apps; require PostgreSQL once multi-host horizontal scaling, concurrent heavy writers, or cross-node advisory/row locking is needed.
+
 ## Verification
 Verify actual runtime artifacts:
 - production configuration syntax;

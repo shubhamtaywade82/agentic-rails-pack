@@ -195,7 +195,7 @@ Never claim realtime delivery, fan-out capacity, or reconnect safety without run
 
 ## Rails 8 current framework considerations
 
-- Solid Cable provides a database-backed pub/sub option for Action Cable. Treat its retention, polling/pub/sub capacity, failure behavior, and deployment topology as runtime concerns.
+- Solid Cable provides a database-backed pub/sub option for Action Cable on Rails 8+. Prefer it to avoid running Redis for modest WebSocket fan-out; keep Redis pub/sub when high-frequency, low-latency broadcast bursts dominate. Treat Solid Cable's retention, polling/pub/sub capacity, failure behavior, and deployment topology as runtime concerns.
 - Preserve the same authorization, stream identity, reconciliation, and overload protections regardless of whether Redis or Solid Cable is the transport.
 
 ## Source foundation

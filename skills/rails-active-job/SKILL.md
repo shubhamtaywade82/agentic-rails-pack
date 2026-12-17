@@ -170,6 +170,8 @@ For Rails/Solid Queue changes, inspect actual queue configuration and use versio
 
 ## Rails 8.1 current framework considerations
 
+- Rails 8.0+ defaults new apps to `Solid Queue` (DB-backed jobs without Redis); keep `Sidekiq`/Redis where existing high-throughput Redis infrastructure or sub-second latency justifies it, and size worker DB pools against `Solid Queue` polling/claiming concurrency.
+- Use per-job `self.enqueue_after_transaction_commit = true` on Rails 8.0+ (or `:always` on Rails 7.2, and explicit `after_commit` / `after_transaction_commit` hooks on Rails 7.1); never rely on the removed `config.active_job.enqueue_after_transaction_commit` setting.
 - Rails 8.1 exposes `ActiveJob::Continuable` for resumable multi-step jobs. Inspect the repository's supported Rails version and job adapter before using continuations.
 - Design each continuation step around durable progress and restart semantics; a step boundary is not a substitute for idempotency or explicit retry behavior.
 
