@@ -96,7 +96,7 @@ Rails' current testing guide distinguishes unit/model, functional, integration, 
 
 ## Decision rules
 
-1. Detect the suite (Minitest, RSpec, or both) and its conventions before writing a test.
+1. Detect the suite (`Minitest` with `test/` + fixtures vs `RSpec` with `spec/` + `FactoryBot`, or both) and its conventions before writing a test; provide equivalent behavioral coverage in the repository's detected runner rather than defaulting solely to one stack.
 2. Select the owning test boundary above, then load the matching reference below for the technique: data and doubles, request/system/job/mail tests, determinism and flakiness, parallelism/performance/CI, or RSpec.
 3. Routine placement questions for a model, controller, job, or mailer change load `references/routine-test-placement.md`.
 
