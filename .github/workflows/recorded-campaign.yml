@@ -32,14 +32,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Off-peak gate (scheduled runs only)
-        if: github.event_name == 'schedule'
-        run: ruby scripts/off_peak_window.rb --exit
-
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: "3.3"
           bundler-cache: true
+
+      - name: Off-peak gate (scheduled runs only)
+        if: github.event_name == 'schedule'
+        run: ruby scripts/off_peak_window.rb --exit
 
       - name: Run the recorded model campaign
         run: |

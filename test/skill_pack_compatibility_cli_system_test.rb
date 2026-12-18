@@ -114,11 +114,17 @@ class SkillVersionedCompatibilityCliSystemTest < Minitest::Test
 
   def lockfile_project(ruby_version:, rails_version:)
     root = Dir.mktmpdir("skill-compat-project-")
+    @temp_dirs = (@temp_dirs || []) << root
     File.write(
       File.join(root, "Gemfile.lock"),
       "GEM\n  specs:\n    rails (#{rails_version})\n\nRUBY VERSION\n   ruby #{ruby_version}\n"
     )
     root
+  end
+
+  def teardown
+    (@temp_dirs || []).each { |dir| FileUtils.remove_entry(dir) rescue nil }
+    @temp_dirs = []
   end
 
   def run_skill_cli(project, skill)

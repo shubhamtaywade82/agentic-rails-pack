@@ -125,8 +125,9 @@ skill_files.each do |path|
     errors << relative + ": compatibility must be <= 500 characters" if compatibility.is_a?(String) && compatibility.length > 500
   end
 
-  manifest_compat = skills_manifest.dig(folder, "compatibility")
-  if metadata.key?("compatibility") && !manifest_compat.is_a?(Hash)
+  entry = skills_manifest.is_a?(Hash) ? skills_manifest[folder] : nil
+  manifest_compat = entry.is_a?(Hash) ? entry["compatibility"] : nil
+  if metadata.key?("compatibility") && (!manifest_compat.is_a?(Hash) || manifest_compat.empty?)
     errors << "#{relative}: compatibility frontmatter requires a compatibility constraint mapping in skill-manifest.yml"
   elsif !metadata.key?("compatibility") && manifest_compat.is_a?(Hash) && !manifest_compat.empty?
     errors << "#{relative}: skill-manifest.yml compatibility mapping requires compatibility frontmatter in SKILL.md"
