@@ -19,12 +19,14 @@ class DeprecationGovernanceSystemTest < Minitest::Test
     react-architecture
   ].freeze
 
-  def test_manifest_declares_the_frontend_deprecation_boundary
+  def test_manifest_relocates_the_frontend_deprecation_boundary
     manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"))
-    entries = manifest.fetch("deprecations")
+    deprecations = manifest.fetch("deprecations")
+    relocated = manifest.fetch("relocated_skills")
 
-    assert_equal EXPECTED_SKILLS.sort, entries.keys.sort
-    entries.each { |skill, entry| assert_valid_entry(skill, entry) }
+    assert_empty deprecations
+    assert_equal EXPECTED_SKILLS.sort, relocated.keys.sort
+    relocated.each { |skill, target| assert_valid_relocation(skill, target, manifest) }
   end
 
   def test_validator_accepts_the_repository_deprecation_registry
@@ -35,7 +37,7 @@ class DeprecationGovernanceSystemTest < Minitest::Test
     )
 
     assert_predicate status, :success?, "#{stdout}\n#{stderr}"
-    assert_includes stdout, "Validated 9 deprecation entries."
+    assert_includes stdout, "Validated 0 deprecation entries (9 relocated)."
   end
 
   def test_validator_executes_this_system_test
@@ -51,12 +53,9 @@ class DeprecationGovernanceSystemTest < Minitest::Test
     File.join(ROOT, "skill-manifest.yml")
   end
 
-  def assert_valid_entry(skill, entry)
-    assert_equal "deprecated", entry.fetch("status"), skill
-    assert_equal "new_standalone_react_typescript_work", entry.fetch("scope"), skill
-    assert_match %r{\Areact-agent-skills / .+}, entry.fetch("replacement"), skill
-    assert_equal "docs/REACT_AGENT_SKILLS_MIGRATION.md", entry.fetch("migration_doc"), skill
-    assert_equal 5, Array(entry.fetch("removal_gate")).length, skill
-    assert(File.file?(File.join(ROOT, entry.fetch("migration_doc"))))
+  def assert_valid_relocation(skill, target, manifest)
+    assert_match %r{\Areact-agent-skills / .+}, target, skill
+    refute manifest.fetch("skills").key?(skill), "#{skill} still in active skills"
+    refute_path_exists File.join(ROOT, "skills", skill)
   end
 end

@@ -177,14 +177,16 @@ class ReleaseArchiveSystemTest < Minitest::Test
     end
   end
 
-  # The next release must tell upgrading users where every deprecated skill
-  # went before any of them is removed (migration removal gate 4).
+  # The release notes must still document where deprecated and relocated
+  # skills moved so upgrading users always have a migration path.
   def test_next_release_notes_name_every_deprecation_replacement
     notes = File.read(File.join(ROOT, "docs", "releases", "v1.2.0.md"), encoding: "UTF-8")
-    deprecations = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml")).fetch("deprecations")
+    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
+    targets = manifest.fetch("deprecations").transform_values { |entry| entry.fetch("replacement") }
+                      .merge(manifest.fetch("relocated_skills"))
 
-    deprecations.each do |skill, entry|
-      replacement = entry.fetch("replacement").delete_prefix("react-agent-skills / ")
+    targets.each do |skill, full_target|
+      replacement = full_target.delete_prefix("react-agent-skills / ")
 
       assert_includes notes, "| #{skill} | #{replacement} |"
     end

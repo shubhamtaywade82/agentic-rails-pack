@@ -153,10 +153,3 @@ skills:
   - zustand
 documented_name_collisions:
   - agent-workflow
-  - react-architecture
-  - react-component-engineering
-  - react-data-fetching
-  - react-testing-engineering
-  - typescript-core-engineering
-  - typescript-runtime-contracts
-  - typescript-type-design

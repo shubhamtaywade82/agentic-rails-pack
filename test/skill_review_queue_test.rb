@@ -162,7 +162,7 @@ class SkillReviewQueueTest < Minitest::Test
 end
 
 # The repository registry and CLI run against this checkout, so they pin the
-# manifest's real shape: 108 registered skills, retired names excluded.
+# manifest's real shape: 99 registered skills, retired names excluded.
 class SkillReviewRepositoryTest < Minitest::Test
   include SkillReviewTestHelpers
 
@@ -177,7 +177,7 @@ class SkillReviewRepositoryTest < Minitest::Test
   def test_repository_registry_excludes_retired_skills_and_matches_the_manifest
     repository = RubyAgentSkills::SkillReviewQueue.from_repository(ROOT)
 
-    assert_equal 108, repository.skill_ids.length
+    assert_equal 99, repository.skill_ids.length
     assert_empty repository.skill_ids & RETIRED
     assert_equal repository.skill_ids.sort, repository.skill_ids
   end

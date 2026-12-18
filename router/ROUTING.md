@@ -1720,9 +1720,9 @@ When a task materially changes dependency direction, domain ownership, modularit
 
 ## React and TypeScript routing
 
-Standalone React and TypeScript work belongs to the separate `react-agent-skills` pack. The in-pack skills below are deprecated: select one only to maintain existing work during the deprecation window, and never as a secondary skill for new work. Each will be removed in a later release and recorded under `relocated_skills` in `skill-manifest.yml`.
+Standalone React and TypeScript skills have relocated to the separate `react-agent-skills` pack and are recorded under `relocated_skills` in `skill-manifest.yml` (`bin/install` cleans up legacy copies on upgrade). Route standalone frontend work to the replacement skill below.
 
-| Deprecated in-pack skill | Route new work to |
+| Relocated legacy skill | Route work to |
 |---|---|
 | typescript-core-engineering | react-agent-skills / typescript-core-engineering |
 | typescript-type-design | react-agent-skills / typescript-type-design |

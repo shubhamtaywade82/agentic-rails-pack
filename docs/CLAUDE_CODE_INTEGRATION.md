@@ -163,16 +163,9 @@ The verifier checks:
 
 ## Name collisions and install order
 
-The ruby pack documents 8 name collisions with `react-agent-skills` in its `data/cross-pack/react-agent-skills.snapshot.yml`:
+The ruby pack documents 1 name collision with `react-agent-skills` in its `data/cross-pack/react-agent-skills.snapshot.yml` (the former deprecated React/TypeScript collisions have relocated to `relocated_skills:`):
 
 - `agent-workflow`
-- `react-architecture`
-- `react-component-engineering`
-- `react-data-fetching`
-- `react-testing-engineering`
-- `typescript-core-engineering`
-- `typescript-runtime-contracts`
-- `typescript-type-design`
 
 `agentic-rails-pack` and `node-agent-skills` have **zero** name collisions today (the node pack prefixes every skill with `node-`). This is by design; do not introduce a `node-`-prefixed skill name into the ruby pack or vice versa.
 

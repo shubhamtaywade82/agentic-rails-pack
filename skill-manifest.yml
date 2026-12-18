@@ -100,40 +100,19 @@ retired_skills:
 # Skills removed from this pack because another pack now owns them. When a
 # deprecated skill is deleted, move its entry here from `deprecations:` with
 # the same replacement; bin/install then tells upgrading users where it went.
-relocated_skills: {}
+relocated_skills:
+  typescript-core-engineering: react-agent-skills / typescript-core-engineering
+  typescript-type-design: react-agent-skills / typescript-type-design
+  typescript-runtime-contracts: react-agent-skills / typescript-runtime-contracts
+  react-component-engineering: react-agent-skills / react-component-engineering
+  react-state-effects: react-agent-skills / react-hooks-effects + react-state-management
+  react-data-fetching: react-agent-skills / react-data-fetching
+  react-testing-engineering: react-agent-skills / react-testing-engineering + frontend-e2e
+  react-accessibility-performance: react-agent-skills / react-accessibility + react-performance
+  react-architecture: react-agent-skills / react-architecture
 
 skills:
 
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / typescript-core-engineering
-  typescript-core-engineering:
-    family: typescript
-    path: skills/typescript-core-engineering/SKILL.md
-    triggers: [TypeScript language, strictness, modules, type narrowing, generics, public type contracts]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / typescript-type-design
-  typescript-type-design:
-    family: typescript
-    path: skills/typescript-type-design/SKILL.md
-    triggers: [TypeScript type design, discriminated unions, branded identifiers, utility types, generic API design]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / typescript-runtime-contracts
-  typescript-runtime-contracts:
-    family: typescript
-    path: skills/typescript-runtime-contracts/SKILL.md
-    triggers: [TypeScript runtime validation, JSON, HTTP responses, environment values, browser storage, dynamic values]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-component-engineering
-  react-component-engineering:
-    family: react-typescript
-    path: skills/react-component-engineering/SKILL.md
-    triggers: [React components, props, composition, controlled inputs, reusable UI boundaries]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-hooks-effects + react-state-management
-  react-state-effects:
-    family: react-typescript
-    path: skills/react-state-effects/SKILL.md
-    triggers: [React state, reducers, context, refs, effects, subscriptions, stale closures, lifecycle]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-data-fetching
-  react-data-fetching:
-    family: react-typescript
-    path: skills/react-data-fetching/SKILL.md
-    triggers: [React data fetching, server state, query caches, mutations, optimistic updates, request races]
   rails-react-integration:
     family: rails
     path: skills/rails-react-integration/SKILL.md
@@ -146,21 +125,6 @@ skills:
       - react-agent-skills/react-rails-integration
       - react-agent-skills/react-data-fetching
       - react-agent-skills/react-forms-validation
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-testing-engineering + frontend-e2e
-  react-testing-engineering:
-    family: react-typescript
-    path: skills/react-testing-engineering/SKILL.md
-    triggers: [React component testing, hooks testing, user interactions, async UI, Testing Library]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-accessibility + react-performance
-  react-accessibility-performance:
-    family: react-typescript
-    path: skills/react-accessibility-performance/SKILL.md
-    triggers: [React accessibility, keyboard, focus, render performance, memoization, virtualization]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-architecture
-  react-architecture:
-    family: react-typescript
-    path: skills/react-architecture/SKILL.md
-    triggers: [React architecture, feature modules, dependency direction, shared state, frontend boundaries]
   rails-test-engineering:
     family: rails-quality
     path: skills/rails-test-engineering/SKILL.md
@@ -600,134 +564,9 @@ skills:
 
 
 
-deprecations:
-  typescript-core-engineering:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / typescript-core-engineering
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  typescript-type-design:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / typescript-type-design
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  typescript-runtime-contracts:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / typescript-runtime-contracts
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-component-engineering:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-component-engineering
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-state-effects:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-hooks-effects + react-state-management
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-data-fetching:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-data-fetching
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-testing-engineering:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-testing-engineering + frontend-e2e
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-accessibility-performance:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-accessibility + react-performance
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-architecture:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-architecture
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
+deprecations: {}
 
 patterns:
-  react-typescript:
-    paths:
-      - patterns/react-typescript/typescript-discriminated-union.md
-      - patterns/react-typescript/typescript-branded-identifier.md
-      - patterns/react-typescript/typescript-generic-result.md
-      - patterns/react-typescript/typescript-public-api-boundary.md
-      - patterns/react-typescript/typescript-runtime-schema-boundary.md
-      - patterns/react-typescript/typescript-async-error-normalization.md
-      - patterns/react-typescript/react-component-boundary.md
-      - patterns/react-typescript/react-composition-over-boolean-props.md
-      - patterns/react-typescript/react-controlled-input.md
-      - patterns/react-typescript/react-state-ownership.md
-      - patterns/react-typescript/react-effect-synchronization.md
-      - patterns/react-typescript/react-hook-dependency.md
-      - patterns/react-typescript/react-reducer-state-machine.md
-      - patterns/react-typescript/react-context-scope.md
-      - patterns/react-typescript/react-server-state-boundary.md
-      - patterns/react-typescript/react-query-key-cache.md
-      - patterns/react-typescript/react-optimistic-rollback.md
-      - patterns/react-typescript/react-async-ui-state.md
-      - patterns/react-typescript/react-user-interaction-test.md
-      - patterns/react-typescript/react-network-mock-boundary.md
-      - patterns/react-typescript/react-accessible-interaction.md
-      - patterns/react-typescript/react-focus-management.md
-      - patterns/react-typescript/react-render-performance-budget.md
-      - patterns/react-typescript/react-memoization-evidence-gate.md
   stack-minimality:
     paths:
       - patterns/stack-minimality/rails-convention-before-abstraction.md
@@ -1489,72 +1328,6 @@ evaluations:
       - contract
       - scope_control
 
-  react-typescript-typescript-core:
-    source: react-typescript-core-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/typescript-core-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-typescript-type-design:
-    source: react-typescript-type-design-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/typescript-type-design-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-typescript-runtime-contracts:
-    source: react-typescript-runtime-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/typescript-runtime-contracts.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-component-engineering:
-    source: react-component-engineering-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-component-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-state-effects:
-    source: react-state-effects-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-state-effects-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-data-fetching:
-    source: react-data-fetching-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-data-fetching-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
   planning-spec:
     source: planning-layer-v1
     schema: docs/EVAL_SCHEMA.md
@@ -1670,38 +1443,6 @@ evaluations:
       - security
       - scope_control
 
-  react-testing-engineering:
-    source: react-testing-engineering-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-testing-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-accessibility-performance:
-    source: react-accessibility-performance-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-accessibility-performance-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-architecture:
-    source: react-architecture-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-architecture-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
   rails-repository-completeness:
     source: rails-repository-completeness-v1
     schema: docs/EVAL_SCHEMA.md
@@ -2294,10 +2035,9 @@ cross_pack:
       language: typescript
   # agentic-rails-pack and node-agent-skills share ZERO skill names today
   # (the node pack prefixes every skill with `node-`). react-agent-skills
-  # shares 8 names (see data/cross-pack/react-agent-skills.snapshot.yml).
-  # cross_pack.name_collisions is the machine-checkable surface that the
-  # v3 verifier (bin/cross-pack-verify) compares against the actual set
-  # intersection; it must list every name present in both packs.
+  # shares only `agent-workflow` now that deprecated frontend skills moved
+  # to `relocated_skills`. cross_pack.name_collisions is the machine-checkable
+  # surface that bin/cross-pack-verify compares against the intersection.
   name_collisions:
     - skill_name: agent-workflow
       this_pack_owner: skills/agent-workflow/SKILL.md
@@ -2310,57 +2050,6 @@ cross_pack:
         Ruby/Rails work this pack's copy is authoritative; for React/TS work
         react-agent-skills's copy is authoritative. Install react-agent-skills
         after this pack so the frontend-flavored copy wins in shared roots.
-    - skill_name: react-architecture
-      this_pack_owner: skills/react-architecture/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/react-architecture/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack (standalone frontend ownership moved to
-        react-agent-skills). Install react-agent-skills after this pack so
-        the replacement is the copy installed in shared roots.
-    - skill_name: react-component-engineering
-      this_pack_owner: skills/react-component-engineering/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/react-component-engineering/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: react-data-fetching
-      this_pack_owner: skills/react-data-fetching/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/react-data-fetching/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: react-testing-engineering
-      this_pack_owner: skills/react-testing-engineering/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/react-testing-engineering/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: typescript-core-engineering
-      this_pack_owner: skills/typescript-core-engineering/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/typescript-core-engineering/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: typescript-runtime-contracts
-      this_pack_owner: skills/typescript-runtime-contracts/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/typescript-runtime-contracts/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: typescript-type-design
-      this_pack_owner: skills/typescript-type-design/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/typescript-type-design/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
   seam_contracts:
     - boundary: rails-to-node-backend
       primary_in_this_pack: rails-node-integration

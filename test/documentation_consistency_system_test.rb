@@ -157,7 +157,7 @@ class DocumentationDriftSystemTest < Minitest::Test
 
   def test_documentation_audit_detects_stale_pattern_count_in_current_docs
     stderr, status = audit_with(
-      "docs/PUBLISHING.md" => ->(text) { text.sub("454-pattern catalog", "446-pattern catalog") }
+      "docs/PUBLISHING.md" => ->(text) { text.sub("430-pattern catalog", "446-pattern catalog") }
     )
 
     refute_predicate status, :success?

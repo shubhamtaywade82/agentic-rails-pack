@@ -220,7 +220,7 @@ The pack is generic — it knows nothing of Rails, of Ruby, or of this repositor
 | `context-engineering` | `AGENTS.md` context rules, `router/ROUTING.md` | partial |
 | `source-driven-development` | `AGENTS.md`: prefer official, source-backed guidance for framework-sensitive behavior | partial |
 | `doubt-driven-development` | `change-review` | partial |
-| `frontend-ui-engineering` | `rails-hotwire`, `rails-asset-build-engineering`, `react-accessibility-performance` and the wider `react-*` set | covered |
+| `frontend-ui-engineering` | `rails-hotwire`, `rails-asset-build-engineering`, `rails-react-integration` (React work relocated to `react-agent-skills`) | covered |
 | `api-and-interface-design` | `rails-api-integration`, `ruby-api-design` | covered |
 | `browser-testing-with-devtools` | — | absent |
 | `debugging-and-error-recovery` | `ruby-debugging`, `rails-incident-engineering` | covered |
