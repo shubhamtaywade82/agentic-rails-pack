@@ -16,14 +16,14 @@ module FixtureTestRunSupport
   # A plain_ruby_model fixture: these tests run in the default gate, which does
   # not boot bundled Rails applications. The bootable fixtures are covered by the
   # rails gate (bin/rails-fixtures), not here.
-  FIXTURE = "validations-contract"
+  FIXTURE = "active-support-contract"
   FIXTURE_DIR = File.join(ROOT, "benchmarks", "rails", "fixtures", FIXTURE)
   TEST_FILE = "test/test_solution.rb"
-  EVAL_FILE = File.join(ROOT, "evals", "rails", "validations-contract.yml")
+  EVAL_FILE = File.join(ROOT, "evals", "rails", "active-support-contract.yml")
   VERIFIER = File.join(ROOT, "scripts", "verify_rails_eval.rb")
   REFERENCE_DIR = File.join(ROOT, "benchmarks", "rails", "references", FIXTURE)
   REFERENCE_LIB = File.join(REFERENCE_DIR, "lib", "solution.rb")
-  ORIGINAL_ASSERTION = "    assert_equal :blank, project.errors.details[:name].first[:type]\n"
+  ORIGINAL_ASSERTION = "    assert_nil CurrentContext.tenant_id\n"
 
   def pristine
     @pristine ||= File.binread(File.join(FIXTURE_DIR, TEST_FILE))
