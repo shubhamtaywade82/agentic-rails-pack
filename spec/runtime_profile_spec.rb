@@ -107,6 +107,6 @@ RSpec.describe "RuntimeProfileTest" do
   def assert_tokens(text, tokens)
     missing = tokens.reject { |tok| text.include?(tok) }
 
-    expect(missing, "missing tokens: #{missing.join(', ')}").to be_empty
+    expect(missing).to be_empty, "missing tokens: #{missing.join(', ')}"
   end
 end
