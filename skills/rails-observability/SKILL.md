@@ -2,6 +2,7 @@
 name: rails-observability
 description: Use when implementing or reviewing Rails request lifecycle, API error handling, request IDs, logging, Rails.error, ActiveSupport::Notifications, health checks, or production diagnostics.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.1 (Rails.error reporter built-in; Rails.event structured Event Reporter requires Rails >= 8.1)."
 ---
 
 # Rails Request Lifecycle & Observability

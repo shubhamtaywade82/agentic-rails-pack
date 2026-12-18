@@ -84,6 +84,9 @@ llm:
   hostEnv: OLLAMA_HOST
   apiKeyEnv: OLLAMA_API_KEY
   modelEnv: OLLAMA_MODEL
+  # Off-peak: set OLLAMA_MODEL_OFF_PEAK to a discounted model (e.g.
+  # deepseek-v4.1-flash). Scheduled jobs run in off-peak windows (see
+  # docs/OFF_PEAK_PRICING.md); resolve with scripts/model_for_window.rb.
 
 audit:
   format: jsonl

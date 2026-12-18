@@ -2,6 +2,7 @@
 name: ruby-runtime-compatibility
 description: Use when determining or enforcing Ruby, Rails, Bundler, and runtime-version compatibility before implementing, upgrading, linting, debugging, or reviewing Ruby/Rails code.
 license: MIT
+compatibility: "MRI Ruby >= 3.2, Rails >= 7.1; flags Ruby 3.3/3.4/4.0 traps and Bundler lockfile parity."
 ---
 
 # Ruby Runtime Compatibility

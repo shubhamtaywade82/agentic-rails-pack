@@ -2,6 +2,7 @@
 name: rails-active-record
 description: Use when implementing or reviewing deep Active Record model, relation, query, persistence lifecycle, scope, callback, bulk-write, deletion, or loading behavior. Also covers routine model, migration, query, scope, callback, and transaction changes.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.1 (Rails 8.0/8.1 defaults: normalizes, strict_loading, async queries, and Active Record encryption)."
 ---
 
 # Rails Active Record

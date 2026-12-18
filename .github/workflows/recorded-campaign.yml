@@ -9,6 +9,9 @@ name: Recorded model campaign
 # uploaded artifact is the durable campaign evidence.
 
 on:
+  schedule:
+    # Weekly off-peak run: Sunday 02:00 UTC (weekend, discounted rates).
+    - cron: "0 2 * * 0"
   workflow_dispatch:
     inputs:
       runs:
@@ -33,6 +36,10 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
+
+      - name: Off-peak gate (scheduled runs only)
+        if: github.event_name == 'schedule'
+        run: ruby scripts/off_peak_window.rb --exit
 
       - name: Run the recorded model campaign
         run: |

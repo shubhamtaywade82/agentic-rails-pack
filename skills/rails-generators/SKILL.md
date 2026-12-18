@@ -2,6 +2,7 @@
 name: rails-generators
 description: Use when using Rails generators or scaffolding to create conventional models, controllers, views, migrations, tests, or related application structure.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.0 (Rails >= 8.0 removes the deprecated keyword enum generator syntax)."
 ---
 
 # Rails Generators and Scaffolding

@@ -51,24 +51,30 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
         MARKDOWN
       )
 
-      File.write(
-        File.join(root, "skill-manifest.yml"),
-        <<~YAML
-          version: 2
-          name: ruby-agent-skills
+      manifest = <<~YAML
+        version: 2
+        name: ruby-agent-skills
 
-          defaults:
-            agent_workflow: agent-workflow
-            require_repository_inspection: true
+        defaults:
+          agent_workflow: agent-workflow
+          require_repository_inspection: true
 
-          skills:
-            example-skill:
-              family: ruby
-              path: skills/example-skill/SKILL.md
-              triggers:
-                - example boundary
-        YAML
-      )
+        skills:
+          example-skill:
+            family: ruby
+            path: skills/example-skill/SKILL.md
+            triggers:
+              - example boundary
+      YAML
+
+      if frontmatter.include?("compatibility:")
+        manifest = manifest.sub(
+          "    triggers:\n      - example boundary\n",
+          "    triggers:\n      - example boundary\n    compatibility:\n      ruby: \">= 3.3\"\n"
+        )
+      end
+
+      File.write(File.join(root, "skill-manifest.yml"), manifest)
 
       yield root
     end

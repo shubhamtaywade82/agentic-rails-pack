@@ -70,6 +70,10 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
 
+      - name: Off-peak gate (scheduled runs only)
+        if: github.event_name == 'schedule' && steps.guard.outputs.available == 'true'
+        run: ruby scripts/off_peak_window.rb --exit
+
       - name: Setup Node 24
         if: steps.guard.outputs.available == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7

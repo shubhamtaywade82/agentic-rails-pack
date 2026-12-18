@@ -2,6 +2,7 @@
 name: rails-database-engineering
 description: Use when changing Rails database schemas, migrations, indexes, constraints, transactions, locking, query strategy, connection pools, backfills, or production database operations.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.1 (multi-db roles, PostgreSQL constraints, and migration locking semantics)."
 ---
 
 # Rails Database Engineering
@@ -70,144 +71,15 @@ Inspect:
 
 Do not choose a migration strategy from the migration file alone. Determine existing data, traffic, deployment ordering, and database behavior.
 
-## Schema changes are deployment contracts
-Prefer a multi-phase migration for production changes that cannot be safely applied atomically:
+## Schema changes, migrations, and indexes
 
-```text
-expand
-  -> deploy compatible application
-  -> backfill
-  -> validate
-  -> contract
-```
+- Treat every schema change as a rolling-deploy contract (`expand -> compatible app deploy -> backfill -> validate -> contract`).
+- Treat applied shared migrations as immutable; never rewrite production history.
+- Use `change` where reversible, `reversible`/`up`/`down` otherwise, and `ActiveRecord::IrreversibleMigration` when destructive.
+- Use `disable_ddl_transaction!` for `CREATE INDEX CONCURRENTLY` and document partial-application/invalid-index recovery.
+- Enforce critical invariants with database constraints (`unique`, `NOT NULL`, foreign keys, `CHECK`), not model validations alone; run bounded, checkpointed backfills (`in_batches`/`find_each`) rather than loading tables into Ruby memory.
 
-The old and new application versions may overlap during a rolling deployment. A migration is safe only if each intermediate database state is compatible with the application versions that can run against it.
-
-Do not combine destructive schema changes with the first deploy that stops using the old column unless the deployment topology guarantees no overlap.
-
-## Migration immutability
-Once a migration has been applied in shared environments, treat it as historical record.
-
-Do not rewrite an old production migration to change its meaning. Add a new migration unless the migration is demonstrably local and unapplied.
-
-Rails identifies migrations by timestamp and runs them in version order. Rails also updates schema.rb after db:migrate.
-
-## Reversibility
-Prefer `change` when Rails can infer the reverse operation.
-
-When the operation is not automatically reversible, use `reversible` or explicit `up`/`down` methods.
-
-For destructive operations, explicitly decide whether rollback is meaningful. Rails supports `ActiveRecord::IrreversibleMigration` when a down migration cannot safely recreate destroyed state.
-
-Never promise rollback safety if the migration destroyed data.
-
-## DDL transactions
-Rails wraps migrations in transactions when the database supports transactional DDL. Some operations cannot run inside a transaction and require `disable_ddl_transaction!`. Rails documents both behaviors.
-
-When disabling migration transactions:
-- understand the partial-application failure state;
-- document manual recovery;
-- avoid assuming the migration is atomic;
-- use explicit validation/recovery steps.
-
-## Indexes
-An index is a write/storage/cost trade-off, not a free optimization.
-
-Before adding one, inspect:
-- query predicates and joins;
-- ordering/grouping requirements;
-- selectivity and data distribution;
-- existing composite/partial indexes;
-- write frequency;
-- index storage and maintenance cost.
-
-Index column order must reflect actual query shapes. Do not add independent indexes simply because columns appear in WHERE clauses.
-
-## PostgreSQL production indexes
-PostgreSQL `CREATE INDEX CONCURRENTLY` avoids locks that prevent concurrent inserts, updates, and deletes, but requires more work and cannot run inside a transaction block. A failed concurrent build can leave an invalid index requiring cleanup.
-
-When adding a large-table production index on PostgreSQL:
-
-```text
-assess lock risk
--> decide concurrent build
--> disable migration DDL transaction if required
--> create index concurrently
--> verify valid/usable index
--> handle invalid-index failure explicitly
-```
-
-Do not use `algorithm: :concurrently` or raw SQL merely by habit. Confirm adapter/version support and the migration transaction behavior first.
-
-## Constraints over application-only validation
-When a business invariant must hold for all writers, prefer a database constraint in addition to application validation.
-
-Examples:
-- unique business key -> unique index/constraint;
-- required state -> NOT NULL;
-- permitted relation -> foreign key;
-- bounded numeric/text condition -> CHECK constraint.
-
-Model validation improves application UX; a database constraint is the final concurrency-safe enforcement boundary.
-
-Test both application behavior and database constraint behavior.
-
-## Foreign keys and referential integrity
-Use foreign keys when the relationship must be structurally enforced at the database boundary.
-
-Before adding one to an existing table:
-1. audit orphan rows;
-2. clean invalid data;
-3. add the constraint using a production-safe strategy;
-4. validate it where the database supports deferred validation;
-5. verify application code handles constraint violations.
-
-Do not assume `dependent:` options are equivalent to database foreign keys.
-
-## Nullability changes
-Changing a nullable column to NOT NULL is a data migration, not just a schema edit.
-
-Safer pattern:
-
-```text
-add/write-compatible default path
--> backfill existing NULL rows
--> prevent new NULL writes
--> validate no NULLs remain
--> add NOT NULL
-```
-
-Do not add `null: false` to a large populated table without proving existing and concurrent writes are safe.
-
-## Type changes
-Column type changes can rewrite large tables, lock writes, or silently change interpretation.
-
-Before changing type:
-- assess current values;
-- assess table size;
-- assess database-native cast behavior;
-- assess lock duration;
-- consider dual-write/dual-read or expand/contract;
-- verify rollback/recovery.
-
-## Data backfills
-Backfills must be designed for production load.
-
-Prefer:
-- batches;
-- bounded transactions;
-- deterministic ordering/cursors;
-- resumability/checkpoints;
-- idempotency;
-- throttling when necessary;
-- metrics/progress reporting;
-- a clear completion criterion.
-
-Avoid loading millions of records into Ruby memory just to transform them.
-
-Active Record bulk methods such as `update_all` operate with a single SQL statement and bypass model callbacks/validations; the repository must explicitly account for those skipped behaviors.
-
-Never mix irreversible destructive cleanup into a backfill unless the data-recovery story is explicit.
+See `references/migrations-and-backfills.md` for full expand/contract sequences, nullability/type-change checklists, and the `AddConcurrentIndexAndConstraint` example.
 
 ## Transactions
 Use a transaction when several database mutations must succeed or fail together.
@@ -356,29 +228,7 @@ Load only when needed; the reference is one level deep. Consult a listed pattern
 | a change touches `db/seeds.rb`, files it loads, or `bin/rails db:seed` | [references/seed-data.md](references/seed-data.md) | Rerunnable seeds; reference versus sample data; secrets outside seeds; seed verification | none |
 | a change sets a transaction isolation level, uses row or advisory locks, or diagnoses a deadlock, lock-wait, or serialization failure | [references/isolation-and-locking.md](references/isolation-and-locking.md) | Isolation levels (`READ COMMITTED` / `REPEATABLE READ` / `SERIALIZABLE`); Row locks (`FOR UPDATE` family); Advisory locks (`pg_advisory_lock`); Optimistic vs pessimistic; Deadlock diagnosis; `SET LOCAL` per-transaction configuration | `isolation-level-contract` |
 | a change uses PostgreSQL features that Active Record does not abstract (`LISTEN`/`NOTIFY`, declarative table partitioning, materialized views, GIN/BRIN/partial/expression indexes, `CREATE INDEX CONCURRENTLY`, stored procedures, `EXPLAIN ANALYZE`) | [references/postgres-features.md](references/postgres-features.md) | PostgreSQL advanced features; `LISTEN/NOTIFY`; partitioning; materialized views; index types; concurrent index creation; stored procedures; `scenic` and `pg_partman` integrations | none |
-
-## Reference example
-
-A production-safe migration: concurrent index outside a transaction, plus a check constraint enforcing the invariant the model only suggests.
-
-```ruby
-class AddConcurrentIndexAndConstraint < ActiveRecord::Migration[8.0]
-  disable_ddl_transaction! # required for algorithm: :concurrently
-
-  def up
-    add_index :invoices, :customer_id, algorithm: :concurrently
-    add_check_constraint :invoices, "total_cents >= 0", name: "invoices_total_cents_nonnegative"
-  end
-
-  def down
-    remove_check_constraint :invoices, name: "invoices_total_cents_nonnegative"
-    remove_index :invoices, :customer_id, algorithm: :concurrently
-  end
-end
-
-# Model-level validation gives feedback; the constraint survives concurrent writers:
-#   validates :total_cents, numericality: { greater_than_or_equal_to: 0 }
-```
+| a change plans or reviews production migrations, constraints, nullability transitions, type rewrites, or large backfills | [references/migrations-and-backfills.md](references/migrations-and-backfills.md) | Rolling expand/contract steps, `disable_ddl_transaction!`, `algorithm: :concurrently`, nullability/type safety, and bounded backfills | `expand-contract-migration` |
 
 ## Agent review checklist
 - [ ] runtime and database versions resolved

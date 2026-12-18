@@ -2,6 +2,7 @@
 name: ruby-data-types
 description: Use when choosing, parsing, validating, or reviewing Ruby values such as strings, numbers, symbols, ranges, nil, arrays, hashes, or domain value representations.
 license: MIT
+compatibility: "MRI Ruby >= 3.2 (Data.define requires Ruby >= 3.2; stdlib JSON decimal_class and linear-time Regexp matching)."
 ---
 
 # Ruby Data Types

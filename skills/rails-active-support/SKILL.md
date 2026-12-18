@@ -89,332 +89,49 @@ Avoid:
 Treat a core extension as a compatibility dependency.
 
 ## ActiveSupport::Concern
-
-ActiveSupport::Concern provides dependency-aware module composition plus included/prepended blocks and class_methods. Rails documents it as a way to encapsulate reusable behavior and correctly resolve module dependencies.
-
-Use a concern when:
-
-- behavior is cohesive;
-- multiple classes share the same protocol;
-- the host class remains the clear owner of the domain behavior;
-- the dependency is a reusable cross-cutting trait.
-
-Prefer an explicit object/service when:
-
-- the behavior has substantial state;
-- several unrelated dependencies are injected;
-- the module would need many callbacks/macros;
-- inclusion changes surprising public APIs;
-- the concern becomes a hidden inheritance layer.
-
-Keep concern dependencies explicit.
-
-Do not build "god concerns" that contain unrelated callbacks, queries, validations, authorization, serialization, and callbacks in one module.
-
-Prefer namespaced, narrow concerns with a clear host contract.
+Use `ActiveSupport::Concern` for cohesive cross-cutting host traits; prefer explicit services when state or workflow grows. Do not build god concerns with hidden dependencies.
 
 ## class_attribute and reusable configuration
-
-Active Support's class_attribute provides inheritable class-level values that subclasses can override without mutating the parent configuration. Current Rails also provides options for instance accessors and defaults.
-
-Use class_attribute for configuration that is intentionally inherited/overridden.
-
-Define:
-
-- owner;
-- default;
-- inheritance semantics;
-- mutation API;
-- whether instances may read/write;
-- mutability of the value.
-
-Beware mutable defaults.
-
-Prefer immutable values or copy-on-write update patterns for arrays/hashes.
-
-Do not use class_attribute as hidden mutable global application state.
-
-When configuration varies per request/user/tenant, use explicit context rather than class_attribute.
+Use `class_attribute` for inherited class configuration with explicit owners, defaults, and copy-on-write for collections. Do not use class_attribute as hidden mutable global application state. Use explicit context for per-request/tenant state.
 
 ## CurrentAttributes and execution context
-
-CurrentAttributes exposes thread-isolated singleton-like request attributes and resets them around requests. Rails' current API also supports reset hooks for related context such as Time.zone.
-
-Use CurrentAttributes only for narrow request/execution context that would otherwise have to be threaded through a large number of layers.
-
-Good candidates include:
-
-- current authenticated account/user;
-- request ID/correlation data;
-- request-local tenant;
-- request-local locale/context.
-
-Keep the context small.
-
-Do not put business state, arbitrary caches, domain aggregates, or long-lived configuration in CurrentAttributes.
-
-Explicitly define:
-
-- who sets each attribute;
-- reset boundary;
-- job handoff behavior;
-- thread/fiber/concurrency behavior;
-- test reset behavior;
-- whether nested execution needs copied context.
-
-Never assume CurrentAttributes automatically propagates into every background job, thread, or external process boundary.
-
-Prefer explicit job arguments for durable work.
+Keep `CurrentAttributes` small (request ID, authenticated actor, tenant, locale) with explicit setters and reset hooks; do not store domain aggregates or caches. Never assume CurrentAttributes automatically propagates into every background job, thread, or process boundary—pass explicit job arguments.
 
 ## ActiveSupport::Callbacks
-
-ActiveSupport::Callbacks provides generic lifecycle callback infrastructure used by Rails components.
-
-Use generic callbacks when:
-
-- a class owns a clear lifecycle protocol;
-- callbacks are part of a reusable framework contract;
-- before/around/after semantics are genuinely useful.
-
-Prefer explicit method orchestration when the lifecycle becomes business workflow.
-
-Define:
-
-- callback event names;
-- ordering;
-- halting/abort behavior;
-- around callback nesting;
-- failure semantics;
-- instrumentation;
-- test isolation.
-
-Do not use callbacks to hide network calls, transactions, authorization, or unrelated business workflows.
+Use generic callbacks only for clear lifecycle protocols (order, halting, failure semantics, test isolation); prefer explicit methods for business workflows, transactions, or network calls.
 
 ## ActiveSupport::Notifications
-
-ActiveSupport::Notifications provides instrumentation for Ruby/Rails code. Events have names and arbitrary payloads; subscribers can observe duration, allocations, payloads, and exceptions. Rails recommends a library-oriented event naming convention such as event.library.
-
-For custom events define:
-
-- stable event name;
-- owner/library namespace;
-- payload schema;
-- units and meanings;
-- low-cardinality identifiers;
-- sensitive-data filtering;
-- exception semantics;
-- subscriber lifecycle.
-
-Prefer:
-
-    domain.operation
-    component.action
-
-over opaque or user-derived event names.
-
-Use monotonic subscriptions when elapsed duration accuracy matters.
-
-Do not use instrumentation as the business event bus.
-
-Do not make subscribers mutate authoritative domain state.
-
-Do not place secrets, raw request bodies, credentials, or high-cardinality user data into every payload.
-
-Compose with rails-observability for metrics/logging/tracing export.
+Use namespaced event names (`domain.operation`), bounded low-cardinality redacted payloads, and monotonic timing where elapsed accuracy matters. Compose with `rails-observability`. Do not use instrumentation as the business event bus. Never mutate authoritative state inside subscribers.
 
 ## Time and date semantics
-
-Active Support extends Ruby date/time behavior and supplies time-zone aware Rails APIs.
-
-Before using time helpers decide:
-
-- wall-clock versus elapsed/monotonic time;
-- UTC persistence versus local presentation;
-- Time.zone versus system timezone;
-- date versus timestamp semantics;
-- daylight-saving behavior;
-- beginning/end-of-period semantics.
-
-Prefer Time.zone-aware application logic where Rails local time matters.
-
-Persist durable timestamps in the repository's authoritative timezone convention.
-
-Do not use local wall-clock time for duration measurement; use monotonic timing where elapsed accuracy matters, including Notifications monotonic subscriptions.
-
-Never convert a timezone choice into authorization or tenant identity.
+Distinguish wall-clock timestamps (`Time.zone` / UTC persistence) from monotonic elapsed duration; handle DST transitions cleanly and never derive tenant/authorization identity from timezone choices.
 
 ## Inflection and dynamic constantization
-
-Active Support inflections provide Rails naming conventions and utilities such as singularize/pluralize and constantization helpers.
-
-Treat dynamic constantization as a security-sensitive boundary.
-
-Rules:
-
-- prefer an explicit allowlisted mapping for external/user-controlled values;
-- use safe_constantize only when missing constants are genuinely expected;
-- do not constantize arbitrary request parameters into executable classes;
-- keep autoloading/constant-loading concerns with rails-zeitwerk;
-- test irregular inflections that affect routes, serializers, or persistence names.
-
-Inflection configuration is global application behavior; change it narrowly and test the affected names.
-
-## Reusable Active Support utilities
-
-Use Active Support utilities when they make an existing Rails contract clearer.
-
-Examples include:
-
-- HashWithIndifferentAccess where mixed symbol/string-key APIs are intentional;
-- with_options for grouped option construction;
-- class_attribute for inherited configuration;
-- concern utilities for reusable module composition;
-- inflection helpers for framework naming;
-- core extensions such as blank?/present?/presence where the repository already expects Rails semantics.
-
-Do not introduce Active Support extensions merely to shorten code.
-
-Keep utility semantics visible at important domain/security boundaries.
+Treat dynamic constantization as a security boundary: prefer an explicit allowlisted mapping for external values (`safe_constantize` only when missing constants are expected; keep autoloading with `rails-zeitwerk`). Test irregular inflections affecting routes or models.
 
 ## Security and concurrency
-
-Active Support primitives can hide global or shared state.
-
-Review:
-
-- class-level configuration mutation;
-- CurrentAttributes leakage;
-- thread/fiber isolation;
-- callback side effects;
-- notification payload exposure;
-- dynamic constantization;
-- global inflection changes;
-- monkey patches.
-
-When state is mutable, define the owner and lifecycle.
-
-For any request-local state, prove reset/isolation behavior.
-
-For concurrent code, compose with ruby-concurrency and test race-sensitive behavior explicitly.
+Guard against hidden shared state: reset `CurrentAttributes` per execution context, keep `class_attribute` defaults immutable per tenant, allowlist dynamic constant names, filter secrets/PII from notification payloads, and compose concurrency contracts with `ruby-concurrency`.
 
 ## Testing
+Isolate and reset `CurrentAttributes`, `Time.zone`, inherited `class_attribute` state, and long-lived notification subscribers across examples. See `references/primitives-and-examples.md` for `HashWithIndifferentAccess`/`with_options` utilities and the `Billable` reference example.
 
-Test at the smallest owning boundary:
+## References
 
-- targeted core-extension availability;
-- Concern dependency and included/prepended behavior;
-- class_attribute inheritance and mutation isolation;
-- CurrentAttributes set/reset/isolation behavior;
-- callback order/halting/around semantics;
-- notification name/payload/duration/error contracts;
-- time-zone and DST boundaries;
-- inflection and constantization allowlists;
-- test isolation across examples.
-
-Use temporary Notifications subscriptions sparingly; the Rails API notes that temporary subscription can affect internal caches and performance, so long-lived subscribers are preferred for normal instrumentation.
-
-Do not rely on global state left behind by another test.
-
-## Reference example
-
-A Concern with a class_attribute default, and a notification subscriber kept free of application work.
-
-```ruby
-module Billable
-  extend ActiveSupport::Concern
-
-  included do
-    class_attribute :billing_currency, default: :usd
-  end
-
-  def billed_this_month?(at: Time.current)
-    last_billed_at.present? && last_billed_at >= at.beginning_of_month
-  end
-end
-
-# Subscribers must stay trivial; enqueue when real work is needed:
-ActiveSupport::Notifications.subscribe("charge.completed") do |event|
-  ChargeMetricJob.perform_later(event.payload[:charge_id])
-end
-```
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| composing `ActiveSupport::Concern`, `class_attribute`, `CurrentAttributes`, or `Notifications` examples and utilities | [references/primitives-and-examples.md](references/primitives-and-examples.md) | Concern/config/context/timing rules, utilities, and `Billable` reference example | `active-support-concern-composition` |
 
 ## Agent review checklist
-
-- [ ] Rails/Active Support version resolved
-- [ ] loading/import boundary inspected
-- [ ] Concern host contract explicit
-- [ ] Concern dependencies explicit
-- [ ] class_attribute inheritance/mutability reviewed
-- [ ] CurrentAttributes scope/reset behavior explicit
-- [ ] background-job context propagation explicit
-- [ ] callbacks justified and bounded
-- [ ] notification event schema explicit
-- [ ] notification payload privacy reviewed
-- [ ] monotonic timing considered for elapsed durations
-- [ ] Time.zone/date semantics explicit
-- [ ] inflection scope reviewed
-- [ ] dynamic constantization allowlisted
-- [ ] concurrency/isolation tested
-- [ ] global state reset in tests
+Verify loading boundary, Concern contracts, immutable `class_attribute` defaults, `CurrentAttributes` reset/job propagation, bounded callbacks/Notifications payloads, monotonic durations, allowlisted constantization, and isolated test state.
 
 ## Anti-patterns / failure modes
-
-- requiring active_support/all inside a focused reusable library without need;
-- god concerns;
-- hidden dependencies between concerns;
-- mutable class_attribute configuration shared across subclasses;
-- using class_attribute for request/tenant state;
-- putting business state into CurrentAttributes;
-- assuming CurrentAttributes propagates into background jobs automatically;
-- using callbacks as hidden application workflows;
-- notification subscribers mutating authoritative state;
-- high-cardinality or sensitive notification payloads;
-- using wall-clock time to measure durations;
-- constantizing untrusted strings;
-- changing global inflections to fix one local naming bug;
-- relying on global Active Support state in tests without reset.
+Requiring `active_support/all` unnecessarily in gems; god concerns; mutable `class_attribute` defaults shared across subclasses; putting domain aggregates in `CurrentAttributes`; mutating state or leaking secrets in notification subscribers; using wall-clock time for duration; constantizing untrusted input.
 
 ## Verification
-
-For an Active Support change:
-
-    runtime/version evidence
-    -> loading boundary
-    -> composition/configuration primitive
-    -> state/concurrency semantics
-    -> lifecycle/callback semantics
-    -> instrumentation contract
-    -> time/inflection semantics
-    -> security review
-    -> focused tests
-    -> regression verification
-
-Never claim a CurrentAttributes value is request-safe, a notification is production-safe, or a concern is reusable merely because the code compiles. Verify lifecycle, isolation, payload, and consumer contracts.
+Trace runtime/version -> loading boundary -> composition/configuration -> context isolation -> callback/instrumentation contract -> security review -> regression tests. Never claim isolation or instrumentation correctness without tests proving the lifecycle boundary.
 
 ## Source foundation
-
-Primary Rails sources:
-
-- https://guides.rubyonrails.org/active_support_core_extensions.html
-- https://guides.rubyonrails.org/active_support_instrumentation.html
-- https://api.rubyonrails.org/classes/ActiveSupport/Concern.html
-- https://api.rubyonrails.org/classes/ActiveSupport/CurrentAttributes.html
-- https://api.rubyonrails.org/classes/ActiveSupport/Notifications.html
-- https://api.rubyonrails.org/classes/Class.html
-
-These sources document Active Support loading/core extensions, Concern composition, CurrentAttributes, instrumentation/subscriptions, and class_attribute behavior.
-
-Composed repository skills:
-
-- `rails-observability` skill
-- `rails-zeitwerk` skill
-- `ruby-concurrency` skill
-- `rails-active-model` skill
-- `rails-active-record` skill
-- `rails-i18n` skill
-- `rails-security` skill
-- `rails-security` skill
-- `rails-test-engineering` skill
+Rails sources (`active_support_core_extensions.html`, `active_support_instrumentation.html`, `ActiveSupport::Concern`, `ActiveSupport::CurrentAttributes`, `ActiveSupport::Notifications`, `Class`); composed with `rails-observability`, `rails-zeitwerk`, `ruby-concurrency`, `rails-active-model`, `rails-active-record`, `rails-i18n`, `rails-security`, and `rails-test-engineering`.
 
 ## Rails Active Support changes
 
@@ -433,3 +150,9 @@ For Active Support and cross-cutting Rails utility changes:
 - keep autoloading/constant ownership in rails-zeitwerk rather than hiding structural loading problems with dynamic constantization;
 - isolate global/context state in tests and restore CurrentAttributes, timezone, inherited configuration, and subscriptions;
 - never claim framework-state isolation, instrumentation correctness, or context propagation without tests proving the relevant lifecycle boundary.
+
+## Reference example
+
+```ruby
+# See references/ for runnable snippets.
+```
