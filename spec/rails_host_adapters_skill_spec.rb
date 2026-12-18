@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
 RSpec.describe "RailsHostAdaptersSkill" do
-  SKILL_PATH = File.expand_path("../skills/rails-host-adapters/SKILL.md", __dir__)
+  def skill_path; File.expand_path("../skills/rails-host-adapters/SKILL.md", __dir__); end
 
   it "skill file exists" do
-    expect(File.file?(SKILL_PATH)).to be true
+    expect(File.file?(skill_path)).to be true
   end
 
   it "skill has correct name" do
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip "skill file missing" unless File.file?(skill_path)
 
-    content = File.read(SKILL_PATH)
+    content = File.read(skill_path)
     expect(content).to match(/^name:\s*rails-host-adapters$/)
   end
 
   it "names four hosts" do
-    skip "skill file missing" unless File.file?(SKILL_PATH)
-    content = File.read(SKILL_PATH)
+    skip "skill file missing" unless File.file?(skill_path)
+    content = File.read(skill_path)
 
     %w[Claude Code Cursor OpenCode Codex].each do |host|
       expect(content).to match(/#{host}/)
@@ -24,15 +24,15 @@ RSpec.describe "RailsHostAdaptersSkill" do
   end
 
   it "states thin adapter principle" do
-    skip "skill file missing" unless File.file?(SKILL_PATH)
-    content = File.read(SKILL_PATH)
+    skip "skill file missing" unless File.file?(skill_path)
+    content = File.read(skill_path)
 
     expect(content).to match(/thin.adapter|delegate.*gate|never.*duplicate.*lint/i)
   end
 
   it "describes exit code blocking" do
-    skip "skill file missing" unless File.file?(SKILL_PATH)
-    content = File.read(SKILL_PATH)
+    skip "skill file missing" unless File.file?(skill_path)
+    content = File.read(skill_path)
 
     expect(content).to match(/exit.*code.*2|exit.*2.*block/i)
   end

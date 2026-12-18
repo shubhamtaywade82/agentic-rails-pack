@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
 RSpec.describe "RailsGradualTypingSkill" do
-  SKILL_PATH = File.expand_path("../skills/rails-gradual-typing/SKILL.md", __dir__)
+  def skill_path; File.expand_path("../skills/rails-gradual-typing/SKILL.md", __dir__); end
 
   it "skill file exists" do
-    expect(File.file?(SKILL_PATH)).to be true
+    expect(File.file?(skill_path)).to be true
   end
 
   it "skill has correct name" do
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip "skill file missing" unless File.file?(skill_path)
 
-    content = File.read(SKILL_PATH)
+    content = File.read(skill_path)
     expect(content).to match(/^name:\s*rails-gradual-typing$/)
   end
 
   it "names sorbet and rbs" do
-    skip "skill file missing" unless File.file?(SKILL_PATH)
-    content = File.read(SKILL_PATH)
+    skip "skill file missing" unless File.file?(skill_path)
+    content = File.read(skill_path)
 
     expect(content).to match(/Sorbet/)
     expect(content).to match(/RBS/i)
@@ -24,8 +24,8 @@ RSpec.describe "RailsGradualTypingSkill" do
   end
 
   it "states selective seam principle" do
-    skip "skill file missing" unless File.file?(SKILL_PATH)
-    content = File.read(SKILL_PATH)
+    skip "skill file missing" unless File.file?(skill_path)
+    content = File.read(skill_path)
 
     expect(content).to match(/selective.*seam|seam.*typing/i)
   end
