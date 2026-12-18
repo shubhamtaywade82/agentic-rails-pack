@@ -39,10 +39,10 @@ RSpec.describe "RuntimeProfileTest" do
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      expect(\2).to eq(\1)
-      expect(\2).to eq(\1)
-      expect(\2).to eq(\1)
-      expect(\2).to eq(\1)
+      expect(profile.fetch("ruby").fetch("resolved")).to eq("3.3.6p108")
+      expect(profile.fetch("ruby").fetch("status")).to eq("resolved")
+      expect(profile.fetch("rails").fetch("resolved")).to eq("8.1.3.1")
+      expect(profile.fetch("bundler").fetch("resolved")).to eq("2.6.9")
     end
   end
 
@@ -59,9 +59,9 @@ RSpec.describe "RuntimeProfileTest" do
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      expect(\1).to be_nil
-      expect(\2).to eq(\1)
-      expect(\2).to eq(\1)
+      expect(profile.fetch("ruby").fetch("resolved")).to be_nil
+      expect(profile.fetch("ruby").fetch("conflict")).to eq(true)
+      expect(profile.fetch("ruby").fetch("status")).to eq("conflict")
     end
   end
 
@@ -80,10 +80,10 @@ RSpec.describe "RuntimeProfileTest" do
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      expect(\2).to eq(\1)
-      expect(\1).to be_nil
-      expect(\2).to eq(\1)
-      expect(\1).to be_nil
+      expect(profile.fetch("ruby").fetch("status")).to eq("constrained")
+      expect(profile.fetch("ruby").fetch("resolved")).to be_nil
+      expect(profile.fetch("rails").fetch("status")).to eq("constrained")
+      expect(profile.fetch("rails").fetch("resolved")).to be_nil
     end
   end
 
@@ -107,6 +107,6 @@ RSpec.describe "RuntimeProfileTest" do
   def assert_tokens(text, tokens)
     missing = tokens.reject { |tok| text.include?(tok) }
 
-    expect(\1).to be_empty
+    expect(missing, "missing tokens: #{missing.join(', ')}").to be_empty
   end
 end
