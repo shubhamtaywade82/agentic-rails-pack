@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
-require "minitest/autorun"
+require_relative "test_helper"
 require_relative "../lib/solution"
 
 class EncryptionCredentialsContractTest < Minitest::Test
+  def test_rails_application_boots
+    assert_predicate Rails.application, :initialized?
+  end
+
   def test_missing_master_key_fails_closed
     error = assert_raises(KeyError) do
       CredentialStore.new(
@@ -34,6 +38,16 @@ class EncryptionCredentialsContractTest < Minitest::Test
 
     refute_equal first, second
     assert_equal "classified", attribute.read(first)
+    SecretEntry.create!(label: "primary", ciphertext: first)
+    assert_equal "classified", attribute.read(SecretEntry.find_by!(label: "primary").ciphertext)
+  end
+
+  def test_tampered_ciphertext_fails_authentication
+    attribute = EncryptedAttribute.new(key: "master")
+    token = attribute.write("classified")
+    tampered = token.sub(/\A./, token[0] == "A" ? "B" : "A")
+
+    assert_raises(ActiveSupport::MessageEncryptor::InvalidMessage) { attribute.read(tampered) }
   end
 
   def test_rotation_reencrypts_with_the_new_key

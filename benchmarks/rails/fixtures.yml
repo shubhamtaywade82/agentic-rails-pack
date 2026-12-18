@@ -55,6 +55,8 @@ fixtures:
 
   rails-routing-contract:
     root: benchmarks/rails/fixtures/routing-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -64,7 +66,7 @@ fixtures:
     forbidden_regex:
       - "authorize"
     contract_regex:
-      - "class RouteSet"
+      - "ActionDispatch::Routing::RouteSet"
       - "def recognize"
       - "def url_for"
 
@@ -144,6 +146,8 @@ fixtures:
 
   rails-encryption-credentials-contract:
     root: benchmarks/rails/fixtures/rails-encryption-credentials-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -155,13 +159,15 @@ fixtures:
       - 'cipher\.iv = "fixed-iv'
       - 'value=\#\{fetch\(name\)\}'
     contract_regex:
-      - "master_key"
+      - "ActiveSupport::MessageEncryptor"
       - "redact"
       - "expires_at"
       - "rotate"
 
   rails-serialization-globalid-contract:
     root: benchmarks/rails/fixtures/rails-serialization-globalid-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -174,12 +180,14 @@ fixtures:
       - "password_hash"
       - "Base64\\.urlsafe_encode64\\(payload\\)"
     contract_regex:
-      - "allowed"
+      - "ALLOWED_MODELS"
       - "HMAC"
       - "expires_at"
       - "purpose"
   action-cable-contract:
     root: benchmarks/rails/fixtures/action-cable-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -197,6 +205,8 @@ fixtures:
 
   action-mailbox-contract:
     root: benchmarks/rails/fixtures/action-mailbox-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -215,6 +225,8 @@ fixtures:
 
   action-mailer-contract:
     root: benchmarks/rails/fixtures/action-mailer-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -230,6 +242,8 @@ fixtures:
 
   action-text-contract:
     root: benchmarks/rails/fixtures/action-text-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -245,6 +259,8 @@ fixtures:
 
   action-view-contract:
     root: benchmarks/rails/fixtures/action-view-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -261,6 +277,8 @@ fixtures:
 
   active-model-contract:
     root: benchmarks/rails/fixtures/active-model-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -276,6 +294,8 @@ fixtures:
 
   active-storage-contract:
     root: benchmarks/rails/fixtures/active-storage-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -293,6 +313,8 @@ fixtures:
 
   active-support-contract:
     root: benchmarks/rails/fixtures/active-support-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -302,13 +324,16 @@ fixtures:
     forbidden_regex:
       - "Object.const_get"
     contract_regex:
-      - "with_tenant"
-      - "emit"
+      - "ActiveSupport::CurrentAttributes"
+      - "ActiveSupport::Notifications"
       - "resolve_type"
       - "CurrentContext"
 
   rails-asset-build-contract:
     root: benchmarks/rails/fixtures/asset-build-contract
+    execution_model_justification: >-
+      Pure asset-pipeline build strategy, dependency contract, and cache-key seam
+      verified without booting Rails.
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -345,6 +370,8 @@ fixtures:
 
   rails-engines-railties-contract:
     root: benchmarks/rails/fixtures/engines-railties-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -362,6 +389,8 @@ fixtures:
 
   hotwire-contract:
     root: benchmarks/rails/fixtures/hotwire-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -379,6 +408,8 @@ fixtures:
 
   i18n-contract:
     root: benchmarks/rails/fixtures/i18n-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -396,6 +427,8 @@ fixtures:
 
   rails-initialization-configuration-contract:
     root: benchmarks/rails/fixtures/initialization-configuration-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -413,6 +446,8 @@ fixtures:
 
   rails-operational-tasks-maintenance-contract:
     root: benchmarks/rails/fixtures/operational-tasks-maintenance-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -428,8 +463,29 @@ fixtures:
       - "processed"
       - "failed"
 
+  production-readiness-contract:
+    root: benchmarks/rails/fixtures/production-readiness-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+    required_regex:
+      - "class RuntimeBootContract"
+      - "class DownstreamBulkhead"
+      - "class InventoryReservationService"
+      - "def reserve"
+    forbidden_regex:
+      - 'sleep\('
+    contract_regex:
+      - "after_all_transactions_commit"
+      - "OrderFulfillmentJob"
+      - "ActiveSupport::Notifications"
+      - "SaturatedError"
+
   rails-rack-middleware-contract:
     root: benchmarks/rails/fixtures/rack-middleware-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -445,6 +501,9 @@ fixtures:
 
   rails-repository-completeness-contract:
     root: benchmarks/rails/fixtures/repository-completeness-contract
+    execution_model_justification: >-
+      Meta-repository auditing contract inspecting manifest/eval/doc coverage rules
+      rather than a runtime Rails application.
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -462,6 +521,9 @@ fixtures:
 
   rails-staff-principal-architecture-contract:
     root: benchmarks/rails/fixtures/staff-principal-architecture-contract
+    execution_model_justification: >-
+      Architecture review, ownership, and fitness-function contract evaluated as pure
+      Ruby design metadata without booting Rails.
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -479,6 +541,9 @@ fixtures:
 
   rails-application-bootstrap-contract:
     root: benchmarks/rails/fixtures/application-bootstrap-contract
+    execution_model_justification: >-
+      CLI generator flag assembly and rails-new preflight contract validated prior to
+      any Rails application boot.
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -497,6 +562,9 @@ fixtures:
 
   rails-node-backend-seam:
     root: benchmarks/rails/fixtures/rails-node-backend-seam
+    execution_model_justification: >-
+      Cross-language HTTP/header/write-authority seam contract intentionally decoupled
+      from framework internals.
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:

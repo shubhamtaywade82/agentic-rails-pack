@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+class MaintenanceRecord < ActiveRecord::Base
+end
 class MaintenanceRunner
   def initialize(records:) = @records=records
   def dry_run(limit:) = raise(NotImplementedError)

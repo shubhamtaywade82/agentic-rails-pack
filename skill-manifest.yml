@@ -1761,6 +1761,17 @@ evaluations:
       - contract
       - scope_control
 
+  rails-production-readiness:
+    source: rails-production-readiness-v1
+    schema: docs/EVAL_SCHEMA.md
+    paths:
+      - evals/rails/production-readiness-contract.yml
+    checks:
+      - functional
+      - tests
+      - contract
+      - scope_control
+
   rails-node-integration:
     source: rails-node-integration-v1
     schema: docs/EVAL_SCHEMA.md

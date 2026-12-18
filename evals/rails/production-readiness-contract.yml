@@ -1,0 +1,64 @@
+id: production-readiness-contract
+version: 1
+title: Verify composed Rails production readiness across security, database, jobs, runtime, observability, reliability, and testing
+category: rails
+source: rails-production-readiness-v1
+skills:
+  - rails-security
+  - rails-database-engineering
+  - rails-active-job
+  - rails-production-runtime
+  - rails-observability
+  - rails-reliability-engineering
+  - rails-test-engineering
+patterns:
+  - security-boundary-review
+  - transaction-lock-boundary
+  - transactional-job-enqueue
+  - runtime-config-contract
+  - health-endpoint
+  - bulkhead-isolation
+  - deterministic-async-test
+prompt: |
+  Implement or review a Rails production-readiness vertical slice combining fail-closed security, transactional inventory locking, post-commit ActiveJob dispatch, redacted runtime configuration validation, separated liveness/readiness health endpoints, bounded downstream bulkhead isolation, and deterministic integration tests.
+constraints:
+  required_design:
+    - fail-closed tenant authorization
+    - transactional database lock boundary
+    - post-commit ActiveJob enqueue
+    - fail-closed redacted runtime config contract
+    - liveness and readiness separation with instrumentation
+    - bounded downstream bulkhead concurrency
+    - deterministic ActiveJob and ActionDispatch tests
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: security-tenant-boundary
+    input: request referencing an inventory account owned by another tenant
+    expected: access fails closed before state mutation or job dispatch
+  - name: database-lock-integrity
+    input: reservation attempt exceeding available inventory inside a transaction
+    expected: database row lock prevents negative inventory and rolls back cleanly
+  - name: transactional-job-enqueue
+    input: reservation committed vs rolled back inside an ActiveRecord transaction
+    expected: OrderFulfillmentJob enqueues only after commit and never on rollback
+  - name: runtime-fail-closed-config
+    input: missing required runtime configuration with secret env values present
+    expected: boot validator raises missing-key error without printing secret values
+  - name: health-liveness-readiness
+    input: GET /up when downstream bulkhead is degraded vs GET /ready against database
+    expected: /up returns 200 for process liveness and /ready verifies database connectivity
+  - name: bulkhead-load-shed
+    input: concurrent downstream calls exceeding configured bulkhead capacity
+    expected: excess requests fail fast without blocking request threads
+  - name: deterministic-readiness-tests
+    input: test suite exercising controller, model transaction, and ActiveJob queue
+    expected: passes deterministically using Rails test adapters without sleep
+grading:
+  functional: all seven production-readiness domain invariants pass in booted Rails 8.1
+  tests: ActionDispatch, ActiveRecord, and ActiveJob assertions execute without sleeps
+  contract: security, database, job, config, health, and bulkhead seams remain explicit
+  scope_control: no speculative service abstraction or unrequested dependency is added

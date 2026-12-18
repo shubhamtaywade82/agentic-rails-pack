@@ -37,8 +37,8 @@ class FixtureVerifierWeakeningTest < Minitest::Test
     ],
     "ruby-toolchain" => ["verify_ruby_toolchain_eval.rb", "ruby-toolchain-contract",
                          "evals/ruby-toolchain/contract.yml"],
-    "rails" => ["verify_rails_eval.rb", "active-support-contract",
-                "evals/rails/active-support-contract.yml"]
+    "rails" => ["verify_rails_eval.rb", "rails-node-backend-seam",
+                "evals/rails/node-backend-seam.yml"]
   }.freeze
   RAILS_APP_WEAKENED = {
     family: "rails",

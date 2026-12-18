@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 module TenantConcern
+  extend ActiveSupport::Concern
   def tenant_id = raise(NotImplementedError)
+end
+class CurrentContext < ActiveSupport::CurrentAttributes
+  attribute :tenant_id
+  def self.reset = raise(NotImplementedError)
 end
 class Component
   include TenantConcern
@@ -12,11 +17,5 @@ class Component
   def after_call = raise(NotImplementedError)
   def resolve_type(name)
     raise NotImplementedError
-  end
-end
-class CurrentContext
-  class << self
-    attr_accessor :tenant_id
-    def reset = raise(NotImplementedError)
   end
 end

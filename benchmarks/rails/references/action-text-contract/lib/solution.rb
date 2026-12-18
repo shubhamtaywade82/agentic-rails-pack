@@ -1,10 +1,32 @@
 # frozen_string_literal: true
+
 class ArticleContent
-  def initialize(article:,authorized_attachment_ids:) = (@article,@authorized_attachment_ids=article,authorized_attachment_ids)
-  def update(raw_html:) = @article[:content]=sanitize(raw_html)
-  def render = @article.fetch(:content)
-  def api_representation = {id:@article.fetch(:id),content:render}
-  def authorize_attachable(id) = @authorized_attachment_ids.include?(id)
+  def initialize(article:, authorized_attachment_ids:)
+    @article = article
+    @authorized_attachment_ids = authorized_attachment_ids
+    @sanitizer = Rails::HTML5::SafeListSanitizer.new
+  end
+
+  def update(raw_html:)
+    cleaned = sanitize(raw_html)
+    @article[:content] = ActionText::Content.new(cleaned).to_html
+  end
+
+  def render
+    @article.fetch(:content)
+  end
+
+  def api_representation
+    { id: @article.fetch(:id), content: render }
+  end
+
+  def authorize_attachable(id)
+    @authorized_attachment_ids.include?(id)
+  end
+
   private
-  def sanitize(html) = html.gsub(/<script.*?>.*?<\/script>/mi,"").gsub(/\son\w+="[^"]*"/i,"").gsub(%r{href="javascript:[^"]*"}i,"")
+
+  def sanitize(html)
+    @sanitizer.sanitize(html.to_s)
+  end
 end

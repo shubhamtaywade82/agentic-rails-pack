@@ -1,4 +1,8 @@
 # frozen_string_literal: true
+module Reports
+  class Engine < ::Rails::Engine; end
+  class Railtie < ::Rails::Railtie; end
+end
 class ReportsEngine
   def self.isolate_namespace = raise(NotImplementedError)
   def self.mount_path = raise(NotImplementedError)

@@ -26,6 +26,7 @@ evaluations:
   - i18n-contract
   - rails-initialization-configuration-contract
   - rails-operational-tasks-maintenance-contract
+  - production-readiness-contract
   - rails-rack-middleware-contract
   - rails-repository-completeness-contract
   - rails-application-bootstrap-contract

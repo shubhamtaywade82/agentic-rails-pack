@@ -101,6 +101,10 @@ campaign_files.each do |campaign_path|
       if declared_model == "plain_ruby_model" && boots_rails
         errors << "#{relative_campaign}: fixture #{eval_id} declares plain_ruby_model but is a Rails application; set execution_model: rails_application"
       end
+      if declared_model == "plain_ruby_model" &&
+         fixture["execution_model_justification"].to_s.strip.empty?
+        errors << "#{relative_campaign}: fixture #{eval_id} plain_ruby_model must declare non-empty execution_model_justification"
+      end
 
       # The grader restores these from the pristine fixture before it boots the
       # application, so an agent cannot change the Gemfile, lockfile, config or

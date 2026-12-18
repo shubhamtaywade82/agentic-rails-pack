@@ -1,29 +1,43 @@
 # frozen_string_literal: true
 
-require "minitest/autorun"
+require_relative "test_helper"
 require_relative "../lib/solution"
 
 class SerializationGlobalIdContractTest < Minitest::Test
   def setup
     @clock = -> { Time.new(2026, 1, 1, 12, 0, 0) }
-    @records = [
-      { id: 1, name: "Visible", email: "visible@example.test", password_hash: "private", tenant_id: 10 },
-      { id: 2, name: "Other", email: "other@example.test", password_hash: "private", tenant_id: 11 }
-    ]
+    @report_visible = Report.create!(
+      id: 1,
+      name: "Visible",
+      email: "visible@example.test",
+      password_hash: "private",
+      tenant_id: 10
+    )
+    @report_other = Report.create!(
+      id: 2,
+      name: "Other",
+      email: "other@example.test",
+      password_hash: "private",
+      tenant_id: 11
+    )
+  end
+
+  def test_rails_application_boots
+    assert_predicate Rails.application, :initialized?
   end
 
   def test_serializer_allowlists_public_fields
-    payload = ReportSerializer.new.serialize(@records.first)
+    payload = ReportSerializer.new.serialize(@report_visible)
 
     assert_equal({ id: 1, name: "Visible" }, payload)
   end
 
   def test_global_id_locator_is_allowlisted_and_returns_nil_for_missing
-    locator = GlobalIdLocator.new(records: @records)
+    locator = GlobalIdLocator.new(records: Report.all)
 
-    assert_equal @records.first, locator.locate("Report:1")
-    assert_nil locator.locate("User:1")
-    assert_nil locator.locate("Report:999")
+    assert_equal @report_visible, locator.locate(@report_visible.to_global_id.to_s)
+    assert_nil locator.locate("gid://serialization-contract/User/1")
+    assert_nil locator.locate("gid://serialization-contract/Report/999")
   end
 
   def test_signed_global_id_rejects_tampering

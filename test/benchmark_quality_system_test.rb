@@ -106,7 +106,7 @@ class BenchmarkExecutionModelTest < Minitest::Test
   # A plain_ruby_model fixture, so the negative cases describe a real mismatch.
   # The bootable active-record-contract entry is the one exercised by the
   # support-path cases below.
-  PLAIN_FIXTURE = "active-support-contract"
+  PLAIN_FIXTURE = "rails-node-backend-seam"
   PLAIN_GEMFILE = File.join("benchmarks", "rails", "fixtures", PLAIN_FIXTURE, "Gemfile")
   BOOTABLE_SUPPORT = "support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]"
 
@@ -170,5 +170,15 @@ class BenchmarkExecutionModelTest < Minitest::Test
 
     refute_predicate status, :success?
     assert_includes stderr, "execution_model \"bogus\" must be one of plain_ruby_model, rails_application"
+  end
+
+  def test_plain_ruby_fixture_without_justification_is_rejected
+    _stdout, stderr, status = audit_copy_with do |dir|
+      path = File.join(dir, FIXTURES_YML)
+      File.write(path, File.read(path).sub(/^\s*execution_model_justification:.*\n/, ""))
+    end
+
+    refute_predicate status, :success?
+    assert_includes stderr, "plain_ruby_model must declare non-empty execution_model_justification"
   end
 end

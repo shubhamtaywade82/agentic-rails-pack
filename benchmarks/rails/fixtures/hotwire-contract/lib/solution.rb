@@ -1,4 +1,7 @@
 # frozen_string_literal: true
+class HotwireFramesController < ActionController::Base
+  def show = head(:not_implemented)
+end
 class HotwireContract
   def initialize(user:,authorized_ids:) = (@user,@authorized_ids=user,authorized_ids)
   def frame_response(id:,content:) = return({status:403}) unless @authorized_ids.include?(id); {status:200,frame_id:"item_#{id}",body:content}
