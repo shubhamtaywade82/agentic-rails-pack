@@ -21,16 +21,57 @@ jobs:
     timeout-minutes: 15
     if: vars.SKILL_AUTOFIX_ENABLED == 'true'
     steps:
+      - name: Check required credentials
+        id: guard
+        env:
+          CI_AGENT_APP_ID: ${{ vars.CI_AGENT_APP_ID }}
+          CI_AGENT_APP_PRIVATE_KEY: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+        run: |
+          if [ -n "${CI_AGENT_APP_ID:-}" ] && [ -n "${CI_AGENT_APP_PRIVATE_KEY:-}" ] && [ -n "${OLLAMA_API_KEY:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skill autofix skipped cleanly; configure CI_AGENT_APP_ID, CI_AGENT_APP_PRIVATE_KEY, and OLLAMA_API_KEY."
+          fi
+
+      - name: Create short-lived GitHub App token
+        if: steps.guard.outputs.available == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          app-id: ${{ vars.CI_AGENT_APP_ID }}
+          private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
       - name: Checkout trusted default branch
+        if: steps.guard.outputs.available == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
+      - name: Setup Ruby 3.3
+        if: steps.guard.outputs.available == 'true'
+        uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: "3.3"
+
+      - name: Setup Node 24
+        if: steps.guard.outputs.available == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+
       - name: Run bounded draft-PR autofix on approved skill issue
-        uses: shubhamtaywade82/ci-agent/action@38a3cfe5ca30b10814ab21ec0764df20c7530207
+        if: steps.guard.outputs.available == 'true'
+        uses: shubhamtaywade82/ci-agent/action@00e158ebc10fe77877cb661f52d0e2c17f8553cb # ci-agent-v0.7.0
         with:
           mode: fix-issue
+          config: .nemesis/ci-agent.yml
           issue-number: ${{ inputs.issue_number }}
-          github-token: ${{ secrets.CI_AGENT_APP_TOKEN || github.token }}
+          github-token: ${{ steps.app-token.outputs.token }}
           ollama-api-key: ${{ secrets.OLLAMA_API_KEY }}
           model-fix: ${{ vars.OLLAMA_MODEL_FIX }}
+          ollama-model: ${{ vars.OLLAMA_MODEL_FIX || vars.OLLAMA_MODEL }}

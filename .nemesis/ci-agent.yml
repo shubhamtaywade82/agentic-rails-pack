@@ -1,29 +1,61 @@
+# CI Agent policy manifest for agentic-rails-pack (ci-agent v0.7.0).
 version: 1
 enabled: true
+
+project:
+  name: agentic-rails-pack
+  type: ruby
+  monorepo: false
+
+toolchain:
+  adapter: ruby-bundler
+  commands:
+    install: bundle install --jobs 4
+    verify:
+      - bundle exec rubocop
+      - ruby scripts/validate_evals.rb
+      - ruby scripts/audit_benchmark_quality.rb
+      - ruby scripts/audit_corpus_quality.rb
+      - ruby scripts/audit_documentation_consistency.rb
+      - ruby scripts/audit_github_governance.rb
+    lint: bundle exec rubocop
+  commandTimeoutMs: 1800000
+  passEnv: []
 
 modes:
   review:
     enabled: true
     autonomy: comment
+    maxChunks: 12
+    maxInputTokens: 30000
     skipLabel: no-ai-review
+    requireGreenChecks: true
+    selfChecks:
+      - advisory review (Ollama Cloud)
+      - Agent PR reviewer
   fix:
     enabled: true
     autonomy: draft-pr
-    optInLabel: nemesis:skill-autofix
-    maxAttempts: 1
-    maxFiles: 1
-    maxFileBytes: 30000
-    minConfidence: high
+    optInLabel: nemesis:autofix
+    maxAttempts: 2
+    maxFiles: 5
+    maxFileBytes: 60000
+    minConfidence: medium
   scan:
     enabled: true
-    schedule: daily
+    schedule: weekly
     autonomy: issue
+    maxFindings: 15
 
 policy:
   autoMerge: false
   requireHumanApproval: true
   allowPaths:
     - skills/**
+    - patterns/**
+    - lib/**
+    - test/**
+    - docs/**
   denyPaths:
     - .github/**
     - .nemesis/**
@@ -35,6 +67,9 @@ policy:
     - bin/**
     - framework-drift.yml
     - "**/*.lock"
+    - "**/.env*"
+    - "**/*secret*"
+    - "**/credentials*"
 
 dataPolicy:
   classification: public
@@ -43,3 +78,13 @@ dataPolicy:
     - "**/.env*"
     - "**/*secret*"
     - "**/credentials*"
+
+llm:
+  provider: ollama-cloud
+  hostEnv: OLLAMA_HOST
+  apiKeyEnv: OLLAMA_API_KEY
+  modelEnv: OLLAMA_MODEL
+
+audit:
+  format: jsonl
+  uploadArtifact: true
