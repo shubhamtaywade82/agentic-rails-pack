@@ -2,6 +2,7 @@
 name: rails-production-runtime
 description: Use when designing, reviewing, debugging, or validating Rails production process architecture, Puma sizing, worker/thread concurrency, graceful shutdown, release ordering, health/readiness, runtime configuration, secrets, or container/process lifecycle.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.1 (Kamal, Thruster, and default Puma worker/thread sizing apply cleanly on Rails >= 8.0)."
 ---
 
 # Rails Production Runtime

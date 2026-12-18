@@ -86,20 +86,7 @@ Domain references in this skill are review lenses, not replacement contracts. Us
 
 ## Risk-driven defect search
 
-Use `references/review-checklist.md` and `references/defect-catalogue.md` as prompts to investigate the relevant categories:
-
-- Requirements and business logic: invariants, missing branches, state transitions, ordering, rounding, units, time zones, boundaries, omitted requirements, scope creep.
-- Ruby correctness: Boolean logic, nil/empty handling, mutation, collection semantics, return/error contracts, exception handling.
-- Readability and maintainability: misleading names, nested logic, opaque expressions, misplaced responsibilities, duplicated business rules.
-- Overengineering and dead code: speculative abstractions, unneeded dependencies/configuration, unused branches/files, and redundant implementations. Check reflection, dynamic dispatch, callbacks, routes, autoloading, and external consumers before calling code dead.
-- Tests: tautological expected values, weak assertions, missing negative/failure cases, excessive mocking, nondeterminism, implementation-coupled tests, missing regressions.
-- Persistence: database invariants, uniqueness races, transactions, callback/bulk-operation semantics, locks, migrations, query amplification, unbounded loading.
-- Security/privacy: resource authorization, tenant scope, unsafe input/output, injection, SSRF, uploads, secrets, sensitive logging, replay and abuse paths.
-- Reliability: retries, timeouts, duplicate delivery, idempotency, partial side effects, ordering, recovery, observability, cache correctness.
-- Architecture/operations: component ownership, API compatibility, frontend/client contract, accessibility when UI changes, dependency/build/release/rollback behavior.
-- Performance: query amplification, unbounded work, allocations, contention, resource leaks and caching. Material claims need workload/measurement evidence where possible.
-
-A checklist item is a prompt to inspect, never proof that a defect exists. Every confirmed finding needs a real execution path.
+Use `references/review-checklist.md` and `references/defect-catalogue.md` to investigate applicable categories: **Requirements/business logic** (invariants, transitions, rounding, time zones), **Ruby correctness** (nil, mutation, error contracts), **Maintainability & overengineering** (speculative abstractions, dead code verified against dynamic dispatch/callbacks/routes), **Tests** (negative cases, determinism), **Persistence** (constraints, locks, N+1/eager loading), **Security/privacy** (authorization, tenant scope, injection, secrets), **Reliability/operations** (idempotency, retries, caching, observability), and **Performance** (evidence-backed hot paths). Every finding requires a real execution path.
 
 ## Validate findings and severity
 
@@ -158,30 +145,11 @@ This is an illustrative report shape, not a claim about any real repository. Onl
 
 ## Agent review checklist
 
-- [ ] Scope/base/head is pinned or the target is unambiguous.
-- [ ] Specification and repository instructions were inspected, or their absence is explicit.
-- [ ] Full target/diff and relevant callers/contracts were inspected.
-- [ ] Standards and Specification assessments are separate.
-- [ ] Only relevant domain skills were selected.
-- [ ] Each confirmed finding has a concrete scenario, impact, violated contract, and evidence.
-- [ ] Hypotheses and design judgments are not reported as verified defects.
-- [ ] Test/tool results are reported only when observed.
-- [ ] Severity reflects impact and likelihood, not preference.
-- [ ] Dead-code and minimality claims were checked against dynamic/required behavior.
-- [ ] Reviewed files remain unchanged.
-- [ ] Residual uncertainty and unrun checks are explicit.
+Pin scope/base/head and specification source; read complete target + callers; keep Standards and Specification separate; route selectively; verify every confirmed finding has scenario, impact, contract, and observed check output; verify dead-code claims; leave reviewed files unchanged; report residual uncertainty explicitly.
 
 ## Failure modes
 
-- Reviewing changed lines without tracing callers or adjacent boundaries.
-- Trusting AI-generated explanations/tests without verification.
-- Treating a passing test suite or clean scanner as proof of correctness/security.
-- Inventing requirements when no specification exists.
-- Mixing standards violations, spec gaps, code smells, and preferences.
-- Reporting vague findings without a trigger and impact.
-- Removing tests or controls to simplify a diff.
-- Claiming checks passed without observed output.
-- Editing code during review or running unrelated/destructive commands.
+Inspecting diffs without callers; trusting unverified AI claims or clean scanner output alone; inventing missing specifications; conflating smells, style, and confirmed defects; simplifying away controls/tests; claiming unrun checks; editing files during review.
 
 ## References
 

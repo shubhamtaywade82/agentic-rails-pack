@@ -2,6 +2,7 @@
 name: rails-hotwire
 description: Use when designing, implementing, reviewing, testing, or debugging Rails Hotwire interfaces using Turbo Drive, Turbo Frames, Turbo Streams, morphing, Stimulus controllers, and server-rendered progressive enhancement.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.0 (Turbo >= 7.2; turbo-rails >= 2.0 for morphing and Turbo 8 page refreshes)."
 ---
 
 # Rails Hotwire Engineering

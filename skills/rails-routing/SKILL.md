@@ -242,57 +242,14 @@ Rails documents these route-specific assertions for generation and recognition.
 
 Always include negative cases when relevant: wrong verb, mismatched constraint, shadowed route, unsupported format, wrong host/subdomain, unauthorized namespace access, and catch-all behavior.
 
-## Reference example
+## References
 
-Routes that name the resource, reuse a concern, and keep the side-effectful transition explicit instead of verb-y.
-
-```ruby
-Rails.application.routes.draw do
-  root "dashboard#show"
-
-  concern :paginated do
-    get "page/:page", action: :index, on: :collection
-  end
-
-  scope "/billing", as: :billing do
-    resources :invoices, concerns: :paginated, param: :reference do
-      member do
-        put :void          # explicit state transition, not POST /invoices/:id/void-it
-      end
-      collection do
-        get :overdue
-      end
-    end
-  end
-
-  constraints(IpAllowlist.new) do
-    mount Sidekiq::Web => "/sidekiq" # administrative surface behind a constraint
-  end
-
-  direct :help_center do
-    "https://help.example.com"       # named URL helper for an external target
-  end
-end
-```
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| drafting nested/concern/mount/direct `routes.rb` blocks or running the full routing checklist | [references/examples-and-checks.md](references/examples-and-checks.md) | `Rails.application.routes.draw` example with concerns, constraints, mounts, and full review checklist | `route-precedence-contract`, `mounted-endpoint-boundary` |
 
 ## Agent review checklist
-
-- [ ] Ruby/Rails version resolved
-- [ ] effective route table inspected
-- [ ] route precedence checked
-- [ ] resource hierarchy intentional
-- [ ] nested depth justified or shallow routing used
-- [ ] namespace/scope dimensions explicit
-- [ ] constraints cheap, deterministic, and non-authorizing
-- [ ] helper names/signatures stable or intentionally migrated
-- [ ] custom routes have explicit contracts
-- [ ] direct/resolve/polymorphic routing tested when used
-- [ ] wildcard/redirect/catch-all behavior bounded
-- [ ] mounted endpoints have clear ownership and authorization
-- [ ] locale/host/tenant dimensions tested when relevant
-- [ ] authorization remains outside routing
-- [ ] focused routing tests exist
-- [ ] route-table verification performed
+Verify Ruby/Rails version, effective `bin/rails routes`, route declaration precedence, resource hierarchy/shallow depth, namespace/scope dimensions, cheap non-authorizing constraints, stable helpers, bounded catch-alls, mounted auth, and positive/negative route assertions.
 
 ## Verification
 

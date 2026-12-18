@@ -2,6 +2,7 @@
 name: rails-data-modeling
 description: Use when deciding what a Rails application's relational schema should represent before writing models or migrations, including entities versus values, keys, normalization, nullability, integrity constraints, type hierarchies, JSON columns, history, soft deletion, and deliberate denormalization.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.1 (composite primary keys, delegated_type, and schema conventions)."
 ---
 
 # Rails Data Modeling
@@ -135,64 +136,24 @@ Load only the reference for the decision in front of you; each is one level deep
 
 ## Data-model review procedure
 
-Review a proposed or existing schema in this order, and report findings per step:
-
-1. **Facts**: list every stored fact and its determinant; flag facts stored twice without a snapshot or denormalization record.
-2. **Normal form**: flag repeating groups, partial dependencies, and transitive dependencies.
-3. **Identity**: check primary keys, business keys, and public identifiers; flag mutable primary keys.
-4. **Integrity**: every relationship has a foreign key, every required value `NOT NULL`, every business key a unique index at the right scope, every value domain a check constraint.
-5. **Tenancy**: every tenant-owned table carries the tenant column; uniqueness and foreign keys are tenant-scoped.
-6. **Flexible data**: JSON columns hold nothing the application joins, filters, sorts, or constrains on; hierarchy and polymorphism choices are justified.
-7. **History and derived data**: snapshots preserved, derived values not stored without an owner, soft deletion decided end to end.
-8. **Access paths**: indexes match real queries; write paths, hot rows, and counters are accounted for.
-9. **Evolution**: the migration path from today's data is safe and staged (with `rails-database-engineering`).
-10. **Rails mapping and version**: associations, enums, and types match the schema and the resolved Rails version; no removed APIs.
+Review a schema in order and report findings per step: (1) **Facts** & determinants (no unrecorded duplicates); (2) **Normal form** (no repeating groups, partial, or transitive dependencies); (3) **Identity** (immutable keys); (4) **Integrity** (FK, `NOT NULL`, scoped unique, check constraints); (5) **Tenancy** (tenant column + tenant-scoped uniqueness/FKs); (6) **Flexible data** (no JSON columns queried/joined/constrained; justified STI/polymorphism); (7) **History & derived data** (preserve snapshots, tracked repair paths, explicit soft-delete rules); (8) **Access paths** (query-backed indexes & counters); (9) **Evolution** (staged rollout via `rails-database-engineering`); (10) **Rails mapping & version** (no legacy/removed APIs).
 
 ## Agent review checklist
 
-- [ ] Rails and database versions resolved; version-gated APIs checked
-- [ ] facts listed with their determinants and owners
-- [ ] entities and values separated; no table for a pure value without reason
-- [ ] schema at 3NF, or each departure recorded
-- [ ] primary key strategy chosen; business keys have unique constraints
-- [ ] every nullable column has a stated meaning
-- [ ] every invariant has a database constraint, with tenant scope where needed
-- [ ] hierarchy, polymorphism, enum, and JSON choices justified
-- [ ] historical snapshots preserved; derived values not stored without an owner
-- [ ] each denormalized value has a source, update path, and repair path
-- [ ] each index traces to a query or write path
-- [ ] aggregate roots own their children's mutations
-- [ ] existing data, backfill, and constraint rollout planned with rails-database-engineering
-- [ ] no legacy API generated for a modern application
+Confirm Rails/DB versions resolved; facts/determinants at 3NF; immutable primary keys and unique business keys; explicit nullability, FK, and tenant-scoped DB constraints; justified hierarchy/JSON choices; preserved historical snapshots; repairable denormalized counters; query-backed indexes and aggregate roots; staged backfill/cutover plan; zero removed legacy APIs.
 
 ## Failure modes
 
-- starting from a model name instead of the facts the system records
-- comma-separated or array columns holding independent facts that are filtered or joined
-- copying a parent's attribute into child rows (a 2NF or 3NF violation) without a snapshot reason
-- a mutable email, slug, or SKU as primary key
-- `has_one` or `validates uniqueness` without the unique index
-- nullable columns whose `NULL` means several things
-- a JSON column holding the status or foreign key the application queries
-- polymorphic associations used only to avoid creating a table, losing foreign keys
-- STI across subclasses with mostly disjoint columns
-- a stored total or count with no reconciliation path
-- `deleted_at` added without deciding uniqueness, dependents, and default scoping
-- guidance or generated code using removed APIs such as `update_attributes` or `find(:all, conditions: ...)`
+Starting from a model name instead of facts; array/JSON columns holding filtered status or foreign keys; copying parent attributes without snapshot reasons (2NF/3NF bugs); mutable PKs (email/SKU/slug); `has_one`/uniqueness without unique indexes; ambiguous `NULL`s; polymorphism avoiding FK integrity; disjoint STI subclasses; unreconciled stored totals; `deleted_at` without scoped uniqueness/dependents; legacy APIs (`update_attributes`, `find(:all, ...)`).
 
 ## Verification
 
-- Load the schema in a test database and prove each constraint rejects bad data: insert duplicates, orphans, `NULL`s, and out-of-domain values through SQL or `insert_all`, which skips validations and callbacks.
-- Test the Rails mapping at the model and request level, including the validation error for each constrained rule.
-- For denormalized values, test the update path and the repair job against a deliberately drifted row.
-- For migrations on existing data, follow the verification in `rails-database-engineering`.
+Load schema in test DB and prove constraints reject duplicates, orphans, `NULL`s, and bad domains via SQL/`insert_all`; test model/request validation errors, denormalized repair jobs, and staged migrations (`rails-database-engineering`).
 
 ## Composite primary keys
 
-Rails 7.1+ supports composite primary keys natively (`self.primary_key = [:account_id, :id]`, composite FK references, `find` with an array key, `where` on both parts). When a table's identity is genuinely multi-part (join facts, per-tenant identifiers, ledger keys), model it as a composite key rather than a fake single surrogate with a unique constraint — but keep the surrogate when an ORM-external consumer, order of insertion, or a foreign key elsewhere in the schema requires it. Query helpers, fixtures, and associations on composite keys have version-specific behavior: verify against the application's Rails version.
+Rails 7.1+ supports composite primary keys (`self.primary_key = [:account_id, :id]`). Use them when identity is genuinely multi-part (join facts, tenant-scoped keys, ledgers) unless ORM-external consumers or FKs favor surrogates; verify helper behavior against the app's Rails version.
 
 ## Source foundation
 
-- Rails guides: Active Record Basics, Associations, Migrations, Validations, Active Record and PostgreSQL, and Composite Primary Keys: https://guides.rubyonrails.org/active_record_composite_primary_keys.html. Resolve version-specific behavior against the application's Rails version.
-- Relational theory: functional dependencies, normal forms (1NF through BCNF), and update anomalies as described by E. F. Codd and standard database texts.
-- The durable Active Record concepts in *Pro Active Record: Databases with Ruby and Rails* (Apress, 2007): the object-relational mapping model, foreign-key ownership, transactions, locking, migrations as schema history, and legacy-schema mapping. Its API examples predate current Rails and are not used; the legacy reference lists their replacements.
+Rails Guides (Active Record Basics, Associations, Migrations, Validations, PostgreSQL, Composite Primary Keys: https://guides.rubyonrails.org/active_record_composite_primary_keys.html), Codd relational theory (1NF–BCNF), and *Pro Active Record* concepts adapted to current Rails APIs (`references/legacy-schemas-and-api-drift.md`).

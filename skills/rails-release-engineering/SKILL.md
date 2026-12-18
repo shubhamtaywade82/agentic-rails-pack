@@ -297,112 +297,13 @@ Never claim a release is safe merely because CI passed. CI proves only the check
 - Puma deployment/restart documentation: https://puma.io/
 - Repository skills: rails-release-engineering, rails-production-runtime, rails-database-engineering, rails-reliability-engineering, rails-incident-engineering.
 
-## Deployment preparation and production configuration
+## References
 
-_Merged from the retired `rails-deployment` skill._
+Load only when needed; one level deep:
 
-### Configuration
-
-Separate code/configuration from secrets.
-
-Verify required environment variables without printing their values.
-
-Do not commit secrets.
-
-### Database changes
-
-For production migrations, inspect:
-
-- lock duration
-- table size
-- index creation behavior
-- default/backfill strategy
-- nullable transition
-- compatibility between old/new application versions
-- rollback expectations
-
-A migration that works locally may still be unsafe on a large production table.
-
-### Release procedure
-
-A robust release should make explicit:
-
-1. build artifact
-2. dependency installation
-3. database migration strategy
-4. asset/static preparation
-5. process startup
-6. health/readiness checks
-7. logs/metrics
-8. rollback/recovery
-
-Follow repository-specific deploy tooling rather than inventing generic commands.
-
-### Runtime verification
-
-Check:
-
-- application boots
-- database connects
-- routes respond
-- critical background processes run
-- external services authenticate
-- assets/rendering function where applicable
-- errors are visible in logs
-
-### Failure discipline
-
-Do not report "deployed successfully" without observing deployment/build/runtime evidence.
-
-When deployment fails, capture:
-
-- exact command
-- exact error
-- stage
-- environment
-- recent changes
-
-then debug from evidence.
-
-### Reference example
-
-A Kamal 2 deployment definition: the proxy healthchecks `/up` by default, and the servers list is either a plain host array or a roles map.
-
-```yaml
-# config/deploy.yml (Kamal 2)
-service: billing-app
-image: registry.example.com/billing-app
-
-servers:
-  web:
-    hosts:
-      - 203.0.113.10
-
-registry:
-  username: deploy
-  password:
-    - KAMAL_REGISTRY_PASSWORD
-
-env:
-  clear:
-    RAILS_LOG_TO_STDOUT: "1"
-  secret:
-    - RAILS_MASTER_KEY
-
-# Kamal 2: healthcheck lives under proxy: and /up is the default
-proxy:
-  healthcheck:
-    path: /up
-```
-
-### Verification
-
-Use the repository's real CI/CD and staging/deployment checks. Never substitute a local test for a production deployment claim.
-
-### Rails 8 current framework considerations
-
-- Rails 8 applications are commonly provisioned with Kamal 2 and Thruster; Rails 8.1 also documents registry-free Kamal deployments for suitable setups.
-- Treat Kamal configuration, proxy behavior, image provenance, secret injection, health checks, and rollback/roll-forward behavior as deployment contracts rather than copying defaults blindly.
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| preparing Kamal 2 / Thruster production deployment configuration or designing feature-flag rollout, targeting, kill-switch, and retirement rules | [references/deployment-and-feature-flags.md](references/deployment-and-feature-flags.md) | Secret/config separation, Kamal 2 deploy contract, runtime verification, and feature-flag lifecycle (targeting, kill switches, job/auth interaction, retirement) | `progressive-delivery`, `environment-parity` |
 
 ## Rails release engineering changes
 

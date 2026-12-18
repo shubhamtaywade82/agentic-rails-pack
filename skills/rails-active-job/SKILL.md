@@ -2,6 +2,7 @@
 name: rails-active-job
 description: Use when creating, changing, reviewing, debugging, testing, or operating Rails Active Job and queue-backed background processing.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.0; ActiveJob::Continuable requires Rails >= 8.1; Solid Queue recurring schedule config requires >= 1.0."
 ---
 
 # Rails Active Job

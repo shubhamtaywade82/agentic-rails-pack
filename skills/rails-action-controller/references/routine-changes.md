@@ -68,7 +68,7 @@ Do not assume hidden fields or UI state are trusted. Authorization must be enfor
 
 ### Reference example
 
-A plain CRUD controller: strong parameters, one lookup, explicit status, nothing else.
+A plain CRUD controller and a tenant-scoped controller with `rescue_from`:
 
 ```ruby
 class ProjectsController < ApplicationController
@@ -90,6 +90,33 @@ class ProjectsController < ApplicationController
 
   def project_params
     params.require(:project).permit(:name, :description)
+  end
+end
+
+class InvoicesController < ApplicationController
+  before_action :set_invoice, only: %i[show update destroy]
+  rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
+
+  def update
+    if @invoice.update(invoice_params)
+      render :show, status: :ok
+    else
+      render json: { errors: @invoice.errors }, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def set_invoice
+    @invoice = current_account.invoices.find(params[:id]) # scoped lookup
+  end
+
+  def invoice_params
+    params.require(:invoice).permit(:due_on, line_items_attributes: %i[id description amount _destroy])
+  end
+
+  def record_not_found
+    head :not_found
   end
 end
 ```

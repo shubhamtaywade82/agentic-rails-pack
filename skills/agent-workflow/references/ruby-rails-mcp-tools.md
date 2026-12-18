@@ -281,59 +281,18 @@ Production MCP servers require robust, revocable authentication. The agent-side 
 
 ### Recommended "agent-native" stack
 
-For a production-grade Rails monolith or API, combine these layers:
-
-1. **Routing & conventions:** this pack's `bin/mcp-server` + the owning skills (`rails-active-record`, `rails-action-controller`, `rails-test-engineering`, and the rest).
-2. **Context:** `rails-mcp-server` for structural ground truth, or `rails-ai-context` when you need higher tool coverage and confidence-tagged inferences.
-3. **Conventions:** an external skills pack (37signals-skills, rails-skills, superpowers-ruby, or majestic-rails) only when the project explicitly follows that style; otherwise rely on this pack's domain skills.
-4. **Runtime:** `ruby-console-mcp` (with Docker/remote console support) for live data and `debug-mcp` for deep debugging, both scoped to disposable environments.
-5. **Verification:** `coatepec` for fast, isolated RSpec runs and a Task Completion Verifier MCP for self-checks.
-6. **Production integration:** Sentry MCP for error monitoring, Postgres MCP Pro for database health, GitHub MCP for workflow automation.
-7. **Security:** `hitch-rails` for OAuth 2.1 authentication on any exposed MCP endpoints; application-side authorization per `rails-authorization`.
-
-This combination gives the AI agent context, conventions, runtime access, and a verification loop — turning it into an autonomous development partner anchored to the reality of your Rails application.
+Combine layers intentionally: **Routing & conventions** (`bin/mcp-server` + domain skills), **Context** (`rails-mcp-server` or `rails-ai-context`), **Conventions** (external pack only when matching project style), **Runtime** (`ruby-console-mcp` / `debug-mcp` on disposable DBs), **Verification** (`coatepec`, Task Completion Verifier MCP), **Production integration** (Sentry MCP, Postgres MCP Pro, GitHub MCP), and **Security** (`hitch-rails` OAuth 2.1 + `rails-authorization`).
 
 ## Where this pack's own MCP server fits
 
-This repository already ships `bin/mcp-server`, a stdlib Ruby JSON-RPC server over STDIO. It exposes the skill-pack surface (`list_skills`, `get_skill`, `route_prompt`, `list_companions`, `route_cross_pack`) and honours `RUBY_AGENT_SKILLS_ROOT` / `AGENT_SKILLS_PACKS`. It helps an agent discover and route to skills; it does not inspect a consuming Rails app's runtime, run its tests, open its console, or query its database.
-
-Register it alongside (not instead of) whichever external app tools are justified:
-
-```json
-{
-  "mcpServers": {
-    "agentic-rails-pack": {
-      "command": "ruby",
-      "args": ["/absolute/path/to/agentic-rails-pack/bin/mcp-server"],
-      "env": {
-        "RUBY_AGENT_SKILLS_ROOT": "/absolute/path/to/agentic-rails-pack"
-      }
-    }
-  }
-}
-```
-
-The repository-level Claude Code integration guide documents the pack's own server registration and cross-pack setup.
+This repository ships `bin/mcp-server`, a stdlib Ruby JSON-RPC server over STDIO (`list_skills`, `get_skill`, `route_prompt`, `list_companions`, `route_cross_pack`, honouring `RUBY_AGENT_SKILLS_ROOT` and `AGENT_SKILLS_PACKS`). It does not inspect a consuming Rails app's runtime, run tests, open a console, or query its database; register it alongside project-appropriate tools (see the Claude Code integration guide).
 
 ## Recommended combinations
 
-### General Rails development (smallest useful setup)
-
-1. This pack's `bin/mcp-server` for routing and skill retrieval.
-2. `rails-mcp-server` for structure and framework context.
-3. Add `ask-rails-harness-mcp` only when the task needs test execution, DB/model feedback, or logs.
-
-### Debugging a Rails defect
-
-Start with `rails-mcp-server` for structure and the project's own failing test command (or `ask-rails-harness-mcp` when its policy is configured). Add **one** runtime tool: `debug-mcp` when a paused-process breakpoint investigation is needed; `ruby-console-mcp` when a persistent console reproducer is the better fit. Remove/disable that server after the task.
-
-### Generic Ruby library/gem development
-
-Use this pack's router, `ask-ruby-harness-mcp` for generic test/runtime/database feedback where relevant, and `@ruby-mcp/gems-mcp` only when RubyGems or dependency-file management materially helps. Use `ruby-toolchain` and `ruby-gem-development` for version, packaging, and release decisions.
-
-### Exposing business capabilities to external agents
-
-Use `ActionMCP` only when the Rails application itself must publish a networked MCP API. Model every tool as an application API: authenticate the caller, authorize the principal and tenant at execution time, validate input, limit side effects, audit, and test permission failures. Do not expose broad model CRUD or arbitrary Ruby evaluation as a shortcut.
+- **General Rails development:** `bin/mcp-server` + `rails-mcp-server`; add `ask-rails-harness-mcp` only when tests, DB feedback, or logs are needed.
+- **Debugging a Rails defect:** `rails-mcp-server` + project test runner + one temporary runtime tool (`debug-mcp` for breakpoints, `ruby-console-mcp` for interactive reproducers), then remove/disable after the task.
+- **Generic Ruby gem/library:** `bin/mcp-server` + `ask-ruby-harness-mcp` (and `@ruby-mcp/gems-mcp` only with human approval for dependency edits).
+- **Exposing business capabilities (`ActionMCP`):** treat every exposed tool as an authenticated, tenant-authorized, input-validated, rate-limited API endpoint—never expose arbitrary CRUD or eval.
 
 ## Install-scope quick reference
 
@@ -425,39 +384,10 @@ ruby bin/mcp-preflight --config .mcp.json --server ask-rails-harness \
 
 ## Upstream sources
 
-- Rails MCP Server: https://github.com/maquina-app/rails-mcp-server
-- Ruby Console MCP: https://github.com/tuhalang/ruby-console-mcp
-- ask-ruby-harness-mcp: https://rubygems.org/gems/ask-ruby-harness-mcp
-- ask-rails-harness-mcp: https://github.com/ask-rb/ask-rails-mcp
-- debug-mcp: https://github.com/rira100000000/debug-mcp
-- ActionMCP: https://github.com/seuros/action_mcp
-- Ruby MCP monorepo: https://github.com/fugufish/ruby-mcp
-- gems-mcp npm package: https://www.npmjs.com/package/@ruby-mcp/gems-mcp
-- rails-ai-context: search RubyGems and the MCP registry for the current canonical source
-- rails-flow-explorer (rfe-mcp): https://github.com/shubhamtaywade82/rails-flow-explorer
-- rails-ai-bridge: search RubyGems and the MCP registry for the current canonical source
-- active_mcp: search RubyGems for the engine-style gem (distinct from ActionMCP)
-- rails-ai-agents: search RubyGems and the MCP registry for the current canonical source
-- mcp_on_ruby: search RubyGems for the current canonical gem
-- coatepec: search RubyGems and the MCP registry for the current canonical source
-- Task Completion Verifier MCP: search the MCP registry for the current canonical source
-- 37signals-skills (unofficial): search GitHub for the current repository
-- rails-skills (sandeepmvl): https://github.com/sandeepmvl/rails-skills (confirm before pinning)
-- majestic-rails: search GitHub for the current plugin repository
-- rails-cto: search GitHub for the current plugin repository
-- superpowers-ruby: search GitHub for the current repository
-- Postgres MCP Pro: search the MCP registry for the current canonical source
-- DevDb: search GitHub for the current repository
-- ruby-postgres-mcp-server: search RubyGems and GitHub for the current canonical source
-- Context7: https://context7.com (or the current MCP registry listing)
-- Playwright MCP: https://github.com/microsoft/playwright-mcp (confirm before pinning)
-- GitHub MCP: https://github.com/github/github-mcp-server (confirm before pinning)
-- Sentry MCP: search the Sentry documentation and MCP registry for the current source
-- Sequential Thinking: search the MCP registry for the current canonical source
-- web-dev-mcp-gateway: search GitHub for the current repository
-- mcp (Official Ruby SDK): https://ruby.sdk.modelcontextprotocol.io/
-- fast-mcp: search RubyGems for the current canonical gem
-- ruby_llm-mcp: search RubyGems for the current canonical gem
-- mcp_rails_template: search GitHub for the current template repository
-- hitch-rails: search RubyGems and GitHub for the current canonical source
+| Tool / Ecosystem | Canonical Source |
+|---|---|
+| Rails MCP Server, Ruby Console MCP, ask-ruby/rails-harness-mcp | `github.com/maquina-app/rails-mcp-server`, `github.com/tuhalang/ruby-console-mcp`, `rubygems.org/gems/ask-ruby-harness-mcp`, `github.com/ask-rb/ask-rails-mcp` |
+| debug-mcp, ActionMCP, Ruby MCP / gems-mcp | `github.com/rira100000000/debug-mcp`, `github.com/seuros/action_mcp`, `github.com/fugufish/ruby-mcp`, `npmjs.com/package/@ruby-mcp/gems-mcp` |
+| `rails-flow-explorer` (`rfe-mcp`), `mcp` SDK, Playwright / GitHub MCP | `github.com/shubhamtaywade82/rails-flow-explorer`, `ruby.sdk.modelcontextprotocol.io/`, `github.com/microsoft/playwright-mcp`, `github.com/github/github-mcp-server` |
+| Companion gems & packs (`rails-ai-context`, `rails-ai-bridge`, `active_mcp`, `rails-ai-agents`, `mcp_on_ruby`, `coatepec`, `fast-mcp`, `ruby_llm-mcp`, `mcp_rails_template`, `hitch-rails`, `rails-skills`, `37signals-skills`, `majestic-rails`, `rails-cto`, `superpowers-ruby`, `DevDb`, `Context7`, `Postgres MCP Pro`, `ruby-postgres-mcp-server`, `Sentry MCP`, `Sequential Thinking`, `web-dev-mcp-gateway`, `Task Completion Verifier MCP`) | Search RubyGems, GitHub, or the MCP registry for the exact pinned release (`rails-skills`: `github.com/sandeepmvl/rails-skills`; Context7: `context7.com`) |
 

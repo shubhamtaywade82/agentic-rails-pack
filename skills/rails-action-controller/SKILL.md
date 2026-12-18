@@ -2,6 +2,7 @@
 name: rails-action-controller
 description: Use when implementing or reviewing Rails Action Controller HTTP boundaries including parameters, request and response semantics, sessions, cookies, callbacks, negotiation, conditional responses, streaming, and controller-level exception handling. Also covers routine controller actions, parameters, rendering, and redirects.
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.1 (params.expect and controller rate_limit APIs require Rails >= 8.0)."
 ---
 
 # Rails Action Controller
@@ -104,105 +105,17 @@ Load only the reference for the boundary being changed, before changing behavior
 | a change has request-path performance impact or needs controller/request tests | [references/performance-and-testing.md](references/performance-and-testing.md) | Performance and capacity; Testing | `action-controller-testing` |
 | the change is a routine controller action edit | [references/routine-changes.md](references/routine-changes.md) | Routine controller action changes | none |
 
-## Reference example
-
-A controller action with tenant-scoped lookup, strict strong parameters, and a declared exception-to-response mapping.
-
-```ruby
-class InvoicesController < ApplicationController
-  before_action :set_invoice, only: %i[show update destroy]
-  rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
-
-  def update
-    if @invoice.update(invoice_params)
-      render :show, status: :ok
-    else
-      render json: { errors: @invoice.errors }, status: :unprocessable_entity
-    end
-  end
-
-  private
-
-  def set_invoice
-    # Scoped lookup: never Invoice.find(params[:id]) in a multi-tenant app.
-    @invoice = current_account.invoices.find(params[:id])
-  end
-
-  def invoice_params
-    params.require(:invoice).permit(:due_on, line_items_attributes: %i[id description amount _destroy])
-  end
-
-  def record_not_found
-    head :not_found
-  end
-end
-```
-
 ## Agent review checklist
-
-- [ ] Rails/Ruby version resolved
-- [ ] route/controller inheritance inspected
-- [ ] authentication and authorization boundaries identified
-- [ ] parameter contract is explicit
-- [ ] request metadata is used only for HTTP concerns
-- [ ] response status/body/format/headers are intentional
-- [ ] redirects cannot create unsafe open redirects
-- [ ] session/cookie payload is minimal
-- [ ] callbacks are narrow and scoped
-- [ ] supported formats are explicit
-- [ ] conditional validators include required identity dimensions
-- [ ] streaming/download lifecycle is bounded and authorized
-- [ ] expected exceptions have explicit HTTP semantics
-- [ ] sensitive values are not logged
-- [ ] focused request tests cover failure and success paths
-- [ ] cross-skill responsibilities remain explicit
+Verify Rails/Ruby versions, route/auth boundaries, explicit parameter contract, safe redirects, minimal sessions/cookies, narrow callbacks, format/ETag completeness, bounded streaming, `rescue_from` HTTP mapping, clean logs, and request tests (examples live in `references/routine-changes.md`).
 
 ## Failure modes
-
-Avoid:
-
-- forwarding all params into a model or service
-- using validation success as authorization
-- putting business workflows into before_action
-- accepting arbitrary redirect_to params[:return_to]
-- storing large/private state in cookie-backed sessions
-- adding format branches without a contract
-- generating cache validators from incomplete identity
-- streaming without cleanup/backpressure/resource limits
-- rescuing all exceptions into 200 OK
-- assuming a hidden route provides security
-- claiming caching or streaming improved performance without measurement.
+Forwarding unfiltered `params`; treating validation as authorization; business workflows in `before_action`; open `redirect_to params[:return_to]`; large/secret cookie payloads; incomplete cache validators; unbounded streaming; rescuing `StandardError` to 200; hidden-route security; unmeasured optimization claims.
 
 ## Verification
-
-Run, as applicable:
-
-1. focused request/controller tests
-2. route verification when dispatch changed
-3. security regression tests
-4. serializer/view tests for representation changes
-5. relevant observability/cache tests
-6. bin/validate
-7. the CI workflow for the branch.
-
-Report actual test and CI evidence; never infer success from a clean diff.
+Run focused controller/request tests, route checks, security regressions, serializer/view/cache checks, `bin/validate`, and CI.
 
 ## Source foundation
-
-Primary current Rails sources:
-
-- Rails Guide: Action Controller Overview — https://guides.rubyonrails.org/action_controller_overview.html
-- Rails Guide: Action Controller Advanced Topics — https://guides.rubyonrails.org/action_controller_advanced_topics.html
-- ActionController::Parameters API — https://api.rubyonrails.org/classes/ActionController/Parameters.html
-- ActionController::Redirecting API — https://api.rubyonrails.org/classes/ActionController/Redirecting.html
-- ActionController::ConditionalGet API — https://api.rubyonrails.org/classes/ActionController/ConditionalGet.html
-- ActionController::Rescue API — https://api.rubyonrails.org/classes/ActionController/Rescue.html
-
-Framework behavior is interpreted against the repository's resolved Rails version and local conventions.
-
-## Composition
-
-This skill composes with rails-routing, rails-authentication, rails-security, rails-api-integration, rails-observability, rails-caching, rails-active-storage, rails-active-job, rails-i18n, rails-test-engineering, ruby-clean-code, and ruby-tdd-refactoring.
+Rails Guides (`action_controller_overview.html`, `action_controller_advanced_topics.html`) and ActionController API docs (`Parameters`, `Redirecting`, `ConditionalGet`, `Rescue`). Composes with `rails-routing`, `rails-authentication`, `rails-security`, `rails-api-integration`, `rails-observability`, `rails-caching`, `rails-active-storage`, `rails-active-job`, `rails-i18n`, `rails-test-engineering`, `ruby-clean-code`, and `ruby-tdd-refactoring`.
 
 ## Rails Action Controller changes
 

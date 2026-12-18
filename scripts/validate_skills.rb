@@ -4,6 +4,7 @@
 require "optparse"
 require "yaml"
 require "set"
+require_relative "../lib/ruby_agent_skills/version_constraint"
 
 # Agent Skills progressive disclosure: the whole SKILL.md loads on activation,
 # so it stays within the specification's recommended budget (500 lines,
@@ -122,6 +123,20 @@ skill_files.each do |path|
       errors << relative + ": compatibility must be a non-empty string"
     end
     errors << relative + ": compatibility must be <= 500 characters" if compatibility.is_a?(String) && compatibility.length > 500
+  end
+
+  manifest_compat = skills_manifest.dig(folder, "compatibility")
+  if metadata.key?("compatibility") && !manifest_compat.is_a?(Hash)
+    errors << "#{relative}: compatibility frontmatter requires a compatibility constraint mapping in skill-manifest.yml"
+  elsif !metadata.key?("compatibility") && manifest_compat.is_a?(Hash) && !manifest_compat.empty?
+    errors << "#{relative}: skill-manifest.yml compatibility mapping requires compatibility frontmatter in SKILL.md"
+  end
+  if manifest_compat.is_a?(Hash)
+    manifest_compat.each_value do |req|
+      RubyAgentSkills::VersionConstraint.validate(req.to_s)
+    rescue RubyAgentSkills::VersionConstraint::InvalidRequirement => e
+      errors << "skill-manifest.yml compatibility for #{folder}: #{e.message}"
+    end
   end
 
   if metadata.key?("metadata")

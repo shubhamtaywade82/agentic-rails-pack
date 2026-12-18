@@ -136,22 +136,37 @@ skills:
   rails-production-runtime:
     family: rails
     path: skills/rails-production-runtime/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.1"
     triggers: [production runtime, Puma, puma.rb, WEB_CONCURRENCY, RAILS_MAX_THREADS, workers, threads, graceful shutdown, zero downtime deploy, rolling deploy, phased restart, hot restart, Solid Queue process, bin/jobs, container lifecycle, PID 1, readiness, release process, runtime configuration, RAILS_MASTER_KEY, production boot]
   rails-data-modeling:
     family: rails
     path: skills/rails-data-modeling/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.1"
     triggers: [data modeling, schema design, normalization, normal form, functional dependency, denormalization, single-table inheritance, delegated_type, JSONB boundary, UUID primary key, composite primary key, soft delete, historical snapshot, legacy schema mapping]
   rails-database-engineering:
     family: rails
     path: skills/rails-database-engineering/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.1"
     triggers: [database migration, Active Record migration, schema change, index, unique constraint, foreign key, check constraint, database constraint, backfill, transaction, isolation, row lock, pessimistic locking, deadlock, connection pool, pool exhaustion, query plan, EXPLAIN, zero downtime migration, expand contract, PostgreSQL, db:seed, seeds.rb, seed data, idempotent seeds]
   rails-observability:
     family: rails
     path: skills/rails-observability/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.1"
     triggers: [observability, Rails.error, error reporting, ActiveSupport::Notifications, instrumentation, request ID, correlation ID, logging, log tags, health check, readiness, liveness, API error handling, rescue_from, Rails.event, Event Reporter, structured event reporting]
   rails-active-job:
     family: rails
     path: skills/rails-active-job/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.0"
     triggers: [Active Job, ApplicationJob, background job, perform_later, perform_now, perform_all_later, retry_on, discard_on, job retry, job queue, Solid Queue, concurrency controls, recurring jobs, scheduled jobs, idempotency, transactional enqueue, ActiveJob::Continuable, job continuation]
   rails-zeitwerk:
     family: rails
@@ -216,6 +231,9 @@ skills:
   rails-caching:
     family: performance
     path: skills/rails-caching/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.0"
     triggers: [Rails caching, cache engineering, cache key, cache key isolation, cache invalidation, cache freshness, cache store, cache stampede, cache warming, cache failure, cache eviction, cache capacity, fragment cache, low-level cache, response cache, stale cache, Solid Cache, database-backed cache]
   rails-active-support:
     family: rails
@@ -264,10 +282,15 @@ skills:
   ruby-concurrency:
     family: concurrency
     path: skills/ruby-concurrency/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
     triggers: [concurrency, threads, Thread, Mutex, Monitor, Queue, thread pool, race condition, deadlock, thread safety, Fibers, scheduler, parallel I/O]
   ruby-runtime-compatibility:
     family: runtime
     path: skills/ruby-runtime-compatibility/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.1"
     triggers: [Ruby version, Rails version, Bundler version, runtime compatibility, version compatibility, Ruby upgrade, Rails upgrade, deprecation compatibility]
   ruby-toolchain:
     family: runtime
@@ -276,6 +299,9 @@ skills:
   rails-application-bootstrap:
     family: rails
     path: skills/rails-application-bootstrap/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.1"
     triggers: [rails new, create Rails app, new Rails application, Rails application bootstrap, Rails monolith, Rails API-only, rails new --api, Rails database option, Rails template, Rails skip options]
   ruby-gem-development:
     family: ruby-gem
@@ -379,10 +405,14 @@ skills:
   ruby-core:
     family: ruby
     path: skills/ruby-core/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
     triggers: [Ruby syntax, Ruby semantics, object model, truthiness, method dispatch]
   ruby-data-types:
     family: ruby
     path: skills/ruby-data-types/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
     triggers: [strings, symbols, numbers, nil, ranges, hashes, data representation, regular expressions, regexp parsing, string matching, capture groups, MatchData, String#scan, String#split, String#sub, String#gsub]
   ruby-control-flow:
     family: ruby
@@ -476,10 +506,16 @@ skills:
   rails-action-controller:
     family: rails
     path: skills/rails-action-controller/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.1"
     triggers: [Action Controller, ActionController, ActionController::Base, strong parameters, params.expect, params.permit, params.require, request object, response object, session, cookies, flash, controller callbacks, before_action, after_action, around_action, content negotiation, respond_to, ETag, Last-Modified, conditional GET, 304 Not Modified, streaming, send_data, send_file, ActionController::Live, render markdown, Markdown rendering, rescue_from, controller exception handling, controller action, params, render, redirect, response]
   rails-active-record:
     family: rails
     path: skills/rails-active-record/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.1"
     triggers: [Active Record, ActiveRecord, ActiveRecord::Base, ApplicationRecord, ActiveRecord::Relation, relation, query composition, scope, default_scope, unscoped, preload, eager_load, includes, strict_loading, pluck, pick, persistence lifecycle, save, update, destroy, delete, update_all, delete_all, destroy_all, upsert, after_commit, after_rollback, Active Record callbacks, bulk write, model, migration, query, persistence]
     version: 1.0.0
     language: ruby
@@ -542,10 +578,16 @@ skills:
   rails-hotwire:
     family: rails
     path: skills/rails-hotwire/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.0"
     triggers: [Hotwire, Turbo, turbo-rails, Turbo Drive, Turbo Frames, Turbo Streams, Turbo Frame, Turbo Stream, Turbo morphing, morphing, Stimulus, stimulus controller, Stimulus target, Stimulus value, progressive enhancement, turbo form, Turbo navigation, Turbo refresh, Drive, Frames, Streams]
   rails-generators:
     family: rails
     path: skills/rails-generators/SKILL.md
+    compatibility:
+      ruby: ">= 3.2"
+      rails: ">= 7.0"
     triggers: [generator, scaffold, rails generate, CRUD scaffold]
   # v3 seam skill (additive). Owns the Rails-to-Node backend boundary.
   # See docs/CROSS_PACK_SCHEMA.md and router/ROUTING.md#rails-and-node-cross-stack-routing.

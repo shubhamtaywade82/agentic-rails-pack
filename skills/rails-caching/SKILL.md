@@ -2,6 +2,7 @@
 name: rails-caching
 description: "Use when designing, reviewing, debugging, or changing Rails caching across low-level values, fragments, HTTP responses, cache stores, keys, freshness, invalidation, stampede control, warming, capacity, and failure behavior."
 license: MIT
+compatibility: "Ruby >= 3.2, Rails >= 7.0 (cache format versioning); Solid Cache store defaults require Rails >= 8.0."
 ---
 
 # Rails Caching Engineering

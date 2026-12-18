@@ -2,6 +2,7 @@
 name: ruby-concurrency
 description: Use when Ruby/Rails code performs concurrent work, shares mutable state across threads, uses queues or executors, uses Fibers, or has race conditions, deadlocks, thread-safety, or ordering hazards.
 license: MIT
+compatibility: "MRI Ruby >= 3.2 (Thread/Mutex/FiberScheduler/Ractor; Ractor::Port requires Ruby >= 4.0)."
 ---
 
 # Ruby Concurrency

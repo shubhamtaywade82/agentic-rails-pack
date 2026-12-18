@@ -236,59 +236,17 @@ Examples include request regressions, correlation fixes, SLO/alert changes, retr
 
 Do not treat the incident document as the final artifact if the failure can be prevented or diagnosed by changing the system.
 
-## Reference example
+## References
 
-Incident response as executable checks: a runbook script that gathers the exact evidence the runbook names, in one command.
-
-```ruby
-# lib/tasks/incident.rake
-namespace :incident do
-  desc "Collect first-five-minute evidence for a suspected payment incident"
-  task evidence: :environment do
-    since = 1.hour.ago
-
-    puts "failed charges (last hour): #{Charge.failed.where(updated_at: since..).count}"
-    puts "provider latency p95:       #{Metrics.p95("provider.request", since..)}"
-    puts "sidekiq queue depth:         #{Sidekiq::Queue.new("billing").size}"
-    puts "recent deploys:              #{Deploy.where(created_at: since..).pluck(:sha).join(", ")}"
-    # Mitigation comes next (feature flip, queue pause); evidence is collected first,
-    # and every claim in the incident channel cites a command that produced it.
-  end
-end
-
-# bin/rails incident:evidence > evidence.txt
-```
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| writing executable first-five-minute evidence tasks or detailed post-incident checklists | [references/runbook-and-checklists.md](references/runbook-and-checklists.md) | `incident:evidence` rake example and full operational readiness checklist | `operational-runbook`, `diagnostic-context` |
 
 ## Agent review checklist
-
-- [ ] existing observability and reliability conventions inspected
-- [ ] affected user/system contract identified
-- [ ] incident scope and onset are evidence-based
-- [ ] severity/urgency follows repository conventions
-- [ ] symptom is distinguished from hypothesis and root cause
-- [ ] diagnostic context uses existing identifiers
-- [ ] sensitive data remains filtered
-- [ ] hypotheses have discriminating evidence
-- [ ] production diagnostics are bounded and reversible where possible
-- [ ] mitigation protects critical work and has an undo/exit path
-- [ ] recovery is verified with user-impact and system signals
-- [ ] timeline is based on durable timestamps
-- [ ] runbook contains actionable commands and safety limits
-- [ ] post-incident actions have owners and verification
-- [ ] material findings become tests, telemetry, controls, or design changes
+Verify affected user/system contract, evidence-based onset/severity, symptom vs hypothesis vs root cause, existing redacted correlation IDs, bounded reversible mitigation, SLI-backed recovery, durable timestamps, executable runbooks, and owned engineering follow-ups.
 
 ## Anti-patterns
-
-- treating the first exception as the root cause;
-- paging on every raw error without an operator action;
-- inventing new correlation IDs during the incident;
-- changing production code broadly to gain diagnostic visibility;
-- executing destructive queries to see what happens;
-- disabling authentication/security controls as a generic mitigation;
-- declaring recovery from one healthy process check;
-- closing incidents without preserving the timeline;
-- creating postmortem actions with no owner or verification;
-- blaming individuals instead of improving the system.
+Treating the first exception as root cause; paging without operator actions; inventing parallel correlation IDs; executing destructive SQL or broad production changes to debug; disabling auth/security controls; Never execute destructive SQL casually or disclose credentials; closing incidents from process uptime alone without SLI recovery.
 
 ## Verification
 
