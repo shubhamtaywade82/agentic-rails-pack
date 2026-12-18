@@ -123,7 +123,11 @@ class SkillVersionedCompatibilityCliSystemTest < Minitest::Test
   end
 
   def teardown
-    (@temp_dirs || []).each { |dir| FileUtils.remove_entry(dir) rescue nil }
+    (@temp_dirs || []).each do |dir|
+      FileUtils.remove_entry(dir)
+    rescue StandardError
+      nil
+    end
     @temp_dirs = []
   end
 
