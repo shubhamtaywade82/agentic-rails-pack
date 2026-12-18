@@ -1,6 +1,6 @@
 ---
 name: rails-security
-description: Use when implementing, reviewing, testing, or debugging security-sensitive Ruby/Rails code involving authentication, authorization, sessions, CSRF, XSS, injection, redirects, file access, SSRF, secrets, headers, dependency vulnerabilities, multi-tenancy, webhooks, or security tooling.
+description: Use when implementing, reviewing, testing, or debugging security-sensitive Ruby/Rails code—and for architecture-level threat modeling, trust-boundary analysis, tenant isolation, secrets governance, SSRF, supply-chain security, and abuse-case regression engineering.
 license: MIT
 ---
 
@@ -19,8 +19,9 @@ Primary source: the Rails Security Guide, which covers authentication, sessions,
 - secrets/configuration or security dependencies change
 - reviewing Brakeman/bundler-audit/security findings
 - modifying CSP, CORS, HSTS, cookies, or host authorization
+- performing threat modeling, trust-boundary reviews, SSRF/outbound architecture reviews, secrets governance, or supply-chain/CI security audits
 
-For security architecture work (threat modeling, trust-boundary design, cross-tenant isolation review, secrets governance, or abuse-case design), activate `rails-security-engineering` and treat this skill as supporting context.
+Use [references/threat-modeling-and-supply-chain.md](references/threat-modeling-and-supply-chain.md) for deep architecture threat modeling, SSRF redirect/DNS/IP defense in depth, supply-chain audits, and residual-risk tracking.
 
 ## Repository inspection
 Inspect runtime/version, auth/session strategy, authorization policies, privileged routes, controller input boundaries, views/helpers, raw SQL, command/file/network boundaries, webhooks, secrets, tenant scoping, dependency lockfile, security tooling, tests/CI, and relevant deployment configuration.
@@ -167,6 +168,14 @@ class WebhooksController < ApplicationController
   end
 end
 ```
+
+## References
+
+Load only when needed; references are one level deep. Consult matching catalog patterns when implementing or auditing systemic controls.
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| conducting system-wide threat modeling, trust boundaries, secret governance, SSRF lifecycle, supply-chain security, or residual risk tracking | [references/threat-modeling-and-supply-chain.md](references/threat-modeling-and-supply-chain.md) | `asset -> actor -> trust boundary -> control` modeling, defense-in-depth pipelines, CI/lockfile supply-chain separation, abuse-case test template, and risk acceptance records | `threat-model`, `trust-boundary`, `authorization-matrix`, `tenant-isolation-review`, `secret-management-boundary`, `ssrf-outbound-boundary`, `dependency-supply-chain`, `security-regression` |
 
 ## Agent review checklist
 - [ ] runtime/version resolved

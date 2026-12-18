@@ -49,4 +49,4 @@ Test revoke/change events and cache misses/hits across actors and tenants.
 [ ] key complete [ ] invalidation [ ] bounded TTL [ ] tenant isolation
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-caching, rails-authorization
+rails-authorization, rails-caching

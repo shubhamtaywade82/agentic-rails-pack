@@ -26,7 +26,7 @@ Never put private resource data into a broadly shared broadcast.
 
 Never log access tokens, cookies, authorization headers, or full sensitive payloads.
 
-Use `rails-security` and `rails-security-engineering` for threat modeling and abuse-case analysis.
+Use `rails-security` for threat modeling and abuse-case analysis.
 
 ## Operational lifecycle
 

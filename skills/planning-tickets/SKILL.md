@@ -18,7 +18,8 @@ Break agreed work into **tickets**: vertical slices that each cut a narrow but c
 
 ## Repository inspection
 
-- read the spec (from the tracker or a path the user gave) and the conversation;
+- check first for `.ai-kit/` at the repository root (indicating `agentic-sdlc-kit` lifecycle governance);
+- read the spec (from `.ai-kit/`/`docs/specifications/features/`, the tracker, or a path the user gave) and the conversation;
 - read the glossary and decision records so tickets use the project's terms;
 - inspect the code each slice touches, and look for **prefactoring** that would make the change easy;
 - check how the repository runs migrations and deploys, since that decides how schema changes are split.
@@ -35,7 +36,7 @@ Break agreed work into **tickets**: vertical slices that each cut a narrow but c
    - **contract**: remove the old form in a final ticket blocked by every batch.
    For schema changes, keep each deploy compatible with the running code, following `rails-database-engineering`.
 6. **Quiz the user on the breakdown** before publishing: granularity, blocking edges, and any merges or splits. Iterate until they approve.
-7. **Publish through `planning-tracker`** in dependency order (blockers first), then wire blocking edges, with the `ready-for-agent` label. Never close or rewrite the parent spec.
+7. **Publish through `planning-tracker` unless `.ai-kit/` governs the repo.** When `.ai-kit/` exists, yield ticket and plan decomposition to `agentic-sdlc-kit` (`docs/plans/<ID>/plan.json`, `kit validate-plan`, `kit feature <ID> start`, `kit next --json`) rather than duplicating items in a separate tracker. Otherwise publish in dependency order (blockers first), then wire blocking edges, with the `ready-for-agent` label. Never close or rewrite the parent spec.
 
 ## Ticket template
 

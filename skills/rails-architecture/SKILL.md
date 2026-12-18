@@ -1,6 +1,6 @@
 ---
 name: rails-architecture
-description: Use when implementing or reviewing Rails application structure, MVC boundaries, resource flows, REST behavior, or cross-layer feature changes. Also covers maintainability review of REST design, MVC responsibilities, indexing, callbacks, and migrations.
+description: Use when implementing or reviewing Rails application structure, MVC boundaries, resource flows, REST behavior, cross-layer changes, modular monoliths, bounded contexts, dependency direction, data ownership, subsystem extraction, and staff/principal architecture tradeoffs. Also covers maintainability review of REST design, MVC responsibilities, indexing, callbacks, and migrations.
 license: MIT
 ---
 
@@ -17,10 +17,11 @@ Map a Rails feature to the repository's existing request, domain, persistence, p
 - an existing endpoint grows in scope
 - application boundaries are unclear
 - architecture is being refactored
+- designing modular monolith boundaries, bounded contexts, dependency direction, data ownership, service extraction, or staff/principal architecture tradeoffs
 
 ## Boundary with focused Rails skills
 
-Use this skill for cross-layer ownership and request-flow decisions. Delegate detailed route decisions to `rails-routing`, controller boundary decisions to `rails-action-controller`, persistence decisions to `rails-active-record`, and HTTP contract testing to `rails-test-engineering`. Do not duplicate detailed guidance from those skills.
+Use this skill for cross-layer ownership, request-flow decisions, modular monolith boundaries, dependency direction, and system-wide architecture tradeoffs. Delegate detailed route decisions to `rails-routing`, controller boundary decisions to `rails-action-controller`, persistence decisions to `rails-active-record`, HTTP contract testing to `rails-test-engineering`, static Packwerk/ArchSpec rule syntax to `rails-executable-architecture`, automated coupling metrics to `rails-structural-analysis`, and S0-S3 scope/IDD sign-off gates to `rails-design-decision`. Do not duplicate detailed guidance from those skills.
 
 ## Patterns
 
@@ -126,6 +127,14 @@ end
 # A model that needs checkout steps is the wrong direction; re-route through the
 # operation instead of reaching outward from the persistence layer.
 ```
+
+## References
+
+Load when evaluating system-wide structural changes, modular monolith boundaries, or subsystem extraction:
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| deciding modular monoliths, bounded contexts, data ownership, strangler migrations, extraction readiness, or ADR tradeoffs | [references/staff-principal-tradeoffs.md](references/staff-principal-tradeoffs.md) | 10-step architecture sequence, bounded contexts vs shared kernels, extraction criteria, CI dependency-direction fitness check, and anti-patterns | `architecture-problem-statement`, `bounded-context-contract`, `modular-monolith-boundary`, `data-ownership-contract`, `shared-kernel-contract`, `application-service-boundary`, `cross-cutting-ownership-contract`, `change-coupling-contract`, `distributed-boundary-readiness`, `architectural-migration-contract`, `architecture-decision-record-contract`, `architecture-fitness-check`, `architecture-tradeoff-contract`, `architecture-ownership-contract` |
 
 ## Agent review checklist
 
@@ -274,7 +283,15 @@ class PlaceOrder
 end
 ```
 
-### Agent review checklist
+### References
+
+Load when evaluating system-wide structural changes, modular monolith boundaries, or subsystem extraction:
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| deciding modular monoliths, bounded contexts, data ownership, strangler migrations, extraction readiness, or ADR tradeoffs | [references/staff-principal-tradeoffs.md](references/staff-principal-tradeoffs.md) | 10-step architecture sequence, bounded contexts vs shared kernels, extraction criteria, CI dependency-direction fitness check, and anti-patterns | `architecture-problem-statement`, `bounded-context-contract`, `modular-monolith-boundary`, `data-ownership-contract`, `shared-kernel-contract`, `application-service-boundary`, `cross-cutting-ownership-contract`, `change-coupling-contract`, `distributed-boundary-readiness`, `architectural-migration-contract`, `architecture-decision-record-contract`, `architecture-fitness-check`, `architecture-tradeoff-contract`, `architecture-ownership-contract` |
+
+## Agent review checklist
 
 - [ ] Rails/Ruby version resolved
 - [ ] relevant checks considered

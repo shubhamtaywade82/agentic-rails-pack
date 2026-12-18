@@ -78,4 +78,4 @@ Test invalid type/size, unauthorized resource, cross-tenant attachment, and unsa
 
 ## Related skills
 
-rails-active-storage, rails-security, rails-security-engineering, rails-authentication
+rails-active-storage, rails-security, rails-authentication

@@ -69,7 +69,7 @@ Do not authorize arbitrary `ActionText::RichText.find(params[:id])` updates.
 
 Do not infer authorization from a Signed Global ID.
 
-Compose with `rails-security` and `rails-security-engineering`.
+Compose with `rails-security`.
 
 ## Trix/editor boundary
 

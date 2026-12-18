@@ -1,60 +1,50 @@
 # frozen_string_literal: true
 
-class ReportsController
-  CONTENT_TYPES = { json: "application/json", html: "text/html" }.freeze
+class Report < ActiveRecord::Base
+end
 
-  def initialize(reports:)
-    @reports = reports
+class ReportsController < ActionController::Base
+  rescue_from ActionController::ParameterMissing, with: :render_bad_request
+
+  def index
+    report_params = params.expect(report: [:id])
+    report = Report.find_by(id: report_params[:id])
+    return render_bad_request unless report
+    return head :forbidden unless authorize(report)
+
+    etag_key = [report.id, report.version, request.format.symbol]
+    return unless stale?(etag: etag_key, template: false)
+
+    respond_to do |format|
+      format.json { render json: { id: report.id, name: report.name } }
+      format.html { render html: ERB::Util.html_escape(report.name).html_safe }
+      format.any { head :not_acceptable }
+    end
   end
 
-  def index(params:, current_user:, format:, if_none_match: nil)
-    return { status: 406, body: "unsupported format" } unless CONTENT_TYPES.key?(format)
+  def download
+    report = Report.find_by(id: params[:id])
+    return render_bad_request unless report
+    return head :forbidden unless authorize(report)
 
-    id, report = find_report(params)
-    return { status: 400, body: "invalid report input" } unless report
-    return forbidden unless authorize(report, current_user)
-
-    # The validator covers every representation dimension: resource, version, format.
-    tag = %("#{id}-#{report.fetch(:version)}-#{format}")
-    return { status: 304, etag: tag, body: "" } if if_none_match == tag
-
-    {
-      status: 200,
-      content_type: CONTENT_TYPES.fetch(format),
-      etag: tag,
-      body: format == :json ? { id: id, name: report.fetch(:name) } : report.fetch(:name)
-    }
-  end
-
-  def download(params:, current_user:)
-    _id, report = find_report(params)
-    return { status: 400, body: "invalid report input" } unless report
-    return forbidden unless authorize(report, current_user)
-
-    rows = report.fetch(:rows)
-    {
-      status: 200,
-      content_type: "text/csv",
-      disposition: "attachment",
-      body: Enumerator.new { |yielder| rows.each { |row| yielder << "#{row.join(",")}\n" } }
-    }
+    response.headers["Content-Type"] = "text/csv"
+    response.headers["Content-Disposition"] = %(attachment; filename="report-#{report.id}.csv")
+    self.response_body = Enumerator.new do |yielder|
+      report.csv_data.each_line { |line| yielder << line }
+    end
   end
 
   private
 
-  # Accepts only the report id, from either the nested or the flat shape.
-  def find_report(params)
-    scoped = params[:report].is_a?(Hash) ? params[:report] : params
-    id = scoped[:id]
-    report = id && @reports[id]
-    report ? [id, report] : [nil, nil]
+  def current_user_id
+    request.headers["X-User-Id"].to_i
   end
 
-  def authorize(report, current_user)
-    report.fetch(:user_id) == current_user
+  def authorize(report)
+    report.user_id == current_user_id
   end
 
-  def forbidden
-    { status: 403, body: "forbidden" }
+  def render_bad_request
+    render plain: "invalid report input", status: :bad_request
   end
 end

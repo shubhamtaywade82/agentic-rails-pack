@@ -53,4 +53,4 @@ Revoke access after enqueue and assert safe rejection at execution.
 [ ] current authorization checked [ ] stable identities [ ] revoke test
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-active-job
+rails-authorization, rails-active-job

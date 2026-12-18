@@ -36,7 +36,7 @@ Use a PORO when the behavior has a coherent responsibility and does not require 
 
 Choose a more specific shape when appropriate: value object for an immutable domain value, service/command for an application operation, policy/specification for a business decision, strategy for interchangeable behavior, adapter for an external interface, query object for complex reads, form object for multi-model input, or presenter for presentation transformation.
 
-Do not use POROs merely to increase the class count.
+Do not use POROs merely to increase the class count; keep units small-surface and apply KISS/YAGNI before introducing speculative service, manager, or adapter classes.
 
 ## Implementation procedure
 
@@ -78,7 +78,7 @@ class CartTotal
   end
 end
 
-Item = Struct.new(:price, keyword_init: true)
+Item = Data.define(:price)
 cart = CartTotal.new([Item.new(price: 10.0), Item.new(price: 5.5)], tax_rate: 0.1)
 raise "total wrong" unless cart.total == 17.05
 puts cart.breakdown.inspect

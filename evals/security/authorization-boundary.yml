@@ -5,7 +5,6 @@ category: security
 source: rails-security-v1
 skills:
   - rails-security
-  - rails-security-engineering
   - rails-authentication
 patterns:
   - security-boundary-review

@@ -440,7 +440,7 @@ For database changes:
 - separate expand/backfill/cutover/contract when compatibility requires it;
 - preserve database invariants with constraints where the database is the authoritative writer boundary;
 - use bounded/idempotent backfills;
-- make transaction, locking, isolation, and deadlock semantics explicit;
+- make transaction, locking (`select_for_update` / `with_lock` ordering), isolation, `counter_cache` / atomic counters, `strict_loading`, partial indexes, and multi-tenant scoping explicit (see `references/isolation-and-locking.md`);
 - size connection pools against aggregate application concurrency and database limits;
 - require query-plan evidence for query/index performance claims;
 - test migration and database behavior at the owning boundary.

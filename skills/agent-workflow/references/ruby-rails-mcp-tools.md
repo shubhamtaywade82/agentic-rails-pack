@@ -410,7 +410,7 @@ ruby bin/mcp-preflight --config .mcp.json --server ask-rails-harness \
 | Tool distribution, RubyGems/Bundler, PATH and executable provenance | `ruby-toolchain` |
 | Persistent console, runtime evaluation, breakpoints and stack traces | `ruby-debugging` |
 | Running and interpreting Rails tests | `rails-test-engineering` + owning implementation skill |
-| Shell, SQL, tenant isolation, credentials and tool authorization | `rails-security` and/or `rails-security-engineering` |
+| Shell, SQL, tenant isolation, credentials and tool authorization | `rails-security` |
 | Remote HTTP transport and service boundary design | `rails-api-integration` |
 | Building application features that call LLMs or delegate tool calls | `ruby-llm-integration` |
 | Gemfile/gemspec changes and package release | `ruby-gem-development` |

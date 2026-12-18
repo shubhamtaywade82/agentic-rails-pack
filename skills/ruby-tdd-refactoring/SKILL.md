@@ -40,6 +40,8 @@ When the interface itself is in question (how much it should hide, where the sea
 
 ## TDD loop
 
+Write tests first in the repository's detected test framework — `Minitest` (`test/` and fixtures) or `RSpec` (`spec/` and `FactoryBot`) — and read `GLOSSARY.md` / `docs/adr/` when present so test names and boundary vocabulary match the domain model.
+
 When practical, work in vertical slices: one test, the minimal code to pass it, then the next test.
 
 ```text

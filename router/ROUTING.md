@@ -19,7 +19,7 @@ This file defines how an agent should select and compose skills.
 |---|---|---|
 | Runtime/version compatibility | ruby-runtime-compatibility | ruby-core, ruby-gems-io-services, ruby-debugging |
 | Ruby toolchain/environment setup | ruby-toolchain | ruby-runtime-compatibility, ruby-gems-io-services, ruby-debugging |
-| Ruby/Rails MCP server selection, health preflight, tool permission profiles, or integration | agent-workflow | ruby-toolchain, ruby-debugging, rails-test-engineering, rails-security, rails-security-engineering, rails-api-integration |
+| Ruby/Rails MCP server selection, health preflight, tool permission profiles, or integration | agent-workflow | ruby-toolchain, ruby-debugging, rails-test-engineering, rails-security, rails-api-integration |
 | Companion MCP ecosystem (rails-ai-context, coatepec, hitch-rails, Postgres MCP Pro, Playwright MCP, GitHub MCP, Sentry MCP, Context7, Sequential Thinking, web-dev-mcp-gateway, fast-mcp, mcp SDK) selection, classification, or trust boundaries | agent-workflow | rails-database-engineering, rails-observability, rails-authorization, rails-release-engineering, ruby-llm-integration |
 | Create a Rails application / `rails new` | rails-application-bootstrap | ruby-toolchain, ruby-runtime-compatibility, rails-architecture, rails-generators |
 | Ruby gem authoring/packaging/release | ruby-gem-development | ruby-toolchain, ruby-gems-io-services, ruby-tdd-refactoring, pattern:ruby-gem |
@@ -45,7 +45,7 @@ This file defines how an agent should select and compose skills.
 | Runtime failure/exception | ruby-debugging | ruby-tdd-refactoring |
 | Rails application structure | rails-architecture | ruby-clean-code, stack-minimality |
 | Ruby/Rails + React + PostgreSQL implementation minimality | stack-minimality | relevant domain skill, ruby-clean-code, ruby-tdd-refactoring |
-| Full AI code review of a generated or human-authored diff | ai-code-review | change-review, relevant domain skill, ruby-clean-code, rails-test-engineering; stack-minimality-review after correctness/security |
+| Single-file, snippet, whole-repository audit, or adversarial AI code review | ai-code-review | change-review, relevant domain skill, ruby-clean-code, rails-test-engineering; stack-minimality-review after correctness/security |
 | Branch/PR/diff review for standards and spec fidelity | change-review | stack-minimality-review, rubocop, relevant domain skill |
 | Stress-test a plan or design with the user | planning-interview | ruby-domain-modeling |
 | Write a spec from a discussed feature | planning-spec | planning-tracker, owning domain skill |
@@ -55,11 +55,7 @@ This file defines how an agent should select and compose skills.
 | Read, create, link, or validate planning items | planning-tracker | the planning skill that owns the item |
 | Establish or maintain the project's normative agent entry (`AGENTS.md`) with per-tool files referencing it | rails-agents-md | agent-workflow, ruby-clean-code |
 | Carry bounded, secret-free state across agent sessions for a multi-session effort | cross-session-memory | planning-wayfinder, planning-tracker, rails-agents-md |
-| Over-engineering review | stack-minimality-review | relevant domain review skill |
-| Whole-repository minimality audit | stack-minimality-audit | stack-minimality |
-| Deliberate simplification debt | stack-minimality-debt | stack-minimality |
-| Minimality measurement/evidence | stack-minimality-evidence | relevant performance or dependency skill |
-| Minimality help/reference | stack-minimality-help | stack-minimality |
+| Over-engineering review or repository-wide simplification audit | stack-minimality-review | stack-minimality, relevant domain review skill |
 | Rails routes | rails-routing | rails-action-controller, rails-test-engineering |
 | Rails Routing deep engineering | rails-routing | rails-action-controller, rails-authentication, rails-security, rails-i18n, rails-api-integration, rails-observability, rails-test-engineering |
 | Rails controller action | rails-action-controller | rails-routing, ruby-method-design, rails-test-engineering |
@@ -84,16 +80,16 @@ This file defines how an agent should select and compose skills.
 | Routing concerns/direct/resolve | rails-routing | rails-test-engineering, pattern:route-concern-contract, pattern:direct-route-resolution |
 | Mounted Rack/engine endpoint | rails-routing | rails-security, rails-test-engineering, pattern:mounted-endpoint-boundary |
 | Catch-all/redirect fallback routing | rails-routing | rails-action-controller, rails-security, rails-test-engineering, pattern:catch-all-route-boundary |
-| Rails Authentication engineering | rails-authentication | rails-action-controller, rails-security, rails-security-engineering, rails-api-integration, rails-observability, rails-test-engineering |
-| Rails Authorization engineering | rails-authorization | rails-authentication, rails-security, rails-security-engineering, rails-active-record, rails-active-job, rails-action-cable, rails-api-integration, rails-database-engineering, rails-test-engineering, pattern:authorized-scope-boundary, pattern:tenant-isolation-authorization |
+| Rails Authentication engineering | rails-authentication | rails-action-controller, rails-security, rails-api-integration, rails-observability, rails-test-engineering |
+| Rails Authorization engineering | rails-authorization | rails-authentication, rails-security, rails-active-record, rails-active-job, rails-action-cable, rails-api-integration, rails-database-engineering, rails-test-engineering, pattern:authorized-scope-boundary, pattern:tenant-isolation-authorization |
 | Rails Hotwire engineering | rails-hotwire | rails-action-controller, rails-action-view, rails-authentication, rails-authorization, rails-security, rails-i18n, rails-action-cable, rails-caching, rails-test-engineering, pattern:turbo-frame-contract, pattern:stimulus-controller-boundary |
-| Rails Asset and Build Infrastructure engineering | rails-asset-build-engineering | rails-hotwire, rails-production-runtime, rails-release-engineering, rails-security-engineering, ruby-runtime-compatibility, rails-test-engineering |
+| Rails Asset and Build Infrastructure engineering | rails-asset-build-engineering | rails-hotwire, rails-production-runtime, rails-release-engineering, rails-security, ruby-runtime-compatibility, rails-test-engineering |
 | Rails deployment/hosting | rails-release-engineering | rails-architecture, ruby-debugging |
 | Rails performance/scalability | rails-performance | ruby-performance, rails-active-record, rails-database-engineering, rails-active-job, rails-observability, ruby-concurrency, rails-test-engineering |
-| Rails caching engineering | rails-caching | rails-performance, ruby-performance, rails-active-record, rails-database-engineering, rails-active-job, rails-observability, rails-security, rails-security-engineering, rails-test-engineering |
-| Rails email / Action Mailer | rails-action-mailer | rails-active-job, rails-api-integration, rails-security, rails-security-engineering, rails-observability, rails-test-engineering, rails-distributed-systems |
-| Rails Active Storage / file attachments | rails-active-storage | rails-security, rails-security-engineering, rails-active-job, rails-api-integration, rails-performance, rails-caching, rails-observability, rails-production-runtime, rails-test-engineering |
-| Rails Action Cable / realtime WebSockets | rails-action-cable | rails-security, rails-security-engineering, rails-active-job, rails-event-driven-messaging, rails-distributed-systems, rails-reliability-engineering, rails-performance, ruby-performance, ruby-concurrency, rails-production-runtime, rails-release-engineering, rails-observability, rails-test-engineering |
+| Rails caching engineering | rails-caching | rails-performance, ruby-performance, rails-active-record, rails-database-engineering, rails-active-job, rails-observability, rails-security, rails-test-engineering |
+| Rails email / Action Mailer | rails-action-mailer | rails-active-job, rails-api-integration, rails-security, rails-observability, rails-test-engineering, rails-distributed-systems |
+| Rails Active Storage / file attachments | rails-active-storage | rails-security, rails-active-job, rails-api-integration, rails-performance, rails-caching, rails-observability, rails-production-runtime, rails-test-engineering |
+| Rails Action Cable / realtime WebSockets | rails-action-cable | rails-security, rails-active-job, rails-event-driven-messaging, rails-distributed-systems, rails-reliability-engineering, rails-performance, ruby-performance, ruby-concurrency, rails-production-runtime, rails-release-engineering, rails-observability, rails-test-engineering |
 | External stream ingestion (consuming provider feeds/WebSockets) | rails-external-stream-ingestion | ruby-concurrency, rails-reliability-engineering, rails-caching, rails-api-integration, rails-observability, rails-production-runtime, rails-test-engineering, rails-action-cable |
 | Domain state machines / durable workflow state | rails-state-machine-engineering | rails-active-record, rails-database-engineering, rails-distributed-systems, rails-event-driven-messaging, rails-external-stream-ingestion, rails-api-integration, rails-observability, rails-test-engineering |
 | Trading execution safety / order placement through brokers | trading-execution-safety | rails-state-machine-engineering, rails-api-integration, ruby-financial-data-integrity, trading-market-data-and-backtesting, rails-external-stream-ingestion, rails-reliability-engineering, rails-observability, rails-test-engineering |
@@ -101,20 +97,22 @@ This file defines how an agent should select and compose skills.
 | Market data and backtesting integrity | trading-market-data-and-backtesting | trading-execution-safety, ruby-financial-data-integrity, rails-external-stream-ingestion, rails-database-engineering, ruby-tdd-refactoring, rails-observability |
 | LLM integration / model calls in Ruby applications | ruby-llm-integration | ruby-dependency-injection, rails-api-integration, rails-security, rails-observability, trading-execution-safety, rails-active-job, ruby-tdd-refactoring |
 | Rails I18n / localization | rails-i18n | rails-routing, rails-action-view, rails-validations, rails-api-integration, rails-action-mailer, rails-active-job, rails-caching, rails-security, rails-test-engineering, ruby-concurrency |
-| Rails Action Text / rich text | rails-action-text | rails-action-view, rails-active-record, rails-validations, rails-active-storage, rails-security, rails-security-engineering, rails-i18n, rails-caching, rails-performance, ruby-performance, rails-api-integration, rails-active-job, rails-test-engineering |
+| Rails Action Text / rich text | rails-action-text | rails-action-view, rails-active-record, rails-validations, rails-active-storage, rails-security, rails-i18n, rails-caching, rails-performance, ruby-performance, rails-api-integration, rails-active-job, rails-test-engineering |
 | Rails API and integration architecture | rails-api-integration | rails-routing, rails-action-controller, rails-authentication, rails-security, rails-observability, rails-active-job, ruby-api-design, ruby-gems-io-services, ruby-dependency-injection, rails-test-engineering |
 | Distributed systems and service architecture | rails-distributed-systems | rails-api-integration, rails-active-job, rails-database-engineering, ruby-concurrency, rails-observability, rails-production-runtime, rails-security, rails-test-engineering |
 | Event-driven messaging architecture | rails-event-driven-messaging | rails-distributed-systems, rails-active-job, rails-api-integration, rails-observability, rails-production-runtime, ruby-concurrency, rails-security, rails-test-engineering |
 | Reliability engineering and resilience | rails-reliability-engineering | rails-observability, rails-performance, rails-api-integration, rails-distributed-systems, rails-event-driven-messaging, rails-production-runtime, rails-active-job, ruby-concurrency, rails-database-engineering, rails-security, rails-test-engineering |
-| Incident response and operational debugging | rails-incident-engineering | rails-observability, rails-reliability-engineering, rails-production-runtime, rails-active-job, rails-event-driven-messaging, rails-distributed-systems, rails-security, rails-security-engineering, rails-performance, rails-test-engineering |
-| Release engineering and release readiness | rails-release-engineering | rails-production-runtime, rails-database-engineering, rails-reliability-engineering, rails-incident-engineering, rails-security-engineering, rails-api-integration, rails-active-job, rails-event-driven-messaging, rails-test-engineering |
-| Security engineering and threat modeling | rails-security-engineering | rails-security, rails-authentication, rails-api-integration, rails-distributed-systems, rails-event-driven-messaging, rails-reliability-engineering, rails-database-engineering, rails-test-engineering |
+| Incident response and operational debugging | rails-incident-engineering | rails-observability, rails-reliability-engineering, rails-production-runtime, rails-active-job, rails-event-driven-messaging, rails-distributed-systems, rails-security, rails-performance, rails-test-engineering |
+| Release engineering and release readiness | rails-release-engineering | rails-production-runtime, rails-database-engineering, rails-reliability-engineering, rails-incident-engineering, rails-security, rails-api-integration, rails-active-job, rails-event-driven-messaging, rails-test-engineering |
+| Security engineering and threat modeling | rails-security | rails-authentication, rails-authorization, rails-api-integration, rails-distributed-systems, rails-event-driven-messaging, rails-reliability-engineering, rails-database-engineering, rails-test-engineering |
+| Cross-boundary authorization across services, jobs, channels, engines, caches | rails-authorization | rails-authentication, rails-security, rails-active-job, rails-action-cable, rails-api-integration |
+| Staff/principal architecture, modular monoliths, bounded contexts, service extraction | rails-architecture | rails-executable-architecture, rails-structural-analysis, rails-design-decision, ruby-domain-modeling, rails-distributed-systems |
 | Rails code-quality review | rails-architecture | relevant Rails skill, ruby-clean-code, rails-test-engineering, pattern:rails-best-practice-review |
 | Code review/refactor | ruby-clean-code | ruby-method-design, ruby-tdd-refactoring |
 | RuboCop/linting review | rubocop | ruby-clean-code, relevant implementation skill, pattern:rubocop-review |
-| Quality gate, lint gate, CI gate, or verification entrypoint setup | rails-quality-gate | rubocop, rails-security, rails-security-engineering, rails-test-engineering |
+| Quality gate, lint gate, CI gate, or verification entrypoint setup | rails-quality-gate | rubocop, rails-security, rails-test-engineering |
 | RuboCop baseline, ratchet, or .rubocop_todo.yml enforcement | rails-quality-gate | rubocop, rails-architecture |
-| Agent config security, rules poisoning, hidden unicode, or CODEOWNERS for agent files | rails-agent-config-security | rails-security, rails-security-engineering, rails-quality-gate |
+| Agent config security, rules poisoning, hidden unicode, or CODEOWNERS for agent files | rails-agent-config-security | rails-security, rails-quality-gate |
 | ArchSpec, Packwerk, architecture specification, layer boundaries, or domain boundaries | rails-executable-architecture | rails-architecture, rails-quality-gate, stack-minimality |
 | Flay, Reek, Flog, RubyCritic, structural duplication, OO smells, or complexity pain | rails-structural-analysis | rails-quality-gate, stack-minimality, ruby-clean-code |
 | Scope tier classification, IDD report, design decision, or mixed-architecture tie-breaking | rails-design-decision | planning-spec, rails-executable-architecture, stack-minimality |
@@ -486,9 +484,9 @@ A GraphQL schema is an API contract, so `rails-api-integration` owns it and load
 | Task | Primary | Secondary |
 |---|---|---|
 | Add or change a GraphQL type, field, mutation, or resolver | rails-api-integration | rails-authorization, rails-test-engineering |
-| Protect GraphQL objects, fields, mutations, or lists | rails-authorization | rails-api-integration, rails-security-engineering |
+| Protect GraphQL objects, fields, mutations, or lists | rails-authorization | rails-api-integration, rails-security |
 | N+1 queries in GraphQL resolvers or Dataloader sources | rails-performance | rails-api-integration, rails-active-record |
-| Limit GraphQL query depth, complexity, or introspection | rails-api-integration | rails-security-engineering, rails-performance |
+| Limit GraphQL query depth, complexity, or introspection | rails-api-integration | rails-security, rails-performance |
 
 ## Zeitwerk / autoloading
 
@@ -724,8 +722,7 @@ Start with the user-visible reliability objective and failure model. Choose the 
 threat model / trust boundary / asset / attacker capability /
 authorization matrix / tenant isolation / secret management / SSRF /
 dependency supply chain / defense in depth / abuse case / residual risk
-  -> rails-security-engineering
-  -> rails-security for Rails-specific security controls and scanners
+  -> rails-security (and references/threat-modeling-and-supply-chain.md)
   -> rails-authentication for identity/session mechanisms
   -> rails-api-integration for API/webhook/provider boundaries
   -> rails-distributed-systems for cross-service trust and consistency
@@ -764,7 +761,7 @@ post-incident review / operational debugging
   -> rails-active-job for job execution/retry state
   -> rails-event-driven-messaging for broker/consumer/replay evidence
   -> rails-distributed-systems for cross-service ownership and consistency
-  -> rails-security / rails-security-engineering for secure incident access and trust boundaries
+  -> rails-security for secure incident access and trust boundaries
   -> rails-performance when latency, saturation, or capacity evidence is the incident signal
 ```
 
@@ -796,7 +793,7 @@ rollback / roll-forward / release health / release evidence
   -> rails-database-engineering for migration/schema compatibility
   -> rails-reliability-engineering for SLI/SLO and recovery objectives
   -> rails-incident-engineering for failed-release operational response
-  -> rails-security-engineering for supply-chain/provenance and security-sensitive release controls
+  -> rails-security for supply-chain/provenance and security-sensitive release controls
   -> rails-api-integration / rails-event-driven-messaging / rails-active-job for cross-boundary compatibility
   -> rails-test-engineering for executable release-contract tests
 ```
@@ -831,7 +828,7 @@ cache failure / eviction / cache capacity / tenant cache isolation
   -> rails-database-engineering for authoritative state and transaction boundaries
   -> rails-active-job for warming/invalidation work
   -> rails-observability for cache telemetry and diagnostics
-  -> rails-security / rails-security-engineering for authorization and tenant isolation
+  -> rails-security for authorization and tenant isolation
   -> rails-test-engineering for deterministic cache contract tests
 ```
 
@@ -862,7 +859,7 @@ Active Support inflection / reusable Rails concern
   -> rails-zeitwerk for autoloading and constant-loading ownership
   -> rails-active-model / rails-active-record for model-specific callbacks, attributes, and persistence lifecycle
   -> rails-i18n for locale/timezone presentation contracts
-  -> rails-security / rails-security-engineering for dynamic constantization, context isolation, and sensitive instrumentation payloads
+  -> rails-security for dynamic constantization, context isolation, and sensitive instrumentation payloads
   -> rails-test-engineering for state-isolated framework tests
 ~~~
 
@@ -1002,7 +999,7 @@ conditional GET / 304 / streaming / send_data / send_file / rescue_from
   -> rails-routing for route declaration and dispatch
   -> rails-action-controller for simple action-level design and basic response ownership
   -> rails-authentication for identity/session authentication
-  -> rails-security / rails-security-engineering for CSRF, authorization, redirects, tenant isolation, and abuse cases
+  -> rails-security for CSRF, authorization, redirects, tenant isolation, and abuse cases
   -> rails-api-integration for external API and stable wire-contract concerns
   -> rails-observability for request telemetry, error reporting, and correlation
   -> rails-caching for cache identity, invalidation, and shared/private cache correctness
@@ -1041,7 +1038,7 @@ raw HTML / sanitize / localized views / collection rendering / view performance
   -> rails-i18n for locale context, fallback, and localization policy
   -> rails-caching for fragment/collection cache identity and invalidation
   -> rails-performance / ruby-performance for measured rendering/query/allocation work
-  -> rails-security / rails-security-engineering for escaping, sanitization, XSS, authorization, and cache privacy
+  -> rails-security for escaping, sanitization, XSS, authorization, and cache privacy
   -> rails-action-text for persisted rich content and attachment rendering
   -> rails-test-engineering for deterministic rendering and security tests
 ~~~
@@ -1070,7 +1067,7 @@ email security / email observability
   -> rails-action-mailer
   -> rails-active-job for asynchronous delivery, retries, queue, idempotency, and transaction semantics
   -> rails-api-integration for HTTP email providers and provider adapters
-  -> rails-security / rails-security-engineering for recipient, tenant, token, secret, and privacy boundaries
+  -> rails-security for recipient, tenant, token, secret, and privacy boundaries
   -> rails-observability for delivery telemetry and correlation
   -> rails-test-engineering for deterministic mailer and async tests
   -> rails-distributed-systems for ambiguous provider outcomes and durable delivery state
@@ -1096,7 +1093,7 @@ file upload / direct upload / storage service / blob / attachment /
 file serving / signed blob URL / variant / preview / analysis / purge /
 storage mirror / storage migration
   -> rails-active-storage
-  -> rails-security / rails-security-engineering for upload authorization, tenant isolation, file access, and untrusted content
+  -> rails-security for upload authorization, tenant isolation, file access, and untrusted content
   -> rails-active-job for analysis, variants, purge jobs, retries, and worker lifecycle
   -> rails-api-integration when provider-specific HTTP/storage adapters exist
   -> rails-performance / ruby-performance for download and transformation capacity
@@ -1127,7 +1124,7 @@ ApplicationCable::Connection / ApplicationCable::Channel /
 subscription / stream_from / stream_for / broadcast_to /
 Redis pubsub / reconnect / resubscribe / realtime capacity
   -> rails-action-cable
-  -> rails-security / rails-security-engineering for connection auth, channel authorization, origins, tenant isolation, and sensitive payloads
+  -> rails-security for connection auth, channel authorization, origins, tenant isolation, and sensitive payloads
   -> rails-active-job for asynchronous producers and background lifecycle
   -> rails-event-driven-messaging / rails-distributed-systems when realtime messages depend on durable events, outbox, replay, or cross-process delivery
   -> rails-reliability-engineering for failure/degradation and overload controls
@@ -1362,7 +1359,7 @@ ApplicationMailbox / mailbox routing / email ingress / provider webhook /
 relay ingress / bounce_with / receive email / inbound email replay
   -> rails-action-mailbox
   -> rails-api-integration for provider ingress/webhook contracts and adapter boundaries
-  -> rails-security / rails-security-engineering for ingress trust, sender identity, authorization, tenant isolation, and untrusted email content
+  -> rails-security for ingress trust, sender identity, authorization, tenant isolation, and untrusted email content
   -> rails-active-job for asynchronous mailbox processing, retries, queues, idempotency, and transaction-aware follow-up work
   -> rails-active-storage for raw email source and attachment lifecycle
   -> rails-action-mailer for outbound replies and bounce notices
@@ -1397,7 +1394,7 @@ attachable / rich text rendering / rich text API / Action Text N+1
   -> rails-action-text
   -> rails-action-view / rails-active-record / rails-validations for rendering, ownership, persistence, and input contracts
   -> rails-active-storage for embedded file upload/storage/access lifecycle
-  -> rails-security / rails-security-engineering for sanitization, attachable authorization, tenant isolation, and XSS
+  -> rails-security for sanitization, attachable authorization, tenant isolation, and XSS
   -> rails-i18n for locale-aware rich content and surrounding presentation
   -> rails-caching for rendered-content identity and private-content isolation
   -> rails-performance / ruby-performance for RichText preloading and rendering capacity
@@ -1473,7 +1470,7 @@ When a task changes identity, sessions, credentials, recovery, or protected requ
 When a task changes Rack middleware, request/response wrapping, stack ordering, short-circuiting, trusted proxies, middleware security, request correlation, or middleware concurrency:
   -> rails-rack-middleware-engineering
   -> rails-observability for request/correlation/telemetry ownership
-  -> rails-security-engineering / rails-security for trust boundaries and transport controls
+  -> rails-security for trust boundaries and transport controls
   -> rails-reliability-engineering for rate-limit/dependency failure and overload semantics
   -> rails-production-runtime for server/process/proxy topology
   -> rails-performance / ruby-performance for hot-path capacity evidence
@@ -1505,7 +1502,7 @@ When a task changes Rails boot, configuration, initializers, environment setting
   -> rails-initialization-configuration-engineering
   -> zeitwerk for autoloading/reloading boundaries
   -> rails-production-runtime for boot/process/readiness behavior
-  -> rails-security-engineering for credentials and configuration trust boundaries
+  -> rails-security for credentials and configuration trust boundaries
   -> rails-observability for boot diagnostics and error context
   -> rails-reliability-engineering for external dependency/failure semantics
   -> rails-test-engineering for configuration and boot contracts
@@ -1561,7 +1558,7 @@ When a task changes Rails::Engine, Rails::Railtie, mountable engines, engine nam
 
 When a task changes Rails credentials, master keys, secret_key_base, Active Record Encryption, encrypted attributes, key rotation, secret redaction, or encrypted-data migration:
   -> rails-encryption-credentials-engineering
-  -> rails-security-engineering for threat modeling, key ownership, and secret exposure
+  -> rails-security for threat modeling, key ownership, and secret exposure
   -> rails-production-runtime for deployment secret delivery and boot requirements
   -> rails-initialization-configuration-engineering for credential/config lifecycle
   -> rails-observability for redaction and telemetry boundaries
@@ -1595,7 +1592,7 @@ When a task changes ActiveModel serialization, serializable_hash, as_json/to_jso
   -> rails-active-job for job argument lifecycle and deserialization
   -> rails-api-integration / rails-action-controller for transport contracts
   -> rails-performance for nested/query/payload behavior
-  -> rails-security-engineering / rails-authorization for sensitive fields and post-resolution authorization
+  -> rails-security / rails-authorization for sensitive fields and post-resolution authorization
   -> rails-reliability-engineering for lookup failure and retry policy
   -> rails-initialization-configuration-engineering for serializer lifecycle
 
@@ -1628,7 +1625,7 @@ When a task changes custom Rake tasks, bin/rails runner workflows, maintenance c
   -> rails-observability for progress and result reporting
   -> rails-incident-engineering for incident/recovery runbooks
   -> rails-release-engineering for release sequencing and production gates
-  -> rails-authorization / rails-security-engineering for sensitive administrative operations
+  -> rails-authorization / rails-security for sensitive administrative operations
 
 ### Operational task pattern selection
 
@@ -1652,10 +1649,9 @@ When a task changes custom Rake tasks, bin/rails runner workflows, maintenance c
 ## Rails Cross-Boundary Authorization and Security Composition
 
 When authorization/security changes cross controllers, services, jobs, APIs, Action Cable, engines, operational commands, events, capabilities, tenant scopes, or authorization caches:
-  -> rails-cross-boundary-authorization-security
-  -> rails-authorization for the authoritative policy/ability/permission mechanism
+  -> rails-authorization (and references/cross-boundary-composition.md)
   -> rails-authentication for actor/session establishment
-  -> rails-security-engineering for threat modeling and trust boundaries
+  -> rails-security for threat modeling and trust boundaries
   -> rails-active-record for authorized resource lookup
   -> rails-active-job for delayed execution and re-authorization
   -> rails-action-cable for realtime access boundaries
@@ -1689,15 +1685,14 @@ When authorization/security changes cross controllers, services, jobs, APIs, Act
 ## Rails Staff and Principal Architecture
 
 When a task materially changes dependency direction, domain ownership, modularity, data ownership, cross-team boundaries, process/service decomposition, architecture migration, or system-wide tradeoffs:
-  -> rails-staff-principal-architecture
-  -> rails-architecture for ordinary cross-layer Rails structure
+  -> rails-architecture (and references/staff-principal-tradeoffs.md)
   -> rails-data-modeling for domain ownership and invariants
-  -> rails-cross-boundary-authorization-security for security composition
+  -> rails-authorization for security composition
   -> rails-engines-railties-engineering for Engine/plugin boundaries
   -> rails-distributed-systems for process and consistency boundaries
   -> rails-release-engineering for staged architectural migrations
   -> rails-reliability-engineering for failure/recovery tradeoffs
-  -> rails-security-engineering for trust-boundary analysis
+  -> rails-security for trust-boundary analysis
   -> rails-database-engineering for data ownership/schema transitions
   -> rails-observability for architecture-level evidence
   -> rails-test-engineering for executable architecture checks
@@ -1725,9 +1720,9 @@ When a task materially changes dependency direction, domain ownership, modularit
 
 ## React and TypeScript routing
 
-Standalone React and TypeScript work belongs to the separate `react-agent-skills` pack. The in-pack skills below are deprecated: select one only to maintain existing work during the deprecation window, and never as a secondary skill for new work. Each will be removed in a later release and recorded under `relocated_skills` in `skill-manifest.yml`.
+Standalone React and TypeScript skills have relocated to the separate `react-agent-skills` pack and are recorded under `relocated_skills` in `skill-manifest.yml` (`bin/install` cleans up legacy copies on upgrade). Route standalone frontend work to the replacement skill below.
 
-| Deprecated in-pack skill | Route new work to |
+| Relocated legacy skill | Route work to |
 |---|---|
 | typescript-core-engineering | react-agent-skills / typescript-core-engineering |
 | typescript-type-design | react-agent-skills / typescript-type-design |

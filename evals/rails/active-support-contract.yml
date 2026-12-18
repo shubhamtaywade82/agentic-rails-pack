@@ -7,7 +7,6 @@ skills:
   - rails-active-support
   - rails-observability
   - rails-security
-  - rails-security-engineering
   - ruby-concurrency
   - rails-zeitwerk
 patterns:

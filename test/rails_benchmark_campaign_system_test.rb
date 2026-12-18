@@ -34,4 +34,20 @@ class RailsBenchmarkCampaignSystemTest < Minitest::Test
 
     assert_empty unbenchmarked, "all public Rails evaluations must be benchmarked"
   end
+
+  def test_production_readiness_evaluation_composes_owning_domain_skills
+    path = File.join(ROOT, "evals", "rails", "production-readiness-contract.yml")
+    data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    expected = %w[
+      rails-security
+      rails-database-engineering
+      rails-active-job
+      rails-production-runtime
+      rails-observability
+      rails-reliability-engineering
+      rails-test-engineering
+    ]
+
+    assert_equal expected.sort, Array(data.fetch("skills")).sort
+  end
 end

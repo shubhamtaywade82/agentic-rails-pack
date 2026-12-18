@@ -45,4 +45,4 @@ Perform at least one clean build without developer-local caches.
 [ ] network assumptions explicit
 
 ## Related skills
-rails-asset-build-engineering, rails-release-engineering, rails-security-engineering
+rails-asset-build-engineering, rails-release-engineering, rails-security

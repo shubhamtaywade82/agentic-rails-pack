@@ -67,4 +67,4 @@ Test script/event payloads, unsafe URLs, malformed markup, and expected safe for
 
 ## Related skills
 
-rails-action-text, rails-security, rails-security-engineering, rails-action-view
+rails-action-text, rails-security, rails-action-view

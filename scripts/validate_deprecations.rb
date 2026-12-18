@@ -77,8 +77,8 @@ skills = manifest.fetch("skills")
 entries = manifest.fetch("deprecations")
 errors = []
 
-unless entries.is_a?(Hash) && entries.any?
-  errors << "deprecations must be a non-empty mapping"
+unless entries.is_a?(Hash)
+  errors << "deprecations must be a mapping"
   entries = {}
 end
 
@@ -94,9 +94,15 @@ entries.each do |skill, entry|
 end
 
 relocated = manifest.fetch("relocated_skills", nil).to_h
+if entries.empty? && relocated.empty?
+  errors << "manifest must declare deprecations or relocated_skills"
+end
 relocated.each do |skill, target|
   errors << "relocated skill #{skill} is still registered in skills" if skills.key?(skill)
   errors << "relocated skill #{skill} is still deprecated in place" if entries.key?(skill)
+  if File.exist?(File.join(ROOT, "skills", skill))
+    errors << "relocated skill #{skill} directory still exists on disk"
+  end
   next if target.is_a?(String) && target.match?(%r{\A[a-z0-9-]+ / .+})
 
   errors << "relocated skill #{skill} must name its destination as '<pack> / <skill>'"
@@ -115,4 +121,4 @@ if errors.any?
   abort "#{errors.length} deprecation governance error(s)"
 end
 
-puts "Validated #{entries.length} deprecation entries."
+puts "Validated #{entries.length} deprecation entries (#{relocated.length} relocated)."

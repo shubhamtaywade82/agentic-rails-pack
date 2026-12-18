@@ -52,4 +52,4 @@ Test mounted and direct engine routes with authorized and unauthorized contexts.
 [ ] engine routes protected [ ] host context explicit [ ] policy ownership
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-engines-railties-engineering, rails-authorization
+rails-authorization, rails-engines-railties-engineering

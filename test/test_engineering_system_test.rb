@@ -86,6 +86,17 @@ class TestEngineeringSystemTest < Minitest::Test
       assert_equal policy.fetch(cop), settings, "#{cop} differs from .rubocop.yml"
     end
   end
+
+  def test_test_skills_provide_dual_minitest_and_rspec_parity
+    rails_te = File.read(File.join(ROOT, "skills/rails-test-engineering/SKILL.md"),
+                         encoding: "UTF-8")
+    tdd = File.read(File.join(ROOT, "skills/ruby-tdd-refactoring/SKILL.md"), encoding: "UTF-8")
+    tokens = %w[Minitest RSpec FactoryBot fixtures]
+
+    [rails_te, tdd].each do |text|
+      tokens.each { |tok| assert_includes text, tok }
+    end
+  end
 end
 
 # Runs the real verifier against fixture + reference workspaces.

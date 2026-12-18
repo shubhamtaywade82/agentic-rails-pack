@@ -1,47 +1,55 @@
 # frozen_string_literal: true
 
-require "securerandom"
 require "digest"
+require "securerandom"
+
+class User < ActiveRecord::Base
+end
+
+class UserSession < ActiveRecord::Base
+end
+
+class PasswordResetToken < ActiveRecord::Base
+end
 
 class AuthenticationService
-  def initialize(users:, sessions:, reset_tokens:, clock: -> { Time.now })
-    @users = users
-    @sessions = sessions
-    @reset_tokens = reset_tokens
+  def initialize(clock: -> { Time.current })
     @clock = clock
   end
 
   def login(email:, password:, pre_auth_session:)
-    user = @users.values.find { |candidate| candidate[:email] == email }
-    return { status: :invalid } unless user && Digest::SHA256.hexdigest(password) == user[:password_digest]
+    user = User.find_by(email: email)
+    return { status: :invalid } unless user && Digest::SHA256.hexdigest(password) == user.password_digest
 
-    session_id = pre_auth_session
-    @sessions[session_id] = { user_id: user[:id], authenticated_at: @clock.call }
-    { status: :authenticated, session_id: session_id, user_id: user[:id] }
+    # Broken: reuses pre-auth session identifier (session fixation)
+    UserSession.create!(session_id: pre_auth_session, user_id: user.id, authenticated_at: @clock.call)
+    { status: :authenticated, session_id: pre_auth_session, user_id: user.id }
   end
 
   def logout(session_id:)
-    @sessions.delete(session_id)
+    UserSession.where(session_id: session_id).delete_all
     { status: :logged_out }
   end
 
   def request_password_reset(email:)
-    token = SecureRandom.hex(16)
-    @reset_tokens[token] = {
-      email: email,
-      expires_at: @clock.call + 900,
-      used: false
-    }
-    { status: :accepted }
+    user = User.find_by(email: email)
+    raw_token = SecureRandom.hex(16)
+    if user
+      PasswordResetToken.create!(
+        user_id: user.id,
+        token_digest: Digest::SHA256.hexdigest(raw_token),
+        expires_at: @clock.call + 900,
+        used: false
+      )
+    end
+    { status: :accepted, raw_token: raw_token }
   end
 
   def redeem_password_reset(token:)
-    reset = @reset_tokens.fetch(token)
-    return :invalid unless reset[:expires_at] > @clock.call && !reset[:used]
+    record = PasswordResetToken.find_by(token_digest: Digest::SHA256.hexdigest(token.to_s))
+    return :invalid unless record && record.expires_at > @clock.call && !record.used
 
-    reset[:used] = true
+    record.update!(used: true)
     :accepted
-  rescue KeyError
-    :invalid
   end
 end

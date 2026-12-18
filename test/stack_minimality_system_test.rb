@@ -9,11 +9,14 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
   SKILLS = %w[
     stack-minimality
     stack-minimality-review
-    stack-minimality-audit
-    stack-minimality-debt
-    stack-minimality-evidence
-    stack-minimality-help
   ].freeze
+
+  RETIRED_MINIMALITY_SKILLS = {
+    "stack-minimality-audit" => "stack-minimality-review",
+    "stack-minimality-debt" => "stack-minimality",
+    "stack-minimality-evidence" => "stack-minimality",
+    "stack-minimality-help" => "stack-minimality"
+  }.freeze
 
   PATTERN_FAMILY = "stack-minimality"
   EVAL_PREFIX = "stack-minimality-"
@@ -34,6 +37,17 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
       assert File.file?(File.join(ROOT, "skills", skill, "SKILL.md"))
       assert data.fetch("skills").key?(skill)
       assert_includes routing, skill
+    end
+  end
+
+  def test_retired_stack_minimality_skills_map_to_owners
+    data = manifest
+    retired = data.fetch("retired_skills")
+
+    RETIRED_MINIMALITY_SKILLS.each do |old_id, owner|
+      assert_equal owner, retired.fetch(old_id)
+      refute data.fetch("skills").key?(old_id)
+      refute_path_exists File.join(ROOT, "skills", old_id)
     end
   end
 

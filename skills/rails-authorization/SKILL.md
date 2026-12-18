@@ -240,6 +240,14 @@ identify mechanism
 
 Do not claim authorization safety without verifying the actual repository path.
 
+## References
+
+Load when an operation crosses execution boundaries (controllers, services, background jobs, APIs, GraphQL, Action Cable, engines, Rake tasks, caches, or event consumers):
+
+| Load when | Reference | Covers |
+|---|---|---|
+| composing authorization across services, jobs, events, engines, realtime channels, or caches | [references/cross-boundary-composition.md](references/cross-boundary-composition.md) | Multi-entry parity, background re-authorization example, capability propagation, cache-key isolation, and cross-boundary verification |
+
 ## Source foundation
 
 Primary Rails security guidance:
@@ -247,7 +255,7 @@ https://guides.rubyonrails.org/security.html
 
 The repository may use Pundit, CanCanCan, Rails-native mechanisms, or custom policy code. Framework/library APIs must be verified against resolved dependency versions.
 
-Related skills: rails-authentication, rails-security, rails-security-engineering, rails-action-controller, rails-active-record, rails-active-job, rails-action-cable, rails-database-engineering, rails-test-engineering.
+Related skills: rails-authentication, rails-security, rails-action-controller, rails-active-record, rails-active-job, rails-action-cable, rails-database-engineering, rails-test-engineering.
 
 ## Rails authorization changes
 

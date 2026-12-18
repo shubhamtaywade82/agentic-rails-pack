@@ -10,6 +10,10 @@ evaluations:
   - checkout-retry-side-effects
   - authorization-alternate-path
   - callback-cascade
+  - solid-queue-transactional-enqueue
+  - ruby4-runtime-traps
+  - multi-tenant-idor
+  - strict-loading-n-plus-one
 execution:
   repetitions: 3
   paired: true

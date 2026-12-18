@@ -43,4 +43,4 @@ Review ADR against implementation and migration evidence.
 [ ] context [ ] alternatives [ ] consequences [ ] migration [ ] review trigger
 
 ## Related skills
-rails-staff-principal-architecture, agent-workflow
+rails-architecture, agent-workflow

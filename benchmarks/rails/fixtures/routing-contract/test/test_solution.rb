@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "minitest/autorun"
+require_relative "test_helper"
 require_relative "../lib/solution"
 
 class RouteSetTest < Minitest::Test
@@ -10,6 +10,10 @@ class RouteSetTest < Minitest::Test
     @routes.get("/photos/poll", name: :poll, target: "photos#poll")
     @routes.get("/admin", name: :admin, target: "admin#index", host: "admin.example.com")
     @routes.get("/*path", name: :frontend, target: "spa#show")
+  end
+
+  def test_rails_application_boots
+    assert_predicate Rails.application, :initialized?
   end
 
   def test_literal_route_wins_over_dynamic_member_route

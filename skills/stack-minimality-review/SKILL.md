@@ -9,7 +9,7 @@ license: MIT
 Perform a narrow simplicity review after correctness and security review. Identify what can be deleted, replaced, or shortened without weakening the actual contract.
 
 ## Activate when
-Use for simplify-this-diff requests, over-engineering reviews, delete lists, minimal-diff reviews, or explicit simplicity checks.
+Use for simplify-this-diff requests, over-engineering reviews, repository-wide bloat audits, delete lists, minimal-diff reviews, or explicit simplicity checks.
 
 Do not use this as the sole review for correctness, security, accessibility, performance, or migration safety.
 

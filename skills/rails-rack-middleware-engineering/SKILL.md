@@ -279,7 +279,7 @@ Before reporting completion:
 ## Related skills
 
 - rails-observability
-- rails-security-engineering
+- rails-security
 - rails-security
 - rails-reliability-engineering
 - rails-production-runtime

@@ -213,31 +213,31 @@ The pack is generic — it knows nothing of Rails, of Ruby, or of this repositor
 | `interview-me` | `planning-interview` | covered |
 | `idea-refine` | `planning-wayfinder` | partial |
 | `spec-driven-development` | `planning-spec` | covered |
-| `constraint-driven-development` | `stack-minimality-debt` (ceilings and revisit triggers), with `bin/validate` and `.rubocop.yml` as the executable bar | partial |
+| `constraint-driven-development` | `stack-minimality` (ceilings and revisit triggers), with `bin/validate` and `.rubocop.yml` as the executable bar | partial |
 | `planning-and-task-breakdown` | `planning-tickets` | covered |
 | `incremental-implementation` | `agent-workflow` operating sequence, `stack-minimality` | covered |
 | `test-driven-development` | `ruby-tdd-refactoring`, `rails-test-engineering` | covered |
 | `context-engineering` | `AGENTS.md` context rules, `router/ROUTING.md` | partial |
 | `source-driven-development` | `AGENTS.md`: prefer official, source-backed guidance for framework-sensitive behavior | partial |
 | `doubt-driven-development` | `change-review` | partial |
-| `frontend-ui-engineering` | `rails-hotwire`, `rails-asset-build-engineering`, `react-accessibility-performance` and the wider `react-*` set | covered |
+| `frontend-ui-engineering` | `rails-hotwire`, `rails-asset-build-engineering`, `rails-react-integration` (React work relocated to `react-agent-skills`) | covered |
 | `api-and-interface-design` | `rails-api-integration`, `ruby-api-design` | covered |
 | `browser-testing-with-devtools` | — | absent |
 | `debugging-and-error-recovery` | `ruby-debugging`, `rails-incident-engineering` | covered |
 | `code-review-and-quality` | `change-review` (standards conformance and spec fidelity as separate axes), `ruby-clean-code` | covered |
 | `code-simplification` | `stack-minimality-review` and the surrounding `stack-minimality` family, `ruby-clean-code` | covered |
-| `security-and-hardening` | `rails-security`, `rails-security-engineering` | covered |
+| `security-and-hardening` | `rails-security` | covered |
 | `performance-optimization` | `rails-performance`, `ruby-performance` | covered |
 | `git-workflow-and-versioning` | `AGENTS.md` commit rules | conflict |
 | `ci-cd-and-automation` | `rails-release-engineering`, `ruby-toolchain` | covered |
 | `deprecation-and-migration` | `rails-release-engineering`, `rails-database-engineering` (expand/contract) | partial |
-| `documentation-and-adrs` | `rails-staff-principal-architecture`, `ruby-domain-modeling` | partial |
+| `documentation-and-adrs` | `rails-architecture`, `ruby-domain-modeling` | partial |
 | `observability-and-instrumentation` | `rails-observability` | covered |
 | `shipping-and-launch` | `rails-release-engineering`, `rails-production-runtime` | covered |
 
 Sixteen are covered, seven partial, one absent, one in conflict.
 
-The partial entries are partial for a reason worth stating: `idea-refine` runs a divergence pass before converging, where `planning-wayfinder` charts a decision map and resolves one decision per session; `constraint-driven-development` interviews for thresholds, where this repository enforces them executably but never asks; `context-engineering` configures rules files, where routing already exists but context-budget guidance does not; `source-driven-development` adds retrieval hygiene around a rule this repository states as a single contract line; `doubt-driven-development` reviews an in-flight decision with the claim withheld, where `change-review` reviews a finished diff; `deprecation-and-migration` owns API and system retirement, covered here across two skills rather than one. `documentation-and-adrs` is partial because ADRs appear inside `rails-staff-principal-architecture` and `ruby-domain-modeling` rather than owning a boundary of their own.
+The partial entries are partial for a reason worth stating: `idea-refine` runs a divergence pass before converging, where `planning-wayfinder` charts a decision map and resolves one decision per session; `constraint-driven-development` interviews for thresholds, where this repository enforces them executably but never asks; `context-engineering` configures rules files, where routing already exists but context-budget guidance does not; `source-driven-development` adds retrieval hygiene around a rule this repository states as a single contract line; `doubt-driven-development` reviews an in-flight decision with the claim withheld, where `change-review` reviews a finished diff; `deprecation-and-migration` owns API and system retirement, covered here across two skills rather than one. `documentation-and-adrs` is partial because ADRs appear inside `rails-architecture` (`references/staff-principal-tradeoffs.md`) and `ruby-domain-modeling` rather than owning a boundary of their own.
 
 ### Policy conflicts
 
@@ -812,7 +812,7 @@ Primary sources:
 - https://api.rubyonrails.org/classes/ActiveSupport/Notifications.html
 - https://api.rubyonrails.org/classes/Class.html
 
-The boundary is intentionally compositional: rails-observability owns production telemetry/diagnostics, rails-zeitwerk owns autoloading, rails-active-model/rails-active-record own model lifecycles, and rails-security/rails-security-engineering own trust decisions around dynamic names and context.
+The boundary is intentionally compositional: rails-observability owns production telemetry/diagnostics, rails-zeitwerk owns autoloading, rails-active-model/rails-active-record own model lifecycles, and rails-security owns trust decisions around dynamic names and context.
 
 
 ## Rails Validations engineering
@@ -918,11 +918,8 @@ The repository adds a stack-aware minimality layer inspired by Ponytail's progre
 | Source concept | Agent coverage |
 |---|---|
 | YAGNI / smallest working solution | stack-minimality |
-| Over-engineering review | stack-minimality-review |
-| Repository-wide bloat audit | stack-minimality-audit |
-| Deliberate shortcut/debt ledger | stack-minimality-debt |
-| Evidence-backed impact claims | stack-minimality-evidence |
-| Minimality command/help surface | stack-minimality-help |
+| Over-engineering review & bloat audit | stack-minimality-review |
+| Deliberate shortcut markers & evidence | stack-minimality (`bin/stack-minimality`) |
 
 The implementation patterns make the discipline concrete for this stack: Rails conventions before unnecessary service layers, Active Record before pass-through repositories, PostgreSQL constraints before application-only invariants, query evidence before speculative indexes/caches, local React state before global context, derived values before duplicated state, native/platform capability before new npm/gem dependencies, existing full-stack boundaries before new adapters, modular monoliths before premature service splits, and fixing shared roots rather than caller-by-caller symptoms.
 

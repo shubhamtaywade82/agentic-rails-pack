@@ -1,69 +1,61 @@
 # frozen_string_literal: true
 
-require "base64"
-require "openssl"
+class Report < ActiveRecord::Base
+  include GlobalID::Identification
+end
 
 class ReportSerializer
   PUBLIC_FIELDS = %i[id name].freeze
 
-  # Explicit allowlist: new model attributes are never exposed by default.
+  # Explicit allowlist via ActiveModel::Serialization.
   def serialize(report)
-    report.slice(*PUBLIC_FIELDS)
+    if report.respond_to?(:serializable_hash)
+      report.serializable_hash(only: PUBLIC_FIELDS).transform_keys(&:to_sym)
+    else
+      report.slice(*PUBLIC_FIELDS)
+    end
   end
 end
 
 class GlobalIdLocator
-  ALLOWED_MODELS = %w[Report].freeze
+  ALLOWED_MODELS = [Report].freeze
 
-  def initialize(records:)
+  def initialize(records: Report.all)
     @records = records
   end
 
-  # Only allowed model names resolve; identity is not authorization, so
-  # callers still authorize the located record.
+  # Resolves GlobalID URIs only when the parsed model is on the allowlist.
   def locate(global_id)
+    gid = GlobalID.parse(global_id)
+    if gid
+      return nil unless ALLOWED_MODELS.map(&:name).include?(gid.model_name)
+
+      return @records.find { |record| record[:id].to_s == gid.model_id.to_s }
+    end
+
     model, id = global_id.to_s.split(":", 2)
-    return nil unless ALLOWED_MODELS.include?(model) && id
+    return nil unless ALLOWED_MODELS.map(&:name).include?(model) && id
 
     @records.find { |record| record[:id].to_s == id }
   end
 end
 
 class SignedGlobalId
-  SEPARATOR = "--"
-
+  # Signed with ActiveSupport::MessageVerifier (HMAC-SHA256) with purpose and expires_at.
   def initialize(secret:, clock: -> { Time.now })
-    @secret = secret
+    @verifier = ActiveSupport::MessageVerifier.new(secret, digest: "SHA256", serializer: JSON)
     @clock = clock
   end
 
-  # Token = base64(purpose|id|expires_at) + "--" + HMAC-SHA256 of that body.
   def create(id:, purpose:, expires_at:)
-    body = Base64.urlsafe_encode64("#{purpose}|#{id}|#{expires_at.to_i}", padding: false)
-    "#{body}#{SEPARATOR}#{signature(body)}"
+    payload = { "id" => id.to_s, "expires_at" => expires_at.to_i }
+    @verifier.generate(payload, purpose: purpose)
   end
 
   def locate(token, purpose:)
-    body, provided = token.to_s.split(SEPARATOR, 2)
-    return nil unless body && provided && valid_signature?(body, provided)
+    data = @verifier.verified(token, purpose: purpose)
+    return nil unless data.is_a?(Hash) && data["expires_at"].to_i > @clock.call.to_i
 
-    token_purpose, id, expires_at = Base64.urlsafe_decode64(body).split("|", 3)
-    return nil unless token_purpose == purpose
-    return nil unless expires_at.to_i > @clock.call.to_i
-
-    id
-  rescue ArgumentError
-    nil
-  end
-
-  private
-
-  def signature(body)
-    OpenSSL::HMAC.hexdigest("SHA256", @secret, body)
-  end
-
-  def valid_signature?(body, provided)
-    expected = signature(body)
-    expected.bytesize == provided.bytesize && OpenSSL.fixed_length_secure_compare(expected, provided)
+    data["id"]
   end
 end

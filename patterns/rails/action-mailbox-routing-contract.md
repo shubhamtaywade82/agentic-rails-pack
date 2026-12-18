@@ -78,4 +78,4 @@ Test route precedence, aliases, normalization, unmatched recipients, and cross-t
 
 - skills/rails-action-mailbox/SKILL.md
 - skills/rails-routing/SKILL.md
-- skills/rails-security-engineering/SKILL.md
+- skills/rails-security/SKILL.md

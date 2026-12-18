@@ -43,7 +43,7 @@ This pack already covers most of the Rails Way's principles through dedicated sk
 - **Controller responsibilities** — `skills/rails-action-controller/SKILL.md` + `patterns/rails/action-controller-callback-contract.md`.
 - **Active Record conventions** — `skills/rails-active-record/SKILL.md` + `patterns/rails/active-record-callback-contract.md` + `patterns/rails/active-record-deletion-contract.md`.
 - **Associations, validations, migrations** — `skills/rails-associations/`, `skills/rails-validations/`, `skills/rails-database-engineering/`.
-- **Authorization at execution boundary** — `skills/rails-authorization/` + `skills/rails-cross-boundary-authorization-security/` + `patterns/rails/controller-service-authorization-composition.md` + `patterns/rails/policy-object-boundary.md`.
+- **Authorization at execution boundary** — `skills/rails-authorization/` + `skills/rails-authorization/` + `patterns/rails/controller-service-authorization-composition.md` + `patterns/rails/policy-object-boundary.md`.
 - **Background jobs** — `skills/rails-active-job/` + `patterns/rails/concurrency-controlled-job.md` + `patterns/rails/job-retry-policy.md`.
 - **Minimality / no-premature-abstraction** — `skills/stack-minimality/` + `skills/ruby-poro/` + `patterns/ruby-design/service-object.md` ("Do not use when" section).
 
@@ -53,9 +53,9 @@ When the audit is applied to a Rails change, run this hierarchy in order. Stop a
 
 1. **Follow the convention.** Use Rails naming, directory structure, RESTful routes, Active Record associations, migrations, and framework-supported facilities. If the conventional path satisfies the requirement, take it and stop. (Cross-reference: `rails-application-bootstrap`, `rails-generators`, `rails-routing`, `rails-active-record`, `rails-associations`, `rails-validations`.)
 2. **Assign responsibilities correctly.** Keep controllers focused on request coordination. Place behavior in the domain layer (model or PORO). Extract an additional object only when the responsibilities are genuinely distinct and the complexity warrants it. (Cross-reference: `rails-architecture`, `ruby-service-objects`, `ruby-poro`, `stack-minimality`, `patterns/rails/request-flow.md`, `patterns/rails/dependency-direction-contract.md`.)
-3. **Protect correctness and security.** Use authorization, strong parameters, validations, database constraints, transactions, and safe query construction as required by the operation. Authorization is enforced at the execution boundary, not only in the controller. (Cross-reference: `rails-authorization`, `rails-cross-boundary-authorization-security`, `rails-action-controller`, `rails-validations`, `rails-database-engineering`, `patterns/rails/policy-object-boundary.md`, `patterns/rails/controller-service-authorization-composition.md`.)
+3. **Protect correctness and security.** Use authorization, strong parameters, validations, database constraints, transactions, and safe query construction as required by the operation. Authorization is enforced at the execution boundary, not only in the controller. (Cross-reference: `rails-authorization`, `rails-authorization`, `rails-action-controller`, `rails-validations`, `rails-database-engineering`, `patterns/rails/policy-object-boundary.md`, `patterns/rails/controller-service-authorization-composition.md`.)
 4. **Verify behavior.** Add tests at the appropriate level (request specs for HTTP contracts, system specs for user journeys, model specs for domain rules), run the relevant test suite, and inspect edge cases before considering the implementation complete. (Cross-reference: `rails-test-engineering`, `patterns/testing/rspec-request-spec.md`, `patterns/testing/rspec-shared-examples-contract.md`, `patterns/testing/rspec-betterspecs-audit.md`.)
-5. **Deviate deliberately.** When choosing a nonstandard abstraction or structure, identify the problem it solves and why the conventional alternative is insufficient. Document the deviation in `AGENTS.md` or a decision record. (Cross-reference: `stack-minimality-debt`, `ruby-domain-modeling` references on context-and-adrs.)
+5. **Deviate deliberately.** When choosing a nonstandard abstraction or structure, identify the problem it solves and why the conventional alternative is insufficient. Document the deviation in `AGENTS.md` or a decision record. (Cross-reference: `stack-minimality`, `ruby-domain-modeling` references on context-and-adrs.)
 
 ## Where code belongs (the Rails Way placement table)
 
@@ -69,7 +69,7 @@ The Rails Way says: each concern has a default home. The pack's skill router enc
 | Request and response presentation | View, serializer, or presenter | Do not mix presentation with domain behavior. | `rails-action-view` · `rails-serialization-globalid-engineering` |
 | Database structure changes | Migration | Change the schema through version-controlled migrations; pair constraints with validations for invariants that must hold under bypass writes. | `rails-database-engineering` |
 | Asynchronous work | Active Job and job classes | Move slow or deferred work out of the request cycle; declare queue, retry policy, and idempotency. | `rails-active-job` · `patterns/rails/concurrency-controlled-job.md` · `patterns/rails/job-retry-policy.md` |
-| Shared authorization | Policies or established authorization mechanism | Enforce permissions on the server, not only in the UI; re-authorize at the execution boundary. | `rails-authorization` · `rails-cross-boundary-authorization-security` · `patterns/rails/policy-object-boundary.md` · `patterns/rails/controller-service-authorization-composition.md` |
+| Shared authorization | Policies or established authorization mechanism | Enforce permissions on the server, not only in the UI; re-authorize at the execution boundary. | `rails-authorization` · `rails-authorization` · `patterns/rails/policy-object-boundary.md` · `patterns/rails/controller-service-authorization-composition.md` |
 | Complex multi-step workflows | Plain Ruby object or another justified abstraction | Introduce one only when it clarifies ownership and orchestration. Not for every CRUD action. | `ruby-service-objects` · `stack-minimality` · `patterns/rails/request-flow.md` |
 
 ## Anti-patterns (what is NOT the Rails Way)
@@ -84,7 +84,7 @@ The Rails Way explicitly forbids these defaults. The "Better default" column sho
 | Putting every rule in controllers | Enforce domain rules in domain objects and models; enforce request-specific concerns in controllers. | `rails-action-controller` · `rails-architecture` · `ruby-domain-modeling` |
 | Using callbacks to orchestrate the entire business process | Make important workflows explicit; use `after_commit` only for intrinsic lifecycle behavior. | `rails-active-record` (critical invariant: "Do not use callbacks to hide multi-record workflows…") · `patterns/rails/active-record-callback-contract.md` |
 | Relying exclusively on Rails validations for data integrity | Add suitable database constraints and indexes. Validations are advisory; constraints are authoritative. | `rails-database-engineering` · `rails-validations` · `skills/rails-data-modeling` |
-| Building large abstractions before understanding the requirements | Start with conventional Rails code and refactor based on demonstrated complexity. | `stack-minimality` · `stack-minimality-debt` |
+| Building large abstractions before understanding the requirements | Start with conventional Rails code and refactor based on demonstrated complexity. | `stack-minimality` |
 | Ignoring query performance because Active Record generates SQL | Inspect queries, prevent N+1, and use eager loading where appropriate. | `rails-performance` · `rails-active-record` · `patterns/rails/active-record-strict-loading.md` |
 
 These are defaults, not absolute prohibitions. Rails explicitly allows developers to override conventions when necessary; the deviation must be deliberate and documented.
@@ -149,7 +149,7 @@ Important: this is a structural example, not a complete production checkout. A r
 - Treating "thin controllers" as "controllers with one line each". A controller action with 5–10 lines of explicit coordination is healthy; a 100-line action is not. The rule is responsibility focus, not line count.
 - Adding a service object for every CRUD action because the team has a service-object pattern in the catalog. The catalog's existence is not authorization; the abstraction must earn its complexity (see `patterns/ruby-design/service-object.md` "Do not use when" section).
 - Skipping step 4 (Verify behavior) because the change "looks conventional". Conventional changes still need request specs to prove the contract holds.
-- Treating step 5 (Deviate deliberately) as a get-out-of-jail-free card. A deviation without a documented problem it solves is technical debt, not deviation. Use `stack-minimality-debt` to mark it.
+- Treating step 5 (Deviate deliberately) as a get-out-of-jail-free card. A deviation without a documented problem it solves is technical debt, not deviation. Use `stack-minimality` to mark it.
 
 ## Testing
 
@@ -187,4 +187,4 @@ The verifier runs the project's RuboCop (including `rubocop-rails` if installed)
 
 ## Related skills
 
-rails-architecture, rails-action-controller, rails-active-record, rails-associations, rails-validations, rails-routing, rails-database-engineering, rails-authorization, rails-cross-boundary-authorization-security, rails-active-job, rails-test-engineering, ruby-service-objects, ruby-poro, ruby-domain-modeling, stack-minimality, stack-minimality-review, stack-minimality-debt
+rails-architecture, rails-action-controller, rails-active-record, rails-associations, rails-validations, rails-routing, rails-database-engineering, rails-authorization, rails-active-job, rails-test-engineering, ruby-service-objects, ruby-poro, ruby-domain-modeling, stack-minimality, stack-minimality-review

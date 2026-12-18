@@ -202,14 +202,14 @@ Framework behavior is interpreted against the repository's resolved Rails versio
 
 ## Composition
 
-This skill composes with rails-routing, rails-authentication, rails-security, rails-security-engineering, rails-api-integration, rails-observability, rails-caching, rails-active-storage, rails-active-job, rails-i18n, rails-test-engineering, ruby-clean-code, and ruby-tdd-refactoring.
+This skill composes with rails-routing, rails-authentication, rails-security, rails-api-integration, rails-observability, rails-caching, rails-active-storage, rails-active-job, rails-i18n, rails-test-engineering, ruby-clean-code, and ruby-tdd-refactoring.
 
 ## Rails Action Controller changes
 
 For Action Controller and deep controller-boundary changes:
 - inspect the Rails/Ruby version, routes, controller inheritance, ApplicationController callbacks, authentication/authorization, parameter filtering, request/response formats, session/cookie configuration, exception handling, cache validators, download/streaming code, observability, and request tests before implementation;
 - classify the boundary as request input, response contract, session/cookie state, callback lifecycle, resource-loading placement, content negotiation, conditional response, streaming/download, or controller exception handling;
-- use the smallest supported strong-parameter API for the resolved Rails version; prefer params.expect where supported and locally adopted, otherwise use require plus permit;
+- use the smallest supported strong-parameter API for the resolved Rails version; prefer `params.expect` on Rails 8.0+ (with `allow_browser`, controller `rate_limit`, and `Sec-Fetch` / CSRF origin verification for browser surfaces, plus `Rails.event` on Rails 8.1+ for structured controller telemetry), and fall back to `require` plus `permit` on Rails 7.1+;
 - treat every request value, header, cookie, session-derived identifier, redirect target, and file name as untrusted until its owning boundary validates or authorizes it;
 - never forward raw params into persistence or domain code; strong parameters are an input boundary, not authorization;
 - keep controller response contracts explicit: status, format, body/rendering, headers, redirects, empty-body semantics, and error representation;

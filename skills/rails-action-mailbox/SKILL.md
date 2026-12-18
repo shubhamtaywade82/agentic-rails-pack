@@ -27,7 +27,7 @@ This skill owns Action Mailbox-specific decisions around:
 It composes existing repository capabilities:
 
 - rails-api-integration for provider/webhook and ingress boundary contracts;
-- rails-security and rails-security-engineering for trust, authenticity, authorization, tenant isolation, and abuse controls;
+- rails-security for trust, authenticity, authorization, tenant isolation, and abuse controls;
 - rails-active-job for asynchronous mailbox execution, retry, queue, idempotency, and transaction semantics;
 - rails-active-storage for raw email storage and attachment lifecycle;
 - rails-action-mailer for outbound replies and bounce notices;
@@ -235,7 +235,7 @@ Composed repository skills:
 - `rails-active-storage` skill
 - `rails-api-integration` skill
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-database-engineering` skill
 - `rails-event-driven-messaging` skill
 - `rails-distributed-systems` skill

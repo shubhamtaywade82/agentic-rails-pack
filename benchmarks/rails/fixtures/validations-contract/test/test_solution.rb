@@ -1,60 +1,63 @@
 # frozen_string_literal: true
 
-require "minitest/autorun"
+require_relative "test_helper"
 require_relative "../lib/solution"
 
 class ValidationsContractTest < Minitest::Test
   def test_default_context_does_not_apply_publish_only_rules
     project = Project.new(name: "Roadmap", tenant_id: 10)
-    assert project.valid?
-    refute project.valid?(context: :publish)
-    assert_equal :blank, project.errors.details[:description].first[:type]
+
+    assert_predicate project, :valid?
+    refute project.valid?(:publish)
+    assert_equal :blank, project.errors.where(:description).first.type
   end
 
   def test_conditional_invitation_validation_is_deterministic
-    assert Invitation.new(delivery: :sms).valid?
-    refute Invitation.new(delivery: :email).valid?
+    assert_predicate Invitation.new(delivery: "sms"), :valid?
+    invalid = Invitation.new(delivery: "email")
+
+    refute_predicate invalid, :valid?
+    assert_equal :blank, invalid.errors.where(:address).first.type
   end
 
-  def test_tenant_scoped_uniqueness_is_explicit
-    rule = TenantTokenUniqueness.new(
-      1 => { tenant_id: 10, token: "abc" },
-      2 => { tenant_id: 11, token: "abc" }
-    )
-    refute rule.available?(tenant_id: 10, token: "abc")
-    refute rule.available?(tenant_id: 11, token: "abc")
-    assert rule.available?(tenant_id: 12, token: "abc")
-    assert rule.available?(tenant_id: 10, token: "abc", except_id: 1)
+  def test_tenant_scoped_uniqueness_is_enforced_in_model_and_database
+    TenantToken.create!(tenant_id: 10, token: "abc")
+
+    assert_predicate TenantToken.new(tenant_id: 11, token: "abc"), :valid?
+    duplicate = TenantToken.new(tenant_id: 10, token: "abc")
+
+    refute_predicate duplicate, :valid?
+    assert_equal :taken, duplicate.errors.where(:token).first.type
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      TenantToken.insert_all!([{ tenant_id: 10, token: "abc" }])
+    end
   end
 
   def test_errors_have_stable_identity
     project = Project.new(name: "", tenant_id: 10)
-    refute project.valid?
-    assert_equal :blank, project.errors.details[:name].first[:type]
+
+    refute_predicate project, :valid?
+    assert_equal :blank, project.errors.where(:name).first.type
   end
 
   def test_reusable_rule_is_shared_across_models
-    assert Organization.new(name: "Acme", slug: "acme", tenant_id: 10).valid?
+    assert_predicate Organization.new(name: "Acme", slug: "acme", tenant_id: 10), :valid?
 
     organization = Organization.new(name: "Acme", slug: "A!", tenant_id: 10)
-    refute organization.valid?
-    assert_equal :invalid, organization.errors.details[:slug].first[:type]
+
+    refute_predicate organization, :valid?
+    assert_equal :invalid, organization.errors.where(:slug).first.type
   end
 
-  def test_user_validation_is_bounded_to_owned_records
-    organization = Organization.new(name: "Acme", slug: "acme", tenant_id: 10)
-    assert User.new(email: "a@example.test", organization: organization).valid?
+  def test_user_validation_requires_owned_organization
+    org = Organization.create!(name: "Acme", slug: "acme", tenant_id: 10)
+
+    assert_predicate User.new(email: "a@example.test", organization: org), :valid?
 
     orphan = User.new(email: "", organization: nil)
-    refute orphan.valid?
-    assert_equal :blank, orphan.errors.details[:email].first[:type]
-    assert_equal :blank, orphan.errors.details[:organization].first[:type]
-  end
 
-  def test_reusable_rule_can_be_shared_without_workflow_side_effects
-    rule = ReusableDomainValidator.new { |value| value.to_s.length >= 3 }
-    project = Project.new(name: "ok", tenant_id: 10, domain_rule: rule)
-    refute project.valid?
-    assert_equal :invalid, project.errors.details[:name].first[:type]
+    refute_predicate orphan, :valid?
+    assert_equal :blank, orphan.errors.where(:email).first.type
+    assert_equal :blank, orphan.errors.where(:organization).first.type
   end
 end

@@ -53,4 +53,4 @@ Test module contracts and run dependency-direction checks.
 [ ] in-process boundary [ ] public contract [ ] forbidden edges [ ] extraction path
 
 ## Related skills
-rails-staff-principal-architecture, rails-engines-railties-engineering
+rails-architecture, rails-engines-railties-engineering

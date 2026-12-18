@@ -6,7 +6,7 @@ source: rails-rack-middleware-v1
 skills:
   - rails-rack-middleware-engineering
   - rails-observability
-  - rails-security-engineering
+  - rails-security
   - rails-reliability-engineering
   - rails-production-runtime
   - rails-performance

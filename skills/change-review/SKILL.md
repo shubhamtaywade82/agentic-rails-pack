@@ -20,17 +20,20 @@ A change can pass one axis and fail the other. Code that follows every conventio
 - reviewing a branch, pull request, or local work before handing it off
 - a request says "review since `main`", "review this PR", or "review my changes"
 - an implementation loop finishes and the diff is ready to commit or merge
-- an agent reviews another agent's change
+- an agent reviews another agent's branch or PR diff along Standards + Spec axes
+
+Hand off to `ai-code-review` when the target is a single file or pasted snippet, a whole-repository systemic audit, or an adversarial multi-pass AI-generated defect hunt rather than a branch/PR Standards + Spec diff check.
 
 ## Boundary ownership
 
 | Concern | Primary skill |
 |---|---|
 | Standards and spec review of a whole diff | change-review |
+| Single-file, snippet, whole-repository audit, or adversarial AI three-pass defect hunt | ai-code-review |
 | Whether the diff could be smaller or simpler | stack-minimality-review |
 | RuboCop findings and cop configuration | rubocop |
 | Rails structure and framework best-practice review | rails-architecture |
-| Security threat modelling of the change | rails-security-engineering |
+| Security threat modelling of the change | rails-security |
 | Correctness of one behavior under a failing test | ruby-debugging |
 
 Compose the narrow reviewers as secondary skills when the diff touches their area; this skill reports their findings under the Standards axis without re-ranking them.
@@ -57,10 +60,10 @@ Compose the narrow reviewers as secondary skills when the diff touches their are
 These patterns are hard Standards findings with critical severity in every repository. Rule 3 never downgrades them: a repository convention cannot make them safe. Each finding quotes the hunk and cites the real `file:line` from the diff, never a representative location.
 
 - `params.permit!`, or mass assignment from unfiltered `params` (`rails-action-controller`).
-- `html_safe`, `raw`, or `<%==` applied to content a user can influence (`rails-security-engineering`). Confirm the data flow; a string literal or already-sanitized output is not a finding.
-- SQL built by string interpolation or concatenation of external input, in `where`, `order`, `find_by_sql`, `select`, `joins`, or `connection.execute` (`rails-security-engineering`).
-- Disabling forgery protection (`skip_forgery_protection`, `protect_from_forgery with: :null_session` on session-authenticated controllers) to make a request work (`rails-security-engineering`).
-- `constantize`, `safe_constantize`, `send`, or `public_send` with a value taken from request input (`rails-security-engineering`).
+- `html_safe`, `raw`, or `<%==` applied to content a user can influence (`rails-security`). Confirm the data flow; a string literal or already-sanitized output is not a finding.
+- SQL built by string interpolation or concatenation of external input, in `where`, `order`, `find_by_sql`, `select`, `joins`, or `connection.execute` (`rails-security`).
+- Disabling forgery protection (`skip_forgery_protection`, `protect_from_forgery with: :null_session` on session-authenticated controllers) to make a request work (`rails-security`).
+- `constantize`, `safe_constantize`, `send`, or `public_send` with a value taken from request input (`rails-security`).
 
 Business logic in a controller is a design smell. It is reported as a smell, not as an always-critical finding.
 

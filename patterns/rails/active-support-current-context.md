@@ -79,4 +79,4 @@ Test set/reset behavior, nested operations, request isolation, job handoff, and 
 - skills/rails-active-support/SKILL.md
 - skills/ruby-concurrency/SKILL.md
 - skills/rails-active-job/SKILL.md
-- skills/rails-security-engineering/SKILL.md
+- skills/rails-security/SKILL.md

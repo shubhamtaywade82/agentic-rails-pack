@@ -1,4 +1,7 @@
 # frozen_string_literal: true
+class RackPingsController < ActionController::Base
+  def show = render(plain: "pong")
+end
 class RequestIdMiddleware
   def initialize(app:) = @app=app
   def call(env)

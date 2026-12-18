@@ -77,4 +77,4 @@ Test allowed/disallowed types, authorized references, cross-tenant references, a
 
 ## Related skills
 
-rails-action-text, rails-security, rails-security-engineering
+rails-action-text, rails-security

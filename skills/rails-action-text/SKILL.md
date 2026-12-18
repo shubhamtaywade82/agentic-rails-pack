@@ -208,7 +208,7 @@ Composed repository skills:
 - `rails-validations` skill
 - `rails-active-storage` skill
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-i18n` skill
 - `rails-caching` skill
 - `rails-performance` skill

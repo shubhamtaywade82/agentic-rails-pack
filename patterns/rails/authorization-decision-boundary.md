@@ -61,4 +61,4 @@ Test the shared decision and representative entry points.
 [ ] one authoritative decision [ ] adapters explicit [ ] no duplicate policy
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-authorization
+rails-authorization

@@ -19,7 +19,7 @@ Compose with:
 - rails-action-text for persisted rich text;
 - rails-caching for fragment/cache correctness;
 - rails-performance and ruby-performance for evidence-driven rendering optimization;
-- rails-security and rails-security-engineering for XSS, content safety, authorization, and privacy;
+- rails-security for XSS, content safety, authorization, and privacy;
 - rails-test-engineering for deterministic rendered-output verification.
 
 Current Rails documents Action View as the response-rendering layer used with Action Controller, covering templates, partials, layouts, helpers, and localized views. Modern Rails also supports strict local signatures for partials and template-specific rendering contracts. Sources are listed below.
@@ -210,7 +210,7 @@ Composed repository skills:
 - `rails-performance` skill
 - `ruby-performance` skill
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-action-text` skill
 - `rails-test-engineering` skill
 

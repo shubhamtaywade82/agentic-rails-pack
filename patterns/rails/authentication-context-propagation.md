@@ -76,5 +76,5 @@ Test actor attribution, disabled/deleted actor behavior, cross-tenant rejection,
 - rails-authentication
 - rails-active-job
 - rails-action-cable
-- rails-security-engineering
+- rails-security
 

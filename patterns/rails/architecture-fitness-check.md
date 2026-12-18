@@ -48,4 +48,4 @@ Run the check against known-valid and known-invalid fixtures when possible.
 [ ] rule stable [ ] executable [ ] false-positive path [ ] not gameable
 
 ## Related skills
-rails-staff-principal-architecture, rails-test-engineering
+rails-architecture, rails-test-engineering

@@ -44,4 +44,4 @@ Test production-like boot with and without the required key.
 [ ] key absent from Git [ ] runtime delivery [ ] fail-closed behavior [ ] access reviewed
 
 ## Related skills
-rails-encryption-credentials-engineering, rails-production-runtime, rails-security-engineering
+rails-encryption-credentials-engineering, rails-production-runtime, rails-security

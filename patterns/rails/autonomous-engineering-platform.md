@@ -217,4 +217,4 @@ The platform itself must be tested, not just the code it ships. Add tests for:
 - [ ] Workflow changes pass their own independent review and policy gates (a workflow that modifies CI security controls cannot self-approve)
 
 ## Related skills
-rails-release-engineering, rails-security-engineering, rails-incident-engineering, rails-observability, rails-production-runtime, agent-workflow, change-review, stack-minimality
+rails-release-engineering, rails-security, rails-incident-engineering, rails-observability, rails-production-runtime, agent-workflow, change-review, stack-minimality

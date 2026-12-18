@@ -161,4 +161,13 @@ class PlanningLayerSystemTest < Minitest::Test
     assert_includes text, "regression surface"
     assert_includes text, "Never mark a touched boundary's dependents as safe"
   end
+
+  def test_planning_skills_yield_to_ai_kit_when_present
+    %w[planning-spec planning-tickets planning-tracker].each do |name|
+      text = read("skills/#{name}/SKILL.md")
+
+      assert_includes text, ".ai-kit/", "#{name} must detect .ai-kit/"
+      assert_includes text, "agentic-sdlc-kit", "#{name} must yield to agentic-sdlc-kit"
+    end
+  end
 end

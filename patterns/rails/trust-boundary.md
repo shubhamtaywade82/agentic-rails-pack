@@ -77,6 +77,6 @@ Test forged identity, unauthorized action, invalid input, boundary normalization
 
 ## Related skills
 
-- rails-security-engineering
+- rails-security
 - rails-security
 - rails-api-integration

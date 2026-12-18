@@ -53,4 +53,4 @@ Test context contracts and forbidden cross-context behavior where practical.
 [ ] vocabulary [ ] invariant owner [ ] contract [ ] dependency rules
 
 ## Related skills
-rails-staff-principal-architecture, rails-domain-modeling
+rails-architecture, rails-domain-modeling

@@ -50,4 +50,4 @@ Test equivalent decisions with explicit contexts.
 [ ] actor explicit [ ] tenant/context explicit [ ] no hidden security state
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-authorization
+rails-authorization

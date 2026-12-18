@@ -152,6 +152,12 @@ baseline
 
 Treat major/minor framework upgrades as migration projects, not dependency-edit-only tasks.
 
+## Ruby 3.4 / 4.0 compatibility traps (with Ruby 3.2+ fallbacks)
+
+- **Promoted bundled gems**: Ruby 3.4 promoted `base64`, `csv`, `bigdecimal`, `mutex_m`, and `drb` out of default gems, and Ruby 4.0 promoted `ostruct`, `benchmark`, `logger`, and `pstore`. Add explicit `Gemfile`/gemspec dependencies before requiring them instead of assuming stdlib availability.
+- **Removed `CGI` library (Ruby 4.0+)**: Ruby 4.0 removed the full `CGI` library from default gems; use `require "cgi/escape"` (`CGI.escape` / `CGI.unescape` / `CGI.escapeHTML`) or `Rack::Request` / `URI` instead (keep full `CGI` only on verified Ruby < 4.0 constraints).
+- **URL and OpenSSL boundaries**: `URI.parse("http:///").hostname` returns `""` on Ruby 3.4+ (was `nil`), so treat both blank and `nil` hostnames as invalid; on Ruby 4.0 OpenSSL, reject legacy symbol SSL versions (`:TLSv1_2`) in favor of `OpenSSL::SSL::TLS1_2_VERSION` constants.
+
 ## CI and deployment
 CI matrices and deployment configurations are evidence of supported/runtime targets.
 

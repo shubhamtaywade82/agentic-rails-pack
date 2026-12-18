@@ -4,6 +4,9 @@ class RealtimeConnection
   def initialize(user:, tenant_id:) = (@user,@tenant_id=user,tenant_id)
   def authenticated? = raise(NotImplementedError)
 end
+class NotificationsCableChannel < ActionCable::Channel::Base
+  def subscribed = reject
+end
 class NotificationsChannel
   def initialize(connection:, resources:) = (@connection,@resources=connection,resources)
   def subscribe(resource_id:)

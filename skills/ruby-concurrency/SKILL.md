@@ -122,11 +122,13 @@ Prefer Rails' existing job, executor, and lifecycle mechanisms over long-lived a
 
 When Active Record is used concurrently:
 
-- account for connection-pool capacity;
+- size `connection_pool` against aggregate Puma threads, Solid Queue/Sidekiq workers, and in-request fan-out to avoid `ActiveRecord::ConnectionTimeoutError` pool exhaustion;
 - follow the repository's connection-management conventions;
 - do not assume a transaction in one thread covers work in another;
 - use database constraints, atomic updates, transactions, or locking for persisted invariants;
 - remember that an in-process `Mutex` cannot coordinate separate processes, workers, containers, or hosts.
+
+For CPU-bound parallel isolation on Ruby 4.0+, prefer `Ractor::Port` over ad-hoc cross-Ractor channels when Ractors are genuinely justified; for `Fiber` concurrency, pair with an explicit `Fiber::Scheduler`.
 
 For jobs, assume concurrent execution and retries. Make important state transitions idempotent.
 

@@ -1,63 +1,61 @@
 # frozen_string_literal: true
 
-class Account
-  attr_reader :id, :tenant_id, :projects, :attachments
-
-  def initialize(id:, tenant_id:)
-    @id = id
-    @tenant_id = tenant_id
-    @projects = []
-    @attachments = []
-  end
-
-  def add_project(project)
-    @projects << project
-  end
-
-  def attach(file)
-    @attachments << file
-  end
+class Account < ActiveRecord::Base
+  has_many :memberships, dependent: :destroy
+  has_many :projects, through: :memberships
+  has_many :attachments, as: :attachable, dependent: :destroy
 end
 
-# Explicit join model: the relationship carries its own state.
-class Membership
-  attr_reader :account, :project, :state
-
-  def initialize(account:, project:, state:)
-    @account = account
-    @project = project
-    @state = state
-  end
+class Project < ActiveRecord::Base
+  has_many :memberships, dependent: :destroy
+  has_many :accounts, through: :memberships
+  has_many :attachments, as: :attachable, dependent: :destroy
 end
 
+class Membership < ActiveRecord::Base
+  belongs_to :account
+  belongs_to :project
+
+  validates :state, presence: true
+end
+
+# Polymorphic attachable types are checked against an explicit allowlist rather
+# than dynamic constantization of arbitrary input.
 class AttachmentTarget
   ALLOWED_TYPES = %w[Account Project].freeze
 
   attr_reader :type
 
-  # Client-supplied polymorphic type names are checked against an explicit
-  # allowlist and never constantized.
   def initialize(type:)
-    raise ArgumentError, "unsupported attachment target: #{type}" unless ALLOWED_TYPES.include?(type)
+    raise ArgumentError, "unsupported attachable type: #{type}" unless ALLOWED_TYPES.include?(type.to_s)
 
-    @type = type
+    @type = type.to_s
   end
 end
 
-class AssociationContract
-  RECENT_LIMIT = 3
+class Attachment < ActiveRecord::Base
+  belongs_to :attachable, polymorphic: true
 
+  validates :attachable_type, inclusion: { in: AttachmentTarget::ALLOWED_TYPES }
+end
+
+class AssociationContract
   def initialize(account:)
     @account = account
   end
 
-  # Bounded traversal of the collection instead of loading the whole graph.
-  def each_recent
-    @account.projects.last(RECENT_LIMIT)
+  # Eager-load projects with strict_loading enabled so any N+1 miss fails fast.
+  def recent_project_names
+    @account.memberships.strict_loading.includes(:project).order(:id).limit(3).map do |membership|
+      membership.project.name
+    end
   end
 
-  # Parent-owned persistence of a child, mirroring autosave on the association.
   def autosave!(project)
-    @account.add_project(project)
+    raise ArgumentError, "cross-tenant project" unless project.tenant_id == @account.tenant_id
+
+    ActiveRecord::Base.transaction do
+      @account.memberships.create!(project: project, state: "active")
+    end
   end
 end

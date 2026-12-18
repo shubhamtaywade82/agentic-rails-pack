@@ -57,4 +57,4 @@ Assert stack order where order is contractual and exercise the affected request 
 [ ] no cosmetic reorder
 
 ## Related skills
-rails-rack-middleware-engineering, rails-production-runtime, rails-security-engineering
+rails-rack-middleware-engineering, rails-production-runtime, rails-security

@@ -24,8 +24,9 @@ class DocumentAttachment
     @account[:attachment] = { key: file[:key], content_type: file[:content_type] }
   end
 
-  # Physical object deletion is asynchronous and separate from detaching.
+  # Physical object deletion is asynchronous via ActiveStorage::PurgeJob.
   def purge_later
+    ActiveStorage::PurgeJob.perform_later(@account[:id])
     { job: "ActiveStorage::PurgeJob", account_id: @account[:id] }
   end
 

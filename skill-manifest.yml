@@ -89,44 +89,30 @@ retired_skills:
   rails-testing: rails-test-engineering
   rails-best-practices: rails-architecture
   rails-deployment: rails-release-engineering
+  rails-security-engineering: rails-security
+  rails-cross-boundary-authorization-security: rails-authorization
+  rails-staff-principal-architecture: rails-architecture
+  stack-minimality-audit: stack-minimality-review
+  stack-minimality-debt: stack-minimality
+  stack-minimality-evidence: stack-minimality
+  stack-minimality-help: stack-minimality
 
 # Skills removed from this pack because another pack now owns them. When a
 # deprecated skill is deleted, move its entry here from `deprecations:` with
 # the same replacement; bin/install then tells upgrading users where it went.
-relocated_skills: {}
+relocated_skills:
+  typescript-core-engineering: react-agent-skills / typescript-core-engineering
+  typescript-type-design: react-agent-skills / typescript-type-design
+  typescript-runtime-contracts: react-agent-skills / typescript-runtime-contracts
+  react-component-engineering: react-agent-skills / react-component-engineering
+  react-state-effects: react-agent-skills / react-hooks-effects + react-state-management
+  react-data-fetching: react-agent-skills / react-data-fetching
+  react-testing-engineering: react-agent-skills / react-testing-engineering + frontend-e2e
+  react-accessibility-performance: react-agent-skills / react-accessibility + react-performance
+  react-architecture: react-agent-skills / react-architecture
 
 skills:
 
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / typescript-core-engineering
-  typescript-core-engineering:
-    family: typescript
-    path: skills/typescript-core-engineering/SKILL.md
-    triggers: [TypeScript language, strictness, modules, type narrowing, generics, public type contracts]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / typescript-type-design
-  typescript-type-design:
-    family: typescript
-    path: skills/typescript-type-design/SKILL.md
-    triggers: [TypeScript type design, discriminated unions, branded identifiers, utility types, generic API design]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / typescript-runtime-contracts
-  typescript-runtime-contracts:
-    family: typescript
-    path: skills/typescript-runtime-contracts/SKILL.md
-    triggers: [TypeScript runtime validation, JSON, HTTP responses, environment values, browser storage, dynamic values]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-component-engineering
-  react-component-engineering:
-    family: react-typescript
-    path: skills/react-component-engineering/SKILL.md
-    triggers: [React components, props, composition, controlled inputs, reusable UI boundaries]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-hooks-effects + react-state-management
-  react-state-effects:
-    family: react-typescript
-    path: skills/react-state-effects/SKILL.md
-    triggers: [React state, reducers, context, refs, effects, subscriptions, stale closures, lifecycle]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-data-fetching
-  react-data-fetching:
-    family: react-typescript
-    path: skills/react-data-fetching/SKILL.md
-    triggers: [React data fetching, server state, query caches, mutations, optimistic updates, request races]
   rails-react-integration:
     family: rails
     path: skills/rails-react-integration/SKILL.md
@@ -139,21 +125,6 @@ skills:
       - react-agent-skills/react-rails-integration
       - react-agent-skills/react-data-fetching
       - react-agent-skills/react-forms-validation
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-testing-engineering + frontend-e2e
-  react-testing-engineering:
-    family: react-typescript
-    path: skills/react-testing-engineering/SKILL.md
-    triggers: [React component testing, hooks testing, user interactions, async UI, Testing Library]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-accessibility + react-performance
-  react-accessibility-performance:
-    family: react-typescript
-    path: skills/react-accessibility-performance/SKILL.md
-    triggers: [React accessibility, keyboard, focus, render performance, memoization, virtualization]
-  # DEPRECATED: standalone frontend ownership moved to react-agent-skills / react-architecture
-  react-architecture:
-    family: react-typescript
-    path: skills/react-architecture/SKILL.md
-    triggers: [React architecture, feature modules, dependency direction, shared state, frontend boundaries]
   rails-test-engineering:
     family: rails-quality
     path: skills/rails-test-engineering/SKILL.md
@@ -286,14 +257,10 @@ skills:
     family: rails
     path: skills/rails-active-storage/SKILL.md
     triggers: [Active Storage, ActiveStorage, has_one_attached, has_many_attached, file upload, file uploads, direct upload, Active Storage direct upload, storage service, S3 upload, GCS upload, blob, attachment, file serving, signed blob URL, authenticated file access, file variant, image variant, preview file, file analysis, purge attachment, purge blob, unattached blobs, storage mirror, storage migration]
-  rails-security-engineering:
-    family: security
-    path: skills/rails-security-engineering/SKILL.md
-    triggers: [security engineering, threat model, threat modeling, security architecture, trust boundary, authorization matrix, tenant isolation, secret management, secret rotation, SSRF architecture, outbound network security, dependency supply chain, CI security, build security, abuse case, security regression, defense in depth, residual risk]
   rails-security:
     family: security
     path: skills/rails-security/SKILL.md
-    triggers: [security, Rails security, Brakeman, bundler-audit, authentication security, authorization security, CSRF, XSS, SQL injection, SSRF, command injection, security review]
+    triggers: [security, Rails security, Brakeman, bundler-audit, authentication security, authorization security, CSRF, XSS, SQL injection, SSRF, command injection, security review, security engineering, threat model, threat modeling, security architecture, trust boundary, authorization matrix, tenant isolation, secret management, secret rotation, SSRF architecture, outbound network security, dependency supply chain, CI security, build security, abuse case, security regression, defense in depth, residual risk]
   ruby-concurrency:
     family: concurrency
     path: skills/ruby-concurrency/SKILL.md
@@ -372,11 +339,11 @@ skills:
   change-review:
     family: meta
     path: skills/change-review/SKILL.md
-    triggers: [change review, review diff, review branch, review pull request, PR review, review since, spec fidelity, standards review]
+    triggers: [change review, review diff, review branch, branch against, scope creep, conventions, review pull request, PR review, review since, spec fidelity, standards review, feature branch, coding standards, standards and spec]
   ai-code-review:
     family: meta
     path: skills/ai-code-review/SKILL.md
-    triggers: [AI code review, automated code review, AI-generated code review, review AI-generated changes, adversarial PR review, code review task, review generated diff, correctness and security review]
+    triggers: [AI code review, automated code review, adversarial code review, single-file review, snippet review, repository audit, three-pass review, skeptical review, AI-generated Rails change, review an AI-generated, behavioral defects, test adequacy]
   planning-tracker:
     family: planning
     path: skills/planning-tracker/SKILL.md
@@ -408,23 +375,7 @@ skills:
   stack-minimality-review:
     family: architecture-quality
     path: skills/stack-minimality-review/SKILL.md
-    triggers: [minimality review, over-engineering review, simplify diff, delete list, unnecessary complexity]
-  stack-minimality-audit:
-    family: architecture-quality
-    path: skills/stack-minimality-audit/SKILL.md
-    triggers: [repo bloat audit, over-engineering audit, simplify repository, what can we delete]
-  stack-minimality-debt:
-    family: architecture-quality
-    path: skills/stack-minimality-debt/SKILL.md
-    triggers: [minimality debt, deferred simplification, stack-minimality markers, shortcuts ledger]
-  stack-minimality-evidence:
-    family: architecture-quality
-    path: skills/stack-minimality-evidence/SKILL.md
-    triggers: [minimality evidence, measure diff, actual savings, dependency delta, change size, performance evidence]
-  stack-minimality-help:
-    family: architecture-quality
-    path: skills/stack-minimality-help/SKILL.md
-    triggers: [minimality help, minimality skills, simplification commands]
+    triggers: [minimality review, over-engineering review, simplify diff, delete list, unnecessary complexity, repo bloat audit, over-engineering audit, simplify repository, diff for over-engineering, unused flexibility, one-use abstractions, pass-through wrappers, deleted or simplified]
   ruby-core:
     family: ruby
     path: skills/ruby-core/SKILL.md
@@ -517,7 +468,7 @@ skills:
   rails-architecture:
     family: rails
     path: skills/rails-architecture/SKILL.md
-    triggers: [Rails feature, MVC, resource, REST, application structure, Rails best practices, Rails code quality, rails_best_practices, Rails review, Rails maintainability]
+    triggers: [Rails feature, MVC, resource, REST, application structure, Rails best practices, Rails code quality, rails_best_practices, Rails review, Rails maintainability, staff architecture, principal architecture, architectural decision, modular monolith, bounded context, dependency direction, data ownership, shared kernel, change coupling, service extraction, distributed boundary, architecture migration, architecture fitness, architecture tradeoff, architecture ownership]
   rails-routing:
     family: rails
     path: skills/rails-routing/SKILL.md
@@ -559,11 +510,7 @@ skills:
   rails-authorization:
     family: rails
     path: skills/rails-authorization/SKILL.md
-    triggers: [authorization, policy, Pundit, CanCanCan, authorization policy, authorized scope, object-level authorization, IDOR, tenant isolation, role, permission, capability, ownership authorization, policy scope, access control, tenant]
-  rails-cross-boundary-authorization-security:
-    family: security
-    path: skills/rails-cross-boundary-authorization-security/SKILL.md
-    triggers: [cross-boundary authorization, authorization composition, authorization context, decision boundary, authorized resource, service authorization, controller service authorization, background re-authorization, API authorization, Action Cable authorization, realtime authorization, engine authorization, operational authorization, event authorization, capability propagation, authorization denial, authorization cache, authorization audit, authorization, cross-boundary, policy, tenant, service, job, API, Action, Cable, engine, operational, command, event, capability, denial, cache, audit]
+    triggers: [authorization, policy, Pundit, CanCanCan, authorization policy, authorized scope, object-level authorization, IDOR, tenant isolation, role, permission, capability, ownership authorization, policy scope, access control, tenant, cross-tenant access, tenant-scoped, authorization must still, cross-boundary authorization, authorization composition, authorization context, decision boundary, authorized resource, service authorization, controller service authorization, background re-authorization, API authorization, Action Cable authorization, realtime authorization, engine authorization, operational authorization, event authorization, capability propagation, authorization denial, authorization cache, authorization audit]
   rails-asset-build-engineering:
     family: rails
     path: skills/rails-asset-build-engineering/SKILL.md
@@ -584,10 +531,6 @@ skills:
     family: rails
     path: skills/rails-operational-tasks-maintenance/SKILL.md
     triggers: [Rake, task, lib/tasks, bin/rails runner, runner, maintenance, cleanup, backfill, repair, reconciliation, data repair, dry-run, idempotent, checkpoint, batch, lock, runbook, operational task, bin/rails]
-  rails-staff-principal-architecture:
-    family: architecture
-    path: skills/rails-staff-principal-architecture/SKILL.md
-    triggers: [architecture, staff architecture, principal architecture, architectural decision, modular monolith, bounded context, dependency direction, data ownership, shared kernel, change coupling, service extraction, distributed boundary, architecture migration, ADR, architecture fitness, architecture tradeoff, architecture ownership, staff, principal, modular, monolith, bounded, context, dependency, direction, data, ownership, coupling, extraction, migration, fitness, tradeoff]
   rails-initialization-configuration-engineering:
     family: rails
     path: skills/rails-initialization-configuration-engineering/SKILL.md
@@ -621,134 +564,9 @@ skills:
 
 
 
-deprecations:
-  typescript-core-engineering:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / typescript-core-engineering
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  typescript-type-design:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / typescript-type-design
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  typescript-runtime-contracts:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / typescript-runtime-contracts
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-component-engineering:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-component-engineering
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-state-effects:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-hooks-effects + react-state-management
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-data-fetching:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-data-fetching
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-testing-engineering:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-testing-engineering + frontend-e2e
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-accessibility-performance:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-accessibility + react-performance
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
-  react-architecture:
-    status: deprecated
-    scope: new_standalone_react_typescript_work
-    replacement: react-agent-skills / react-architecture
-    migration_doc: docs/REACT_AGENT_SKILLS_MIGRATION.md
-    removal_gate:
-      - react pack is merged and CI-verified
-      - source-to-destination pattern and evaluation inventory is verified
-      - full-stack composition guidance is available
-      - a release note communicates replacement paths
-      - downstream installation impact is reviewed
+deprecations: {}
 
 patterns:
-  react-typescript:
-    paths:
-      - patterns/react-typescript/typescript-discriminated-union.md
-      - patterns/react-typescript/typescript-branded-identifier.md
-      - patterns/react-typescript/typescript-generic-result.md
-      - patterns/react-typescript/typescript-public-api-boundary.md
-      - patterns/react-typescript/typescript-runtime-schema-boundary.md
-      - patterns/react-typescript/typescript-async-error-normalization.md
-      - patterns/react-typescript/react-component-boundary.md
-      - patterns/react-typescript/react-composition-over-boolean-props.md
-      - patterns/react-typescript/react-controlled-input.md
-      - patterns/react-typescript/react-state-ownership.md
-      - patterns/react-typescript/react-effect-synchronization.md
-      - patterns/react-typescript/react-hook-dependency.md
-      - patterns/react-typescript/react-reducer-state-machine.md
-      - patterns/react-typescript/react-context-scope.md
-      - patterns/react-typescript/react-server-state-boundary.md
-      - patterns/react-typescript/react-query-key-cache.md
-      - patterns/react-typescript/react-optimistic-rollback.md
-      - patterns/react-typescript/react-async-ui-state.md
-      - patterns/react-typescript/react-user-interaction-test.md
-      - patterns/react-typescript/react-network-mock-boundary.md
-      - patterns/react-typescript/react-accessible-interaction.md
-      - patterns/react-typescript/react-focus-management.md
-      - patterns/react-typescript/react-render-performance-budget.md
-      - patterns/react-typescript/react-memoization-evidence-gate.md
   stack-minimality:
     paths:
       - patterns/stack-minimality/rails-convention-before-abstraction.md
@@ -1471,6 +1289,10 @@ evaluations:
       - evals/rails-adversarial/checkout-retry-side-effects.yml
       - evals/rails-adversarial/authorization-alternate-path.yml
       - evals/rails-adversarial/callback-cascade.yml
+      - evals/rails-adversarial/solid-queue-transactional-enqueue.yml
+      - evals/rails-adversarial/ruby4-runtime-traps.yml
+      - evals/rails-adversarial/multi-tenant-idor.yml
+      - evals/rails-adversarial/strict-loading-n-plus-one.yml
     checks:
       - functional
       - tests
@@ -1504,72 +1326,6 @@ evaluations:
     schema: docs/EVAL_SCHEMA.md
     paths:
       - evals/ruby-gem-development/contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-typescript-typescript-core:
-    source: react-typescript-core-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/typescript-core-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-typescript-type-design:
-    source: react-typescript-type-design-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/typescript-type-design-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-typescript-runtime-contracts:
-    source: react-typescript-runtime-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/typescript-runtime-contracts.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-component-engineering:
-    source: react-component-engineering-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-component-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-state-effects:
-    source: react-state-effects-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-state-effects-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-data-fetching:
-    source: react-data-fetching-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-data-fetching-contract.yml
     checks:
       - functional
       - tests
@@ -1691,38 +1447,6 @@ evaluations:
       - security
       - scope_control
 
-  react-testing-engineering:
-    source: react-testing-engineering-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-testing-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-accessibility-performance:
-    source: react-accessibility-performance-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-accessibility-performance-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  react-architecture:
-    source: react-architecture-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/react-typescript/react-architecture-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
   rails-repository-completeness:
     source: rails-repository-completeness-v1
     schema: docs/EVAL_SCHEMA.md
@@ -1734,22 +1458,11 @@ evaluations:
       - contract
       - scope_control
 
-  rails-staff-principal-architecture:
+  rails-architecture:
     source: rails-staff-principal-architecture-v1
     schema: docs/EVAL_SCHEMA.md
     paths:
       - evals/rails/staff-principal-architecture-contract.yml
-    checks:
-      - functional
-      - tests
-      - contract
-      - scope_control
-
-  rails-cross-boundary-authorization-security:
-    source: rails-cross-boundary-authorization-security-v1
-    schema: docs/EVAL_SCHEMA.md
-    paths:
-      - evals/rails/cross-boundary-authorization-contract.yml
     checks:
       - functional
       - tests
@@ -2041,6 +1754,18 @@ evaluations:
     schema: docs/EVAL_SCHEMA.md
     paths:
       - evals/rails/authorization-contract.yml
+      - evals/rails/cross-boundary-authorization-contract.yml
+    checks:
+      - functional
+      - tests
+      - contract
+      - scope_control
+
+  rails-production-readiness:
+    source: rails-production-readiness-v1
+    schema: docs/EVAL_SCHEMA.md
+    paths:
+      - evals/rails/production-readiness-contract.yml
     checks:
       - functional
       - tests
@@ -2325,10 +2050,9 @@ cross_pack:
       language: typescript
   # agentic-rails-pack and node-agent-skills share ZERO skill names today
   # (the node pack prefixes every skill with `node-`). react-agent-skills
-  # shares 8 names (see data/cross-pack/react-agent-skills.snapshot.yml).
-  # cross_pack.name_collisions is the machine-checkable surface that the
-  # v3 verifier (bin/cross-pack-verify) compares against the actual set
-  # intersection; it must list every name present in both packs.
+  # shares only `agent-workflow` now that deprecated frontend skills moved
+  # to `relocated_skills`. cross_pack.name_collisions is the machine-checkable
+  # surface that bin/cross-pack-verify compares against the intersection.
   name_collisions:
     - skill_name: agent-workflow
       this_pack_owner: skills/agent-workflow/SKILL.md
@@ -2341,57 +2065,6 @@ cross_pack:
         Ruby/Rails work this pack's copy is authoritative; for React/TS work
         react-agent-skills's copy is authoritative. Install react-agent-skills
         after this pack so the frontend-flavored copy wins in shared roots.
-    - skill_name: react-architecture
-      this_pack_owner: skills/react-architecture/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/react-architecture/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack (standalone frontend ownership moved to
-        react-agent-skills). Install react-agent-skills after this pack so
-        the replacement is the copy installed in shared roots.
-    - skill_name: react-component-engineering
-      this_pack_owner: skills/react-component-engineering/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/react-component-engineering/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: react-data-fetching
-      this_pack_owner: skills/react-data-fetching/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/react-data-fetching/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: react-testing-engineering
-      this_pack_owner: skills/react-testing-engineering/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/react-testing-engineering/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: typescript-core-engineering
-      this_pack_owner: skills/typescript-core-engineering/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/typescript-core-engineering/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: typescript-runtime-contracts
-      this_pack_owner: skills/typescript-runtime-contracts/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/typescript-runtime-contracts/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
-    - skill_name: typescript-type-design
-      this_pack_owner: skills/typescript-type-design/SKILL.md
-      companion_pack: react-agent-skills
-      companion_owner: skills/typescript-type-design/SKILL.md
-      resolution: companion_wins
-      rationale: |
-        Deprecated in this pack; react-agent-skills owns the replacement.
   seam_contracts:
     - boundary: rails-to-node-backend
       primary_in_this_pack: rails-node-integration

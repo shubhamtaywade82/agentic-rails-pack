@@ -57,4 +57,4 @@ Run dependency/architecture checks and representative integration tests.
 [ ] direction explicit [ ] cycles inspected [ ] interface justified
 
 ## Related skills
-rails-staff-principal-architecture, rails-zeitwerk
+rails-architecture, rails-zeitwerk

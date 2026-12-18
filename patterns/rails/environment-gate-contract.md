@@ -52,4 +52,4 @@ Test allowed and rejected environments and missing prerequisites.
 [ ] environment explicit [ ] fail closed [ ] prerequisites [ ] no pre-side-effect work
 
 ## Related skills
-rails-operational-tasks-maintenance, rails-production-runtime, rails-security-engineering
+rails-operational-tasks-maintenance, rails-production-runtime, rails-security

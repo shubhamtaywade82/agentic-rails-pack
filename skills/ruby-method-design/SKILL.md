@@ -34,7 +34,7 @@ Before changing a method:
 
 Parameters increase flexibility but also complexity.
 
-Prefer fewer, meaningful parameters. When several parameters travel together, ask whether they represent:
+Prefer fewer, meaningful parameters (investigate above 4 parameters). When several parameters travel together, ask whether they represent:
 
 - a real configuration object
 - a domain value
@@ -65,7 +65,7 @@ Use guards to expose preconditions and reduce nesting when that makes the happy 
 
 ## Method length and extraction
 
-Do not extract methods purely to make a method shorter.
+Do not extract methods purely to make a method shorter; treat > 30 lines or > 3 nesting levels as a signal to check whether the method mixes responsibilities.
 
 Extract when the new method:
 

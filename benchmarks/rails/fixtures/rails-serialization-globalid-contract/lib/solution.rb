@@ -3,6 +3,10 @@
 require "base64"
 require "openssl"
 
+class Report < ActiveRecord::Base
+  include GlobalID::Identification
+end
+
 class ReportSerializer
   def serialize(report)
     {

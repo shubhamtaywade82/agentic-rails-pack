@@ -1,56 +1,72 @@
 # frozen_string_literal: true
 
-require "minitest/autorun"
+require_relative "test_helper"
 require_relative "../lib/solution"
 
-class ReportsControllerTest < Minitest::Test
+class ReportsControllerTest < ActionDispatch::IntegrationTest
+  def app
+    Rails.application
+  end
+
   def setup
-    @reports = {
-      1 => { user_id: 7, name: "Revenue", version: 2, rows: [["date", "amount"], ["2026-01-01", "10"]] }
-    }
-    @controller = ReportsController.new(reports: @reports)
+    @report = Report.create!(user_id: 7, name: "Revenue", version: 2, csv_data: "date,amount\n2026-01-01,10\n")
+    @headers = { "X-User-Id" => "7" }
   end
 
-  def test_json_and_html_have_explicit_response_contract
-    json = @controller.index(params: { report: { id: 1, ignored: "attack" } }, current_user: 7, format: :json)
-    html = @controller.index(params: { report: { id: 1 } }, current_user: 7, format: :html)
+  def test_json_and_html_enforce_params_expect_and_format_contracts
+    get "/reports", params: { report: { id: @report.id, ignored: "attack" } }, headers: @headers, as: :json
 
-    assert_equal 200, json[:status]
-    assert_equal "application/json", json[:content_type]
-    assert_equal "text/html", html[:content_type]
-    refute json[:body].is_a?(Hash) && json[:body].key?(:ignored)
+    assert_response :ok
+    assert_equal "application/json", response.media_type
+    body = JSON.parse(response.body)
+
+    assert_equal({ "id" => @report.id, "name" => "Revenue" }, body)
+    refute body.key?("ignored")
+
+    get "/reports", params: { report: { id: @report.id } }, headers: @headers.merge("Accept" => "text/html")
+
+    assert_response :ok
+    assert_equal "text/html", response.media_type
   end
 
-  def test_invalid_nested_input_and_unsupported_format_are_deterministic
-    invalid = @controller.index(params: { report: {} }, current_user: 7, format: :json)
-    unsupported = @controller.index(params: { report: { id: 1 } }, current_user: 7, format: :xml)
+  def test_invalid_nested_input_and_unsupported_format_return_explicit_statuses
+    get "/reports", params: { report: {} }, headers: @headers.merge("Accept" => "application/json")
 
-    assert_equal 400, invalid[:status]
-    assert_equal 406, unsupported[:status]
+    assert_response :bad_request
+
+    get "/reports", params: { report: { id: @report.id } }, headers: @headers.merge("Accept" => "application/xml")
+
+    assert_response :not_acceptable
   end
 
-  def test_unauthorized_resource_is_rejected
-    assert_equal 403, @controller.index(params: { id: 1 }, current_user: 99, format: :json)[:status]
+  def test_unauthorized_user_is_rejected_with_forbidden
+    get "/reports", params: { report: { id: @report.id } }, headers: { "X-User-Id" => "99" }, as: :json
+
+    assert_response :forbidden
   end
 
-  def test_conditional_request_can_return_not_modified
-    first = @controller.index(params: { id: 1 }, current_user: 7, format: :json)
-    response = @controller.index(
-      params: { id: 1 },
-      current_user: 7,
-      format: :json,
-      if_none_match: first[:etag]
-    )
+  def test_conditional_etag_request_returns_not_modified
+    get "/reports", params: { report: { id: @report.id } }, headers: @headers, as: :json
+    etag = response.headers["ETag"]
 
-    assert_equal 304, response[:status]
+    refute_nil etag
+    get "/reports",
+        params: { report: { id: @report.id } },
+        headers: @headers.merge("If-None-Match" => etag),
+        as: :json
+
+    assert_response :not_modified
   end
 
-  def test_download_is_explicit_and_bounded
-    response = @controller.download(params: { id: 1 }, current_user: 7)
+  def test_download_streams_authorized_csv_as_enumerator
+    get "/reports/#{@report.id}/download", headers: @headers
 
-    assert_equal "text/csv", response[:content_type]
-    assert_instance_of Enumerator, response[:body]
-    assert_equal "date,amount
-", response[:body].next
+    assert_response :ok
+    assert_equal "text/csv", response.media_type
+    assert_includes response.body, "date,amount\n2026-01-01,10\n"
+
+    get "/reports/#{@report.id}/download", headers: { "X-User-Id" => "99" }
+
+    assert_response :forbidden
   end
 end

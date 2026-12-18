@@ -50,4 +50,4 @@ Test capability misuse, wrong resource/action, expiry, and caller substitution.
 [ ] narrow scope [ ] audience [ ] lifetime [ ] non-forgeable semantics
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-dependency-injection
+rails-authorization, rails-dependency-injection

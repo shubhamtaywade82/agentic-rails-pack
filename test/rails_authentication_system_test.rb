@@ -95,7 +95,7 @@ class RailsAuthenticationSystemTest < Minitest::Test
 
     assert_includes evaluation.fetch("skills"), "rails-authentication"
     assert_includes evaluation.fetch("skills"), "rails-security"
-    assert_includes evaluation.fetch("skills"), "rails-security-engineering"
+    assert_includes evaluation.fetch("skills"), "rails-test-engineering"
     assert_includes evaluation.fetch("patterns"), "session-fixation-rotation"
     assert_includes evaluation.fetch("patterns"), "password-recovery-contract"
     assert_includes evaluation.fetch("patterns"), "browser-api-auth-boundary"
@@ -130,5 +130,18 @@ class RailsAuthenticationSystemTest < Minitest::Test
     assert_includes skill, "A successful login must not preserve attacker-controlled pre-authentication session state."
     assert_includes skill, "Reset tokens must not be logged"
     assert_includes skill, "Never serialize passwords, session cookies, bearer tokens"
+  end
+end
+
+class RailsAuthenticationRails8ContractTest < Minitest::Test
+  ROOT = File.expand_path("..", __dir__)
+
+  def test_rails8_built_in_authentication_defaults_and_fallbacks
+    skill = File.read(File.join(ROOT, "skills/rails-authentication/SKILL.md"), encoding: "UTF-8")
+
+    missing = ["rails generate authentication", "Current.session", "generates_token_for",
+               "rate_limit", "Devise", "Rails 7.1"].reject { |tok| skill.include?(tok) }
+
+    assert_empty missing, "missing tokens: #{missing.join(', ')}"
   end
 end

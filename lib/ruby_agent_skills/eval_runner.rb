@@ -169,6 +169,7 @@ module RubyAgentSkills
         result["compatibility"] = compatibility
         result["configuration"]["runtime_profile"] = runtime_profile
         result["configuration"]["compatibility"] = compatibility
+        result["context_metrics"] = initial_context_metrics(skill_pack)
         env = runner_env(evaluation, temp_dir, prompt_path, eval_path, result_path, skill_pack, skills_enabled)
         run_command(agent_command, temp_dir, agent_env(env), timeout, result["agent"])
         run_git_snapshot(temp_dir, result["patch"])
@@ -180,7 +181,7 @@ module RubyAgentSkills
         end
 
         apply_verifier_result(result, result_path)
-        apply_agent_metadata(result, env.fetch("RUBY_AGENT_METADATA_FILE"))
+        apply_agent_metadata(result, env.fetch("RUBY_AGENT_METADATA_FILE"), temp_dir)
       end
     end
 
@@ -308,12 +309,57 @@ module RubyAgentSkills
       result["verification"]["reported_result_error"] = "invalid verifier JSON: #{e.message}"
     end
 
-    def apply_agent_metadata(result, metadata_path)
+    def apply_agent_metadata(result, metadata_path, workdir = nil)
       return unless File.file?(metadata_path)
 
-      result["agent"]["metadata"] = JSON.parse(File.read(metadata_path, encoding: "UTF-8"))
+      metadata = JSON.parse(File.read(metadata_path, encoding: "UTF-8"))
+      result["agent"]["metadata"] = metadata
+      update_unused_context!(result.fetch("context_metrics"), metadata, workdir)
     rescue JSON::ParserError => e
       result["agent"]["metadata_error"] = "invalid agent metadata JSON: #{e.message}"
+    end
+
+    def initial_context_metrics(skill_pack)
+      metrics = skill_pack.fetch("context_metrics", {}).dup
+      metrics["unused_context"] = {
+        "observed" => false,
+        "unused_skills" => nil,
+        "unused_references" => nil,
+        "unused_tokens" => nil
+      }
+      metrics
+    end
+
+    def update_unused_context!(metrics, metadata, workdir)
+      return unless metadata.key?("used_skills") || metadata.key?("used_references")
+
+      used_skills = Array(metadata["used_skills"]).map(&:to_s)
+      used_refs = Array(metadata["used_references"]).map(&:to_s)
+      unused_skill_paths = select_unused_paths(metrics.fetch("skill_paths", []), used_skills, by_skill: true)
+      unused_ref_paths = select_unused_paths(metrics.fetch("reference_paths", []), used_refs, by_skill: false)
+      metrics["unused_context"] = {
+        "observed" => true,
+        "unused_skills" => unused_skill_paths.length,
+        "unused_references" => unused_ref_paths.length,
+        "unused_tokens" => sum_tokens(workdir, unused_skill_paths + unused_ref_paths)
+      }
+    end
+
+    def select_unused_paths(paths, used, by_skill:)
+      paths.reject do |path|
+        used.any? do |entry|
+          by_skill ? File.basename(File.dirname(path)) == entry : path == entry || File.basename(path) == File.basename(entry)
+        end
+      end
+    end
+
+    def sum_tokens(workdir, relative_paths)
+      return 0 if workdir.nil?
+
+      relative_paths.sum do |rel|
+        full = File.join(workdir, rel)
+        File.file?(full) ? (File.size(full) / 4.0).ceil : 0
+      end
     end
 
     def overall_status(result)

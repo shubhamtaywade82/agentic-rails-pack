@@ -1,18 +1,28 @@
 # frozen_string_literal: true
 
-class AuthorizationContext
-  attr_reader :actor, :tenant_id
+class Membership < ActiveRecord::Base
+end
 
-  def initialize(actor:, tenant_id:)
-    @actor = actor
+class Report < ActiveRecord::Base
+end
+
+class AuthorizationContext
+  attr_reader :actor_id, :tenant_id
+
+  def initialize(actor_id:, tenant_id:)
+    @actor_id = actor_id
     @tenant_id = tenant_id
   end
 
-  # Read at decision time, never snapshotted: a membership revoked after a
-  # job is enqueued or a channel subscribed must deny the next action.
+  def current_membership
+    Membership.find_by(user_id: @actor_id, tenant_id: @tenant_id)
+  end
+
+  # Re-queried at decision time so enqueued jobs and realtime channels see
+  # revocations or role downgrades immediately.
   def revoked?
-    membership = actor[:membership]
-    !membership.nil? && membership[:active] != true
+    membership = current_membership
+    membership.nil? || !membership.active
   end
 end
 
@@ -24,58 +34,50 @@ class ReportPolicy
   def publish?(report)
     return false if @context.revoked?
 
-    @context.actor[:role] == :publisher && report[:tenant_id] == @context.tenant_id
+    membership = @context.current_membership
+    membership&.role == "publisher" && report.tenant_id == @context.tenant_id
   end
 end
 
-# The single authoritative decision boundary: every entry point (direct
-# call, job, channel) goes through ReportService#publish.
+# Authoritative execution boundary shared by services, Active Job workers, and channels.
 class ReportService
-  def initialize(reports:)
-    @reports = reports
-  end
-
   def publish(id:, context:)
-    report = tenant_scope(context).detect { |candidate| candidate[:id] == id }
+    report = tenant_scope(context).find_by(id: id)
     authorize!(report, context)
-    report.merge(published: true)
+    report.update!(published: true)
+    report
   end
 
-  private
-
-  def tenant_scope(context)
-    @reports.select { |candidate| candidate[:tenant_id] == context.tenant_id }
-  end
-
-  # Missing, cross-tenant, and forbidden are indistinguishable to the caller.
   def authorize!(report, context)
     raise "forbidden" unless report && ReportPolicy.new(context).publish?(report)
 
     true
   end
+
+  private
+
+  def tenant_scope(context)
+    Report.where(tenant_id: context.tenant_id)
+  end
 end
 
-class PublishReportJob
-  def initialize(service:, id:, context:)
-    @service = service
-    @id = id
-    @context = context
-  end
-
-  # Re-authorizes on execution through the service; enqueue-time permission
-  # is not trusted.
-  def perform
-    @service.publish(id: @id, context: @context)
+class PublishReportJob < ActiveJob::Base
+  # Pass primitive identifiers and re-authorize at perform time against DB state.
+  def perform(report_id, actor_id, tenant_id)
+    context = AuthorizationContext.new(actor_id: actor_id, tenant_id: tenant_id)
+    ReportService.new.publish(id: report_id, context: context)
   end
 end
 
 class ReportChannel
-  def initialize(service:, context:)
-    @service = service
+  def initialize(context:, service: ReportService.new)
     @context = context
+    @service = service
   end
 
   def subscribe(id)
-    @service.publish(id: id, context: @context)
+    report = Report.where(tenant_id: @context.tenant_id).find_by(id: id)
+    @service.authorize!(report, @context)
+    report
   end
 end

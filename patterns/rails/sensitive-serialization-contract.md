@@ -49,4 +49,4 @@ Add negative assertions for representative sensitive fields.
 [ ] sensitive inventory [ ] allowlist [ ] negative tests [ ] consumer review
 
 ## Related skills
-rails-serialization-globalid-engineering, rails-security-engineering
+rails-serialization-globalid-engineering, rails-security

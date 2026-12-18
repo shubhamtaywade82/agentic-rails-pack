@@ -88,7 +88,7 @@ Test loopback/private/link-local destinations, redirects, unsupported schemes, o
 
 ## Related skills
 
-- rails-security-engineering
+- rails-security
 - rails-security
 - rails-api-integration
 - ruby-gems-io-services

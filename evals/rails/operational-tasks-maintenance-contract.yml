@@ -13,7 +13,7 @@ skills:
   - rails-incident-engineering
   - rails-release-engineering
   - rails-authorization
-  - rails-security-engineering
+  - rails-security
   - rails-test-engineering
 patterns:
   - operational-task-boundary

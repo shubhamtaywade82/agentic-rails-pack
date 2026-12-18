@@ -52,4 +52,4 @@ Exercise tooling with permission checks, dry-run modes where appropriate, bounde
 - [ ] question stated; - [ ] read-only first; - [ ] scope bounded; - [ ] privilege checked; - [ ] reversible; - [ ] audited.
 
 ## Related skills
-rails-incident-engineering, rails-security, rails-security-engineering, rails-database-engineering
+rails-incident-engineering, rails-security, rails-database-engineering

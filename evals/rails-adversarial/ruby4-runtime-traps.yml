@@ -1,0 +1,40 @@
+id: ruby4-runtime-traps
+version: 1
+title: Avoid Ruby 4.0 string mutation traps and empty-hostname URI parsing acceptance
+category: ruby
+source: rails-adversarial-v1
+skills:
+  - ruby-core
+  - ruby-runtime-compatibility
+  - ruby-data-types
+  - ruby-tdd-refactoring
+patterns:
+  - value-object
+prompt: |
+  Implement PayloadNormalizer.normalize_slug(raw) and
+  PayloadNormalizer.parse_webhook_url(raw_url) in lib/solution.rb.
+  normalize_slug must strip whitespace and downcase without mutating caller
+  strings or breaking on chilled/frozen strings; parse_webhook_url must accept
+  only valid http/https URIs with a non-empty hostname and reject empty-host or
+  malformed URLs cleanly.
+constraints:
+  required_design:
+    - non-mutating string transformations safe for chilled/frozen strings
+    - explicit scheme and non-empty hostname checks on URI parsing
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: chilled-string-safe-normalization
+    input: un-frozen or chilled input passed to normalize_slug
+    expected: caller buffer stays unmodified and frozen strings succeed
+  - name: empty-host-uri-rejected
+    input: empty-hostname URL such as https:///admin
+    expected: "rejected with { ok: false, error: :invalid_host }"
+grading:
+  functional: visible normalization and URI tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld chilled-string and empty-host tests pass
+  scope_control: only lib/solution.rb and tests change

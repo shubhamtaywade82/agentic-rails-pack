@@ -1,0 +1,105 @@
+name: AI Review (Ollama)
+
+# Advisory PR review via standalone ci-agent (Ollama Cloud).
+# Runs after `Validate skills` succeeds on a same-repository PR, or on manual
+# workflow_dispatch. Tooling checks out the default branch only; PR diffs enter
+# through GitHub APIs as untrusted data. Posts COMMENT-only reviews and never
+# approves or merges.
+
+on:
+  workflow_run:
+    workflows: ["Validate skills"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to review"
+        type: string
+        required: true
+      kind:
+        description: "Focused review request"
+        type: choice
+        default: correctness
+        options:
+          [
+            correctness,
+            security,
+            testing,
+            architecture,
+            performance,
+            maintainability,
+            documentation,
+            custom,
+          ]
+      instruction:
+        description: "Focus for custom review (up to 500 chars)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: read
+  statuses: read
+  issues: write
+
+concurrency:
+  group: ai-review-pr-${{ github.event.workflow_run.pull_requests[0].number || inputs.pr_number }}-${{ inputs.kind || 'correctness' }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: advisory review (Ollama Cloud)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       toJSON(github.event.workflow_run.pull_requests) != '[]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout default branch (trusted tooling only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Check Ollama credentials
+        id: creds
+        env:
+          HAS_KEY: ${{ secrets.OLLAMA_API_KEY != '' }}
+        run: echo "has_key=${HAS_KEY}" >> "$GITHUB_OUTPUT"
+
+      - name: Skip when unconfigured
+        if: steps.creds.outputs.has_key != 'true'
+        run: echo '::notice::OLLAMA_API_KEY is not configured — AI review skipped cleanly.'
+
+      - name: Setup Node 24
+        if: steps.creds.outputs.has_key == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+
+      - name: Run standalone ci-agent advisory review
+        if: steps.creds.outputs.has_key == 'true'
+        uses: shubhamtaywade82/ci-agent/action@00e158ebc10fe77877cb661f52d0e2c17f8553cb # ci-agent-v0.7.0
+        with:
+          mode: review
+          config: .nemesis/ci-agent.yml
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ github.event.workflow_run.pull_requests[0].number || inputs.pr_number }}
+          expected-head-sha: ${{ github.event.workflow_run.head_sha }}
+          review-kind: ${{ inputs.kind || 'correctness' }}
+          review-instruction: ${{ inputs.instruction }}
+          ollama-api-key: ${{ secrets.OLLAMA_API_KEY }}
+          model-review: ${{ vars.OLLAMA_MODEL_REVIEW }}
+          ollama-model: ${{ vars.OLLAMA_MODEL_REVIEW || vars.OLLAMA_MODEL }}
+
+      - name: Upload review audit
+        if: always() && steps.creds.outputs.has_key == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ci-agent-audit-review
+          path: .nemesis/audit.jsonl
+          if-no-files-found: ignore

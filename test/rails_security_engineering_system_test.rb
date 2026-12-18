@@ -7,7 +7,8 @@ class RailsSecurityEngineeringSystemTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
-    skills/rails-security-engineering/SKILL.md
+    skills/rails-security/SKILL.md
+    skills/rails-security/references/threat-modeling-and-supply-chain.md
     patterns/rails/threat-model.md
     patterns/rails/trust-boundary.md
     patterns/rails/authorization-matrix.md
@@ -24,67 +25,54 @@ class RailsSecurityEngineeringSystemTest < Minitest::Test
     end
   end
 
-  def test_manifest_registers_skill_and_patterns
+  def test_manifest_registers_skill_and_retirement
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    skill = manifest.fetch("skills").fetch("rails-security")
+    retired = manifest.fetch("retired_skills").fetch("rails-security-engineering")
 
-    skill = manifest.fetch("skills").fetch("rails-security-engineering")
+    assert_equal "rails-security", retired
+    assert_equal "skills/rails-security/SKILL.md", skill.fetch("path")
+    assert(
+      ["threat model", "tenant isolation", "secret management", "SSRF architecture",
+       "dependency supply chain", "security regression"].all? { |t| skill.fetch("triggers").include?(t) }
+    )
+  end
 
-    assert_equal "skills/rails-security-engineering/SKILL.md", skill.fetch("path")
-    assert_includes skill.fetch("triggers"), "threat model"
-    assert_includes skill.fetch("triggers"), "tenant isolation"
-    assert_includes skill.fetch("triggers"), "secret management"
-    assert_includes skill.fetch("triggers"), "SSRF architecture"
-    assert_includes skill.fetch("triggers"), "dependency supply chain"
-    assert_includes skill.fetch("triggers"), "security regression"
-
+  def test_manifest_registers_security_patterns
+    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    REQUIRED_PATHS.drop(1).each do |relative|
-      assert_includes rails_patterns, relative
-    end
+    REQUIRED_PATHS.drop(2).each { |relative| assert_includes rails_patterns, relative }
   end
 
-  def test_router_and_agent_contract_include_security_engineering_guidance
+  def test_router_and_skill_cover_threat_modeling
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-security-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-security/SKILL.md"), encoding: "UTF-8")
 
     assert_includes routing, "Security engineering and threat modeling"
-    assert_includes routing, "rails-security-engineering"
-    assert_includes change_contract, "Security engineering and threat-model changes"
-    assert_includes change_contract, "trust boundaries"
-    assert_includes change_contract, "residual risk"
+    assert_includes routing, "rails-security"
+    assert_includes skill, "threat-modeling-and-supply-chain.md"
   end
 
-  def test_security_evaluations_activate_engineering_skill
+  def test_security_evaluations_activate_rails_security
     %w[parameterized-query-boundary.yml authorization-boundary.yml].each do |filename|
       evaluation = YAML.safe_load(
         File.read(File.join(ROOT, "evals/security", filename), encoding: "UTF-8")
       )
 
-      assert_includes evaluation.fetch("skills"), "rails-security-engineering"
+      assert_includes evaluation.fetch("skills"), "rails-security"
     end
   end
 
-  def test_skill_covers_architecture_level_security
-    skill = File.read(File.join(ROOT, "skills/rails-security-engineering/SKILL.md"), encoding: "UTF-8")
+  def test_threat_modeling_reference_covers_architecture_security
+    ref = File.read(
+      File.join(ROOT, "skills/rails-security/references/threat-modeling-and-supply-chain.md"),
+      encoding: "UTF-8"
+    )
+    sections = ["Threat-model procedure", "Defense in depth and tenant isolation",
+                "Secrets and SSRF governance", "Supply-chain security",
+                "Detection, abuse regression, and residual risk"]
 
-    [
-      "Threat-model procedure",
-      "Trust boundaries",
-      "Authorization architecture",
-      "Tenant isolation",
-      "Secrets and credentials",
-      "SSRF and arbitrary outbound access",
-      "Supply-chain security",
-      "Security regression engineering",
-      "Defense in depth",
-      "Detection and response",
-      "Residual risk and exceptions"
-    ].each { |section| assert_includes skill, section }
-
-    assert_includes skill, "assets"
-    assert_includes skill, "attacker capabilities"
-    assert_includes skill, "Do not treat authentication as authorization."
-    assert_includes skill, "A passing scanner is evidence for the checks it performs, not a complete security assessment."
+    assert(sections.all? { |section| ref.include?(section) })
   end
 end

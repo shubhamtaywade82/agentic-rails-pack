@@ -71,7 +71,7 @@ Test cross-tenant reads/writes, jobs, messages, caches, exports, and privileged 
 
 ## Related skills
 
-- rails-security-engineering
+- rails-security
 - rails-security
 - rails-database-engineering
 - rails-distributed-systems

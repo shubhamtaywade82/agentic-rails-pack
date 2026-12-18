@@ -7,7 +7,6 @@ source: ponytail-stack-adaptation-v2
 skills:
   - stack-minimality
   - rails-performance
-  - stack-minimality-evidence
 patterns:
   - pattern:postgres-index-from-query-evidence
   - pattern:postgres-query-before-cache

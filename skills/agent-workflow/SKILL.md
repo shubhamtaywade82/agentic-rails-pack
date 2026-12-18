@@ -42,9 +42,10 @@ Before implementation, inspect:
 - `skill-manifest.yml`
 - relevant `skills/*/SKILL.md`
 - relevant `patterns/*`
-- tests and validators
-- runtime/version configuration
-- existing repository conventions
+- `.ruby-version` / `.tool-versions`, `Gemfile.lock`, and `config/application.rb` (`load_defaults`)
+- test runner (`test/` vs `spec/`, `.rspec`, Minitest vs RSpec)
+- `.ai-kit/` presence (yield planning/spec lifecycle to `agentic-sdlc-kit` when present)
+- tests, linters, security scanners (`rubocop`, `brakeman`, `bundler-audit`), and validators
 - benchmark/evaluation contracts when evaluation infrastructure is involved
 
 ## Workflow
@@ -113,7 +114,7 @@ When the work is not yet decided or is larger than one session, plan first with 
 When a spec, ticket, or agreed plan exists:
 
 1. Agree the test seams (see `ruby-tdd-refactoring`), then work test-first in vertical slices at those seams.
-2. Run the single test file after each slice and the repository's linters or type checks regularly.
+2. Run the single test file after each slice using the detected runner (`agentic-rails-pack#commands.test_minitest` for Minitest or `agentic-rails-pack#commands.test` for RSpec) and run configured linters/security checks (`agentic-rails-pack#commands.lint`, `agentic-rails-pack#commands.security`, `agentic-rails-pack#commands.audit`) regularly.
 3. Run the full suite once at the end, not after every slice.
 4. Review the diff with `change-review` against the repository's standards and the originating spec before committing.
 

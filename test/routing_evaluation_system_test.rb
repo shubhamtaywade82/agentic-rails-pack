@@ -56,7 +56,7 @@ class RoutingEvaluationSystemTest < Minitest::Test
 
   def test_routing_evaluator_produces_measurement
     Dir.mktmpdir("routing-eval") do |dir|
-      command = "ruby -rjson -e 'case_file=ENV.fetch(%q[RUBY_AGENT_ROUTING_CASE_FILE]); abort(%q[gold labels leaked]) if File.read(case_file).include?(%q[primary_skills]); result=ENV.fetch(%q[RUBY_AGENT_ROUTING_RESULT_FILE]); File.write(result, JSON.generate({protocol_version:1,case_id:ENV.fetch(%q[RUBY_AGENT_ROUTING_CASE_ID]),primary_skill:%q[rails-authentication],secondary_skills:[%q[rails-security-engineering],%q[rails-test-engineering]],reason:%q[Authentication owns the identity lifecycle.]}))'"
+      command = "ruby -rjson -e 'case_file=ENV.fetch(%q[RUBY_AGENT_ROUTING_CASE_FILE]); abort(%q[gold labels leaked]) if File.read(case_file).include?(%q[primary_skills]); result=ENV.fetch(%q[RUBY_AGENT_ROUTING_RESULT_FILE]); File.write(result, JSON.generate({protocol_version:1,case_id:ENV.fetch(%q[RUBY_AGENT_ROUTING_CASE_ID]),primary_skill:%q[rails-authentication],secondary_skills:[%q[rails-security],%q[rails-test-engineering]],reason:%q[Authentication owns the identity lifecycle.]}))'"
 
       stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -155,7 +155,7 @@ class OllamaRoutingAgentSystemTest < Minitest::Test
         "message" => {
           "content" => JSON.generate(
             "primary_skill" => "rails-authentication",
-            "secondary_skills" => ["rails-security-engineering"],
+            "secondary_skills" => ["rails-security"],
             "reason" => "The task concerns identity lifecycle."
           )
         }
@@ -196,7 +196,7 @@ class OllamaRoutingAgentSystemTest < Minitest::Test
 
       assert_equal "password-recovery-not-authorization", result.fetch("case_id")
       assert_equal "rails-authentication", result.fetch("primary_skill")
-      assert_equal ["rails-security-engineering"], result.fetch("secondary_skills")
+      assert_equal ["rails-security"], result.fetch("secondary_skills")
       assert_equal "test-model", request_body.fetch("model")
       assert_equal false, request_body.fetch("stream")
       assert_equal "json", request_body.fetch("format")

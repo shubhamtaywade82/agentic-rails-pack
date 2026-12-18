@@ -33,7 +33,7 @@ Every skill follows the [Agent Skills specification](https://agentskills.io/spec
     npx skills add shubhamtaywade82/agentic-rails-pack --list
     npx skills add shubhamtaywade82/agentic-rails-pack --skill rails-active-record --skill rails-performance -a claude-code
 
-A CLI install copies the skill folders only. Skills name the implementation patterns they draw on; to install the 454-pattern catalog, routing contract, and provenance verification as well, use `bin/install` above. See [docs/PUBLISHING.md](docs/PUBLISHING.md) for how the pack is published and evaluated.
+A CLI install copies the skill folders only. Skills name the implementation patterns they draw on; to install the 430-pattern catalog, routing contract, and provenance verification as well, use `bin/install` above. See [docs/PUBLISHING.md](docs/PUBLISHING.md) for how the pack is published and evaluated.
 
 ---
 
@@ -117,9 +117,9 @@ skills/rails-active-record/
 
 | Capability | Count |
 |---|---:|
-| Skills | **115** |
-| Implementation patterns | **454** |
-| Evaluation cases | **672** |
+| Skills | **99** |
+| Implementation patterns | **430** |
+| Evaluation cases | **669** |
 | Dedicated system/contract tests | **130** |
 | Manifest version | **2** (cross-pack schema v3) |
 
@@ -183,7 +183,7 @@ This pack does not copy React skills. For a Rails backend with a React frontend,
     bash bin/install --agent claude                                   # this pack (Rails, Ruby, the seam)
     npx skills add shubhamtaywade82/react-agent-skills -a claude-code  # React + TypeScript client
 
-Install `react-agent-skills` after this pack while the deprecated skills below still ship: they share directory names with their react-agent-skills replacements, and the last install wins. `agent-workflow` also exists in both packs; see [docs/INSTALLATION.md](docs/INSTALLATION.md#companion-pack-react-agent-skills).
+Install `react-agent-skills` after `agent-workflow`? Yes—when installing both packs, install `react-agent-skills` so frontend-specific workflow guidance stays active; `agent-workflow` is the only remaining shared skill name (`docs/INSTALLATION.md#companion-pack-react-agent-skills`).
 
 Agents then route by boundary (see `router/ROUTING.md`, "Rails and React cross-stack routing"):
 
@@ -195,7 +195,7 @@ Agents then route by boundary (see `router/ROUTING.md`, "Rails and React cross-s
 
 When `react-agent-skills` is not installed, `rails-react-integration` still does the seam work and names the client-side follow-up and the react-agent-skills skill that owns it.
 
-Deprecated: `typescript-core-engineering` · `typescript-type-design` · `typescript-runtime-contracts` · `react-component-engineering` · `react-state-effects` · `react-data-fetching` · `react-testing-engineering` · `react-accessibility-performance` · `react-architecture`
+Relocated to `react-agent-skills` (removed from active `skills/` and recorded under `relocated_skills:`): `typescript-core-engineering` · `typescript-type-design` · `typescript-runtime-contracts` · `react-component-engineering` · `react-state-effects` · `react-data-fetching` · `react-testing-engineering` · `react-accessibility-performance` · `react-architecture`
 
 ## Core Rails
 
@@ -392,20 +392,20 @@ This coverage deepens the Rails request boundary into explicit Rack/middleware e
 
 # React + TypeScript frontend migration
 
-Standalone React + TypeScript engineering is moving to shubhamtaywade82/react-agent-skills.
+Standalone React + TypeScript engineering has relocated to `shubhamtaywade82/react-agent-skills`.
 
-The following frontend skills are deprecated for new standalone frontend work but remain installed during the deprecation window:
-- typescript-core-engineering -> react-agent-skills / typescript-core-engineering
-- typescript-type-design -> react-agent-skills / typescript-type-design
-- typescript-runtime-contracts -> react-agent-skills / typescript-runtime-contracts
-- react-component-engineering -> react-agent-skills / react-component-engineering
-- react-state-effects -> react-agent-skills / react-hooks-effects + react-state-management
-- react-data-fetching -> react-agent-skills / react-data-fetching
-- react-testing-engineering -> react-agent-skills / react-testing-engineering + frontend-e2e
-- react-accessibility-performance -> react-agent-skills / react-accessibility + react-performance
-- react-architecture -> react-agent-skills / react-architecture
+The following frontend skills have moved out of `skills/` and are tracked in `relocated_skills:` in `skill-manifest.yml` (`bin/install` removes legacy directories on upgrade):
+- `typescript-core-engineering` -> `react-agent-skills / typescript-core-engineering`
+- `typescript-type-design` -> `react-agent-skills / typescript-type-design`
+- `typescript-runtime-contracts` -> `react-agent-skills / typescript-runtime-contracts`
+- `react-component-engineering` -> `react-agent-skills / react-component-engineering`
+- `react-state-effects` -> `react-agent-skills / react-hooks-effects + react-state-management`
+- `react-data-fetching` -> `react-agent-skills / react-data-fetching`
+- `react-testing-engineering` -> `react-agent-skills / react-testing-engineering + frontend-e2e`
+- `react-accessibility-performance` -> `react-agent-skills / react-accessibility + react-performance`
+- `react-architecture` -> `react-agent-skills / react-architecture`
 
-See docs/REACT_AGENT_SKILLS_MIGRATION.md for retention and removal gates. Rails backend and cross-boundary integration skills remain in this repository.
+See `docs/REACT_AGENT_SKILLS_MIGRATION.md` for relocation details. Rails backend and cross-boundary integration skills remain in this repository.
  
 # Agent operating model
 
@@ -523,7 +523,7 @@ Each evaluation can specify:
 - scope control
 - expected failure modes
 
-Current validated evaluation inventory: **672 cases**.
+Current validated evaluation inventory: **669 cases**.
 
 Important evaluation families include:
 
@@ -665,7 +665,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **115 skills**, **454 implementation patterns**, **672 evaluation cases**, and **130 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **669 evaluation cases**, and **130 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 

@@ -6,7 +6,7 @@ category: stack-minimality
 source: ponytail-stack-adaptation-v2
 skills:
   - stack-minimality
-  - rails-staff-principal-architecture
+  - rails-architecture
   - rails-distributed-systems
 patterns:
   - pattern:modular-monolith-before-service-split

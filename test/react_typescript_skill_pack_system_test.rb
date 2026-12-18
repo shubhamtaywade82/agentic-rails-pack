@@ -26,41 +26,29 @@ class ReactTypescriptSkillPackSystemTest < Minitest::Test
     )
   end
 
-  def test_all_react_typescript_skills_are_registered_and_routed
+  def test_all_react_typescript_skills_are_relocated_and_routed
     data = manifest
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
 
     SKILLS.each do |skill|
-      assert File.file?(File.join(ROOT, "skills", skill, "SKILL.md"))
-      assert data.fetch("skills").key?(skill)
+      refute_path_exists File.join(ROOT, "skills", skill)
+      assert data.fetch("relocated_skills").key?(skill)
       assert_includes routing, skill
     end
   end
 
-  def test_skill_contracts_have_required_sections
-    SKILLS.each do |skill|
-      content = File.read(File.join(ROOT, "skills", skill, "SKILL.md"), encoding: "UTF-8")
-
-      ["Purpose", "Activate when", "Repository inspection", "Decision rules", "Implementation procedure", "Anti-patterns / failure modes", "Agent review checklist", "Verification", "Source foundation"].each do |section|
-        assert_includes content, "## #{section}", "#{skill} missing #{section}"
-      end
-    end
+  def test_react_typescript_patterns_and_evals_are_removed
+    refute_path_exists File.join(ROOT, "patterns", "react-typescript")
+    refute_path_exists File.join(ROOT, "evals", "react-typescript")
+    refute manifest.fetch("patterns").key?("react-typescript")
   end
 
-  def test_react_typescript_patterns_are_registered
-    paths = manifest.fetch("patterns").fetch("react-typescript").fetch("paths")
-
-    assert_equal 24, paths.length
-    paths.each { |path| assert File.file?(File.join(ROOT, path)) }
-  end
-
-  def test_react_typescript_evaluations_are_registered
-    entries = manifest.fetch("evaluations").select { |name, _| name.to_s.start_with?("react-typescript-", "react-") }
-
-    assert_equal 9, entries.length
-    entries.each_value do |entry|
-      Array(entry.fetch("paths")).each { |path| assert File.file?(File.join(ROOT, path)) }
+  def test_react_typescript_evaluations_are_removed
+    entries = manifest.fetch("evaluations").select do |name, _|
+      name.to_s.start_with?("react-typescript-", "react-")
     end
+
+    assert_empty entries
   end
 
   def test_validator_executes_this_system_test

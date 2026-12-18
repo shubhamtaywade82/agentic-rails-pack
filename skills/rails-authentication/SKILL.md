@@ -213,8 +213,12 @@ Do not claim authentication security merely because a framework helper exists. V
 
 ## Rails 8 current framework considerations
 
-- Rails 8 includes an authentication system generator that establishes a session-based, password-resettable starting point.
-- Generated authentication is scaffolding, not a proof of repository-specific security correctness; reconcile it with the application's session, authorization, recovery, abuse-control, and observability contracts.
+- On Rails 8.0+, default to the built-in authentication generator (`bin/rails generate authentication`, providing `Session`, `Current.session`, `has_secure_password`, `generates_token_for`, and controller `rate_limit`) before reaching for Devise or external auth frameworks unless OAuth/SSO/multi-provider plugins justify them.
+- Generated authentication is scaffolding, not proof of repository-specific security correctness; reconcile it with the application's session, authorization, recovery, abuse-control, and observability contracts.
+
+### Rails 7.1+ fallback notes
+
+- On Rails 7.1–7.2 (without Rails 8's authentication generator or built-in controller `rate_limit` if absent), compose `has_secure_password`, `authenticate_by`, `generates_token_for` (Rails 7.1+), and Rack/edge throttling (`Rack::Attack`) around explicit `Session` records.
 
 ## Source foundation
 
@@ -230,7 +234,7 @@ The current Rails Security Guide documents the Rails 8+ authentication generator
 Repository composition:
 
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-action-controller` skill
 - `rails-api-integration` skill
 - `rails-observability` skill

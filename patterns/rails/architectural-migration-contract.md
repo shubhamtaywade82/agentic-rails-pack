@@ -45,4 +45,4 @@ Test each migration stage and rollback/recovery conditions.
 [ ] stages [ ] compatibility [ ] verification [ ] cutover [ ] cleanup
 
 ## Related skills
-rails-staff-principal-architecture, rails-release-engineering
+rails-architecture, rails-release-engineering

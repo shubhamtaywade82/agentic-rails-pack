@@ -51,4 +51,4 @@ Test permitted/rejected model classes and malformed or foreign IDs.
 [ ] class allowlist [ ] app boundary [ ] malformed input [ ] custom locator
 
 ## Related skills
-rails-serialization-globalid-engineering, rails-security-engineering
+rails-serialization-globalid-engineering, rails-security

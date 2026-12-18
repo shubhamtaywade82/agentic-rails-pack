@@ -76,4 +76,4 @@ Assert exact intended fields and absence of sensitive fields.
 
 - skills/rails-active-model/SKILL.md
 - skills/rails-api-integration/SKILL.md
-- skills/rails-security-engineering/SKILL.md
+- skills/rails-security/SKILL.md

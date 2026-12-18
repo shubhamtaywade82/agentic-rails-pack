@@ -79,4 +79,4 @@ Test authorized/unauthorized recipients, tenant separation, sensitive-field filt
 
 ## Related skills
 
-rails-action-mailer, rails-security, rails-security-engineering, rails-authentication
+rails-action-mailer, rails-security, rails-authentication

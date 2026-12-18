@@ -202,6 +202,7 @@ end
 ```
 
 5. **Set `lock_timeout` for hot tables.** `SET LOCAL lock_timeout = '2s'` aborts a transaction if a lock wait exceeds 2 seconds. Use this for hot-path transactions where waiting longer than 2 seconds is a worse outcome than failing fast.
+6. **Active Record locking, atomic counters, and tenant invariants.** For multi-row updates use `select_for_update` / `lock("FOR UPDATE")` or `with_lock` in a deterministic primary-key order; prefer partial concurrent indexes (`algorithm: :concurrently` with `where:`) for hot filtered subsets; use `counter_cache` / atomic `update_counters` rather than read-modify-write counters; enable `strict_loading` in development/test boundaries to catch N+1 regressions; and enforce multi-tenant scoping explicitly at query/policy boundaries rather than relying on `default_scope`.
 
 ## Connection-level configuration
 

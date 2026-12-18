@@ -52,4 +52,4 @@ Test trusted/untrusted proxy inputs, required headers, rejection paths, and cont
 [ ] abuse regression covered
 
 ## Related skills
-rails-rack-middleware-engineering, rails-security-engineering, rails-authorization
+rails-rack-middleware-engineering, rails-security, rails-authorization

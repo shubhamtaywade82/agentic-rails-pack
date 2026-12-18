@@ -90,5 +90,5 @@ Test the real authentication entry point, request context, and logout/revocation
 
 - rails-authentication
 - rails-security
-- rails-security-engineering
+- rails-security
 

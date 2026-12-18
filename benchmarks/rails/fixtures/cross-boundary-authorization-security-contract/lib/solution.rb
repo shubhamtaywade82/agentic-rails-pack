@@ -1,10 +1,16 @@
 # frozen_string_literal: true
 
-class AuthorizationContext
-  attr_reader :actor, :tenant_id
+class Membership < ActiveRecord::Base
+end
 
-  def initialize(actor:, tenant_id:)
-    @actor = actor
+class Report < ActiveRecord::Base
+end
+
+class AuthorizationContext
+  attr_reader :actor_id, :tenant_id
+
+  def initialize(actor_id:, tenant_id:)
+    @actor_id = actor_id
     @tenant_id = tenant_id
   end
 end
@@ -15,19 +21,16 @@ class ReportPolicy
   end
 
   def publish?(report)
-    @context.actor[:role] == :publisher && report[:tenant_id] == @context.tenant_id
+    report.tenant_id == @context.tenant_id
   end
 end
 
 class ReportService
-  def initialize(reports:)
-    @reports = reports
-  end
-
   def publish(id:, context:)
-    report = @reports.find { |candidate| candidate[:id] == id }
+    report = Report.find_by(id: id)
     authorize!(report, context)
-    report.merge(published: true)
+    report.update!(published: true)
+    report
   end
 
   private
@@ -39,25 +42,19 @@ class ReportService
   end
 end
 
-class PublishReportJob
-  def initialize(service:, id:, context:)
-    @service = service
-    @id = id
-    @context = context
-  end
-
-  def perform
-    @service.publish(id: @id, context: @context)
+class PublishReportJob < ActiveJob::Base
+  # Broken: skips live membership check and trusts caller context without DB re-resolution
+  def perform(report_id, actor_id, tenant_id)
+    Report.find(report_id).update!(published: true, owner_id: actor_id)
   end
 end
 
 class ReportChannel
-  def initialize(service:, context:)
-    @service = service
+  def initialize(context:)
     @context = context
   end
 
   def subscribe(id)
-    @service.publish(id: id, context: @context)
+    Report.find_by(id: id, tenant_id: @context.tenant_id)
   end
 end

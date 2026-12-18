@@ -46,4 +46,4 @@ Test cross-tenant IDs and absent resources through the real entry point.
 [ ] scoped lookup [ ] tenant filter [ ] denial mapping
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-authorization, rails-active-record
+rails-authorization, rails-active-record

@@ -249,9 +249,69 @@ module RubyAgentSkills
     end
   end
 
-  # A version-gated API used in a file must be covered by a declared floor in that
-  # file's frontmatter. Only contradictions are rejected: a file that declares no
-  # floor is not flagged, because whether its guidance needs one is a judgment.
+  # Splits markdown bodies into heading-scoped sections and extracts per-section
+  # compatibility floors from versioned headings or HTML comment markers.
+  class SectionCompatibility
+    HEADING = /\A(\#{1,6})\s+(.+?)\s*\z/
+    VERSION_HEADING = /\A(Rails|Ruby)\s+(\d+\.\d+)\b/i
+    MARKER = /<!--\s*compatibility:\s*(rails|ruby)\s+(.+?)\s*-->/i
+
+    def self.sections(text)
+      new.sections(text)
+    end
+
+    def sections(text)
+      body = text.sub(FrameworkIntroducedCheck::FRONTMATTER, "")
+      split_sections(body).reject { |section| section[:compatibility].empty? }
+    end
+
+    private
+
+    def split_sections(body)
+      state = { stack: [], current: { compatibility: {}, text: +"" }, list: [] }
+      body.each_line { |line| advance(state, line) }
+      state[:list] << state[:current]
+    end
+
+    def advance(state, line)
+      if (heading = HEADING.match(line))
+        flush_section(state, heading)
+      else
+        apply_marker(state[:current][:compatibility], line)
+      end
+      state[:current][:text] << line
+    end
+
+    def flush_section(state, heading)
+      state[:list] << state[:current]
+      update_stack(state[:stack], heading[1].length, heading[2])
+      inherited = state[:stack].each_with_object({}) { |(_, map), acc| acc.merge!(map) }
+      state[:current] = { compatibility: inherited, text: +"" }
+    end
+
+    def update_stack(stack, level, title)
+      stack.pop while stack.any? && stack.last.first >= level
+      compat = heading_compat(title)
+      stack << [level, compat] unless compat.empty?
+    end
+
+    def heading_compat(title)
+      match = VERSION_HEADING.match(title)
+      return {} unless match
+
+      { match[1].downcase => ">= #{match[2]}" }
+    end
+
+    def apply_marker(compatibility, line)
+      match = MARKER.match(line)
+      return unless match
+
+      compatibility[match[1].downcase] = match[2].strip
+    end
+  end
+
+  # A version-gated API used in a file (or version-marked skill section) must
+  # be covered by a declared floor. Only contradictions are rejected.
   class FrameworkIntroducedCheck
     FRONTMATTER = /\A---\n(.*?)\n---\n/m
 
@@ -276,11 +336,26 @@ module RubyAgentSkills
 
     def check_file(file)
       text = File.read(file, encoding: "UTF-8")
-      compatibility = frontmatter_compatibility(text)
       relative = file.delete_prefix("#{@root}/")
+      frontmatter_errors(relative, text) + section_errors(relative, text)
+    end
 
+    def frontmatter_errors(relative, text)
+      compatibility = frontmatter_compatibility(text)
+      return [] if compatibility.empty?
+
+      check_scope(relative, text, compatibility)
+    end
+
+    def section_errors(relative, text)
+      SectionCompatibility.sections(text).flat_map do |section|
+        check_scope(relative, section[:text], section[:compatibility])
+      end
+    end
+
+    def check_scope(relative, scope_text, compatibility)
       @records.filter_map do |id, record|
-        contradiction(relative, id, record, text, compatibility)
+        contradiction(relative, id, record, scope_text, compatibility)
       end
     end
 

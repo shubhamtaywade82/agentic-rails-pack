@@ -86,4 +86,27 @@ class RuntimeProfileTest < Minitest::Test
       assert_nil profile.fetch("rails").fetch("resolved")
     end
   end
+
+  def test_ruby_skills_cover_ruby34_and_40_runtime_traps
+    core = read_skill("ruby-core")
+    compat = read_skill("ruby-runtime-compatibility")
+    conc = read_skill("ruby-concurrency")
+
+    assert_tokens(core, ["Data.define", "chilled", "frozen_string_literal", "Ruby 3.2"])
+    assert_tokens(compat, %w[base64 ostruct csv benchmark URI.parse OpenSSL cgi/escape])
+    assert_tokens(conc, ["Ractor::Port", "connection pool", "Fiber"])
+  end
+
+  private
+
+  def read_skill(name)
+    File.read(File.join(File.expand_path("..", __dir__), "skills", name, "SKILL.md"),
+              encoding: "UTF-8")
+  end
+
+  def assert_tokens(text, tokens)
+    missing = tokens.reject { |tok| text.include?(tok) }
+
+    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+  end
 end

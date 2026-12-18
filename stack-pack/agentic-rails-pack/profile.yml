@@ -57,6 +57,6 @@ significance:
 conventions:
   - 'Keep authentication and authorization separate at every boundary'
   - 'Use RuboCop as the executable style baseline (.rubocop.yml)'
-  - 'Prefer RSpec request specs for API authorization'
+  - 'Detect Minitest (test/, bin/rails test) vs RSpec (.rspec, bundle exec rspec) from the repository before running tests'
   - 'Migrations must document compatibility and rollback'
   - 'Never weaken a validator or test to make a run green'

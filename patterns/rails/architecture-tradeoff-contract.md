@@ -42,4 +42,4 @@ Require an explicit decision record or review artifact where the repository expe
 [ ] alternatives [ ] costs [ ] system effects [ ] no-change considered
 
 ## Related skills
-rails-staff-principal-architecture, agent-workflow
+rails-architecture, agent-workflow

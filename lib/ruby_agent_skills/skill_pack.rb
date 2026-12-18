@@ -57,20 +57,21 @@ module RubyAgentSkills
         { "id" => pattern, "path" => relative_path(destination), "sha256" => digest(source) }
       end
 
+      context_path = File.join(target, "context.md")
+      write_context(context_path, evaluation, skill_files, pattern_files)
+      context_metrics = build_context_metrics(context_path, selected_skills, skill_files, pattern_files)
       manifest = {
         "protocol_version" => 1,
         "skills_enabled" => true,
         "skill_manifest_sha256" => Digest::SHA256.file(@manifest_path).hexdigest,
         "skills" => skill_files,
         "patterns" => pattern_files,
+        "context_metrics" => context_metrics,
         "compatibility" => compatibility
       }
 
       manifest_path = File.join(target, "manifest.json")
       File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
-
-      context_path = File.join(target, "context.md")
-      write_context(context_path, evaluation, skill_files, pattern_files)
 
       {
         "root" => target,
@@ -80,6 +81,7 @@ module RubyAgentSkills
         "context" => context_path,
         "skills" => selected_skills,
         "patterns" => selected_patterns,
+        "context_metrics" => context_metrics,
         "compatibility" => compatibility
       }
     end
@@ -91,22 +93,24 @@ module RubyAgentSkills
       FileUtils.mkdir_p(File.join(target, "skills"))
       FileUtils.mkdir_p(File.join(target, "patterns"))
 
-      manifest = {
-        "protocol_version" => 1,
-        "skills_enabled" => false,
-        "skill_manifest_sha256" => Digest::SHA256.file(@manifest_path).hexdigest,
-        "skills" => [],
-        "patterns" => []
-      }
-      manifest_path = File.join(target, "manifest.json")
-      File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
-
       context_path = File.join(target, "context.md")
       File.write(
         context_path,
         "# Benchmark task\n\n#{evaluation.fetch("prompt").strip}\n",
         encoding: "UTF-8"
       )
+      context_metrics = build_context_metrics(context_path, [], [], [])
+
+      manifest = {
+        "protocol_version" => 1,
+        "skills_enabled" => false,
+        "skill_manifest_sha256" => Digest::SHA256.file(@manifest_path).hexdigest,
+        "skills" => [],
+        "patterns" => [],
+        "context_metrics" => context_metrics
+      }
+      manifest_path = File.join(target, "manifest.json")
+      File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
 
       {
         "root" => target,
@@ -115,7 +119,8 @@ module RubyAgentSkills
         "manifest" => manifest_path,
         "context" => context_path,
         "skills" => [],
-        "patterns" => []
+        "patterns" => [],
+        "context_metrics" => context_metrics
       }
     end
 
@@ -211,6 +216,21 @@ module RubyAgentSkills
 
     def relative_path(path)
       path.sub(%r{\A.*?/(\.ruby-agent-eval/.*)\z}, "\\1")
+    end
+
+    def build_context_metrics(context_path, selected_skills, skill_files, pattern_files)
+      reference_paths = skill_files.flat_map do |entry|
+        entry.fetch("references").map { |ref| ref.fetch("path") }
+      end
+      {
+        "skills_loaded" => skill_files.length,
+        "skill_ids" => selected_skills,
+        "skill_paths" => skill_files.map { |entry| entry.fetch("path") },
+        "references_loaded" => reference_paths.length,
+        "reference_paths" => reference_paths,
+        "patterns_loaded" => pattern_files.length,
+        "tokens_loaded" => (File.size(context_path) / 4.0).ceil
+      }
     end
 
     def write_context(path, evaluation, skill_files, pattern_files)

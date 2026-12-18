@@ -43,13 +43,13 @@ TypeScript/React/CSS:
 SQL/migrations:
 -- stack-minimality: ceiling; revisit when trigger
 
-The debt skill collects these markers so that deliberate tradeoffs remain visible.
+The `stack-minimality` discipline and `bin/stack-minimality debt` track these markers so that deliberate tradeoffs remain visible.
 
 ## Evidence
 
 This repository already has its own evaluation and routing infrastructure. External Ponytail benchmark results are source context only; they are not this repository's measurements.
 
-Use stack-minimality-evidence for actual diff, dependency, test, build, or query-plan measurements.
+Use `stack-minimality` and `bin/stack-minimality evidence` for actual diff, dependency, test, build, or query-plan measurements.
 
 ## Recommended composition
 
@@ -60,12 +60,7 @@ stack-minimality
 + ruby-clean-code
 + ruby-tdd-refactoring for behavior changes
 
-For review:
+For review and repository simplification:
 
 stack-minimality-review
-+ relevant domain review skill
-
-For repository simplification:
-
-stack-minimality-audit
-+ architecture/security/performance review as applicable
++ relevant domain review skill (architecture/security/performance as applicable)

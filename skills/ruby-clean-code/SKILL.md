@@ -49,7 +49,7 @@ Review:
 - comments
 - duplication
 
-Do not refactor solely to reduce line count.
+Do not refactor solely to reduce line count; use <= 30 lines per method, <= 3 nesting levels, and <= 4 parameters as investigation thresholds for splitting cohesive responsibilities.
 
 ## Boolean logic
 

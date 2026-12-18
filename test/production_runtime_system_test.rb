@@ -40,4 +40,33 @@ class ProductionRuntimeSystemTest < Minitest::Test
       evaluation.fetch("skills").each { |skill| assert_includes registered_skills, skill }
     end
   end
+
+  def test_rails8_runtime_and_local_ci_defaults
+    runtime = read_skill("rails-production-runtime")
+
+    assert_tokens(runtime, %w[ContinuousIntegration bin/ci Kamal Thruster SQLite PostgreSQL])
+  end
+
+  def test_rails8_solid_trilogy_defaults
+    jobs = read_skill("rails-active-job")
+    caching = read_skill("rails-caching")
+    cable = read_skill("rails-action-cable")
+
+    assert_tokens(jobs, ["enqueue_after_transaction_commit = true", "Solid Queue",
+                         "ActiveJob::Continuable", "Rails 7.1"])
+    assert_tokens(caching, ["Solid Cache", "Redis"])
+    assert_tokens(cable, ["Solid Cable", "Redis"])
+  end
+
+  private
+
+  def read_skill(name)
+    File.read(File.join(ROOT, "skills", name, "SKILL.md"), encoding: "UTF-8")
+  end
+
+  def assert_tokens(text, tokens)
+    missing = tokens.reject { |tok| text.include?(tok) }
+
+    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+  end
 end

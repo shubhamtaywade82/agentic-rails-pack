@@ -45,4 +45,4 @@ Test duplicate/delayed failures, compatibility, recovery, and deployment sequenc
 [ ] contract [ ] data owner [ ] failure model [ ] rollout [ ] recovery
 
 ## Related skills
-rails-staff-principal-architecture, rails-distributed-systems, rails-release-engineering
+rails-architecture, rails-distributed-systems, rails-release-engineering

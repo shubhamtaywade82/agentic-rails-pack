@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+class SupportInboundMailbox < ActionMailbox::Base
+end
 class IngressAuthenticator
   def initialize(token) = @token=token
   def authenticate(value) = raise(NotImplementedError)

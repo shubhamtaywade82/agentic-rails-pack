@@ -49,4 +49,4 @@ Test valid, unauthorized, cross-tenant, revoked, and missing-resource requests.
 [ ] auth [ ] context [ ] authorized lookup [ ] action auth [ ] denial
 
 ## Related skills
-rails-cross-boundary-authorization-security, rails-authorization
+rails-authorization

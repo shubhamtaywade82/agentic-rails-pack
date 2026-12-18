@@ -44,4 +44,4 @@ Run clean dependency installation and the relevant asset build.
 [ ] CI clean install verified
 
 ## Related skills
-rails-asset-build-engineering, rails-security-engineering, ruby-runtime-compatibility
+rails-asset-build-engineering, rails-security, ruby-runtime-compatibility

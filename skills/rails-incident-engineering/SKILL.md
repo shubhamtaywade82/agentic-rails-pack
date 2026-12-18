@@ -207,7 +207,7 @@ Incident urgency does not remove security boundaries.
 - treat exported logs and screenshots as potentially sensitive;
 - record emergency access and state changes where required;
 - do not disable security controls globally as a first response;
-- coordinate with rails-security and rails-security-engineering for abuse, unauthorized access, secret exposure, or trust-boundary failures.
+- coordinate with rails-security for abuse, unauthorized access, secret exposure, or trust-boundary failures.
 
 ## Post-incident review
 

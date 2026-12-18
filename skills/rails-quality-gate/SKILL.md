@@ -98,7 +98,7 @@ blocking delivery. The ratcheted baseline solves this:
 ## Brakeman and bundler-audit
 
 The gate integrates security scanning with the same zero-regression approach.
-Reference the `rails-security` and `rails-security-engineering` skills for
+Reference the `rails-security` skills for
 Brakeman's Rails-specific vulnerability categories and bundler-audit's
 dependency-advisory database; this skill covers the integration pattern.
 

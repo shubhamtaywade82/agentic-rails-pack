@@ -7,7 +7,7 @@ skills:
   - rails-asset-build-engineering
   - rails-production-runtime
   - rails-release-engineering
-  - rails-security-engineering
+  - rails-security
   - rails-hotwire
   - ruby-runtime-compatibility
   - rails-test-engineering

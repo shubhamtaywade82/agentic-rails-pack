@@ -4,15 +4,14 @@ title: Make evidence-backed staff and principal Rails architecture decisions abo
 category: architecture
 source: rails-staff-principal-architecture-v1
 skills:
-  - rails-staff-principal-architecture
   - rails-architecture
   - ruby-domain-modeling
-  - rails-cross-boundary-authorization-security
+  - rails-authorization
   - rails-engines-railties-engineering
   - rails-distributed-systems
   - rails-release-engineering
   - rails-reliability-engineering
-  - rails-security-engineering
+  - rails-security
   - rails-database-engineering
   - rails-observability
   - rails-test-engineering

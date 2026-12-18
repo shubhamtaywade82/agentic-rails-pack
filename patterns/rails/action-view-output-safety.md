@@ -75,5 +75,5 @@ Include representative tags, event handlers, unsafe schemes such as javascript:,
 
 - skills/rails-action-view/SKILL.md
 - skills/rails-security/SKILL.md
-- skills/rails-security-engineering/SKILL.md
+- skills/rails-security/SKILL.md
 - skills/rails-action-text/SKILL.md

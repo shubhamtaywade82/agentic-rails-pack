@@ -67,7 +67,7 @@ Run dependency/security scanners and verify the lockfile/build graph changes are
 
 ## Related skills
 
-- rails-security-engineering
+- rails-security
 - rails-security
 - ruby-runtime-compatibility
 - rails-production-runtime

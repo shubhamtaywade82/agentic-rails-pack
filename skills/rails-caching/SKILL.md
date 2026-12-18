@@ -210,7 +210,7 @@ Verify:
 - invalidation occurs when access rights change;
 - cache logs and diagnostics do not expose payloads.
 
-Coordinate with `rails-security` and `rails-security-engineering` for trust/tenant boundaries.
+Coordinate with `rails-security` for trust/tenant boundaries.
 
 ## Observability
 At minimum, make the cache diagnosable without logging sensitive payloads.
@@ -318,7 +318,7 @@ Never claim that caching improved production performance without measurement or 
 
 ## Rails 8 current framework considerations
 
-- Solid Cache is the default cache store for new Rails 8 applications and uses database-backed storage. Inspect cache database ownership, capacity, isolation, and migration conventions before relying on it.
+- Solid Cache is the default cache store for new Rails 8 applications and uses database-backed storage. Prefer it when removing Redis simplifies operations and disk-backed SSD latency fits the read workload; keep Redis/Valkey when sub-millisecond hot-key latency or high-churn atomic counters dominate. Inspect cache database ownership, capacity, isolation, and migration conventions before relying on it.
 - Do not equate database-backed cache storage with authoritative application data; cache invalidation and failure semantics remain separate concerns.
 
 ## Source foundation
@@ -330,7 +330,7 @@ Repository composition:
 - `ruby-performance` skill
 - `rails-observability` skill
 - `rails-security` skill
-- `rails-security-engineering` skill
+- `rails-security` skill
 - `rails-active-job` skill
 - `cache-boundary` pattern
 - `cache-stampede-control` pattern

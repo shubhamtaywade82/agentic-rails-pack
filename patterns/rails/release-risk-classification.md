@@ -48,4 +48,4 @@ Test classification rules with representative low-, medium-, and high-risk relea
 - [ ] reversibility; - [ ] blast radius; - [ ] contract impact; - [ ] data/security impact; - [ ] gates proportional.
 
 ## Related skills
-rails-release-engineering, rails-production-runtime, rails-database-engineering, rails-security-engineering, rails-reliability-engineering
+rails-release-engineering, rails-production-runtime, rails-database-engineering, rails-security, rails-reliability-engineering

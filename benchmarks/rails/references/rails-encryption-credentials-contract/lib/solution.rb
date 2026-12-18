@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require "base64"
-require "digest"
-require "openssl"
+class SecretEntry < ActiveRecord::Base
+end
 
 class CredentialStore
-  REDACTED = "[FILTERED]"
+  REDACTED = ActiveSupport::ParameterFilter::FILTERED
 
   def initialize(environment:, credentials:, master_key:)
     @environment = environment
     @credentials = credentials
     @master_key = master_key
+    @filter = ActiveSupport::ParameterFilter.new([/secret|api_key|token|password/i])
   end
 
   # Fails closed: without the externally delivered master key no credential
@@ -22,60 +22,56 @@ class CredentialStore
   end
 
   def log_value(name)
-    "credential=#{name} value=#{redact(name)}"
+    filtered = @filter.filter(name => fetch(name))
+    "credential=#{name} value=#{redact(filtered.fetch(name))}"
   end
 
   private
 
-  def redact(_name)
+  def redact(_value)
     REDACTED
   end
 end
 
 class EncryptedAttribute
-  IV_BYTES = 12
-  TAG_BYTES = 16
-
   def initialize(key:)
     @key = key
+    @encryptor = ActiveSupport::MessageEncryptor.new(derived_key(key), cipher: "aes-256-gcm")
   end
 
-  # Randomized AES-256-GCM: fresh IV per write, authentication tag stored.
-  # Layout: iv (12) + tag (16) + ciphertext.
+  # Randomized AES-256-GCM via ActiveSupport::MessageEncryptor.
   def write(plaintext)
-    cipher = OpenSSL::Cipher.new("aes-256-gcm").encrypt
-    cipher.key = derived_key
-    iv = cipher.random_iv
-    ciphertext = cipher.update(plaintext) + cipher.final
-    Base64.strict_encode64(iv + cipher.auth_tag(TAG_BYTES) + ciphertext)
+    @encryptor.encrypt_and_sign(plaintext)
   end
 
   def read(encoded)
-    bytes = Base64.strict_decode64(encoded)
-    cipher = OpenSSL::Cipher.new("aes-256-gcm").decrypt
-    cipher.key = derived_key
-    cipher.iv = bytes.byteslice(0, IV_BYTES)
-    cipher.auth_tag = bytes.byteslice(IV_BYTES, TAG_BYTES)
-    cipher.update(bytes.byteslice((IV_BYTES + TAG_BYTES)..)) + cipher.final
+    @encryptor.decrypt_and_verify(encoded)
+  end
+
+  def rotate_encryptor(new_key)
+    ActiveSupport::MessageEncryptor.new(derived_key(new_key), cipher: "aes-256-gcm").tap do |enc|
+      enc.rotate(derived_key(@key), cipher: "aes-256-gcm")
+    end
   end
 
   private
 
-  def derived_key
-    Digest::SHA256.digest(@key)
+  def derived_key(secret)
+    ActiveSupport::KeyGenerator.new(secret).generate_key("encrypted-attribute", 32)
   end
 end
 
 class KeyRotation
-  # The old key stays readable until expires_at so in-flight ciphertext can
-  # still be migrated; after that it is retired.
+  # The old key stays readable via ActiveSupport::MessageEncryptor#rotate until
+  # expires_at so in-flight ciphertext can still be migrated.
   def initialize(encrypted_attribute:, expires_at: nil)
     @encrypted_attribute = encrypted_attribute
     @expires_at = expires_at
   end
 
   def rotate(ciphertext:, new_key:)
-    plaintext = @encrypted_attribute.read(ciphertext)
+    rotating = @encrypted_attribute.rotate_encryptor(new_key)
+    plaintext = rotating.decrypt_and_verify(ciphertext)
     EncryptedAttribute.new(key: new_key).write(plaintext)
   end
 
