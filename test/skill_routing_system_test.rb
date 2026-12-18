@@ -59,6 +59,31 @@ class SkillRoutingSystemTest < Minitest::Test
     ].each { |boundary| assert_includes boundaries, boundary }
   end
 
+  def test_mcp_routing_precision_on_consolidated_overlap_cases
+    require_relative "../lib/ruby_agent_skills/mcp_server"
+    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    cases = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"))
+                .fetch("cases").to_h { |entry| [entry.fetch("id"), entry] }
+
+    expected_cases = %w[
+      password-recovery-not-authorization
+      tenant-scoped-resource-access
+      delayed-resource-authorization
+      branch-review-standards-and-spec
+      ai-code-review-generated-change
+      diff-simplification-review
+    ]
+    mismatches = expected_cases.filter_map do |id|
+      routing_case = cases.fetch(id)
+      actual = RubyAgentSkills::MCP::Routing.route(manifest, routing_case.fetch("prompt"), nil)[:primary]
+      next if routing_case.fetch("primary_skills").include?(actual)
+
+      "#{id}: expected #{routing_case.fetch('primary_skills').inspect}, got #{actual.inspect}"
+    end
+
+    assert_empty mismatches
+  end
+
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 

@@ -103,6 +103,10 @@ when "compare"
     "overall" => {
       "baseline" => baseline.fetch("overall"),
       "skills_enabled" => skills.fetch("overall")
+    },
+    "context_metrics" => {
+      "baseline" => baseline.fetch("context_metrics", {}),
+      "skills_enabled" => skills.fetch("context_metrics", {})
     }
   }
   comparison_path = File.join(output_dir, "comparison.json")
@@ -259,7 +263,11 @@ when "campaign"
       "fixture_sha256" => fixtures.digest(eval_id),
       "baseline_results" => baseline_runs,
       "skills_results" => skills_runs,
-      "dimensions" => aggregate
+      "dimensions" => aggregate,
+      "context_metrics" => {
+        "baseline" => JSON.parse(File.read(baseline_runs.first, encoding: "UTF-8")).fetch("context_metrics", {}),
+        "skills_enabled" => JSON.parse(File.read(skills_runs.first, encoding: "UTF-8")).fetch("context_metrics", {})
+      }
     }
   end
 
@@ -301,6 +309,10 @@ when "report"
     "overall" => {
       "baseline" => baseline.fetch("overall"),
       "skills_enabled" => skills.fetch("overall")
+    },
+    "context_metrics" => {
+      "baseline" => baseline.fetch("context_metrics", {}),
+      "skills_enabled" => skills.fetch("context_metrics", {})
     }
   }
 

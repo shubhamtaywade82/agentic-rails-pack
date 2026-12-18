@@ -1,0 +1,46 @@
+name: Framework drift watch
+
+on:
+  schedule:
+    - cron: "30 7 * * 1" # weekly, Monday 07:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    name: Check upstream Ruby and Rails releases
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: "3.3"
+
+      - name: Compare official Ruby and Rails feeds against framework-drift.yml
+        id: watch
+        run: |
+          ruby scripts/check_upstream_framework_drift.rb --output /tmp/drift-watch.json
+          lagging=$(ruby -rjson -e 'puts JSON.parse(File.read("/tmp/drift-watch.json")).fetch("lagging")')
+          echo "lagging=$lagging" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update tracking issue on uncovered release series
+        if: ${{ steps.watch.outputs.lagging == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          summary=$(ruby -rjson -e '
+            d = JSON.parse(File.read("/tmp/drift-watch.json"))
+            puts "Uncovered Ruby minor series: #{d["missing_ruby_series"].inspect}\n" \
+                 "Uncovered Rails minor series: #{d["missing_rails_series"].inspect}\n\n" \
+                 "Please update framework-drift.yml with official release-note citations."
+          ')
+          existing=$(gh issue list --state open --search "Framework drift coverage lag in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$summary" || true
+          else
+            gh issue create --title "Framework drift coverage lag" --body "$summary" --label "maintenance" || true
+          fi

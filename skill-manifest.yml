@@ -339,11 +339,11 @@ skills:
   change-review:
     family: meta
     path: skills/change-review/SKILL.md
-    triggers: [change review, review diff, review branch, review pull request, PR review, review since, spec fidelity, standards review]
+    triggers: [change review, review diff, review branch, branch against, scope creep, conventions, review pull request, PR review, review since, spec fidelity, standards review, feature branch, coding standards, standards and spec]
   ai-code-review:
     family: meta
     path: skills/ai-code-review/SKILL.md
-    triggers: [AI code review, automated code review, adversarial code review, single-file review, snippet review, repository audit, three-pass review, skeptical review]
+    triggers: [AI code review, automated code review, adversarial code review, single-file review, snippet review, repository audit, three-pass review, skeptical review, AI-generated Rails change, review an AI-generated, behavioral defects, test adequacy]
   planning-tracker:
     family: planning
     path: skills/planning-tracker/SKILL.md
@@ -375,7 +375,7 @@ skills:
   stack-minimality-review:
     family: architecture-quality
     path: skills/stack-minimality-review/SKILL.md
-    triggers: [minimality review, over-engineering review, simplify diff, delete list, unnecessary complexity, repo bloat audit, over-engineering audit, simplify repository]
+    triggers: [minimality review, over-engineering review, simplify diff, delete list, unnecessary complexity, repo bloat audit, over-engineering audit, simplify repository, diff for over-engineering, unused flexibility, one-use abstractions, pass-through wrappers, deleted or simplified]
   ruby-core:
     family: ruby
     path: skills/ruby-core/SKILL.md
@@ -468,7 +468,7 @@ skills:
   rails-architecture:
     family: rails
     path: skills/rails-architecture/SKILL.md
-    triggers: [Rails feature, MVC, resource, REST, application structure, Rails best practices, Rails code quality, rails_best_practices, Rails review, Rails maintainability, architecture, staff architecture, principal architecture, architectural decision, modular monolith, bounded context, dependency direction, data ownership, shared kernel, change coupling, service extraction, distributed boundary, architecture migration, ADR, architecture fitness, architecture tradeoff, architecture ownership, staff, principal, modular, monolith, bounded, context, dependency, direction, data, ownership, coupling, extraction, migration, fitness, tradeoff]
+    triggers: [Rails feature, MVC, resource, REST, application structure, Rails best practices, Rails code quality, rails_best_practices, Rails review, Rails maintainability, staff architecture, principal architecture, architectural decision, modular monolith, bounded context, dependency direction, data ownership, shared kernel, change coupling, service extraction, distributed boundary, architecture migration, architecture fitness, architecture tradeoff, architecture ownership]
   rails-routing:
     family: rails
     path: skills/rails-routing/SKILL.md
@@ -510,7 +510,7 @@ skills:
   rails-authorization:
     family: rails
     path: skills/rails-authorization/SKILL.md
-    triggers: [authorization, policy, Pundit, CanCanCan, authorization policy, authorized scope, object-level authorization, IDOR, tenant isolation, role, permission, capability, ownership authorization, policy scope, access control, tenant, cross-boundary authorization, authorization composition, authorization context, decision boundary, authorized resource, service authorization, controller service authorization, background re-authorization, API authorization, Action Cable authorization, realtime authorization, engine authorization, operational authorization, event authorization, capability propagation, authorization denial, authorization cache, authorization audit]
+    triggers: [authorization, policy, Pundit, CanCanCan, authorization policy, authorized scope, object-level authorization, IDOR, tenant isolation, role, permission, capability, ownership authorization, policy scope, access control, tenant, cross-tenant access, tenant-scoped, authorization must still, cross-boundary authorization, authorization composition, authorization context, decision boundary, authorized resource, service authorization, controller service authorization, background re-authorization, API authorization, Action Cable authorization, realtime authorization, engine authorization, operational authorization, event authorization, capability propagation, authorization denial, authorization cache, authorization audit]
   rails-asset-build-engineering:
     family: rails
     path: skills/rails-asset-build-engineering/SKILL.md

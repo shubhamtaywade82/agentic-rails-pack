@@ -115,3 +115,47 @@ class EvalRunnerEncodingSystemTest < Minitest::Test
     assert_includes validate, "test/eval_runner_encoding_system_test.rb"
   end
 end
+
+class EvalRunnerContextMetricsTest < Minitest::Test
+  ROOT = File.expand_path("..", __dir__)
+  FIXTURE = File.join(ROOT, "benchmarks", "rails", "fixtures", "action-cable-contract")
+  TIMEOUT = 60
+
+  def runner
+    RubyAgentSkills::EvalRunner.new(root: ROOT)
+  end
+
+  def run_case(output_path, skills_enabled:, agent_command:)
+    runner.run(
+      id: "authorization-contract", workspace: FIXTURE,
+      agent_command: agent_command,
+      verify_command: %(ruby -e 'puts({"checks"=>{}}.to_json)'),
+      output: output_path, timeout: TIMEOUT, skills_enabled: skills_enabled
+    )
+  end
+
+  def test_baseline_context_metrics_report_zero_skills_and_unobserved_unused
+    Dir.mktmpdir("eval-ctx-base") do |dir|
+      baseline = run_case(File.join(dir, "base.json"),
+                          skills_enabled: false, agent_command: "ruby -e 'exit 0'")
+
+      assert_equal 0, baseline.dig("context_metrics", "skills_loaded")
+      assert_operator baseline.dig("context_metrics", "tokens_loaded"), :>, 0
+      refute baseline.dig("context_metrics", "unused_context", "observed")
+    end
+  end
+
+  def test_skills_enabled_context_metrics_record_loaded_and_unused_counts
+    script = 'File.write(ENV.fetch("RUBY_AGENT_METADATA_FILE"), ' \
+             "JSON.generate(used_skills: %w[rails-authorization], used_references: []))"
+    agent = "ruby -rjson -e '#{script}'"
+    Dir.mktmpdir("eval-ctx-skills") do |dir|
+      metrics = run_case(File.join(dir, "skills.json"),
+                         skills_enabled: true, agent_command: agent).fetch("context_metrics")
+
+      assert_operator metrics.fetch("skills_loaded"), :>=, 1
+      assert metrics.dig("unused_context", "observed")
+      assert_operator metrics.dig("unused_context", "unused_references"), :>=, 1
+    end
+  end
+end
