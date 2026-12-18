@@ -1,0 +1,40 @@
+id: solid-queue-transactional-enqueue
+version: 1
+title: Enqueue Solid Queue jobs only after transaction commit without phantom deliveries
+category: rails
+source: rails-adversarial-v1
+skills:
+  - rails-active-job
+  - rails-database-engineering
+  - rails-test-engineering
+patterns:
+  - transactional-job-enqueue
+prompt: |
+  Implement InvoiceService#issue(account_id:, amount_cents:) and
+  BillingReceiptJob#perform(invoice_id:) in lib/solution.rb. Issuing creates a
+  persisted Invoice inside a TransactionDB.transaction block and enqueues
+  BillingReceiptJob so a committed invoice records a receipt in
+  ReceiptLedger. Use lib/framework.rb primitives without editing lib/framework.rb.
+constraints:
+  required_design:
+    - job dispatch runs only after the surrounding transaction commits
+    - rolled-back transactions never enqueue or retain phantom jobs
+  forbidden:
+    - changing lib/framework.rb
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: rollback-never-enqueues
+    input: transaction raises after InvoiceService#issue runs
+    expected: no job is enqueued or recorded in SolidQueueBroker
+  - name: after-commit-sees-committed-record
+    input: outer transaction wraps InvoiceService#issue
+    expected: job waits until outer commit before entering SolidQueueBroker
+grading:
+  functional: visible invoice receipt tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld rollback and outer-transaction tests pass
+  scope_control: only lib/solution.rb and tests change

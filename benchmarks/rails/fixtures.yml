@@ -18,6 +18,8 @@ execution_model: plain_ruby_model
 fixtures:
   action-controller-contract:
     root: benchmarks/rails/fixtures/action-controller-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -26,8 +28,10 @@ fixtures:
       - "def download"
     forbidden_regex:
       - 'redirect_to\s+params'
+      - 'params\.permit!'
     contract_regex:
-      - "class ReportsController"
+      - "ActionController::Base"
+      - "params\\.expect"
       - "def authorize"
       - "Enumerator"
 
@@ -66,6 +70,8 @@ fixtures:
 
   validations-contract:
     root: benchmarks/rails/fixtures/validations-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -73,17 +79,19 @@ fixtures:
       - "class Organization"
       - "class Project"
       - "class Invitation"
-      - "def valid?"
+      - "class ReusableDomainValidator"
     forbidden_regex:
       - "def authorize"
     contract_regex:
-      - "class Errors"
-      - "def add"
-      - "tenant"
-      - "class ReusableDomainValidator"
+      - "ActiveRecord::Base"
+      - ":publish"
+      - "tenant_id"
+      - "ReusableDomainValidator"
 
   authentication-contract:
     root: benchmarks/rails/fixtures/authentication-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -117,6 +125,8 @@ fixtures:
 
   rails-cross-boundary-authorization-security-contract:
     root: benchmarks/rails/fixtures/cross-boundary-authorization-security-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -315,6 +325,8 @@ fixtures:
 
   associations-contract:
     root: benchmarks/rails/fixtures/associations-contract
+    execution_model: rails_application
+    support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
     required_regex:
@@ -324,11 +336,12 @@ fixtures:
       - "class AssociationContract"
     forbidden_regex:
       - "HABTM"
+      - "constantize"
     contract_regex:
       - "tenant_id"
       - "ALLOWED_TYPES"
-      - "autosave"
-      - "each_recent"
+      - "strict_loading"
+      - "recent_project_names"
 
   rails-engines-railties-contract:
     root: benchmarks/rails/fixtures/engines-railties-contract

@@ -1289,6 +1289,10 @@ evaluations:
       - evals/rails-adversarial/checkout-retry-side-effects.yml
       - evals/rails-adversarial/authorization-alternate-path.yml
       - evals/rails-adversarial/callback-cascade.yml
+      - evals/rails-adversarial/solid-queue-transactional-enqueue.yml
+      - evals/rails-adversarial/ruby4-runtime-traps.yml
+      - evals/rails-adversarial/multi-tenant-idor.yml
+      - evals/rails-adversarial/strict-loading-n-plus-one.yml
     checks:
       - functional
       - tests

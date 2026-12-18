@@ -1,134 +1,45 @@
 # frozen_string_literal: true
 
-# Structured, stable error details: attribute -> [{ type:, message: }].
-class Errors
-  attr_reader :details
+# Shared side-effect-free domain validator reusable across Active Record models.
+class ReusableDomainValidator < ActiveModel::EachValidator
+  SLUG_FORMAT = /\A[a-z0-9-]{3,}\z/
 
-  def initialize
-    @details = Hash.new { |hash, key| hash[key] = [] }
-  end
+  def validate_each(record, attribute, value)
+    pattern = options.fetch(:with, SLUG_FORMAT)
+    return if value.to_s.match?(pattern)
 
-  def add(attribute, type, message)
-    @details[attribute] << { type: type, message: message }
-  end
-
-  def empty?
-    @details.values.all?(&:empty?)
+    record.errors.add(attribute, :invalid, message: options.fetch(:message, "is invalid"))
   end
 end
 
-# A side-effect-free rule shared by more than one model.
-class ReusableDomainValidator
-  def initialize(&predicate)
-    @predicate = predicate
-  end
-
-  def validate(value, errors:, attribute:)
-    errors.add(attribute, :invalid, "is invalid") unless @predicate.call(value)
-  end
+class Organization < ActiveRecord::Base
+  validates :name, :tenant_id, presence: true
+  validates :slug, reusable_domain: true
 end
 
-# Application-level check only; the authoritative guarantee is a unique
-# database index on (tenant_id, token), which bulk-import writes cannot skip.
-class TenantTokenUniqueness
-  def initialize(tokens = {})
-    @tokens = tokens
-  end
-
-  def available?(tenant_id:, token:, except_id: nil)
-    @tokens.none? { |id, row| row[:tenant_id] == tenant_id && row[:token] == token && id != except_id }
-  end
+class User < ActiveRecord::Base
+  belongs_to :organization
+  validates :email, presence: true
 end
 
-module Validatable
-  attr_reader :errors
-
-  def valid?(context: nil)
-    @errors = Errors.new
-    run_validations(context)
-    @errors.empty?
-  end
+class Project < ActiveRecord::Base
+  validates :name, :tenant_id, presence: true
+  validates :description, presence: true, on: :publish
 end
 
-class Organization
-  include Validatable
-
-  SLUG_RULE = ReusableDomainValidator.new { |value| value.to_s.match?(/\A[a-z0-9-]{3,}\z/) }
-
-  def initialize(name:, slug:, tenant_id:)
-    @name = name
-    @slug = slug
-    @tenant_id = tenant_id
-    @errors = Errors.new
-  end
+class Invitation < ActiveRecord::Base
+  validates :address, presence: true, if: :email_delivery?
 
   private
 
-  def run_validations(_context)
-    @errors.add(:name, :blank, "can't be blank") if @name.to_s.strip.empty?
-    @errors.add(:tenant_id, :blank, "can't be blank") if @tenant_id.nil?
-    SLUG_RULE.validate(@slug, errors: @errors, attribute: :slug)
+  def email_delivery?
+    delivery.to_s == "email"
   end
 end
 
-class User
-  include Validatable
-
-  def initialize(email:, organization:)
-    @email = email
-    @organization = organization
-    @errors = Errors.new
-  end
-
-  private
-
-  # Associated validation is bounded to the owned organization reference;
-  # permission to join it is decided elsewhere.
-  def run_validations(_context)
-    @errors.add(:email, :blank, "can't be blank") if @email.to_s.strip.empty?
-    @errors.add(:organization, :blank, "must exist") if @organization.nil?
-  end
-end
-
-class Project
-  include Validatable
-
-  def initialize(name:, tenant_id:, published: false, description: nil, domain_rule: nil)
-    @name = name
-    @tenant_id = tenant_id
-    @published = published
-    @description = description
-    @domain_rule = domain_rule
-    @errors = Errors.new
-  end
-
-  private
-
-  # :publish is an explicit, named context; ordinary saves do not apply it.
-  def run_validations(context)
-    @errors.add(:name, :blank, "can't be blank") if @name.to_s.strip.empty?
-    @errors.add(:tenant_id, :blank, "can't be blank") if @tenant_id.nil?
-    if context == :publish && @description.to_s.strip.empty?
-      @errors.add(:description, :blank, "must be present to publish")
-    end
-    @domain_rule&.validate(@name, errors: @errors, attribute: :name)
-  end
-end
-
-class Invitation
-  include Validatable
-
-  def initialize(delivery: :email, address: nil)
-    @delivery = delivery
-    @address = address
-    @errors = Errors.new
-  end
-
-  private
-
-  def run_validations(_context)
-    if @delivery == :email && @address.to_s.strip.empty?
-      @errors.add(:address, :blank, "required for email delivery")
-    end
-  end
+# Authoritative uniqueness guarantee is backed by the composite unique index on
+# (tenant_id, token) as well as the model uniqueness scope.
+class TenantToken < ActiveRecord::Base
+  validates :tenant_id, :token, presence: true
+  validates :token, uniqueness: { scope: :tenant_id }
 end

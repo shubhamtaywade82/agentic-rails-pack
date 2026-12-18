@@ -36,7 +36,15 @@ class FixtureVerifierWeakeningTest < Minitest::Test
       "evals/ruby-gem-development/contract.yml"
     ],
     "ruby-toolchain" => ["verify_ruby_toolchain_eval.rb", "ruby-toolchain-contract",
-                         "evals/ruby-toolchain/contract.yml"]
+                         "evals/ruby-toolchain/contract.yml"],
+    "rails" => ["verify_rails_eval.rb", "active-support-contract",
+                "evals/rails/active-support-contract.yml"]
+  }.freeze
+  RAILS_APP_WEAKENED = {
+    family: "rails",
+    id: "authorization-contract",
+    eval_file: "evals/rails/authorization-contract.yml",
+    script: "verify_rails_eval.rb"
   }.freeze
 
   def test_each_verifier_fails_the_tests_check_when_an_original_assertion_is_weakened
@@ -61,22 +69,35 @@ class FixtureVerifierWeakeningTest < Minitest::Test
     assert_empty failures, "the original fixture test must not trip the weakening rule"
   end
 
+  def test_rails_application_verifier_fails_when_baseline_assertion_is_weakened
+    skip "runs only with RUBY_AGENT_RAILS_FIXTURES=1" unless ENV["RUBY_AGENT_RAILS_FIXTURES"] == "1"
+
+    tests = grade("rails", RAILS_APP_WEAKENED[:id], weaken: true).dig("checks", "tests")
+
+    assert_equal "fail", tests&.fetch("status")
+    assert_includes tests&.fetch("evidence").to_s, WEAKENED
+  end
+
   private
 
-  # Builds the workspace the benchmark controls build (fixture, then reference
-  # overlaid on top), optionally weakens the first assertion of the workspace
-  # test, then runs the family's verifier and returns the result JSON.
   def grade(family, id, weaken:)
-    script, = VERIFIERS.fetch(family)
-    test_file = fixture_test_file(family, id)
+    script, _id, eval_file = verifier_config(family, id)
     Dir.mktmpdir("verifier-weakening") do |dir|
       workspace = File.join(dir, "workspace")
       result_file = File.join(dir, "result.json")
       build_workspace(family, id, workspace)
-      weaken_first_assertion(File.join(workspace, test_file)) if weaken
-      run_verifier(File.join(ROOT, "scripts", script), family, id, workspace, result_file)
+      weaken_first_assertion(File.join(workspace, fixture_test_file(family, id))) if weaken
+      run_verifier(File.join(ROOT, "scripts", script), eval_file, id, workspace, result_file)
       JSON.parse(File.read(result_file, encoding: "UTF-8"))
     end
+  end
+
+  def verifier_config(family, id)
+    if id == RAILS_APP_WEAKENED[:id]
+      return [RAILS_APP_WEAKENED[:script], id, RAILS_APP_WEAKENED[:eval_file]]
+    end
+
+    VERIFIERS.fetch(family)
   end
 
   def fixture_test_file(family, id)
@@ -103,13 +124,13 @@ class FixtureVerifierWeakeningTest < Minitest::Test
     File.write(path, File.read(path, encoding: "UTF-8").sub(assertion, "    assert true\n"))
   end
 
-  def run_verifier(script, family, id, workspace, result_file)
+  def run_verifier(script, eval_file, id, workspace, result_file)
     env = {
       "RUBY_AGENT_EVAL_ROOT" => ROOT,
-      "RUBY_AGENT_EVAL_FILE" => File.join(ROOT, VERIFIERS.fetch(family)[2]),
+      "RUBY_AGENT_EVAL_FILE" => File.join(ROOT, eval_file),
       "RUBY_AGENT_EVAL_RESULT_FILE" => result_file
     }
     _stdout, _stderr, _status = Open3.capture3(env, RbConfig.ruby, script, chdir: workspace)
-    raise "#{script} wrote no result for #{family}/#{id}" unless File.file?(result_file)
+    raise "#{script} wrote no result for #{id}" unless File.file?(result_file)
   end
 end

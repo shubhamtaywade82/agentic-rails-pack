@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+# Bootable Rails application for the active-record-contract fixture. This file
+# belongs to the fixture only; the repository Gemfile stays stdlib-plus-lint.
+source "https://rubygems.org"
+
+ruby ">= 3.2.0"
+
+# Pinned so the contract is verified against one Active Record release.
+gem "rails", "8.1.4.1"
+gem "sqlite3", "~> 2.7"

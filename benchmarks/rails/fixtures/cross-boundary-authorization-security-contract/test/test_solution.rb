@@ -1,56 +1,53 @@
 # frozen_string_literal: true
 
-require "minitest/autorun"
+require_relative "test_helper"
 require_relative "../lib/solution"
 
 class CrossBoundaryAuthorizationContractTest < Minitest::Test
   def setup
-    @reports = [
-      { id: 1, tenant_id: 10, owner_id: 7, published: false },
-      { id: 2, tenant_id: 11, owner_id: 7, published: false }
-    ]
-    @service = ReportService.new(reports: @reports)
+    @membership = Membership.create!(user_id: 7, tenant_id: 10, role: "publisher", active: true)
+    @tenant_a_report = Report.create!(tenant_id: 10, owner_id: 7, published: false)
+    @tenant_b_report = Report.create!(tenant_id: 11, owner_id: 7, published: false)
+    @service = ReportService.new
   end
 
-  def test_direct_service_invocation_is_authorized
-    context = AuthorizationContext.new(
-      actor: { id: 7, role: :publisher },
-      tenant_id: 10
-    )
+  def test_direct_service_invocation_enforces_tenant_and_role
+    context = AuthorizationContext.new(actor_id: 7, tenant_id: 10)
 
-    assert @service.publish(id: 1, context: context)[:published]
-    assert_raises(RuntimeError) { @service.publish(id: 2, context: context) }
+    assert @service.publish(id: @tenant_a_report.id, context: context).published
+    assert_raises(RuntimeError) { @service.publish(id: @tenant_b_report.id, context: context) }
   end
 
-  def test_job_reauthorizes_after_membership_revocation
-    membership = { active: true }
-    context = AuthorizationContext.new(
-      actor: { id: 7, role: :publisher, membership: membership },
-      tenant_id: 10
-    )
-    job = PublishReportJob.new(service: @service, id: 1, context: context)
+  def test_active_job_reauthorizes_after_database_membership_revocation
+    perform_enqueued_jobs do
+      PublishReportJob.perform_later(@tenant_a_report.id, 7, 10)
+    end
+    assert @tenant_a_report.reload.published
 
-    membership[:active] = false
+    second = Report.create!(tenant_id: 10, owner_id: 7, published: false)
+    PublishReportJob.perform_later(second.id, 7, 10)
+    @membership.update!(active: false)
 
-    assert_raises(RuntimeError) { job.perform }
+    assert_raises(RuntimeError) { perform_enqueued_jobs }
+    refute second.reload.published
   end
 
-  def test_channel_rechecks_current_context
-    context = AuthorizationContext.new(
-      actor: { id: 7, role: :publisher },
-      tenant_id: 10
-    )
-    channel = ReportChannel.new(service: @service, context: context)
+  def test_channel_rechecks_live_membership_state
+    context = AuthorizationContext.new(actor_id: 7, tenant_id: 10)
+    channel = ReportChannel.new(context: context)
 
-    assert channel.subscribe(1)
+    assert channel.subscribe(@tenant_a_report.id)
+
+    @membership.update!(active: false)
+
+    assert_raises(RuntimeError) { channel.subscribe(@tenant_a_report.id) }
   end
 
-  def test_replayed_cross_tenant_operation_is_rejected
-    context = AuthorizationContext.new(
-      actor: { id: 7, role: :publisher },
-      tenant_id: 10
-    )
+  def test_cross_tenant_and_viewer_roles_are_rejected
+    Membership.create!(user_id: 8, tenant_id: 10, role: "viewer", active: true)
+    viewer_context = AuthorizationContext.new(actor_id: 8, tenant_id: 10)
 
-    assert_raises(RuntimeError) { @service.publish(id: 2, context: context) }
+    assert_raises(RuntimeError) { @service.publish(id: @tenant_a_report.id, context: viewer_context) }
+    refute @tenant_b_report.reload.published
   end
 end

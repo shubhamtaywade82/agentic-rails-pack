@@ -27,3 +27,19 @@ fixtures:
     root: benchmarks/rails-adversarial/fixtures/callback-cascade
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
+  solid-queue-transactional-enqueue:
+    root: benchmarks/rails-adversarial/fixtures/solid-queue-transactional-enqueue
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+  ruby4-runtime-traps:
+    root: benchmarks/rails-adversarial/fixtures/ruby4-runtime-traps
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+  multi-tenant-idor:
+    root: benchmarks/rails-adversarial/fixtures/multi-tenant-idor
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+  strict-loading-n-plus-one:
+    root: benchmarks/rails-adversarial/fixtures/strict-loading-n-plus-one
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb

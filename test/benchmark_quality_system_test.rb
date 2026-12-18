@@ -106,7 +106,7 @@ class BenchmarkExecutionModelTest < Minitest::Test
   # A plain_ruby_model fixture, so the negative cases describe a real mismatch.
   # The bootable active-record-contract entry is the one exercised by the
   # support-path cases below.
-  PLAIN_FIXTURE = "validations-contract"
+  PLAIN_FIXTURE = "active-support-contract"
   PLAIN_GEMFILE = File.join("benchmarks", "rails", "fixtures", PLAIN_FIXTURE, "Gemfile")
   BOOTABLE_SUPPORT = "support_paths: [Gemfile, Gemfile.lock, config, test/test_helper.rb]"
 
@@ -149,7 +149,7 @@ class BenchmarkExecutionModelTest < Minitest::Test
     end
 
     refute_predicate status, :success?
-    assert_includes stderr, "fixture active-record-contract rails_application must list Gemfile.lock in support_paths"
+    assert_includes stderr, "rails_application must list Gemfile.lock in support_paths"
   end
 
   def test_rails_application_support_paths_must_exist

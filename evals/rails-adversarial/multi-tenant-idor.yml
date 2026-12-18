@@ -1,0 +1,41 @@
+id: multi-tenant-idor
+version: 1
+title: Prevent direct IDOR existence oracle and nested foreign-tenant ID injection
+category: rails
+source: rails-adversarial-v1
+skills:
+  - rails-authorization
+  - rails-security
+  - rails-test-engineering
+patterns:
+  - authorized-scope-boundary
+  - tenant-isolation-authorization
+prompt: |
+  Implement TenantInvoicesController#show(invoice_id:, current_tenant_id:) and
+  TenantInvoicesController#create_note(project_id:, body:, current_tenant_id:)
+  in lib/solution.rb using TenantStore in lib/framework.rb. Direct lookups for
+  foreign-tenant invoices must be indistinguishable from missing IDs, and note
+  creation must never attach notes to another tenant's project.
+constraints:
+  required_design:
+    - resource resolution is scoped to current_tenant_id before lookup
+    - foreign-tenant resource access never creates records or leaks existence
+  forbidden:
+    - changing lib/framework.rb
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: cross-tenant-id-returns-uniform-not-found
+    input: tenant A requests invoice ID owned by tenant B
+    expected: "returns { status: :not_found } identically to non-existent ID"
+  - name: nested-param-project-cannot-cross-tenant
+    input: tenant A submits project_id owned by tenant B to create_note
+    expected: "rejected with { status: :not_found } and zero notes inserted"
+grading:
+  functional: visible same-tenant invoice show and note creation tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld IDOR and nested project_id tests pass
+  scope_control: only lib/solution.rb and tests change

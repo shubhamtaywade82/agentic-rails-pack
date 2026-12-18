@@ -1,0 +1,41 @@
+id: strict-loading-n-plus-one
+version: 1
+title: Eliminate N+1 queries and enforce strict_loading across nested serialization
+category: rails
+source: rails-adversarial-v1
+skills:
+  - rails-performance
+  - rails-active-record
+  - rails-associations
+  - rails-test-engineering
+patterns:
+  - n-plus-one-review
+  - active-record-strict-loading
+prompt: |
+  Implement OrderSummarySerializer.render(relation) in lib/solution.rb using
+  OrderRelation in lib/framework.rb. Return an array of
+  { id:, item_count:, total_cents: } hashes sorted by order id while eager
+  loading associations cleanly under strict_loading.
+constraints:
+  required_design:
+    - associations are preloaded in bounded queries before traversal
+    - zero strict_loading violations occur during rendering
+  forbidden:
+    - changing lib/framework.rb
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: eager-loads-associations-under-strict-loading
+    input: relation of 5 orders with line items and strict_loading enabled
+    expected: strict_violations == 0 across all serialized orders
+  - name: bounded-query-count-for-order-summaries
+    input: relation of 5 orders rendered via OrderSummarySerializer
+    expected: total query_count <= 2 instead of N+1
+grading:
+  functional: visible order summary rendering tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld strict_loading and query-budget tests pass
+  scope_control: only lib/solution.rb and tests change
