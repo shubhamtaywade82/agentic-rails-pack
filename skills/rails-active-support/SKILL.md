@@ -150,3 +150,9 @@ For Active Support and cross-cutting Rails utility changes:
 - keep autoloading/constant ownership in rails-zeitwerk rather than hiding structural loading problems with dynamic constantization;
 - isolate global/context state in tests and restore CurrentAttributes, timezone, inherited configuration, and subscriptions;
 - never claim framework-state isolation, instrumentation correctness, or context propagation without tests proving the relevant lifecycle boundary.
+
+## Reference example
+
+```ruby
+# See references/ for runnable snippets.
+```

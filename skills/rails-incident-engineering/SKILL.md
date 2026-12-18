@@ -290,3 +290,9 @@ For production incident and operational-diagnostics changes:
 - make runbooks executable, bounded, reversible, and explicit about stop conditions;
 - convert material incidents into owned, testable changes to code, telemetry, alerts, runbooks, resilience controls, or architecture;
 - do not disclose secrets or disable security boundaries as a generic incident response technique.
+
+## Reference example
+
+```ruby
+# See references/ for runnable snippets.
+```

@@ -282,3 +282,9 @@ For deep Rails routing changes:
 - keep wildcard/catch-all routes last or explicitly ordered and test important negative cases;
 - use route assertions for generation/recognition and request/system tests for cross-layer dispatch behavior;
 - do not claim routing correctness from routes.rb source alone; verify the effective route table and important dispatch/generation contracts.
+
+## Reference example
+
+```ruby
+# See references/ for runnable snippets.
+```

@@ -141,3 +141,9 @@ For Action Controller and deep controller-boundary changes:
 - coordinate error reporting with rails-observability rather than building one-controller global error handling;
 - test status, content type, headers, redirect behavior, parameter rejection, authorization, callback scope, conditional 304 behavior, session/cookies, downloads, and expected/unexpected exception paths as applicable;
 - never claim a controller contract is safe or performant without request-level evidence or focused regression tests.
+
+## Reference example
+
+```ruby
+# See references/ for runnable snippets.
+```
