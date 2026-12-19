@@ -583,19 +583,6 @@ RSpec/MultipleExpectations:
     - 'spec/version_constraint_spec.rb'
     - 'spec/zeitwerk_check_spec.rb'
 
-# Offense count: 10
-Style/MultilineBlockChain:
-  Exclude:
-    - 'bin/routing-history'
-    - 'bin/routing-history-verify'
-    - 'lib/ruby_agent_skills/skill_pack.rb'
-    - 'scripts/audit_benchmark_quality.rb'
-    - 'scripts/audit_documentation_consistency.rb'
-    - 'scripts/validate_evals.rb'
-    - 'scripts/verify_release_archive.rb'
-    - 'scripts/verify_training_eval.rb'
-    - 'scripts/verify_workshop_eval.rb'
-
 # Offense count: 4
 ThreadSafety/NewThread:
   Exclude:

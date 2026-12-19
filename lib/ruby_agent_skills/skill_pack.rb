@@ -137,9 +137,10 @@ module RubyAgentSkills
           VersionConstraint.evaluate(metadata.fetch("compatibility", {}), runtime_profile)
       end
 
-      Array(evaluation.fetch("patterns", [])).map do |pattern|
+      patterns = Array(evaluation.fetch("patterns", [])).map do |pattern|
         pattern.to_s.delete_prefix("pattern:")
-      end.each do |pattern|
+      end
+      patterns.each do |pattern|
         source = resolve_pattern(pattern)
         metadata = pattern_metadata(source)
         requirements[pattern] =

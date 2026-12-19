@@ -11,9 +11,10 @@ manifest = YAML.safe_load(
 )
 
 skills = manifest.fetch("skills").keys.to_set
-patterns = manifest.fetch("patterns").values.flat_map do |entry|
+paths = manifest.fetch("patterns").values.flat_map do |entry|
   entry.fetch("paths")
-end.to_set do |path|
+end
+patterns = paths.to_set do |path|
   path.delete_prefix("patterns/").delete_suffix(".md")
 end
 pattern_names = patterns.to_set { |path| File.basename(path) }
@@ -27,7 +28,7 @@ end
 benchmark_manifest = manifest.fetch("benchmarks", {})
 benchmark_manifest.each do |name, entry|
   required_benchmark_keys = %w[fixture_registry fixture_root verifier campaign_documentation comparison_schema
-     campaign_result_schema campaign_manifest adapter_protocol]
+                               campaign_result_schema campaign_manifest adapter_protocol]
   required_benchmark_keys.each do |key|
     errors << "benchmark #{name} missing #{key}" if entry[key].to_s.empty?
   end

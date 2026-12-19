@@ -56,7 +56,7 @@ campaign_files.each do |campaign_path|
     errors << "#{relative_campaign}: repetitions must be >= 3"
   end
   required_execution_keys = %w[paired fresh_workspace_per_run same_fixture_for_pair
-     require_same_agent_command_when_using_agent_command]
+                               require_same_agent_command_when_using_agent_command]
   required_execution_keys.each do |key|
     errors << "#{relative_campaign}: execution.#{key} must be true" unless execution[key] == true
   end
@@ -157,9 +157,10 @@ campaign_files.each do |campaign_path|
       if "#{File.expand_path(reference_root)}/".start_with?("#{File.expand_path(fixture_root)}/")
         errors << "#{relative_campaign}: fixture #{eval_id} reference must live outside the agent workspace"
       end
-      Dir.glob(File.join(reference_root, "**", "*"), File::FNM_DOTMATCH).select do |p|
+      reference_files = Dir.glob(File.join(reference_root, "**", "*"), File::FNM_DOTMATCH).select do |p|
         File.file?(p)
-      end.each do |path|
+      end
+      reference_files.each do |path|
         relative = path.delete_prefix("#{reference_root}/")
         next if resolver.implementation_files(eval_id).include?(relative)
         # Tests are part of the deliverable for evaluations that require them.

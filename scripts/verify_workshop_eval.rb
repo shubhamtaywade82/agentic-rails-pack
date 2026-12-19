@@ -43,9 +43,9 @@ implementation = File.join(WORKSPACE, fixture.fetch("implementation_file"))
 source = File.file?(implementation) ? File.read(implementation, encoding: "UTF-8") : ""
 ruby_sources = Dir[File.join(WORKSPACE, "lib", "**", "*.rb"),
                    File.join(WORKSPACE, "app", "**", "*.rb")]
-  .select { |path| File.file?(path) }
-  .map { |path| File.read(path, encoding: "UTF-8") }
-  .join("\n")
+               .select { |path| File.file?(path) }
+               .map { |path| File.read(path, encoding: "UTF-8") }
+               .join("\n")
 
 begin
   case evaluation.fetch("id")

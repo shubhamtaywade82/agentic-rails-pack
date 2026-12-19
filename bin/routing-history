@@ -50,7 +50,10 @@ archive_set = entries.map do |entry|
     "archive_path_relative" => entry["archive_path_relative"],
     "archive_manifest_sha256" => entry["archive_manifest_sha256"]
   }
-end.sort_by { |entry| [entry["archive_id"].to_s, entry["archive_path_relative"].to_s] }
+end
+archive_set = archive_set.sort_by do |entry|
+  [entry["archive_id"].to_s, entry["archive_path_relative"].to_s]
+end
 
 history = {
   "protocol_version" => 1,

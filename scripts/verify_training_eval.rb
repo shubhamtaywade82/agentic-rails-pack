@@ -29,14 +29,15 @@ def check(status, evidence = nil)
 end
 
 def normalize_details(details)
-  Array(details).map do |row|
+  rows = Array(details).map do |row|
     row.transform_keys(&:to_s).then do |value|
       value["line_total"] = value["line_total"].to_i if value.key?("line_total")
       value["quantity"] = value["quantity"].to_i if value.key?("quantity")
       value["price"] = value["price"].to_i if value.key?("price")
       value
     end
-  end.sort_by { |row| row.fetch("name").to_s }
+  end
+  rows.sort_by { |row| row.fetch("name").to_s }
 end
 
 begin
@@ -286,9 +287,10 @@ if evaluation.fetch("checks").include?("edge_cases")
 end
 
 if evaluation.fetch("checks").include?("forbidden_constructs")
-  operators = Ripper.lex(source).select do |(_, event, _, _)|
+  operator_tokens = Ripper.lex(source).select do |(_, event, _, _)|
     event == :on_op
-  end.map { |(_, _, token, _)| token }
+  end
+  operators = operator_tokens.map { |(_, _, token, _)| token }
   forbidden = operators & ["/", "%"]
   has_bitwise_and = operators.include?("&")
   checks["forbidden_constructs"] =

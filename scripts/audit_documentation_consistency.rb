@@ -66,9 +66,10 @@ unless iteration_numbers == iteration_numbers.sort
   errors << "docs/ITERATIONS.md sections are not in ascending order"
 end
 # The README describes the current system; iteration history lives in docs/ITERATIONS.md.
-readme_iteration_lines = readme.lines.each_with_index.select do |line, _|
+matching_lines = readme.lines.each_with_index.select do |line, _|
   line.match?(/\bIteration \d+/)
-end.map { |_, index| index + 1 }
+end
+readme_iteration_lines = matching_lines.map { |_, index| index + 1 }
 unless readme_iteration_lines.empty?
   errors << "README.md mentions iterations on lines #{readme_iteration_lines.join(', ')}; move history to docs/ITERATIONS.md"
 end

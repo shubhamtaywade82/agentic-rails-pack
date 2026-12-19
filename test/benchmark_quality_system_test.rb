@@ -30,7 +30,10 @@ class BenchmarkQualitySystemTest < Minitest::Test
         same_fixture_for_pair: true
         require_same_agent_command_when_using_agent_command: true
       ]
-      required_contracts.each { |contract| assert_includes text, contract, "#{path} missing #{contract}" }
+
+      required_contracts.each do |contract|
+        assert_includes text, contract, "#{path} missing #{contract}"
+      end
       assert_match(/repetitions:\s+3/, text, "#{path} must default to three repetitions")
       assert_includes text, "hidden_cases: external-only",
                       "#{path} must disclose public/hidden benchmark boundary"

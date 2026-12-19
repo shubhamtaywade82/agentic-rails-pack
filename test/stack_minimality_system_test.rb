@@ -66,6 +66,7 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
         "Verification",
         "Source foundation"
       ]
+
       required_sections.each do |section|
         assert_includes content, "## #{section}", "#{skill} missing #{section}"
       end

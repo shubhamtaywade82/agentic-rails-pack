@@ -212,9 +212,11 @@ if errors.empty?
       end
 
       if options[:check_files]
-        shipped.select do |path|
+        shipped_selected = shipped.select do |path|
           File.file?(path)
-        end.map { |path| path.delete_prefix(archive_root_prefix) }.each do |relative|
+        end
+        shipped_files = shipped_selected.map { |path| path.delete_prefix(archive_root_prefix) }
+        shipped_files.each do |relative|
           next if relative == "RELEASE.json"
 
           errors << "unrecorded file shipped in archive: #{relative}" unless files.key?(relative)
