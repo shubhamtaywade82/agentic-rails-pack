@@ -28,7 +28,7 @@ RSpec.describe "McpServerSystem" do
 
   it "route prompt reports the active language" do
     result = server.call_tool("route_prompt",
-                               { "prompt" => "add a migration", "file" => "app/models/order.rb" })
+                              { "prompt" => "add a migration", "file" => "app/models/order.rb" })
 
     expect(result[:active_language]).to eq("ruby")
   end
