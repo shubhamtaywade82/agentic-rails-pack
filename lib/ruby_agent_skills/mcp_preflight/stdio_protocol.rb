@@ -83,7 +83,7 @@ module RubyAgentSkills
       end
 
       def list_tools(id, params, version, server_info)
-        tools = ToolInventory.map do |cursor, page|
+        tools = ToolInventory.collect do |cursor, page|
           page_params = cursor ? params.merge("cursor" => cursor) : params
           listed = @client.request(id + page - 1, "tools/list", page_params)
           result_or_raise(listed, "tools/list")

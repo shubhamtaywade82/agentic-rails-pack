@@ -33,7 +33,7 @@ module RubyAgentSkills
       private
 
       def collect_tools(params, request_id)
-        tools = ToolInventory.map do |cursor, page|
+        tools = ToolInventory.collect do |cursor, page|
           page_params = cursor ? params.merge("cursor" => cursor) : params
           response = @transport.post("tools/list", page_params, request_id + page - 1, modern: true)
           result_or_raise(response, "tools/list")

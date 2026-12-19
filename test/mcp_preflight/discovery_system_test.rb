@@ -31,7 +31,7 @@ class McpPreflightDiscoverySystemTest < McpPreflightTestCase
 
   def test_tool_inventory_rejects_duplicate_names_across_pages
     error = assert_raises(RubyAgentSkills::MCPPreflight::Error) do
-      RubyAgentSkills::MCPPreflight::ToolInventory.map do |cursor, _page|
+      RubyAgentSkills::MCPPreflight::ToolInventory.collect do |cursor, _page|
         response = { "tools" => [{ "name" => "read_model" }] }
         response["nextCursor"] = "next" unless cursor
         response
@@ -43,7 +43,7 @@ class McpPreflightDiscoverySystemTest < McpPreflightTestCase
 
   def test_tool_inventory_rejects_unbounded_pagination
     error = assert_raises(RubyAgentSkills::MCPPreflight::Error) do
-      RubyAgentSkills::MCPPreflight::ToolInventory.map do |_cursor, _page|
+      RubyAgentSkills::MCPPreflight::ToolInventory.collect do |_cursor, _page|
         { "tools" => [], "nextCursor" => "again" }
       end
     end

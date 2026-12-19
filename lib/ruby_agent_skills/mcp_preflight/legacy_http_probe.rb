@@ -58,7 +58,7 @@ module RubyAgentSkills
       end
 
       def collect_tools
-        tools = ToolInventory.map do |cursor, page|
+        tools = ToolInventory.collect do |cursor, page|
           params = cursor ? { "cursor" => cursor } : {}
           response = @transport.post("tools/list", params, page + 2, modern: false)
           result_or_raise(response, "tools/list")

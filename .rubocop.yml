@@ -188,3 +188,8 @@ Style/ModuleFunction:
 
 Metrics/MethodLength:
   Max: 40
+
+Style/CollectionMethods:
+  Exclude:
+    - 'lib/ruby_agent_skills/mcp_preflight/**/*'
+    - 'test/mcp_preflight/**/*'
