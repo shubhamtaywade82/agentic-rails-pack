@@ -6,13 +6,13 @@ require "rbconfig"
 require "tmpdir"
 
 RSpec.describe "RubyPlatformCampaignRunnerSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_b9ca07 = File.expand_path("..", __dir__)
   FAMILIES = %w[ruby-toolchain ruby-gem-development].freeze
 
   def campaign_command(family, output)
     [
-      RbConfig.ruby, File.join(ROOT, "bin", "benchmark"), "campaign",
-      "--manifest", File.join(ROOT, "benchmarks", family, "campaign.yml"),
+      RbConfig.ruby, File.join(ROOT_b9ca07, "bin", "benchmark"), "campaign",
+      "--manifest", File.join(ROOT_b9ca07, "benchmarks", family, "campaign.yml"),
       "--agent-command", "true", "--runs", "3", "--continue-on-failure",
       "--output", output
     ]
@@ -26,7 +26,7 @@ RSpec.describe "RubyPlatformCampaignRunnerSystem" do
 
   def run_campaign(family)
     Dir.mktmpdir("ruby-platform-campaign") do |output|
-      _, _, status = Open3.capture3(*campaign_command(family, output), chdir: ROOT)
+      _, _, status = Open3.capture3(*campaign_command(family, output), chdir: ROOT_b9ca07)
       [status.success?, campaign_result(family, output)]
     end
   rescue StandardError

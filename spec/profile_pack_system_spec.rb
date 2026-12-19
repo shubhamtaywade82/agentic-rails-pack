@@ -3,8 +3,8 @@
 require "json"
 
 RSpec.describe "ProfilePackSystem" do
-  ROOT = File.expand_path("..", __dir__)
-  PATH = File.join(ROOT, "stack-pack", "agentic-rails-pack", "profile.json")
+  ROOT_29e42d = File.expand_path("..", __dir__)
+  PATH = File.join(ROOT_29e42d, "stack-pack", "agentic-rails-pack", "profile.json")
   RISK_BANDS = %w[R0 R1 R2 R3 R4].freeze
 
   def data

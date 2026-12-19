@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsEncryptionCredentialsSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_2114d1 = File.expand_path("..", __dir__)
   REQUIRED_PATHS = %w[
     skills/rails-encryption-credentials-engineering/SKILL.md
     patterns/rails/credentials-store-contract.md
@@ -22,11 +22,11 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
   ].freeze
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT, p))).to be true }
+    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT_2114d1, p))).to be true }
   end
 
   it "manifest registration" do
-    m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_2114d1, "skill-manifest.yml"), encoding: "UTF-8"))
     s = m.fetch("skills").fetch("rails-encryption-credentials-engineering")
 
     expect(s.fetch("path")).to eq("skills/rails-encryption-credentials-engineering/SKILL.md")
@@ -42,11 +42,11 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
   end
 
   it "router agents validator" do
-    routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_2114d1, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8"
+      File.join(ROOT_2114d1, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8"
     )
-    validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_2114d1, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Encryption and Credentials engineering")
     expect(routing).to include("rails-encryption-credentials-engineering")
@@ -57,7 +57,7 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
 
   it "evaluation contract" do
     e = YAML.safe_load(File.read(
-                         File.join(ROOT,
+                         File.join(ROOT_2114d1,
                                    "evals/rails/encryption-credentials-contract.yml"), encoding: "UTF-8"
                        ))
 
@@ -68,7 +68,7 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"),
+    s = File.read(File.join(ROOT_2114d1, "skills/rails-encryption-credentials-engineering/SKILL.md"),
                   encoding: "UTF-8")
 
     [

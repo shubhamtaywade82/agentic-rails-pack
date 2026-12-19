@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsIncidentEngineeringSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_526317 = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-incident-engineering/SKILL.md
@@ -19,12 +19,12 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
 
   it "required artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_526317, relative))).to be true
     end
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_526317, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-incident-engineering")
 
     expect(skill.fetch("path")).to eq("skills/rails-incident-engineering/SKILL.md")
@@ -39,8 +39,8 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
   end
 
   it "router and agent contract include incident guidance" do
-    routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"),
+    routing = File.read(File.join(ROOT_526317, "router", "ROUTING.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT_526317, "skills/rails-incident-engineering/SKILL.md"),
                                 encoding: "UTF-8")
 
     expect(routing).to include("Rails incident engineering")
@@ -53,7 +53,7 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
   it "existing observability evaluations activate incident skill" do
     %w[error-boundary.yml request-correlation.yml instrumentation-event.yml
        health-semantics.yml].each do |filename|
-      evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/observability", filename),
+      evaluation = YAML.safe_load(File.read(File.join(ROOT_526317, "evals/observability", filename),
                                             encoding: "UTF-8"))
 
       expect(evaluation.fetch("skills")).to include("rails-incident-engineering")
@@ -61,7 +61,7 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
   end
 
   it "skill covers incident engineering lifecycle" do
-    skill = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"),
+    skill = File.read(File.join(ROOT_526317, "skills/rails-incident-engineering/SKILL.md"),
                       encoding: "UTF-8")
 
     [

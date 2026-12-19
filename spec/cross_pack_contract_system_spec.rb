@@ -3,9 +3,9 @@
 require "yaml"
 
 RSpec.describe "CrossPackContractSystem" do
-  ROOT = File.expand_path("..", __dir__)
-  SNAPSHOT_PATH = File.join(ROOT, "data", "cross-pack", "react-agent-skills.snapshot.yml")
-  MANIFEST_PATH = File.join(ROOT, "skill-manifest.yml")
+  ROOT_53868b = File.expand_path("..", __dir__)
+  SNAPSHOT_PATH = File.join(ROOT_53868b, "data", "cross-pack", "react-agent-skills.snapshot.yml")
+  MANIFEST_PATH = File.join(ROOT_53868b, "skill-manifest.yml")
 
   before do
     @snapshot = YAML.safe_load(
@@ -45,7 +45,7 @@ RSpec.describe "CrossPackContractSystem" do
   end
 
   it "validator invokes this system test" do
-    validate = File.read(File.join(ROOT, "bin", "validate"))
+    validate = File.read(File.join(ROOT_53868b, "bin", "validate"))
 
     expect(validate).to include("test/cross_pack_contract_system_test.rb")
   end

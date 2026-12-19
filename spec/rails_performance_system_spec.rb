@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsPerformanceSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_6fcfb3 = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-performance/SKILL.md
@@ -17,12 +17,12 @@ RSpec.describe "RailsPerformanceSystem" do
 
   it "required artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_6fcfb3, relative))).to be true
     end
   end
 
   it "manifest registers the rails performance skill" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_6fcfb3, "skill-manifest.yml"), encoding: "UTF-8"))
 
     entry = manifest.fetch("skills").fetch("rails-performance")
 
@@ -33,7 +33,7 @@ RSpec.describe "RailsPerformanceSystem" do
   end
 
   it "existing performance evals cover the rails skill" do
-    Dir[File.join(ROOT, "evals/performance/*.yml")].each do |file|
+    Dir[File.join(ROOT_6fcfb3, "evals/performance/*.yml")].each do |file|
       evaluation = YAML.safe_load(File.read(file, encoding: "UTF-8"))
 
       expect(evaluation.fetch("skills")).to include("rails-performance")
@@ -41,7 +41,7 @@ RSpec.describe "RailsPerformanceSystem" do
   end
 
   it "manifest exposes all new patterns" do
-    patterns = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    patterns = YAML.safe_load(File.read(File.join(ROOT_6fcfb3, "skill-manifest.yml"), encoding: "UTF-8"))
                    .fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{\Apatterns/}).each do |relative|

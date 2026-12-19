@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsActionMailerSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_235bf9 = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-action-mailer/SKILL.md
@@ -18,12 +18,12 @@ RSpec.describe "RailsActionMailerSystem" do
 
   it "required artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_235bf9, relative))).to be true
     end
   end
 
   it "manifest registers skill patterns and evaluation" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_235bf9, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-action-mailer")
 
     expect(skill.fetch("path")).to eq("skills/rails-action-mailer/SKILL.md")
@@ -47,8 +47,8 @@ RSpec.describe "RailsActionMailerSystem" do
   end
 
   it "router and agent contract include mailer guidance" do
-    routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-action-mailer/SKILL.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_235bf9, "router/ROUTING.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT_235bf9, "skills/rails-action-mailer/SKILL.md"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Action Mailer")
     expect(routing).to include("rails-action-mailer")
@@ -60,7 +60,7 @@ RSpec.describe "RailsActionMailerSystem" do
 
   it "evaluation activates expected skills and patterns" do
     evaluation = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/action-mailer-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT_235bf9, "evals/rails/action-mailer-contract.yml"), encoding: "UTF-8")
     )
 
     expect(evaluation.fetch("skills")).to include("rails-action-mailer")
@@ -71,7 +71,7 @@ RSpec.describe "RailsActionMailerSystem" do
   end
 
   it "skill covers mailer lifecycle" do
-    skill = File.read(File.join(ROOT, "skills/rails-action-mailer/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_235bf9, "skills/rails-action-mailer/SKILL.md"), encoding: "UTF-8")
 
     [
       "Mailer boundary",

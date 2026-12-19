@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsApiIntegrationSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_bcf218 = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-api-integration/SKILL.md
@@ -18,12 +18,12 @@ RSpec.describe "RailsApiIntegrationSystem" do
 
   it "required artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_bcf218, relative))).to be true
     end
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_bcf218, "skill-manifest.yml"), encoding: "UTF-8"))
 
     skill = manifest.fetch("skills").fetch("rails-api-integration")
 
@@ -42,7 +42,7 @@ RSpec.describe "RailsApiIntegrationSystem" do
     %w[external-api-client.yml rails-rest-contract.yml
        rails-authentication-boundary.yml].each do |filename|
       evaluation = YAML.safe_load(
-        File.read(File.join(ROOT, "evals/ruby-workshop", filename), encoding: "UTF-8")
+        File.read(File.join(ROOT_bcf218, "evals/ruby-workshop", filename), encoding: "UTF-8")
       )
 
       expect(evaluation.fetch("skills")).to include("rails-api-integration")
@@ -50,7 +50,7 @@ RSpec.describe "RailsApiIntegrationSystem" do
   end
 
   it "routing contains integration composition" do
-    routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_bcf218, "router", "ROUTING.md"), encoding: "UTF-8")
 
     expect(routing).to include("Rails API and integration architecture")
     expect(routing).to include("rails-api-integration")

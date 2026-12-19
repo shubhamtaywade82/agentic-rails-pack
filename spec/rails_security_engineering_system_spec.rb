@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsSecurityEngineeringSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_760712 = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-security/SKILL.md
@@ -20,12 +20,12 @@ RSpec.describe "RailsSecurityEngineeringSystem" do
 
   it "required artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_760712, relative))).to be true
     end
   end
 
   it "manifest registers skill and retirement" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_760712, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-security")
     retired = manifest.fetch("retired_skills").fetch("rails-security-engineering")
 
@@ -36,15 +36,15 @@ RSpec.describe "RailsSecurityEngineeringSystem" do
   end
 
   it "manifest registers security patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_760712, "skill-manifest.yml"), encoding: "UTF-8"))
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.drop(2).each { |relative| expect(rails_patterns).to include(relative) }
   end
 
   it "router and skill cover threat modeling" do
-    routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    skill = File.read(File.join(ROOT, "skills/rails-security/SKILL.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_760712, "router", "ROUTING.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_760712, "skills/rails-security/SKILL.md"), encoding: "UTF-8")
 
     expect(routing).to include("Security engineering and threat modeling")
     expect(routing).to include("rails-security")
@@ -54,7 +54,7 @@ RSpec.describe "RailsSecurityEngineeringSystem" do
   it "security evaluations activate rails security" do
     %w[parameterized-query-boundary.yml authorization-boundary.yml].each do |filename|
       evaluation = YAML.safe_load(
-        File.read(File.join(ROOT, "evals/security", filename), encoding: "UTF-8")
+        File.read(File.join(ROOT_760712, "evals/security", filename), encoding: "UTF-8")
       )
 
       expect(evaluation.fetch("skills")).to include("rails-security")
@@ -63,7 +63,7 @@ RSpec.describe "RailsSecurityEngineeringSystem" do
 
   it "threat modeling reference covers architecture security" do
     ref = File.read(
-      File.join(ROOT, "skills/rails-security/references/threat-modeling-and-supply-chain.md"),
+      File.join(ROOT_760712, "skills/rails-security/references/threat-modeling-and-supply-chain.md"),
       encoding: "UTF-8"
     )
     sections = ["Threat-model procedure", "Defense in depth and tenant isolation",

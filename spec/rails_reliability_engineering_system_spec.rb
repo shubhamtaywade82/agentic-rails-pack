@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsReliabilityEngineeringSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_dff43e = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-reliability-engineering/SKILL.md
@@ -19,12 +19,12 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
 
   it "required artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_dff43e, relative))).to be true
     end
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_dff43e, "skill-manifest.yml"), encoding: "UTF-8"))
 
     skill = manifest.fetch("skills").fetch("rails-reliability-engineering")
 
@@ -44,8 +44,8 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
   end
 
   it "router and agent contract include reliability guidance" do
-    routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"),
+    routing = File.read(File.join(ROOT_dff43e, "router", "ROUTING.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT_dff43e, "skills/rails-reliability-engineering/SKILL.md"),
                                 encoding: "UTF-8")
 
     expect(routing).to include("Reliability engineering and resilience")
@@ -56,7 +56,7 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
   end
 
   it "skill covers reliability control plane" do
-    skill = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"),
+    skill = File.read(File.join(ROOT_dff43e, "skills/rails-reliability-engineering/SKILL.md"),
                       encoding: "UTF-8")
 
     [

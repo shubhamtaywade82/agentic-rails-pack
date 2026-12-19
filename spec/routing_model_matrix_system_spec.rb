@@ -3,11 +3,11 @@
 require "yaml"
 
 RSpec.describe "RoutingModelMatrixSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_f1f629 = File.expand_path("..", __dir__)
 
   it "matrix is not a ranking system" do
     config = YAML.safe_load(
-      File.read(File.join(ROOT, "router", "ROUTING_MODEL_MATRIX.yml"), encoding: "UTF-8"),
+      File.read(File.join(ROOT_f1f629, "router", "ROUTING_MODEL_MATRIX.yml"), encoding: "UTF-8"),
       permitted_classes: [], aliases: false
     )
 
@@ -17,11 +17,11 @@ RSpec.describe "RoutingModelMatrixSystem" do
   end
 
   it "schema exists" do
-    expect(File.file?(File.join(ROOT, "docs", "ROUTING_MODEL_MATRIX_SCHEMA.md"))).to be true
+    expect(File.file?(File.join(ROOT_f1f629, "docs", "ROUTING_MODEL_MATRIX_SCHEMA.md"))).to be true
   end
 
   it "validator executes this system test" do
-    validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_f1f629, "bin", "validate"), encoding: "UTF-8")
 
     expect(validator).to include("test/routing_model_matrix_system_test.rb")
   end

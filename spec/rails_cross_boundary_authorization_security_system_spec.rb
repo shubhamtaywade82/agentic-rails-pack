@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsCrossBoundaryAuthorizationSecuritySystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_1497ae = File.expand_path("..", __dir__)
   REQUIRED_PATHS = %w[
     skills/rails-authorization/SKILL.md
     skills/rails-authorization/references/cross-boundary-composition.md
@@ -25,11 +25,11 @@ RSpec.describe "RailsCrossBoundaryAuthorizationSecuritySystem" do
   ].freeze
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT, p))).to be true }
+    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT_1497ae, p))).to be true }
   end
 
   it "manifest registration and retirement" do
-    m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_1497ae, "skill-manifest.yml"), encoding: "UTF-8"))
     s = m.fetch("skills").fetch("rails-authorization")
     retired = m.fetch("retired_skills").fetch("rails-cross-boundary-authorization-security")
 
@@ -39,16 +39,16 @@ RSpec.describe "RailsCrossBoundaryAuthorizationSecuritySystem" do
   end
 
   it "manifest registers cross boundary patterns" do
-    m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_1497ae, "skill-manifest.yml"), encoding: "UTF-8"))
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
   end
 
   it "router and validator reference consolidated owner" do
-    routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    skill = File.read(File.join(ROOT, "skills/rails-authorization/SKILL.md"), encoding: "UTF-8")
-    validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_1497ae, "router/ROUTING.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_1497ae, "skills/rails-authorization/SKILL.md"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_1497ae, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Cross-Boundary Authorization and Security Composition")
     expect(skill).to include("cross-boundary-composition.md")
@@ -57,7 +57,7 @@ RSpec.describe "RailsCrossBoundaryAuthorizationSecuritySystem" do
 
   it "evaluation contract" do
     e = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/cross-boundary-authorization-contract.yml"),
+      File.read(File.join(ROOT_1497ae, "evals/rails/cross-boundary-authorization-contract.yml"),
                 encoding: "UTF-8")
     )
 
@@ -68,7 +68,7 @@ RSpec.describe "RailsCrossBoundaryAuthorizationSecuritySystem" do
 
   it "reference covers cross boundary contracts" do
     ref = File.read(
-      File.join(ROOT, "skills/rails-authorization/references/cross-boundary-composition.md"),
+      File.join(ROOT_1497ae, "skills/rails-authorization/references/cross-boundary-composition.md"),
       encoding: "UTF-8"
     )
     terms = ["Resource lookup", "Controller and service parity",

@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "ReactAgentSkillsDeprecation" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_e26c4e = File.expand_path("..", __dir__)
 
   MAPPINGS = {
     "typescript-core-engineering" => "react-agent-skills / typescript-core-engineering",
@@ -19,7 +19,7 @@ RSpec.describe "ReactAgentSkillsDeprecation" do
   }.freeze
 
   it "manifest relocates every frontend skill" do
-    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
+    manifest = YAML.safe_load_file(File.join(ROOT_e26c4e, "skill-manifest.yml"))
 
     expect(manifest.fetch("relocated_skills")).to eq(MAPPINGS)
     expect(manifest.fetch("deprecations")).to be_empty
@@ -28,12 +28,12 @@ RSpec.describe "ReactAgentSkillsDeprecation" do
 
   it "relocated skill directories are removed" do
     MAPPINGS.each_key do |skill|
-      expect(File.exist?(File.join(ROOT, "skills", skill))).to be false
+      expect(File.exist?(File.join(ROOT_e26c4e, "skills", skill))).to be false
     end
   end
 
   it "routing cases never expect a relocated skill" do
-    cases = YAML.safe_load_file(File.join(ROOT, "router", "ROUTING_CASES.yml")).fetch("cases")
+    cases = YAML.safe_load_file(File.join(ROOT_e26c4e, "router", "ROUTING_CASES.yml")).fetch("cases")
 
     cases.each do |routing_case|
       expected = Array(routing_case["primary_skills"]) + Array(routing_case["secondary_skills"])
@@ -44,7 +44,7 @@ RSpec.describe "ReactAgentSkillsDeprecation" do
 
   it "retained content never depends on a relocated skill" do
     names = MAPPINGS.keys.join("|")
-    retained = Dir[File.join(ROOT, "{skills,patterns,evals}", "**", "*.{md,yml}")]
+    retained = Dir[File.join(ROOT_e26c4e, "{skills,patterns,evals}", "**", "*.{md,yml}")]
     pattern = /(?<![a-z-])(?:#{names})(?![a-z-])/
 
     retained.each do |path|
@@ -55,7 +55,7 @@ RSpec.describe "ReactAgentSkillsDeprecation" do
   end
 
   it "migration document exists and matches the mapping" do
-    document = File.read(File.join(ROOT, "docs", "REACT_AGENT_SKILLS_MIGRATION.md"))
+    document = File.read(File.join(ROOT_e26c4e, "docs", "REACT_AGENT_SKILLS_MIGRATION.md"))
 
     MAPPINGS.each do |skill, replacement|
       expect(document).to include("| #{skill} | #{replacement} |")

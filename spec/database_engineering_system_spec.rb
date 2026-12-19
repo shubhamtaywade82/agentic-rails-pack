@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "DatabaseEngineeringSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_3fa73c = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-database-engineering/SKILL.md
@@ -25,15 +25,15 @@ RSpec.describe "DatabaseEngineeringSystem" do
 
   it "all database engineering artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_3fa73c, relative))).to be true
     end
   end
 
   it "database evaluations reference registered skill" do
-    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
+    manifest = YAML.safe_load_file(File.join(ROOT_3fa73c, "skill-manifest.yml"))
     registered = manifest.fetch("skills").keys
 
-    Dir[File.join(ROOT, "evals/database/*.yml")].each do |file|
+    Dir[File.join(ROOT_3fa73c, "evals/database/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
       evaluation.fetch("skills").each { |skill| expect(registered).to include(skill) }
@@ -41,10 +41,10 @@ RSpec.describe "DatabaseEngineeringSystem" do
   end
 
   it "postgres locking and invariants documented" do
-    skill = File.read(File.join(ROOT, "skills/rails-database-engineering/SKILL.md"),
+    skill = File.read(File.join(ROOT_3fa73c, "skills/rails-database-engineering/SKILL.md"),
                       encoding: "UTF-8")
     locking = File.read(
-      File.join(ROOT, "skills/rails-database-engineering/references/isolation-and-locking.md"),
+      File.join(ROOT_3fa73c, "skills/rails-database-engineering/references/isolation-and-locking.md"),
       encoding: "UTF-8"
     )
     combined = "#{skill}\n#{locking}"

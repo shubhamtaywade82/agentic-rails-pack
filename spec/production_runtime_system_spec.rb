@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "ProductionRuntimeSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_41ce12 = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-production-runtime/SKILL.md
@@ -24,7 +24,7 @@ RSpec.describe "ProductionRuntimeSystem" do
   ].freeze
 
   def read_skill(name)
-    File.read(File.join(ROOT, "skills", name, "SKILL.md"), encoding: "UTF-8")
+    File.read(File.join(ROOT_41ce12, "skills", name, "SKILL.md"), encoding: "UTF-8")
   end
 
   def assert_tokens(text, tokens)
@@ -34,15 +34,15 @@ RSpec.describe "ProductionRuntimeSystem" do
 
   it "all runtime artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_41ce12, relative))).to be true
     end
   end
 
   it "runtime evaluations reference registered skills and patterns" do
-    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
+    manifest = YAML.safe_load_file(File.join(ROOT_41ce12, "skill-manifest.yml"))
     registered_skills = manifest.fetch("skills").keys
 
-    Dir[File.join(ROOT, "evals/runtime/*.yml")].each do |file|
+    Dir[File.join(ROOT_41ce12, "evals/runtime/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
       evaluation.fetch("skills").each { |skill| expect(registered_skills).to include(skill) }

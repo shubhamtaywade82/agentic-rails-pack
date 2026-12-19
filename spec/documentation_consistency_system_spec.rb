@@ -7,11 +7,11 @@ require "open3"
 require "tmpdir"
 
 module DocumentationAuditSupport
-  ROOT = File.expand_path("..", __dir__)
-  AUDIT = File.join(ROOT, "scripts", "audit_documentation_consistency.rb")
+  ROOT_8066b8 = File.expand_path("..", __dir__)
+  AUDIT = File.join(ROOT_8066b8, "scripts", "audit_documentation_consistency.rb")
 
   def source(path)
-    File.read(File.join(ROOT, path), encoding: "UTF-8")
+    File.read(File.join(ROOT_8066b8, path), encoding: "UTF-8")
   end
 
   # Builds a temporary repository root from the real documents, applying
@@ -25,15 +25,15 @@ module DocumentationAuditSupport
         File.write(File.join(dir, path), text, encoding: "UTF-8")
       end
 
-      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, "--root", dir, chdir: ROOT)
+      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, "--root", dir, chdir: ROOT_8066b8)
       [stderr, status]
     end
   end
 
   def copy_repository_inputs(dir)
-    %w[skills patterns evals test router].each { |path| FileUtils.cp_r(File.join(ROOT, path), dir) }
+    %w[skills patterns evals test router].each { |path| FileUtils.cp_r(File.join(ROOT_8066b8, path), dir) }
     FileUtils.mkdir_p(File.join(dir, "docs"))
-    FileUtils.cp_r(File.join(ROOT, "docs", "releases"), File.join(dir, "docs"))
+    FileUtils.cp_r(File.join(ROOT_8066b8, "docs", "releases"), File.join(dir, "docs"))
     FileUtils.mkdir_p(File.join(dir, "bin"))
     FileUtils.mkdir_p(File.join(dir, "benchmarks", "rails"))
   end
@@ -63,7 +63,7 @@ RSpec.describe "DocumentationConsistencySystemTest" do
   end
 
   it "test_documentation_audit_passes_current_repository_state" do
-    stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT)
+    stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT_8066b8)
 
     expect(status).to be_success, "#{stdout}\n#{stderr}"
     expect(stdout).to include("Documentation consistency audit passed.")

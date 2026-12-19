@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsSerializationGlobalidSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_4fe600 = File.expand_path("..", __dir__)
   REQUIRED_PATHS = %w[
     skills/rails-serialization-globalid-engineering/SKILL.md
     patterns/rails/serialization-boundary-contract.md
@@ -22,11 +22,11 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
   ].freeze
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT, p))).to be true }
+    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT_4fe600, p))).to be true }
   end
 
   it "manifest registration" do
-    m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_4fe600, "skill-manifest.yml"), encoding: "UTF-8"))
     s = m.fetch("skills").fetch("rails-serialization-globalid-engineering")
 
     expect(s.fetch("path")).to eq("skills/rails-serialization-globalid-engineering/SKILL.md")
@@ -38,11 +38,11 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
   end
 
   it "router agents validator" do
-    routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_4fe600, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8"
+      File.join(ROOT_4fe600, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8"
     )
-    validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_4fe600, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Serialization and Global IDs engineering")
     expect(routing).to include("rails-serialization-globalid-engineering")
@@ -53,7 +53,7 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
 
   it "evaluation contract" do
     e = YAML.safe_load(File.read(
-                         File.join(ROOT,
+                         File.join(ROOT_4fe600,
                                    "evals/rails/serialization-globalid-contract.yml"), encoding: "UTF-8"
                        ))
 
@@ -64,7 +64,7 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"),
+    s = File.read(File.join(ROOT_4fe600, "skills/rails-serialization-globalid-engineering/SKILL.md"),
                   encoding: "UTF-8")
 
     [

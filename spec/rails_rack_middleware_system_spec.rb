@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsRackMiddlewareSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_2b13f0 = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-rack-middleware-engineering/SKILL.md
@@ -23,11 +23,11 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   ].freeze
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |relative| expect(File.file?(File.join(ROOT, relative))).to be true }
+    REQUIRED_PATHS.each { |relative| expect(File.file?(File.join(ROOT_2b13f0, relative))).to be true }
   end
 
   it "manifest registers rack skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_2b13f0, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-rack-middleware-engineering")
 
     expect(skill.fetch("path")).to eq("skills/rails-rack-middleware-engineering/SKILL.md")
@@ -45,9 +45,9 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   end
 
   it "router and agents contract" do
-    routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_2b13f0, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT, "skills/rails-rack-middleware-engineering/SKILL.md"), encoding: "UTF-8"
+      File.join(ROOT_2b13f0, "skills/rails-rack-middleware-engineering/SKILL.md"), encoding: "UTF-8"
     )
 
     expect(routing).to include("Rails Rack/Middleware engineering")
@@ -59,7 +59,7 @@ RSpec.describe "RailsRackMiddlewareSystem" do
 
   it "evaluation contract" do
     evaluation = YAML.safe_load(File.read(
-                                  File.join(ROOT,
+                                  File.join(ROOT_2b13f0,
                                             "evals/rails/rack-middleware-contract.yml"), encoding: "UTF-8"
                                 ))
 
@@ -70,7 +70,7 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   end
 
   it "skill covers boundary" do
-    skill = File.read(File.join(ROOT, "skills/rails-rack-middleware-engineering/SKILL.md"),
+    skill = File.read(File.join(ROOT_2b13f0, "skills/rails-rack-middleware-engineering/SKILL.md"),
                       encoding: "UTF-8")
 
     [

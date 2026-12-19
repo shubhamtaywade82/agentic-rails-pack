@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_492b1d = File.expand_path("..", __dir__)
   REQUIRED_PATHS = %w[
     skills/rails-architecture/SKILL.md
     skills/rails-architecture/references/staff-principal-tradeoffs.md
@@ -26,11 +26,11 @@ RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
   ].freeze
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT, p))).to be true }
+    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT_492b1d, p))).to be true }
   end
 
   it "manifest registration and retirement" do
-    m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_492b1d, "skill-manifest.yml"), encoding: "UTF-8"))
     s = m.fetch("skills").fetch("rails-architecture")
     eval_paths = m.fetch("evaluations").fetch("rails-architecture").fetch("paths")
 
@@ -40,16 +40,16 @@ RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
   end
 
   it "manifest registers architecture patterns" do
-    m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_492b1d, "skill-manifest.yml"), encoding: "UTF-8"))
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
   end
 
   it "router and skill boundaries" do
-    routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    skill = File.read(File.join(ROOT, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
-    validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_492b1d, "router/ROUTING.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_492b1d, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_492b1d, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Staff and Principal Architecture")
     expect(skill).to include("staff-principal-tradeoffs.md")
@@ -58,7 +58,7 @@ RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
 
   it "evaluation contract" do
     e = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/staff-principal-architecture-contract.yml"),
+      File.read(File.join(ROOT_492b1d, "evals/rails/staff-principal-architecture-contract.yml"),
                 encoding: "UTF-8")
     )
 
@@ -68,9 +68,9 @@ RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
   end
 
   it "reference and sub architecture boundaries" do
-    skill = File.read(File.join(ROOT, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_492b1d, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
     ref = File.read(
-      File.join(ROOT, "skills/rails-architecture/references/staff-principal-tradeoffs.md"),
+      File.join(ROOT_492b1d, "skills/rails-architecture/references/staff-principal-tradeoffs.md"),
       encoding: "UTF-8"
     )
     boundaries = %w[rails-executable-architecture rails-structural-analysis rails-design-decision]

@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "ObservabilitySystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_0cb099 = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-observability/SKILL.md
@@ -23,15 +23,15 @@ RSpec.describe "ObservabilitySystem" do
 
   it "all observability artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_0cb099, relative))).to be true
     end
   end
 
   it "evaluation files reference registered skill" do
-    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
+    manifest = YAML.safe_load_file(File.join(ROOT_0cb099, "skill-manifest.yml"))
     registered = manifest.fetch("skills").keys
 
-    Dir[File.join(ROOT, "evals/observability/*.yml")].each do |file|
+    Dir[File.join(ROOT_0cb099, "evals/observability/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
       expect(registered).to include("rails-observability")

@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_a9faf2 = File.expand_path("..", __dir__)
   REQUIRED_PATHS = %w[
     skills/rails-operational-tasks-maintenance/SKILL.md
     patterns/rails/operational-task-boundary.md
@@ -23,11 +23,11 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
   ].freeze
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT, p))).to be true }
+    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT_a9faf2, p))).to be true }
   end
 
   it "manifest registration" do
-    m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_a9faf2, "skill-manifest.yml"), encoding: "UTF-8"))
     s = m.fetch("skills").fetch("rails-operational-tasks-maintenance")
 
     expect(s.fetch("path")).to eq("skills/rails-operational-tasks-maintenance/SKILL.md")
@@ -42,11 +42,11 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
   end
 
   it "router agents validator" do
-    routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_a9faf2, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"), encoding: "UTF-8"
+      File.join(ROOT_a9faf2, "skills/rails-operational-tasks-maintenance/SKILL.md"), encoding: "UTF-8"
     )
-    validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_a9faf2, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Operational Tasks and Maintenance engineering")
     expect(routing).to include("rails-operational-tasks-maintenance")
@@ -57,7 +57,7 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
 
   it "evaluation contract" do
     e = YAML.safe_load(File.read(
-                         File.join(ROOT,
+                         File.join(ROOT_a9faf2,
                                    "evals/rails/operational-tasks-maintenance-contract.yml"), encoding: "UTF-8"
                        ))
 
@@ -68,7 +68,7 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"),
+    s = File.read(File.join(ROOT_a9faf2, "skills/rails-operational-tasks-maintenance/SKILL.md"),
                   encoding: "UTF-8")
 
     [

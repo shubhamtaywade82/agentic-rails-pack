@@ -4,13 +4,13 @@ require "open3"
 require "rbconfig"
 
 RSpec.describe "RepositoryCompletenessSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_9b0e68 = File.expand_path("..", __dir__)
 
   it "completeness audit passes" do
     stdout, stderr, status = Open3.capture3(
       RbConfig.ruby,
-      File.join(ROOT, "scripts", "audit_repository_completeness.rb"),
-      chdir: ROOT
+      File.join(ROOT_9b0e68, "scripts", "audit_repository_completeness.rb"),
+      chdir: ROOT_9b0e68
     )
 
     expect(status).to be_success, "#{stdout}\n#{stderr}"
@@ -18,17 +18,17 @@ RSpec.describe "RepositoryCompletenessSystem" do
   end
 
   it "validator invokes every system test" do
-    validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
-    Dir[File.join(ROOT, "test", "*_system_test.rb")].each do |path|
-      relative = path.delete_prefix("#{ROOT}/")
+    validator = File.read(File.join(ROOT_9b0e68, "bin", "validate"), encoding: "UTF-8")
+    Dir[File.join(ROOT_9b0e68, "test", "*_system_test.rb")].each do |path|
+      relative = path.delete_prefix("#{ROOT_9b0e68}/")
 
       expect(validator).to include(relative), "bin/validate must invoke #{relative}"
     end
   end
 
   it "iteration 46 framework delta is documented" do
-    iterations = File.read(File.join(ROOT, "docs", "ITERATIONS.md"), encoding: "UTF-8")
-    audit = File.read(File.join(ROOT, "docs", "REPOSITORY_COMPLETENESS_AUDIT.md"),
+    iterations = File.read(File.join(ROOT_9b0e68, "docs", "ITERATIONS.md"), encoding: "UTF-8")
+    audit = File.read(File.join(ROOT_9b0e68, "docs", "REPOSITORY_COMPLETENESS_AUDIT.md"),
                       encoding: "UTF-8")
 
     expect(iterations).to include("## Iteration 46 — Repository-wide Completeness and Gap Audit")

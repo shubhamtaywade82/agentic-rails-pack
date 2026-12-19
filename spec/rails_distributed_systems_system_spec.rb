@@ -3,7 +3,7 @@
 require "yaml"
 
 RSpec.describe "RailsDistributedSystemsSystem" do
-  ROOT = File.expand_path("..", __dir__)
+  ROOT_ad045b = File.expand_path("..", __dir__)
 
   REQUIRED_PATHS = %w[
     skills/rails-distributed-systems/SKILL.md
@@ -18,12 +18,12 @@ RSpec.describe "RailsDistributedSystemsSystem" do
 
   it "required artifacts exist" do
     REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT, relative))).to be true
+      expect(File.file?(File.join(ROOT_ad045b, relative))).to be true
     end
   end
 
   it "manifest registers distributed skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_ad045b, "skill-manifest.yml"), encoding: "UTF-8"))
 
     skill = manifest.fetch("skills").fetch("rails-distributed-systems")
 
@@ -41,8 +41,8 @@ RSpec.describe "RailsDistributedSystemsSystem" do
   end
 
   it "router and agent contract include distributed guidance" do
-    routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-distributed-systems/SKILL.md"),
+    routing = File.read(File.join(ROOT_ad045b, "router", "ROUTING.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT_ad045b, "skills/rails-distributed-systems/SKILL.md"),
                                 encoding: "UTF-8")
 
     expect(routing).to include("rails-distributed-systems")
@@ -53,7 +53,7 @@ RSpec.describe "RailsDistributedSystemsSystem" do
   end
 
   it "skill covers failure and recovery contracts" do
-    skill = File.read(File.join(ROOT, "skills/rails-distributed-systems/SKILL.md"),
+    skill = File.read(File.join(ROOT_ad045b, "skills/rails-distributed-systems/SKILL.md"),
                       encoding: "UTF-8")
 
     %w[
