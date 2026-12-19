@@ -91,6 +91,9 @@ Style/CollectionMethods:
     find_all: select
     "member?": "include?"
     length: size
+  Exclude:
+    - 'lib/ruby_agent_skills/mcp_preflight/**/*'
+    - 'test/mcp_preflight/**/*'
 
 Style/ArrayCoercion:
   Enabled: true
@@ -189,7 +192,3 @@ Style/ModuleFunction:
 Metrics/MethodLength:
   Max: 40
 
-Style/CollectionMethods:
-  Exclude:
-    - 'lib/ruby_agent_skills/mcp_preflight/**/*'
-    - 'test/mcp_preflight/**/*'
