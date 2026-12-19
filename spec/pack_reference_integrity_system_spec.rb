@@ -6,10 +6,10 @@ require "fileutils"
 
 RSpec.describe "PackReferenceIntegritySystem" do
   ROOT = File.expand_path("..", __dir__)
-  AUDIT = File.join(ROOT, "scripts", "audit_pack_reference_integrity.rb")
+  def audit_path; File.join(ROOT, "scripts", "audit_pack_reference_integrity.rb"); end
 
   def run_audit(root)
-    out, _err, status = Open3.capture3("ruby", AUDIT, "--root", root)
+    out, _err, status = Open3.capture3("ruby", audit_path, "--root", root)
     { out: out, status: status }
   end
 
