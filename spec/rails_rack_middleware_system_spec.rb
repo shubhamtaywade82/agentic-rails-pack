@@ -23,11 +23,14 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   ].freeze
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |relative| expect(File.file?(File.join(ROOT_2b13f0, relative))).to be true }
+    REQUIRED_PATHS.each do |relative|
+      expect(File.file?(File.join(ROOT_2b13f0, relative))).to be true
+    end
   end
 
   it "manifest registers rack skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_2b13f0, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_2b13f0, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-rack-middleware-engineering")
 
     expect(skill.fetch("path")).to eq("skills/rails-rack-middleware-engineering/SKILL.md")

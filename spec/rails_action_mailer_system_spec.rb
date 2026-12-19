@@ -23,7 +23,8 @@ RSpec.describe "RailsActionMailerSystem" do
   end
 
   it "manifest registers skill patterns and evaluation" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_235bf9, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_235bf9, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-action-mailer")
 
     expect(skill.fetch("path")).to eq("skills/rails-action-mailer/SKILL.md")
@@ -33,7 +34,8 @@ RSpec.describe "RailsActionMailerSystem" do
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    %w[mailer-contract mailer-delivery-semantics mailer-provider-boundary mailer-security-boundary mailer-observability].each do |name|
+    %w[mailer-contract mailer-delivery-semantics mailer-provider-boundary mailer-security-boundary
+       mailer-observability].each do |name|
       expect(rails_patterns).to include("patterns/rails/#{name}.md")
     end
 
@@ -48,7 +50,8 @@ RSpec.describe "RailsActionMailerSystem" do
 
   it "router and agent contract include mailer guidance" do
     routing = File.read(File.join(ROOT_235bf9, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT_235bf9, "skills/rails-action-mailer/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT_235bf9, "skills/rails-action-mailer/SKILL.md"),
+                                encoding: "UTF-8")
 
     expect(routing).to include("Rails Action Mailer")
     expect(routing).to include("rails-action-mailer")
@@ -71,7 +74,8 @@ RSpec.describe "RailsActionMailerSystem" do
   end
 
   it "skill covers mailer lifecycle" do
-    skill = File.read(File.join(ROOT_235bf9, "skills/rails-action-mailer/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_235bf9, "skills/rails-action-mailer/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Mailer boundary",

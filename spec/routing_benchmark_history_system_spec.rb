@@ -40,7 +40,8 @@ RSpec.describe "RoutingBenchmarkHistorySystem" do
   end
 
   it "model report declares descriptive only" do
-    source = File.read(File.join(ROOT_d46ffa, "bin", "routing-model-matrix-report"), encoding: "UTF-8")
+    source = File.read(File.join(ROOT_d46ffa, "bin", "routing-model-matrix-report"),
+                       encoding: "UTF-8")
 
     expect(source).to include('"comparison" => "descriptive-only"')
     expect(source).not_to include("winner")

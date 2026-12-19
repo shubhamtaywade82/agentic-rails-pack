@@ -47,7 +47,8 @@ RSpec.describe "RailsCrossBoundaryAuthorizationSecuritySystem" do
 
   it "router and validator reference consolidated owner" do
     routing = File.read(File.join(ROOT_1497ae, "router/ROUTING.md"), encoding: "UTF-8")
-    skill = File.read(File.join(ROOT_1497ae, "skills/rails-authorization/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_1497ae, "skills/rails-authorization/SKILL.md"),
+                      encoding: "UTF-8")
     validator = File.read(File.join(ROOT_1497ae, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Cross-Boundary Authorization and Security Composition")

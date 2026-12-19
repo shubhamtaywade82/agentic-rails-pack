@@ -30,6 +30,7 @@ RSpec.describe "RoutingExternalCampaignSystem" do
   end
 
   it "handoff contract document exists" do
-    expect(File.file?(File.join(ROOT_57e741, "docs", "ROUTING_EXTERNAL_CAMPAIGN_SCHEMA.md"))).to be true
+    expect(File.file?(File.join(ROOT_57e741, "docs",
+                                "ROUTING_EXTERNAL_CAMPAIGN_SCHEMA.md"))).to be true
   end
 end

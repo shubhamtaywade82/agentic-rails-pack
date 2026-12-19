@@ -55,7 +55,8 @@ RSpec.describe "CorpusQualitySystem" do
   end
 
   it "release archive system test uses manifest derived skill count" do
-    test = File.read(File.join(ROOT_13ed91, "test", "release_archive_system_test.rb"), encoding: "UTF-8")
+    test = File.read(File.join(ROOT_13ed91, "test", "release_archive_system_test.rb"),
+                     encoding: "UTF-8")
 
     expect(test).not_to include('assert_equal 91, release.fetch("skills")')
     expect(test).to include("skill-manifest.yml")

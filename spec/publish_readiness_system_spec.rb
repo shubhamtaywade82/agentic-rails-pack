@@ -50,7 +50,8 @@ RSpec.describe "PublishReadinessSystem" do
   end
 
   it "every skill declares the repository license" do
-    expect(File.read(File.join(ROOT_2fa73f, "LICENSE"), encoding: "UTF-8")).to match(/\AMIT License/)
+    expect(File.read(File.join(ROOT_2fa73f, "LICENSE"),
+                     encoding: "UTF-8")).to match(/\AMIT License/)
 
     Dir[File.join(ROOT_2fa73f, "skills", "*", "SKILL.md")].each do |path|
       frontmatter = File.read(path, encoding: "UTF-8")[/\A---\n(.*?)\n---\n/m, 1]
@@ -60,7 +61,8 @@ RSpec.describe "PublishReadinessSystem" do
   end
 
   it "ci runs the official specification check" do
-    workflow = File.read(File.join(ROOT_2fa73f, ".github", "workflows", "validate.yml"), encoding: "UTF-8")
+    workflow = File.read(File.join(ROOT_2fa73f, ".github", "workflows", "validate.yml"),
+                         encoding: "UTF-8")
     reusable = File.read(File.join(ROOT_2fa73f, ".github", "workflows", "reusable-ruby-ci.yml"),
                          encoding: "UTF-8")
 

@@ -33,7 +33,8 @@ RSpec.describe "ReactAgentSkillsDeprecation" do
   end
 
   it "routing cases never expect a relocated skill" do
-    cases = YAML.safe_load_file(File.join(ROOT_e26c4e, "router", "ROUTING_CASES.yml")).fetch("cases")
+    cases = YAML.safe_load_file(File.join(ROOT_e26c4e, "router",
+                                          "ROUTING_CASES.yml")).fetch("cases")
 
     cases.each do |routing_case|
       expected = Array(routing_case["primary_skills"]) + Array(routing_case["secondary_skills"])

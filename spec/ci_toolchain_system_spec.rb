@@ -18,7 +18,8 @@ RSpec.describe "CiToolchainSystem" do
   end
 
   it "validate workflow uses node24 compatible checkout" do
-    workflow = File.read(File.join(ROOT_eb214d, ".github", "workflows", "validate.yml"), encoding: "UTF-8")
+    workflow = File.read(File.join(ROOT_eb214d, ".github", "workflows", "validate.yml"),
+                         encoding: "UTF-8")
     reusable = File.read(File.join(ROOT_eb214d, ".github", "workflows", "reusable-ruby-ci.yml"),
                          encoding: "UTF-8")
     combined = workflow + reusable

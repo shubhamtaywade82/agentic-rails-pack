@@ -25,7 +25,8 @@ RSpec.describe "RoutingCampaignIntakeV2System" do
   end
 
   it "hidden contract remains external only" do
-    source = File.read(File.join(ROOT_551850, "router", "ROUTING_HIDDEN_BENCHMARK.yml"), encoding: "UTF-8")
+    source = File.read(File.join(ROOT_551850, "router", "ROUTING_HIDDEN_BENCHMARK.yml"),
+                       encoding: "UTF-8")
 
     expect(source).to include("source: external-only")
     expect(source).to include("gold_labels: external-only")

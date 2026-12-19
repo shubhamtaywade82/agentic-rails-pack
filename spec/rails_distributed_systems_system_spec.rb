@@ -23,7 +23,8 @@ RSpec.describe "RailsDistributedSystemsSystem" do
   end
 
   it "manifest registers distributed skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_ad045b, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_ad045b, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
 
     skill = manifest.fetch("skills").fetch("rails-distributed-systems")
 

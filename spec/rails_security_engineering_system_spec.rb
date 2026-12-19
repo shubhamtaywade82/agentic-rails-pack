@@ -25,7 +25,8 @@ RSpec.describe "RailsSecurityEngineeringSystem" do
   end
 
   it "manifest registers skill and retirement" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_760712, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_760712, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-security")
     retired = manifest.fetch("retired_skills").fetch("rails-security-engineering")
 
@@ -36,7 +37,8 @@ RSpec.describe "RailsSecurityEngineeringSystem" do
   end
 
   it "manifest registers security patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_760712, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_760712, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.drop(2).each { |relative| expect(rails_patterns).to include(relative) }
@@ -63,7 +65,8 @@ RSpec.describe "RailsSecurityEngineeringSystem" do
 
   it "threat modeling reference covers architecture security" do
     ref = File.read(
-      File.join(ROOT_760712, "skills/rails-security/references/threat-modeling-and-supply-chain.md"),
+      File.join(ROOT_760712,
+                "skills/rails-security/references/threat-modeling-and-supply-chain.md"),
       encoding: "UTF-8"
     )
     sections = ["Threat-model procedure", "Defense in depth and tenant isolation",

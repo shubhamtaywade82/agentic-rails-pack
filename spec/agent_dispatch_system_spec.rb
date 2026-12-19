@@ -75,7 +75,7 @@ RSpec.describe "AgentDispatchSystemTest" do
       stdout, _stderr, status = run_dispatcher(env, "--role", "issue-triage", "--payload", payload)
 
       expect(status).to be_success,
-                       "unset AGENT_COMMAND must exit 0 (fail-safe), got exit #{status.exitstatus}"
+                        "unset AGENT_COMMAND must exit 0 (fail-safe), got exit #{status.exitstatus}"
       expect(stdout).to include("skipped")
       expect(stdout).to include("fail-safe")
     end
@@ -138,7 +138,7 @@ RSpec.describe "AgentDispatchBoundedAutonomyTest" do
       stderr, status, _entries = run_failing_agent(dir)
 
       expect(status).not_to be_success,
-                       "a persistently failing agent must escalate (non-zero exit)"
+                            "a persistently failing agent must escalate (non-zero exit)"
       expect(stderr).to include("exhausted 2 attempts")
     end
   end

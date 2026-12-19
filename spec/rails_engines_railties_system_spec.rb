@@ -41,7 +41,8 @@ RSpec.describe "RailsEnginesRailtiesSystem" do
   it "router agents validator" do
     routing = File.read(File.join(ROOT_27a62f, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT_27a62f, "skills/rails-engines-railties-engineering/SKILL.md"), encoding: "UTF-8"
+      File.join(ROOT_27a62f,
+                "skills/rails-engines-railties-engineering/SKILL.md"), encoding: "UTF-8"
     )
     validator = File.read(File.join(ROOT_27a62f, "bin/validate"), encoding: "UTF-8")
 

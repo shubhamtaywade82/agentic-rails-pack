@@ -22,7 +22,8 @@ RSpec.describe "RailsPerformanceSystem" do
   end
 
   it "manifest registers the rails performance skill" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_6fcfb3, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_6fcfb3, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
 
     entry = manifest.fetch("skills").fetch("rails-performance")
 
@@ -41,7 +42,8 @@ RSpec.describe "RailsPerformanceSystem" do
   end
 
   it "manifest exposes all new patterns" do
-    patterns = YAML.safe_load(File.read(File.join(ROOT_6fcfb3, "skill-manifest.yml"), encoding: "UTF-8"))
+    patterns = YAML.safe_load(File.read(File.join(ROOT_6fcfb3, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
                    .fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{\Apatterns/}).each do |relative|

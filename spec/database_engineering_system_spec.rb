@@ -44,7 +44,8 @@ RSpec.describe "DatabaseEngineeringSystem" do
     skill = File.read(File.join(ROOT_3fa73c, "skills/rails-database-engineering/SKILL.md"),
                       encoding: "UTF-8")
     locking = File.read(
-      File.join(ROOT_3fa73c, "skills/rails-database-engineering/references/isolation-and-locking.md"),
+      File.join(ROOT_3fa73c,
+                "skills/rails-database-engineering/references/isolation-and-locking.md"),
       encoding: "UTF-8"
     )
     combined = "#{skill}\n#{locking}"

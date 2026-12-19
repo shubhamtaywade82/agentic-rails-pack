@@ -24,7 +24,8 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_dff43e, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_dff43e, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
 
     skill = manifest.fetch("skills").fetch("rails-reliability-engineering")
 

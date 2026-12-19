@@ -6,7 +6,8 @@ RSpec.describe "RailsBenchmarkCampaignSystem" do
   ROOT_67b2d2 = File.expand_path("..", __dir__)
 
   it "rails campaign is registered and complete" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_67b2d2, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_67b2d2, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     benchmark = manifest.fetch("benchmarks").fetch("rails")
 
     expect(benchmark.fetch("fixture_registry")).to eq("benchmarks/rails/fixtures.yml")

@@ -19,7 +19,8 @@ RSpec.describe "SkillRoutingSystem" do
   end
 
   it "cases reference registered skills" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     cases = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "router", "ROUTING_CASES.yml"),
                                      encoding: "UTF-8"))
     skills = manifest.fetch("skills").keys
@@ -62,7 +63,8 @@ RSpec.describe "SkillRoutingSystem" do
 
   it "mcp routing precision on consolidated overlap cases" do
     require_relative "../lib/ruby_agent_skills/mcp_server"
-    manifest = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     cases = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "router", "ROUTING_CASES.yml"),
                                      encoding: "UTF-8"))
                 .fetch("cases").to_h do |entry|

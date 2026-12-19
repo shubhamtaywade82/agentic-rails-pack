@@ -6,7 +6,7 @@ require "tmpdir"
 
 RSpec.describe "ProvenanceHygieneSystem" do
   ROOT_a6d4f1 = File.expand_path("..", __dir__)
-  def audit_path; File.join(ROOT_a6d4f1, "scripts", "audit_provenance_hygiene.rb"); end
+  def audit_path = File.join(ROOT_a6d4f1, "scripts", "audit_provenance_hygiene.rb")
 
   it "repository passes provenance hygiene audit" do
     stdout, stderr, status = Open3.capture3(RbConfig.ruby, audit_path, chdir: ROOT_a6d4f1)

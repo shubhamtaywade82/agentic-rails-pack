@@ -40,7 +40,8 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
   it "router agents validator" do
     routing = File.read(File.join(ROOT_4fe600, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT_4fe600, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8"
+      File.join(ROOT_4fe600,
+                "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8"
     )
     validator = File.read(File.join(ROOT_4fe600, "bin/validate"), encoding: "UTF-8")
 

@@ -48,7 +48,8 @@ RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
 
   it "router and skill boundaries" do
     routing = File.read(File.join(ROOT_492b1d, "router/ROUTING.md"), encoding: "UTF-8")
-    skill = File.read(File.join(ROOT_492b1d, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_492b1d, "skills/rails-architecture/SKILL.md"),
+                      encoding: "UTF-8")
     validator = File.read(File.join(ROOT_492b1d, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Staff and Principal Architecture")
@@ -68,7 +69,8 @@ RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
   end
 
   it "reference and sub architecture boundaries" do
-    skill = File.read(File.join(ROOT_492b1d, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_492b1d, "skills/rails-architecture/SKILL.md"),
+                      encoding: "UTF-8")
     ref = File.read(
       File.join(ROOT_492b1d, "skills/rails-architecture/references/staff-principal-tradeoffs.md"),
       encoding: "UTF-8"

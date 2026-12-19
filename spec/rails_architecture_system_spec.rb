@@ -40,7 +40,8 @@ RSpec.describe "RailsArchitectureSystem" do
   end
 
   it "the rails way pattern keeps decision hierarchy" do
-    pattern = File.read(File.join(ROOT_35cd9b, "patterns/rails/the-rails-way.md"), encoding: "UTF-8")
+    pattern = File.read(File.join(ROOT_35cd9b, "patterns/rails/the-rails-way.md"),
+                        encoding: "UTF-8")
 
     THE_RAILS_WAY_DECISION_STEPS.each do |step|
       expect(pattern).to include(step)
@@ -48,7 +49,8 @@ RSpec.describe "RailsArchitectureSystem" do
   end
 
   it "the rails way pattern keeps anti pattern table" do
-    pattern = File.read(File.join(ROOT_35cd9b, "patterns/rails/the-rails-way.md"), encoding: "UTF-8")
+    pattern = File.read(File.join(ROOT_35cd9b, "patterns/rails/the-rails-way.md"),
+                        encoding: "UTF-8")
 
     THE_RAILS_WAY_ANTI_PATTERN_ANCHORS.each do |anchor|
       expect(pattern).to include(anchor)
@@ -63,7 +65,8 @@ RSpec.describe "RailsArchitectureSystem" do
   end
 
   it "rails architecture skill references the rails way pattern" do
-    skill = File.read(File.join(ROOT_35cd9b, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT_35cd9b, "skills/rails-architecture/SKILL.md"),
+                      encoding: "UTF-8")
 
     expect(skill).to include("`the-rails-way`")
   end

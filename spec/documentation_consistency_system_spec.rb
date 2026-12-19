@@ -25,13 +25,16 @@ module DocumentationAuditSupport
         File.write(File.join(dir, path), text, encoding: "UTF-8")
       end
 
-      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, "--root", dir, chdir: ROOT_8066b8)
+      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, "--root", dir,
+                                               chdir: ROOT_8066b8)
       [stderr, status]
     end
   end
 
   def copy_repository_inputs(dir)
-    %w[skills patterns evals test router].each { |path| FileUtils.cp_r(File.join(ROOT_8066b8, path), dir) }
+    %w[skills patterns evals test router].each do |path|
+      FileUtils.cp_r(File.join(ROOT_8066b8, path), dir)
+    end
     FileUtils.mkdir_p(File.join(dir, "docs"))
     FileUtils.cp_r(File.join(ROOT_8066b8, "docs", "releases"), File.join(dir, "docs"))
     FileUtils.mkdir_p(File.join(dir, "bin"))
@@ -96,7 +99,9 @@ RSpec.describe "DocumentationDriftSystemTest" do
 
   it "test_documentation_audit_detects_stale_handoff_inventory" do
     stderr, status = audit_with(
-      "docs/IMPLEMENTATION_HANDOFF.md" => ->(text) { text.sub(/\d+ evaluation cases/, "1 evaluation cases") }
+      "docs/IMPLEMENTATION_HANDOFF.md" => lambda { |text|
+        text.sub(/\d+ evaluation cases/, "1 evaluation cases")
+      }
     )
 
     expect(status).not_to be_success
@@ -104,7 +109,9 @@ RSpec.describe "DocumentationDriftSystemTest" do
   end
 
   it "test_documentation_audit_rejects_iteration_history_in_readme" do
-    stderr, status = audit_with("README.md" => ->(text) { "#{text}\n## Iteration 131 — Something\n" })
+    stderr, status = audit_with("README.md" => lambda { |text|
+      "#{text}\n## Iteration 131 — Something\n"
+    })
 
     expect(status).not_to be_success
     expect(stderr).to include("README.md mentions iterations")
@@ -125,7 +132,9 @@ RSpec.describe "DocumentationDriftSystemTest" do
 
   it "test_documentation_audit_detects_stale_release_inventory" do
     stderr, status = audit_with(
-      "RELEASE.md" => ->(text) { text.sub(/\d+ agent-executable skills/, "91 agent-executable skills") }
+      "RELEASE.md" => lambda { |text|
+        text.sub(/\d+ agent-executable skills/, "91 agent-executable skills")
+      }
     )
 
     expect(status).not_to be_success
@@ -175,7 +184,9 @@ RSpec.describe "DocumentationDriftSystemTest" do
 
   it "test_documentation_audit_detects_stale_routing_inventory_in_publishing_guide" do
     stderr, status = audit_with(
-      "docs/PUBLISHING.md" => ->(text) { text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99") }
+      "docs/PUBLISHING.md" => lambda { |text|
+        text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99")
+      }
     )
 
     expect(status).not_to be_success

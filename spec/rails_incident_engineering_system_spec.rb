@@ -24,7 +24,8 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_526317, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_526317, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-incident-engineering")
 
     expect(skill.fetch("path")).to eq("skills/rails-incident-engineering/SKILL.md")

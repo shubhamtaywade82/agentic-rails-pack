@@ -44,7 +44,8 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
   it "router agents validator" do
     routing = File.read(File.join(ROOT_2114d1, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT_2114d1, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8"
+      File.join(ROOT_2114d1,
+                "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8"
     )
     validator = File.read(File.join(ROOT_2114d1, "bin/validate"), encoding: "UTF-8")
 

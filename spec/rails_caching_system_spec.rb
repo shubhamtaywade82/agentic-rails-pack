@@ -24,7 +24,8 @@ RSpec.describe "RailsCachingSystem" do
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_c24785, "skill-manifest.yml"), encoding: "UTF-8"))
+    manifest = YAML.safe_load(File.read(File.join(ROOT_c24785, "skill-manifest.yml"),
+                                        encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-caching")
 
     expect(skill.fetch("path")).to eq("skills/rails-caching/SKILL.md")
@@ -42,7 +43,8 @@ RSpec.describe "RailsCachingSystem" do
 
   it "router and agent contract include caching" do
     routing = File.read(File.join(ROOT_c24785, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT_c24785, "skills/rails-caching/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT_c24785, "skills/rails-caching/SKILL.md"),
+                                encoding: "UTF-8")
 
     expect(routing).to include("Rails caching engineering")
     expect(routing).to include("rails-caching")
@@ -54,7 +56,8 @@ RSpec.describe "RailsCachingSystem" do
 
   it "cache evaluation activates caching skill" do
     evaluation = YAML.safe_load(
-      File.read(File.join(ROOT_c24785, "evals/performance/cache-key-boundary.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT_c24785, "evals/performance/cache-key-boundary.yml"),
+                encoding: "UTF-8")
     )
 
     expect(evaluation.fetch("skills")).to include("rails-caching")
