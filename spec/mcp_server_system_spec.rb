@@ -3,9 +3,7 @@
 require_relative "../lib/ruby_agent_skills/mcp_server"
 
 RSpec.describe "McpServerSystem" do
-  ROOT = File.expand_path("..", __dir__)
-
-  let(:server) { RubyAgentSkills::MCP::Server.new(root: ROOT) }
+  let(:server) { RubyAgentSkills::MCP::Server.new(root: ROOT_DIR) }
 
   it "tool definitions cover the contract surface" do
     names = server.tool_definitions.map { |tool| tool[:name] }
@@ -75,11 +73,11 @@ RSpec.describe "McpServerSystem" do
 
     expect(result[:primary]).not_to be_nil
     expect(result[:seam]).to be_a(Hash)
-    expect([true, false]).to include(result[:seam][:recommended])
+    expect(result[:seam][:recommended]).to satisfy { |value| [true, false].include?(value) }
   end
 
   it "validator executes this system test" do
-    validate = File.read(File.join(ROOT, "bin", "validate"))
+    validate = File.read(File.join(ROOT_DIR, "bin", "validate"))
 
     expect(validate).to include("test/mcp_server_system_test.rb")
   end
