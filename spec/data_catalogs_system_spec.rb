@@ -7,7 +7,7 @@ require "tmpdir"
 
 # A minimal valid catalog. `%<name>s` placeholders are filled per call so each
 # test can break exactly one property and attribute the failure to it.
-CATALOG_TEMPLATE_09ac76 = <<~YAML
+CATALOG_TEMPLATE = <<~YAML
   version: 1
   owner: %<owner>s
   source:
@@ -23,7 +23,7 @@ YAML
 
 # Two `tool-a` keys: YAML keeps only the last definition, so the parsed mapping
 # looks sound and only a count of the raw key lines exposes the duplicate.
-DUPLICATED_TEMPLATE_09ac76 = <<~YAML
+DUPLICATED_TEMPLATE = <<~YAML
   version: 1
   owner: alpha
   source:
@@ -76,7 +76,7 @@ RSpec.describe "DataCatalogsSystemTest" do
 
   it "test_audit_rejects_a_duplicate_key_that_yaml_collapses" do
     with_fixture do |dir|
-      make_catalog(dir, "alpha", DUPLICATED_TEMPLATE_09ac76)
+      make_catalog(dir, "alpha", DUPLICATED_TEMPLATE)
 
       _stdout, stderr, status = audit(dir)
 
@@ -138,7 +138,7 @@ RSpec.describe "DataCatalogsSystemTest" do
 
   def catalog(owner:, tool: "tool-a", gem: "gem-a", command: nil, category: "cat_one")
     identifier = command ? "command: #{command}" : "gem: #{gem}"
-    format(CATALOG_TEMPLATE_09ac76, owner: owner, tool: tool, category: category,
-                                    identifier: identifier)
+    format(CATALOG_TEMPLATE, owner: owner, tool: tool, category: category,
+                             identifier: identifier)
   end
 end

@@ -17,7 +17,7 @@ require "json"
 #   - audit trail: every attempt appends a JSON line with role, exit code, duration
 #   - malformed payload: escalation, not retry
 module AgentDispatchHarness
-  DISPATCHER_adbe8b = File.join(ROOT_DIR, "scripts", "agent_dispatch.rb")
+  DISPATCHER = File.join(ROOT_DIR, "scripts", "agent_dispatch.rb")
 
   private
 
@@ -33,7 +33,7 @@ module AgentDispatchHarness
   end
 
   def run_dispatcher(env, *, chdir: Dir.pwd)
-    Open3.capture3(env, RbConfig.ruby, DISPATCHER_adbe8b, *, chdir: chdir)
+    Open3.capture3(env, RbConfig.ruby, DISPATCHER, *, chdir: chdir)
   end
 
   def read_audit(path)

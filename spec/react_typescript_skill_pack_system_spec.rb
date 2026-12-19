@@ -76,7 +76,8 @@ RSpec.describe "ReactTypescriptSkillPackOwnership" do
 
       expect(data.dig("skills", "rails-react-integration", "family")).to eq("rails")
       eval_paths = data.dig("evaluations", "rails-react-integration", "paths")
-      expect(eval_paths).to eq(["evals/rails-react-integration/rails-react-integration-contract.yml"])
+      expect(eval_paths)
+        .to eq(["evals/rails-react-integration/rails-react-integration-contract.yml"])
     end
 
     it "integration patterns are registered in the rails family" do

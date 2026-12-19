@@ -7,7 +7,7 @@ require "open3"
 require "tmpdir"
 
 module DocumentationAuditSupport
-  AUDIT_8066b8 = File.join(ROOT_DIR, "scripts", "audit_documentation_consistency.rb")
+  AUDIT = File.join(ROOT_DIR, "scripts", "audit_documentation_consistency.rb")
 
   def source(path)
     File.read(File.join(ROOT_DIR, path), encoding: "UTF-8")
@@ -19,7 +19,7 @@ module DocumentationAuditSupport
     Dir.mktmpdir("documentation-consistency") do |dir|
       copy_repository_inputs(dir)
       write_audited_documents(dir, edits)
-      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT_8066b8, "--root", dir,
+      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, "--root", dir,
                                                chdir: ROOT_DIR)
       [stderr, status]
     end
@@ -69,7 +69,7 @@ RSpec.describe "DocumentationConsistency" do
     end
 
     it "test_documentation_audit_passes_current_repository_state" do
-      stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT_8066b8, chdir: ROOT_DIR)
+      stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT_DIR)
 
       expect(status).to be_success, "#{stdout}\n#{stderr}"
       expect(stdout).to include("Documentation consistency audit passed.")
