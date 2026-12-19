@@ -21,11 +21,16 @@ class RoutingEvidenceSystemTest < Minitest::Test
         "requested_repetitions" => 1,
         "complete" => true,
         "routing_contract" => router,
-        "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil, "tool_mode" => "test" },
-        "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0, "average_unexpected_secondary_count" => 0.0 }
+        "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil,
+                     "tool_mode" => "test" },
+        "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0,
+                       "average_unexpected_secondary_count" => 0.0 }
       }
       candidate = baseline.dup
-      comparison = { "deltas" => { "primary_accuracy" => 0.0, "secondary_recall" => 0.0, "average_unexpected_secondary_count" => 0.0 }, "gate" => { "passed" => true, "errors" => [] } }
+      comparison = {
+        "deltas" => { "primary_accuracy" => 0.0, "secondary_recall" => 0.0,
+                      "average_unexpected_secondary_count" => 0.0 }, "gate" => { "passed" => true, "errors" => [] }
+      }
 
       File.write(File.join(dir, "baseline.json"), JSON.pretty_generate(baseline))
       File.write(File.join(dir, "candidate.json"), JSON.pretty_generate(candidate))
@@ -43,14 +48,15 @@ class RoutingEvidenceSystemTest < Minitest::Test
       assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       evidence = JSON.parse(File.read(output, encoding: "UTF-8"))
 
-      assert_equal true, evidence.fetch("compatibility").fetch("same_agent_configuration")
-      assert_equal true, evidence.fetch("compatibility").fetch("same_campaign")
-      assert_equal true, evidence.fetch("compatibility").fetch("same_campaign_version")
-      assert_equal true, evidence.fetch("compatibility").fetch("same_routing_case_count")
-      assert_equal true, evidence.fetch("compatibility").fetch("same_repetition_count")
-      assert_equal true, evidence.fetch("gate").fetch("passed")
+      assert evidence.fetch("compatibility").fetch("same_agent_configuration")
+      assert evidence.fetch("compatibility").fetch("same_campaign")
+      assert evidence.fetch("compatibility").fetch("same_campaign_version")
+      assert evidence.fetch("compatibility").fetch("same_routing_case_count")
+      assert evidence.fetch("compatibility").fetch("same_repetition_count")
+      assert evidence.fetch("gate").fetch("passed")
       assert_equal 64, evidence.fetch("artifacts").fetch("baseline").fetch("sha256").length
-      assert_equal 64, evidence.fetch("artifacts").fetch("baseline_routing_contract").fetch("sha256").length
+      assert_equal 64,
+                   evidence.fetch("artifacts").fetch("baseline_routing_contract").fetch("sha256").length
     end
   end
 
@@ -67,11 +73,16 @@ class RoutingEvidenceSystemTest < Minitest::Test
         "requested_repetitions" => 1,
         "complete" => true,
         "routing_contract" => router,
-        "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil, "tool_mode" => "test" },
-        "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0, "average_unexpected_secondary_count" => 0.0 }
+        "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil,
+                     "tool_mode" => "test" },
+        "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0,
+                       "average_unexpected_secondary_count" => 0.0 }
       }
       candidate = baseline.dup
-      comparison = { "deltas" => { "primary_accuracy" => 0.0, "secondary_recall" => 0.0, "average_unexpected_secondary_count" => 0.0 }, "gate" => { "passed" => true, "errors" => [] } }
+      comparison = {
+        "deltas" => { "primary_accuracy" => 0.0, "secondary_recall" => 0.0,
+                      "average_unexpected_secondary_count" => 0.0 }, "gate" => { "passed" => true, "errors" => [] }
+      }
 
       File.write(File.join(dir, "baseline.json"), JSON.pretty_generate(baseline))
       File.write(File.join(dir, "candidate.json"), JSON.pretty_generate(candidate))

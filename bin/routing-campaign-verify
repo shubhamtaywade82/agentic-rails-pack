@@ -14,18 +14,26 @@ options = { expected_runs: nil, expected_repetitions: nil }
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-campaign-verify CAMPAIGN_JSON [options]"
-  opts.on("--expected-repetitions COUNT", Integer, "Override expected repetitions per case") { |value| options[:expected_repetitions] = value }
-  opts.on("--expected-runs COUNT", Integer, "Override expected total run count") { |value| options[:expected_runs] = value }
+  opts.on("--expected-repetitions COUNT", Integer,
+          "Override expected repetitions per case") do |value|
+    options[:expected_repetitions] = value
+  end
+  opts.on("--expected-runs COUNT", Integer, "Override expected total run count") do |value|
+    options[:expected_runs] = value
+  end
 end.parse!
 
 path = File.expand_path(ARGV.fetch(0) { abort "campaign JSON is required" })
 abort "campaign JSON not found: #{path}" unless File.file?(path)
 
-load_yaml = ->(file) { YAML.safe_load(File.read(file, encoding: "UTF-8"), permitted_classes: [], aliases: false) }
+load_yaml = lambda { |file|
+  YAML.safe_load(File.read(file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+}
 campaign = JSON.parse(File.read(path, encoding: "UTF-8"))
 routing_cases = Array(load_yaml.call(CASES_PATH).fetch("cases"))
 campaign_manifest = load_yaml.call(CAMPAIGN_PATH)
-skills = YAML.safe_load(File.read(MANIFEST_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("skills").keys
+skills = YAML.safe_load(File.read(MANIFEST_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false).fetch("skills").keys
 
 errors = []
 case_ids = routing_cases.map { |entry| entry.fetch("id") }.sort
@@ -66,21 +74,33 @@ routing_cases.each do |expected_case|
   data = cases[id]
   next unless data
 
-  errors << "#{id}: requested_repetitions mismatch" unless data["requested_repetitions"].to_i == expected_repetitions
+  unless data["requested_repetitions"].to_i == expected_repetitions
+    errors << "#{id}: requested_repetitions mismatch"
+  end
   runs = Array(data["runs"])
-  errors << "#{id}: expected #{expected_repetitions} runs, got #{runs.length}" unless runs.length == expected_repetitions
-  errors << "#{id}: completed_repetitions mismatch" unless data["completed_repetitions"].to_i == expected_repetitions
+  unless runs.length == expected_repetitions
+    errors << "#{id}: expected #{expected_repetitions} runs, got #{runs.length}"
+  end
+  unless data["completed_repetitions"].to_i == expected_repetitions
+    errors << "#{id}: completed_repetitions mismatch"
+  end
   errors << "#{id}: case must be complete" unless data["complete"] == true
-  errors << "#{id}: expected primary mismatch" unless data["expected_primary_skill"] == expected_case.fetch("primary_skills").first
+  unless data["expected_primary_skill"] == expected_case.fetch("primary_skills").first
+    errors << "#{id}: expected primary mismatch"
+  end
 
   runs.each_with_index do |run, index|
     errors << "#{id}: run #{index + 1} is not completed" unless run["status"] == "completed"
     observed = run["observed"] || {}
     primary = observed["primary_skill"].to_s
-    errors << "#{id}: run #{index + 1} has unknown primary skill #{primary}" unless skills.include?(primary)
+    unless skills.include?(primary)
+      errors << "#{id}: run #{index + 1} has unknown primary skill #{primary}"
+    end
     secondary = Array(observed["secondary_skills"]).map(&:to_s)
     unknown = secondary.reject { |skill| skills.include?(skill) }
-    errors << "#{id}: run #{index + 1} has unknown secondary skills #{unknown.join(', ')}" unless unknown.empty?
+    unless unknown.empty?
+      errors << "#{id}: run #{index + 1} has unknown secondary skills #{unknown.join(', ')}"
+    end
     if secondary.include?(primary)
       errors << "#{id}: run #{index + 1} contains primary skill in secondary list"
     end

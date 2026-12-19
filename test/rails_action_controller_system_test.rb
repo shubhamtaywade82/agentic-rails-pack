@@ -66,7 +66,8 @@ class RailsActionControllerSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_action_controller
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-action-controller/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-action-controller/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Action Controller"
     assert_includes routing, "rails-action-controller"

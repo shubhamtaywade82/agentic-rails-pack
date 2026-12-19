@@ -12,7 +12,8 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
 
   def test_verifier_enforces_raw_run_cardinality_and_preflight
-    source = File.read(File.join(ROOT, "bin", "routing-campaign-evidence-verify"), encoding: "UTF-8")
+    source = File.read(File.join(ROOT, "bin", "routing-campaign-evidence-verify"),
+                       encoding: "UTF-8")
 
     assert_includes source, "raw_artifact_keys.length"
     assert_includes source, 'artifacts.key?("preflight")'
@@ -23,7 +24,7 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
       campaign_path = File.join(dir, "campaign.json")
       report_path = File.join(dir, "routing-report.json")
       campaign = build_complete_campaign(dir)
-      File.write(campaign_path, JSON.pretty_generate(campaign) + "\n", encoding: "UTF-8")
+      File.write(campaign_path, "#{JSON.pretty_generate(campaign)}\n", encoding: "UTF-8")
 
       stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -40,7 +41,8 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
         "campaign" => campaign_path,
         "routing_report" => report_path
       }
-      %w[routing_contract skill_manifest campaign_manifest routing_cases result_schema campaign_intake_schema preflight].each do |key|
+      %w[routing_contract skill_manifest campaign_manifest routing_cases result_schema
+         campaign_intake_schema preflight].each do |key|
         path = File.join(dir, "#{key}.txt")
         File.write(path, key)
         artifact_paths[key] = path
@@ -125,8 +127,9 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
       report_path = File.join(dir, "routing-report.json")
 
       campaign = build_complete_campaign(dir)
-      File.write(campaign_path, JSON.pretty_generate(campaign) + "\n", encoding: "UTF-8")
-      File.write(preflight_path, JSON.pretty_generate(build_preflight(campaign)) + "\n", encoding: "UTF-8")
+      File.write(campaign_path, "#{JSON.pretty_generate(campaign)}\n", encoding: "UTF-8")
+      File.write(preflight_path, "#{JSON.pretty_generate(build_preflight(campaign))}\n",
+                 encoding: "UTF-8")
 
       stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -140,7 +143,7 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
 
       report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
       report.fetch("summary")["primary_accuracy"] = 0.0
-      File.write(report_path, JSON.pretty_generate(report) + "\n", encoding: "UTF-8")
+      File.write(report_path, "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8")
 
       _stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -170,9 +173,12 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
     repetitions = campaign_config.fetch("execution").fetch("repetitions").to_i
     routing_inputs = {
       "manifest_sha256" => Digest::SHA256.file(File.join(ROOT, "skill-manifest.yml")).hexdigest,
-      "campaign_manifest_sha256" => Digest::SHA256.file(File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml")).hexdigest,
-      "routing_cases_sha256" => Digest::SHA256.file(File.join(ROOT, "router", "ROUTING_CASES.yml")).hexdigest,
-      "routing_contract_sha256" => Digest::SHA256.file(File.join(ROOT, "router", "ROUTING.md")).hexdigest
+      "campaign_manifest_sha256" => Digest::SHA256.file(File.join(ROOT, "router",
+                                                                  "ROUTING_CAMPAIGN.yml")).hexdigest,
+      "routing_cases_sha256" => Digest::SHA256.file(File.join(ROOT, "router",
+                                                              "ROUTING_CASES.yml")).hexdigest,
+      "routing_contract_sha256" => Digest::SHA256.file(File.join(ROOT, "router",
+                                                                 "ROUTING.md")).hexdigest
     }
 
     results = {}
@@ -304,9 +310,12 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
       "repository" => {
         "git_sha" => git_sha.strip,
         "manifest_sha256" => Digest::SHA256.file(File.join(ROOT, "skill-manifest.yml")).hexdigest,
-        "campaign_manifest_sha256" => Digest::SHA256.file(File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml")).hexdigest,
-        "routing_cases_sha256" => Digest::SHA256.file(File.join(ROOT, "router", "ROUTING_CASES.yml")).hexdigest,
-        "routing_contract_sha256" => Digest::SHA256.file(File.join(ROOT, "router", "ROUTING.md")).hexdigest
+        "campaign_manifest_sha256" => Digest::SHA256.file(File.join(ROOT, "router",
+                                                                    "ROUTING_CAMPAIGN.yml")).hexdigest,
+        "routing_cases_sha256" => Digest::SHA256.file(File.join(ROOT, "router",
+                                                                "ROUTING_CASES.yml")).hexdigest,
+        "routing_contract_sha256" => Digest::SHA256.file(File.join(ROOT, "router",
+                                                                   "ROUTING.md")).hexdigest
       }
     }
   end

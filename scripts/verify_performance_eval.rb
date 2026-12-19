@@ -8,8 +8,12 @@ ROOT = ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 EVAL_FILE = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 WORKSPACE = Dir.pwd
 
-evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-registry = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/performance/fixtures.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
+registry = YAML.safe_load(
+  File.read(File.join(ROOT, "benchmarks/performance/fixtures.yml"),
+            encoding: "UTF-8"), permitted_classes: [], aliases: false
+)
 fixture = registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 implementation = File.join(WORKSPACE, fixture.fetch("implementation_file"))
 source = File.file?(implementation) ? File.read(implementation, encoding: "UTF-8") : ""
@@ -39,7 +43,8 @@ begin
 
     checks["performance"] =
       if !source.match?(/\.map\s*\{[^}]*\}\s*\.map/) && !source.match?(/\.map\s*\{[^}]*\}\s*\.select/)
-        { "status" => "pass", "evidence" => "no obvious chained intermediate collection in implementation" }
+        { "status" => "pass",
+          "evidence" => "no obvious chained intermediate collection in implementation" }
       else
         { "status" => "fail", "evidence" => "multiple collection transformations detected" }
       end
@@ -65,7 +70,8 @@ begin
       if source.match?(/\b(ActiveRecord|Net::HTTP|Faraday|HTTParty|Redis\.new)\b/)
         { "status" => "fail", "evidence" => "cache key appears to perform external work" }
       else
-        { "status" => "pass", "evidence" => "key generation has no obvious database/network dependency" }
+        { "status" => "pass",
+          "evidence" => "key generation has no obvious database/network dependency" }
       end
   end
 rescue StandardError => e
@@ -73,7 +79,9 @@ rescue StandardError => e
   checks["contract"] ||= { "status" => "not_evaluated" }
 end
 
-changed_files = `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+changed_files = `git status --short`.lines.map do |line|
+  line[3..] || line
+end.map(&:strip).reject(&:empty?)
 checks["tests"] =
   if changed_files.any? { |path| path.start_with?("test/", "spec/") }
     { "status" => "pass", "evidence" => "agent changed a test/spec file" }
@@ -87,10 +95,11 @@ result = {
     "fixture" => fixture,
     "changed_files" => changed_files
   },
-  "checks" => checks.select { |name, _| Array(evaluation.fetch("checks")).include?(name) }
+  "checks" => checks.slice(*Array(evaluation.fetch("checks")))
 }
 
-File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
+           encoding: "UTF-8")
 if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
   abort "verification failed"
 end

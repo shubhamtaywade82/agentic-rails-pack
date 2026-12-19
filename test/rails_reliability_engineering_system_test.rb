@@ -46,7 +46,8 @@ class RailsReliabilityEngineeringSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_reliability_guidance
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Reliability engineering and resilience"
     assert_includes routing, "rails-reliability-engineering"
@@ -56,7 +57,8 @@ class RailsReliabilityEngineeringSystemTest < Minitest::Test
   end
 
   def test_skill_covers_reliability_control_plane
-    skill = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Reliability objectives",

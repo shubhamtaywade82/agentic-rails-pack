@@ -43,7 +43,8 @@ class RailsEventDrivenMessagingSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_messaging_guidance
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Event-driven messaging architecture"
     assert_includes routing, "rails-event-driven-messaging"
@@ -53,7 +54,8 @@ class RailsEventDrivenMessagingSystemTest < Minitest::Test
   end
 
   def test_skill_covers_operational_message_contract
-    skill = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Envelope contract",

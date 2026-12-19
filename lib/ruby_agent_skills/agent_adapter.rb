@@ -36,7 +36,7 @@ module RubyAgentSkills
 
     def write_metadata(path, extra = {})
       payload = metadata_from_env.merge(extra)
-      File.write(path, JSON.pretty_generate(payload) + "\n", encoding: "UTF-8")
+      File.write(path, "#{JSON.pretty_generate(payload)}\n", encoding: "UTF-8")
     end
   end
 end

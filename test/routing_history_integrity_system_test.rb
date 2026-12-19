@@ -57,7 +57,8 @@ class RoutingHistoryIntegritySystemTest < Minitest::Test
           "evidence_type" => "skill-routing-campaign-v1",
           "repository" => { "git_sha" => "abc123", "worktree_clean" => true },
           "agent" => { "provider" => "ollama", "model" => "fixture-model" },
-          "campaign_metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0, "average_unexpected_secondary_count" => 0.0 },
+          "campaign_metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0,
+                                  "average_unexpected_secondary_count" => 0.0 },
           "analysis" => { "primary_accuracy" => 1.0 },
           "requested_runs" => 1,
           "completed_runs" => 1,
@@ -106,7 +107,8 @@ class RoutingHistoryIntegritySystemTest < Minitest::Test
           "evidence_type" => "skill-routing-campaign-v1",
           "repository" => { "git_sha" => "abc123", "worktree_clean" => true },
           "agent" => { "provider" => "ollama", "model" => "fixture-model" },
-          "campaign_metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0, "average_unexpected_secondary_count" => 0.0 },
+          "campaign_metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0,
+                                  "average_unexpected_secondary_count" => 0.0 },
           "analysis" => { "primary_accuracy" => 1.0 },
           "requested_runs" => 1,
           "completed_runs" => 1,
@@ -118,7 +120,8 @@ class RoutingHistoryIntegritySystemTest < Minitest::Test
       File.write(history_path, JSON.pretty_generate(history), encoding: "UTF-8")
 
       verifier = File.join(ROOT, "bin", "routing-history-verify")
-      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, verifier, history_path, "--check-files", chdir: ROOT)
+      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, verifier, history_path,
+                                               "--check-files", chdir: ROOT)
 
       assert_predicate status, :success?, stderr
 
@@ -150,12 +153,14 @@ class RoutingHistoryIntegritySystemTest < Minitest::Test
       "campaign" => "skill-routing-public-v1",
       "repository" => { "git_sha" => "abc123", "worktree_clean" => true },
       "agent" => { "provider" => "ollama", "model" => "fixture-model" },
-      "campaign_metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0, "average_unexpected_secondary_count" => 0.0 },
+      "campaign_metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0,
+                              "average_unexpected_secondary_count" => 0.0 },
       "requested_runs" => 1,
       "completed_runs" => 1,
       "analysis" => { "primary_accuracy" => 1.0 },
       "artifacts" => {
-        "raw_result" => { "path" => "/source/raw-result.json", "sha256" => artifact_sha, "bytes" => File.size(artifact_path) }
+        "raw_result" => { "path" => "/source/raw-result.json", "sha256" => artifact_sha,
+                          "bytes" => File.size(artifact_path) }
       }
     }
     evidence_path = File.join(archive, "evidence.json")
@@ -187,7 +192,8 @@ class RoutingHistoryIntegritySystemTest < Minitest::Test
         }
       }
     }
-    File.write(File.join(archive, "ARCHIVE_MANIFEST.json"), JSON.pretty_generate(manifest), encoding: "UTF-8")
+    File.write(File.join(archive, "ARCHIVE_MANIFEST.json"), JSON.pretty_generate(manifest),
+               encoding: "UTF-8")
     archive
   end
 end

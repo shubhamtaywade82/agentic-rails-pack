@@ -76,7 +76,8 @@ class RailsAuthorizationSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_authorization
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-authorization/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-authorization/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Authorization engineering"
     assert_includes routing, "rails-authorization"
@@ -125,7 +126,8 @@ class RailsAuthorizationSystemTest < Minitest::Test
       "Testing strategy"
     ].each { |section| assert_includes skill, section }
 
-    assert_includes skill, "Authentication establishes identity; authorization establishes permission."
+    assert_includes skill,
+                    "Authentication establishes identity; authorization establishes permission."
     assert_includes skill, "Do not use frontend route guards as authorization."
     assert_includes skill, "Never trust a client-supplied tenant ID as proof of tenancy."
     assert_includes skill, "re-authorize the operation"

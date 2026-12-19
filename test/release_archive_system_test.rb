@@ -16,7 +16,8 @@ class ReleaseArchiveSystemTest < Minitest::Test
   ARCHIVE_DIR = "agentic-rails-pack-#{VERSION}".freeze
 
   def manifest
-    YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"),
+                   permitted_classes: [], aliases: false)
   end
 
   def expected_skill_count
@@ -113,7 +114,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
         end
         assert File.file?(File.join(archive_root, "skills", "ruby-clean-code", "SKILL.md"))
         assert File.executable?(File.join(archive_root, "bin", "mcp-preflight"))
-        assert !File.exist?(File.join(archive_root, ".git")), "archive must not ship git history"
+        refute_path_exists File.join(archive_root, ".git"), "archive must not ship git history"
       end
     end
   end
@@ -135,7 +136,10 @@ class ReleaseArchiveSystemTest < Minitest::Test
         assert_predicate status, :success?, "#{out}\n#{err}"
 
         target = File.join(project, ".agents", "skills")
-        metadata = JSON.parse(File.read(File.join(target, ".ruby-agent-skills", "INSTALLATION.json"), encoding: "UTF-8"))
+        metadata = JSON.parse(File.read(
+                                File.join(target, ".ruby-agent-skills",
+                                          "INSTALLATION.json"), encoding: "UTF-8"
+                              ))
 
         assert_equal VERSION, metadata.dig("source", "requested_ref")
         assert_equal git_sha, metadata.dig("source", "resolved_git_sha")

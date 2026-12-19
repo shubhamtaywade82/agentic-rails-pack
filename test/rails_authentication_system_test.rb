@@ -76,7 +76,8 @@ class RailsAuthenticationSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_authentication
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-authentication/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-authentication/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Authentication engineering"
     assert_includes routing, "rails-authentication"
@@ -127,7 +128,8 @@ class RailsAuthenticationSystemTest < Minitest::Test
 
     assert_includes skill, "Authentication answers:"
     assert_includes skill, "Authorization answers a different question"
-    assert_includes skill, "A successful login must not preserve attacker-controlled pre-authentication session state."
+    assert_includes skill,
+                    "A successful login must not preserve attacker-controlled pre-authentication session state."
     assert_includes skill, "Reset tokens must not be logged"
     assert_includes skill, "Never serialize passwords, session cookies, bearer tokens"
   end

@@ -73,7 +73,7 @@ RSpec.describe "McpServerSystem" do
 
     expect(result[:primary]).not_to be_nil
     expect(result[:seam]).to be_a(Hash)
-    expect(result[:seam][:recommended]).to satisfy { |value| [true, false].include?(value) }
+    expect(result[:seam][:recommended]).to(satisfy { |value| [true, false].include?(value) })
   end
 
   it "validator executes this system test" do

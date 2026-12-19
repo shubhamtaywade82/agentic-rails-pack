@@ -12,7 +12,9 @@ ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 options = { check_files: false }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-history-verify HISTORY_JSON [options]"
-  opts.on("--check-files", "Replay the archive verifier for every history entry") { options[:check_files] = true }
+  opts.on("--check-files", "Replay the archive verifier for every history entry") do
+    options[:check_files] = true
+  end
 end.parse!
 
 path = File.expand_path(ARGV.fetch(0) { abort "history JSON is required" })
@@ -50,7 +52,8 @@ if entries.is_a?(Array)
       next
     end
 
-    %w[archive_id campaign evidence_type repository agent campaign_metrics requested_runs completed_runs analysis artifact_count archive_path].each do |key|
+    %w[archive_id campaign evidence_type repository agent campaign_metrics requested_runs
+       completed_runs analysis artifact_count archive_path].each do |key|
       errors << "history entry missing #{key}" unless entry.key?(key)
     end
 
@@ -96,7 +99,8 @@ if entries.is_a?(Array)
         errors << "archive manifest SHA-256 mismatch for #{entry['archive_id']}" unless
           entry["archive_manifest_sha256"] == actual_manifest_sha
       end
-      %w[archive_id captured_at evidence_type repository agent campaign_metrics requested_runs completed_runs analysis].each do |key|
+      %w[archive_id captured_at evidence_type repository agent campaign_metrics requested_runs
+         completed_runs analysis].each do |key|
         unless entry[key] == manifest[key]
           errors << "#{key} does not match archive manifest for #{entry['archive_id']}"
         end

@@ -26,10 +26,14 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
       "protocol_version" => 1,
       "execution" => "skill-routing-model-matrix-campaign-v1",
       "mode" => "execute",
-      "campaign" => { "id" => "skill-routing-public-v1", "version" => 1, "repetitions" => 1, "expected_runs_per_model" => 1 },
-      "provenance" => { "git_sha" => "a" * 40, "matrix_sha256" => "b" * 64, "campaign_sha256" => "c" * 64, "routing_cases_sha256" => "d" * 64 },
-      "runtime" => { "provider" => "ollama", "url" => "http://127.0.0.1:11434", "timeout_seconds" => 300 },
-      "models" => [{ "provider" => "ollama", "name" => "model-a", "status" => "completed_and_archived" }],
+      "campaign" => { "id" => "skill-routing-public-v1", "version" => 1, "repetitions" => 1,
+                      "expected_runs_per_model" => 1 },
+      "provenance" => { "git_sha" => "a" * 40, "matrix_sha256" => "b" * 64,
+                        "campaign_sha256" => "c" * 64, "routing_cases_sha256" => "d" * 64 },
+      "runtime" => { "provider" => "ollama", "url" => "http://127.0.0.1:11434",
+                     "timeout_seconds" => 300 },
+      "models" => [{ "provider" => "ollama", "name" => "model-a",
+                     "status" => "completed_and_archived" }],
       "controls" => { "descriptive_comparison_only" => true, "no_synthetic_results" => true },
       "results" => [{
         "provider" => "ollama",
@@ -39,7 +43,7 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
         "archive" => archive
       }]
     }
-    File.write(plan_path, JSON.pretty_generate(plan) + "\n", encoding: "UTF-8")
+    File.write(plan_path, "#{JSON.pretty_generate(plan)}\n", encoding: "UTF-8")
     [plan_path, evidence, archive]
   end
 
@@ -72,7 +76,7 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
       plan, = write_plan(dir)
       data = JSON.parse(File.read(plan, encoding: "UTF-8"))
       data["results"][0]["status"] = "failed"
-      File.write(plan, JSON.pretty_generate(data) + "\n", encoding: "UTF-8")
+      File.write(plan, "#{JSON.pretty_generate(data)}\n", encoding: "UTF-8")
 
       _stdout, stderr, status = Open3.capture3(
         RbConfig.ruby, PACKAGER, plan, chdir: ROOT
@@ -87,13 +91,14 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
     Dir.mktmpdir("routing-matrix-evidence") do |dir|
       plan, = write_plan(dir)
       output = File.join(dir, "matrix-evidence.json")
-      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, PACKAGER, plan, "--output", output, chdir: ROOT)
+      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, PACKAGER, plan, "--output", output,
+                                               chdir: ROOT)
 
       assert_predicate status, :success?, stderr
 
       data = JSON.parse(File.read(plan, encoding: "UTF-8"))
       data["runtime"]["timeout_seconds"] = 301
-      File.write(plan, JSON.pretty_generate(data) + "\n", encoding: "UTF-8")
+      File.write(plan, "#{JSON.pretty_generate(data)}\n", encoding: "UTF-8")
 
       _stdout, mismatch_stderr, mismatch_status = Open3.capture3(
         RbConfig.ruby, VERIFIER, output, "--check-files", chdir: ROOT

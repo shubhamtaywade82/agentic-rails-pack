@@ -75,7 +75,7 @@ each_text_file(TARGETS) do |path|
   end
 
   checked += 1
-  relative = path.delete_prefix(ROOT + "/")
+  relative = path.delete_prefix("#{ROOT}/")
   in_fence = false
   prose = PROSE_SUFFIXES.include?(File.extname(path))
 

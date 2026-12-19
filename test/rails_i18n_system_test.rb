@@ -37,7 +37,8 @@ class RailsI18nSystemTest < Minitest::Test
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    %w[i18n-locale-resolution i18n-translation-key-contract i18n-pluralization-formatting i18n-localized-routing i18n-context-propagation i18n-cache-identity i18n-security-boundary].each do |name|
+    %w[i18n-locale-resolution i18n-translation-key-contract i18n-pluralization-formatting
+       i18n-localized-routing i18n-context-propagation i18n-cache-identity i18n-security-boundary].each do |name|
       assert_includes rails_patterns, "patterns/rails/#{name}.md"
     end
 

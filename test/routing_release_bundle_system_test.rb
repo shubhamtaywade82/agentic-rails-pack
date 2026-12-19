@@ -19,7 +19,8 @@ class RoutingReleaseBundleSystemTest < Minitest::Test
       bin/routing-release-bundle
       bin/routing-release-bundle-verify
     ].each do |path|
-      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-c", File.join(ROOT, path), chdir: ROOT)
+      _stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-c", File.join(ROOT, path),
+                                               chdir: ROOT)
 
       assert_predicate status, :success?, "#{path}: #{stderr}"
     end

@@ -42,14 +42,28 @@ options = {
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-campaign [options]"
-  opts.on("--model NAME", "Add an Ollama model to the matrix; repeatable") { |value| options[:models] << value }
+  opts.on("--model NAME", "Add an Ollama model to the matrix; repeatable") do |value|
+    options[:models] << value
+  end
   opts.on("--url URL", "Common Ollama runtime URL") { |value| options[:url] = value }
   opts.on("--runs COUNT", Integer, "Common repetitions per case") { |value| options[:runs] = value }
-  opts.on("--timeout SECONDS", Integer, "Common per-run timeout") { |value| options[:timeout] = value }
-  opts.on("--output DIR", "Matrix output directory") { |value| options[:output] = File.expand_path(value) }
-  opts.on("--archive DIR", "Immutable archive root for independently completed model campaigns") { |value| options[:archive] = File.expand_path(value) }
-  opts.on("--execute", "Actually execute model campaigns; default is plan-only") { options[:execute] = true }
-  opts.on("--resume", "Resume completed/incomplete model campaigns from an existing matrix checkpoint") { options[:resume] = true }
+  opts.on("--timeout SECONDS", Integer, "Common per-run timeout") do |value|
+    options[:timeout] = value
+  end
+  opts.on("--output DIR", "Matrix output directory") do |value|
+    options[:output] = File.expand_path(value)
+  end
+  opts.on("--archive DIR",
+          "Immutable archive root for independently completed model campaigns") do |value|
+    options[:archive] = File.expand_path(value)
+  end
+  opts.on("--execute", "Actually execute model campaigns; default is plan-only") do
+    options[:execute] = true
+  end
+  opts.on("--resume",
+          "Resume completed/incomplete model campaigns from an existing matrix checkpoint") do
+    options[:resume] = true
+  end
 end.parse!
 
 abort "--runs must be >= 1" if options[:runs] && options[:runs] < 1
@@ -57,8 +71,10 @@ abort "--timeout must be >= 1" if options[:timeout].to_i < 1
 abort "--archive is required with --execute" if options[:execute] && options[:archive].to_s.empty?
 abort "--resume requires --execute" if options[:resume] && !options[:execute]
 
-matrix = YAML.safe_load(File.read(MATRIX_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-campaign = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+matrix = YAML.safe_load(File.read(MATRIX_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                   aliases: false)
+campaign = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                       aliases: false)
 
 configured_models = Array(matrix.fetch("models")).map do |entry|
   abort "configured model entries must be mappings" unless entry.is_a?(Hash)
@@ -79,12 +95,14 @@ abort "duplicate model names after normalization" unless models.uniq.length == m
 base_url = options[:url].sub(%r{/+$}, "")
 repetitions = options[:runs] || campaign.fetch("execution").fetch("repetitions").to_i
 cases_path = File.join(ROOT, "router", "ROUTING_CASES.yml")
-cases = YAML.safe_load(File.read(cases_path, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("cases")
+cases = YAML.safe_load(File.read(cases_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                 aliases: false).fetch("cases")
 expected_runs = Array(cases).length * repetitions
 
 git_sha, git_status = Open3.capture2("git", "-C", ROOT, "rev-parse", "HEAD")
 abort "unable to resolve repository HEAD" unless git_status.success?
-unless Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all").first.to_s.strip.empty?
+unless Open3.capture2("git", "-C", ROOT, "status", "--porcelain",
+                      "--untracked-files=all").first.to_s.strip.empty?
   abort "repository worktree must be clean before matrix planning/execution"
 end
 
@@ -162,7 +180,7 @@ if options[:resume]
   abort "cannot resume incompatible matrix checkpoint: #{errors.join('; ')}" unless errors.empty?
   matrix_plan = existing
 else
-  atomic_write(plan_path, JSON.pretty_generate(matrix_plan) + "\n")
+  atomic_write(plan_path, "#{JSON.pretty_generate(matrix_plan)}\n")
 end
 
 unless options[:execute]
@@ -243,7 +261,7 @@ models.each do |model|
     result["finished_at"] = Time.now.utc.iso8601
     matrix_plan["models"].find { |entry| entry["name"] == model }["status"] = "failed"
     matrix_plan["results"] << result
-    File.write(plan_path, JSON.pretty_generate(matrix_plan) + "\n", encoding: "UTF-8")
+    File.write(plan_path, "#{JSON.pretty_generate(matrix_plan)}\n", encoding: "UTF-8")
     warn "model campaign failed: #{model} (exit #{status.exitstatus}); continuing remaining models"
     next
   end
@@ -272,7 +290,7 @@ models.each do |model|
   matrix_plan["models"].find { |entry| entry["name"] == model }["status"] =
     result["status"]
   matrix_plan["results"] << result
-  File.write(plan_path, JSON.pretty_generate(matrix_plan) + "\n", encoding: "UTF-8")
+  File.write(plan_path, "#{JSON.pretty_generate(matrix_plan)}\n", encoding: "UTF-8")
 end
 
 failed = models.any? do |model|

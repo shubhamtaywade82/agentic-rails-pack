@@ -15,7 +15,10 @@ ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 options = { check_files: false }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-release-bundle-verify BUNDLE_DIR [options]"
-  opts.on("--check-files", "Recalculate bundle component hashes and replay every supplied verifier") { options[:check_files] = true }
+  opts.on("--check-files",
+          "Recalculate bundle component hashes and replay every supplied verifier") do
+    options[:check_files] = true
+  end
 end.parse!
 
 root = File.expand_path(ARGV.fetch(0) { abort "release bundle directory is required" })
@@ -83,7 +86,7 @@ def verify_archive(metadata, errors, check_files:)
     end
     next unless File.file?(entry)
 
-    relative = entry.delete_prefix(File.expand_path(path) + "/")
+    relative = entry.delete_prefix("#{File.expand_path(path)}/")
     files[relative] = { "sha256" => Digest::SHA256.file(entry).hexdigest, "bytes" => File.size(entry) }
   end
 
@@ -125,7 +128,8 @@ if public_component.is_a?(Hash)
         errors << "archive campaign does not match bundled public evidence" unless
           archive_manifest["campaign"] == bundled_evidence["campaign"]
         errors << "archive repository SHA does not match bundled public evidence" unless
-          archive_manifest.dig("repository", "git_sha") == bundled_evidence.dig("repository", "git_sha")
+          archive_manifest.dig("repository",
+                               "git_sha") == bundled_evidence.dig("repository", "git_sha")
         errors << "archive agent identity does not match bundled public evidence" unless
           archive_manifest["agent"] == bundled_evidence["agent"]
         errors << "archive evidence type does not match bundled public evidence" unless
@@ -165,9 +169,11 @@ if matrix
         public_evidence = JSON.parse(File.read(public_evidence_path, encoding: "UTF-8"))
         errors << "matrix campaign does not match public campaign" unless
           matrix_evidence.dig("campaign", "id") == public_evidence["campaign"] &&
-          matrix_evidence.dig("campaign", "version").to_i == public_evidence["campaign_version"].to_i
+          matrix_evidence.dig("campaign",
+                              "version").to_i == public_evidence["campaign_version"].to_i
         errors << "matrix repository SHA does not match public evidence" unless
-          matrix_evidence.dig("provenance", "git_sha") == public_evidence.dig("repository", "git_sha")
+          matrix_evidence.dig("provenance",
+                              "git_sha") == public_evidence.dig("repository", "git_sha")
       rescue Errno::ENOENT, JSON::ParserError, KeyError => e
         errors << "matrix release identity relationship is invalid: #{e.message}"
       end

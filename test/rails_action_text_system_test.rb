@@ -38,7 +38,8 @@ class RailsActionTextSystemTest < Minitest::Test
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    %w[action-text-content-contract action-text-sanitization-security action-text-attachment-authorization action-text-rendering action-text-api-boundary action-text-preload-performance action-text-lifecycle action-text-attachable-contract].each do |name|
+    %w[action-text-content-contract action-text-sanitization-security
+       action-text-attachment-authorization action-text-rendering action-text-api-boundary action-text-preload-performance action-text-lifecycle action-text-attachable-contract].each do |name|
       assert_includes rails_patterns, "patterns/rails/#{name}.md"
     end
 
@@ -53,7 +54,8 @@ class RailsActionTextSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_action_text
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-action-text/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-action-text/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Action Text"
     assert_includes routing, "rails-action-text"
@@ -103,9 +105,13 @@ class RailsActionTextSystemTest < Minitest::Test
       "Testing"
     ].each { |section| assert_includes skill, section }
 
-    assert_includes skill, "Never treat successful sanitization as proof that the user was authorized to reference every embedded object."
-    assert_includes skill, "Never let a user embed arbitrary privileged objects merely because they can construct or obtain a signed identifier."
-    assert_includes skill, "Never claim rich-text safety merely because the content originated in Trix."
-    assert_includes skill, "Do not expose internal Action Text storage tables as a public API contract."
+    assert_includes skill,
+                    "Never treat successful sanitization as proof that the user was authorized to reference every embedded object."
+    assert_includes skill,
+                    "Never let a user embed arbitrary privileged objects merely because they can construct or obtain a signed identifier."
+    assert_includes skill,
+                    "Never claim rich-text safety merely because the content originated in Trix."
+    assert_includes skill,
+                    "Do not expose internal Action Text storage tables as a public API contract."
   end
 end

@@ -41,7 +41,9 @@ installation_paths.each do |kind, path|
   end
 end
 
-skill_files = Dir[File.join(ROOT, "skills", "*", "SKILL.md")].map { |p| p.delete_prefix(ROOT + "/") }.sort
+skill_files = Dir[File.join(ROOT, "skills", "*", "SKILL.md")].map do |p|
+  p.delete_prefix("#{ROOT}/")
+end.sort
 manifest_skills = manifest.fetch("skills")
 manifest_skill_paths = manifest_skills.values.map { |entry| entry.fetch("path") }.sort
 
@@ -71,7 +73,7 @@ manifest_skills.each do |name, entry|
 end
 pattern_files = Dir[File.join(ROOT, "patterns", "**", "*.md")]
                 .reject { |p| p.end_with?("/README.md") }
-                .map { |p| p.delete_prefix(ROOT + "/") }
+                .map { |p| p.delete_prefix("#{ROOT}/") }
                 .sort
 
 pattern_refs = manifest.fetch("patterns").each_with_object([]) do |(_category, entry), refs|
@@ -96,8 +98,12 @@ unless duplicate_patterns.empty?
   warnings << "testing registry intentionally dual-registers #{duplicate_patterns.size} patterns"
 end
 
-eval_files = Dir[File.join(ROOT, "evals", "**", "*.yml")].map { |p| p.delete_prefix(ROOT + "/") }.sort
-eval_refs = manifest.fetch("evaluations").values.flat_map { |entry| Array(entry.fetch("paths")) }.sort
+eval_files = Dir[File.join(ROOT, "evals", "**", "*.yml")].map do |p|
+  p.delete_prefix("#{ROOT}/")
+end.sort
+eval_refs = manifest.fetch("evaluations").values.flat_map do |entry|
+  Array(entry.fetch("paths"))
+end.sort
 errors << "evaluation file/manifest mismatch" unless eval_files == eval_refs
 
 eval_refs.each do |path|
@@ -113,7 +119,7 @@ errors << "skills missing from router: #{missing_routes.join(', ')}" unless miss
 
 validate = File.read(VALIDATE_PATH, encoding: "UTF-8")
 system_tests = Dir[File.join(ROOT, "test", "*_system_test.rb")]
-               .map { |p| p.delete_prefix(ROOT + "/") }
+               .map { |p| p.delete_prefix("#{ROOT}/") }
                .sort
 invoked_system_tests = validate.scan(%r{test/[^\s"']+_system_test\.rb}).uniq.sort
 missing_system_tests = system_tests.reject { |path| invoked_system_tests.include?(path) }
@@ -126,7 +132,9 @@ unless stale_system_tests.empty?
 end
 
 # Every test file must run through the gate, not only *_system_test.rb files.
-all_test_files = Dir[File.join(ROOT, "test", "*_test.rb")].map { |p| p.delete_prefix(ROOT + "/") }.sort
+all_test_files = Dir[File.join(ROOT, "test", "*_test.rb")].map do |p|
+  p.delete_prefix("#{ROOT}/")
+end.sort
 invoked_test_files = validate.scan(%r{test/[^\s"']+_test\.rb}).uniq
 unscheduled_test_files = all_test_files.reject { |path| invoked_test_files.include?(path) }
 unless unscheduled_test_files.empty?
@@ -135,7 +143,7 @@ end
 
 stack_minimality_files = eval_files.select { |path| path.start_with?("evals/stack-minimality/") }
 expected_stack_minimality_evals = Dir[File.join(ROOT, "evals", "stack-minimality", "*.yml")]
-                                  .map { |p| p.delete_prefix(ROOT + "/") }
+                                  .map { |p| p.delete_prefix("#{ROOT}/") }
                                   .sort
 unless stack_minimality_files == expected_stack_minimality_evals
   errors << "stack-minimality evaluation registry mismatch"

@@ -20,7 +20,7 @@ class RepositoryCompletenessSystemTest < Minitest::Test
   def test_validator_invokes_every_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
     Dir[File.join(ROOT, "test", "*_system_test.rb")].each do |path|
-      relative = path.delete_prefix(ROOT + "/")
+      relative = path.delete_prefix("#{ROOT}/")
 
       assert_includes validator, relative, "bin/validate must invoke #{relative}"
     end
@@ -28,7 +28,8 @@ class RepositoryCompletenessSystemTest < Minitest::Test
 
   def test_iteration_46_framework_delta_is_documented
     iterations = File.read(File.join(ROOT, "docs", "ITERATIONS.md"), encoding: "UTF-8")
-    audit = File.read(File.join(ROOT, "docs", "REPOSITORY_COMPLETENESS_AUDIT.md"), encoding: "UTF-8")
+    audit = File.read(File.join(ROOT, "docs", "REPOSITORY_COMPLETENESS_AUDIT.md"),
+                      encoding: "UTF-8")
 
     assert_includes iterations, "## Iteration 46 — Repository-wide Completeness and Gap Audit"
     assert_includes iterations, "## Iteration 47 — Evaluation and Benchmark Hardening"

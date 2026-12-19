@@ -8,7 +8,9 @@ require "optparse"
 options = { check_files: false }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-hidden-benchmark-receipt-verify RECEIPT_JSON [options]"
-  opts.on("--check-files", "Verify the recorded external artifact SHA-256 and byte size") { options[:check_files] = true }
+  opts.on("--check-files", "Verify the recorded external artifact SHA-256 and byte size") do
+    options[:check_files] = true
+  end
 end.parse!
 
 path = File.expand_path(ARGV.fetch(0) { abort "hidden benchmark receipt JSON is required" })
@@ -58,7 +60,9 @@ if artifact.is_a?(Hash)
     if artifact_path.empty? || !File.file?(artifact_path)
       errors << "external benchmark artifact unavailable at #{artifact_path}"
     else
-      errors << "artifact SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
+      unless Digest::SHA256.file(artifact_path).hexdigest == digest
+        errors << "artifact SHA-256 mismatch"
+      end
       unless File.size(artifact_path) == artifact["bytes"].to_i
         errors << "artifact byte size mismatch"
       end

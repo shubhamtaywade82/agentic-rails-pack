@@ -61,7 +61,8 @@ class RailsActiveModelSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_active_model
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-active-model/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-active-model/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Active Model"
     assert_includes routing, "rails-active-model"

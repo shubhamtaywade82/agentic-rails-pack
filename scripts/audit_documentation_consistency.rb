@@ -9,7 +9,9 @@ options = { root: default_root }
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby scripts/audit_documentation_consistency.rb [--root PATH]"
-  opts.on("--root PATH", "Repository root to audit") { |value| options[:root] = File.expand_path(value) }
+  opts.on("--root PATH", "Repository root to audit") do |value|
+    options[:root] = File.expand_path(value)
+  end
 end.parse!
 
 root = options[:root]
@@ -32,10 +34,13 @@ handoff = File.read(handoff_path, encoding: "UTF-8")
 iterations = File.read(iterations_path, encoding: "UTF-8")
 installation = File.read(installation_path, encoding: "UTF-8")
 installer = File.read(installer_path, encoding: "UTF-8")
-manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                       aliases: false)
 
 skill_count = Dir[File.join(root, "skills", "*", "SKILL.md")].length
-pattern_count = Dir[File.join(root, "patterns", "**", "*.md")].reject { |path| path.end_with?("/README.md") }.length
+pattern_count = Dir[File.join(root, "patterns", "**", "*.md")].count do |path|
+  !path.end_with?("/README.md")
+end
 cases_by_eval_id = {}
 evaluation_count = Dir[File.join(root, "evals", "**", "*.yml")].sum do |path|
   data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
@@ -61,7 +66,9 @@ unless iteration_numbers == iteration_numbers.sort
   errors << "docs/ITERATIONS.md sections are not in ascending order"
 end
 # The README describes the current system; iteration history lives in docs/ITERATIONS.md.
-readme_iteration_lines = readme.lines.each_with_index.select { |line, _| line.match?(/\bIteration \d+/) }.map { |_, index| index + 1 }
+readme_iteration_lines = readme.lines.each_with_index.select do |line, _|
+  line.match?(/\bIteration \d+/)
+end.map { |_, index| index + 1 }
 unless readme_iteration_lines.empty?
   errors << "README.md mentions iterations on lines #{readme_iteration_lines.join(', ')}; move history to docs/ITERATIONS.md"
 end
@@ -100,9 +107,7 @@ expected_inventory.each do |label, count|
   pattern = /\| #{Regexp.escape(label)} \| \*\*(\d+)\*\* \|/
   matches = readme.scan(pattern).flatten.map(&:to_i)
   errors << "README #{label} documentation is missing" if matches.empty?
-  unless matches.all? { |value| value == count }
-    errors << "README #{label} count drift: #{matches.inspect} != #{count}"
-  end
+  errors << "README #{label} count drift: #{matches.inspect} != #{count}" unless matches.all?(count)
 
   handoff_pattern = case label
                     when "Skills" then /- (\d+) skills/
@@ -111,7 +116,7 @@ expected_inventory.each do |label, count|
                     when "Dedicated system/contract tests" then %r{- (\d+) system/contract tests}
                     end
   handoff_matches = handoff.scan(handoff_pattern).flatten.map(&:to_i)
-  unless handoff_matches.all? { |value| value == count } && !handoff_matches.empty?
+  unless handoff_matches.all?(count) && !handoff_matches.empty?
     errors << "IMPLEMENTATION_HANDOFF.md #{label} count drift: #{handoff_matches.inspect} != #{count}"
   end
 end
@@ -121,7 +126,8 @@ release_path = File.join(root, "RELEASE.md")
 if File.file?(release_path)
   release = File.read(release_path, encoding: "UTF-8")
   { "skills" => [/(\d+) agent-executable skills/, skill_count],
-    "patterns" => [/(\d+) implementation patterns/, pattern_count] }.each do |label, (pattern, count)|
+    "patterns" => [/(\d+) implementation patterns/,
+                   pattern_count] }.each do |label, (pattern, count)|
     documented = release.scan(pattern).flatten.map(&:to_i)
     unless !documented.empty? && documented.all?(count)
       errors << "RELEASE.md #{label} count drift: #{documented.inspect} != #{count}"
@@ -133,16 +139,22 @@ end
 # every user-facing install entry point must reference. This closes the drift
 # class where the quick start kept naming v1.1.0 while v1.3.0 was canonical.
 release_note_paths = Dir[File.join(root, "docs", "releases", "v*.md")]
-release_note_versions = release_note_paths.map { |path| File.basename(path, ".md") }.grep(/\Av\d+\.\d+\.\d+\z/)
+release_note_versions = release_note_paths.map do |path|
+  File.basename(path, ".md")
+end.grep(/\Av\d+\.\d+\.\d+\z/)
 if release_note_versions.empty?
   errors << "docs/releases/ has no vX.Y.Z.md notes; the canonical release cannot be derived"
 end
 
-canonical_release = release_note_versions.max_by { |name| name.delete_prefix("v").split(".").map(&:to_i) }
+canonical_release = release_note_versions.max_by do |name|
+  name.delete_prefix("v").split(".").map(&:to_i)
+end
 
 unless canonical_release.nil?
   install_entry_points = {
-    "README.md" => [readme, [%r{releases/download/(v\d+\.\d+\.\d+)/}, /(?:ruby-agent-skills|agentic-rails-pack)-(v\d+\.\d+\.\d+)/]],
+    "README.md" => [readme,
+                    [%r{releases/download/(v\d+\.\d+\.\d+)/},
+                     /(?:ruby-agent-skills|agentic-rails-pack)-(v\d+\.\d+\.\d+)/]],
     "docs/INSTALLATION.md" => [installation, [/--ref (v\d+\.\d+\.\d+)/]],
     "bin/install" => [installer, [/--ref (v\d+\.\d+\.\d+)/]]
   }
@@ -195,11 +207,13 @@ end
 # must equal the value computed from the repository, so a stale number fails
 # this audit instead of shipping. Historical records (CHANGELOG, release notes,
 # iteration and audit snapshots) are deliberately outside this list.
-CURRENT_FACING_DOCS = %w[README.md CLAUDE.md AGENTS.md RELEASE.md docs/PUBLISHING.md docs/RAILS_BENCHMARK_COVERAGE.md].freeze
+CURRENT_FACING_DOCS = %w[README.md CLAUDE.md AGENTS.md RELEASE.md docs/PUBLISHING.md
+                         docs/RAILS_BENCHMARK_COVERAGE.md].freeze
 
 rails_campaign_path = File.join(root, "benchmarks", "rails", "campaign.yml")
 rails_campaign = if File.file?(rails_campaign_path)
-                   YAML.safe_load(File.read(rails_campaign_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+                   YAML.safe_load(File.read(rails_campaign_path, encoding: "UTF-8"),
+                                  permitted_classes: [], aliases: false)
                  else
                    {}
                  end
@@ -212,15 +226,22 @@ rails_evaluation_count = rails_eval_ids.length
 rails_case_count = rails_eval_ids.sum { |id| cases_by_eval_id.fetch(id, 0) }
 rails_registry_path = File.join(root, "benchmarks", "rails", "fixtures.yml")
 rails_registry = if File.file?(rails_registry_path)
-                   YAML.safe_load(File.read(rails_registry_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+                   YAML.safe_load(File.read(rails_registry_path, encoding: "UTF-8"),
+                                  permitted_classes: [], aliases: false)
                  else
                    {}
                  end
 plain_model_count = Hash(rails_registry["fixtures"]).count do |_id, fixture|
-  fixture.is_a?(Hash) && fixture.fetch("execution_model", rails_registry["execution_model"]).to_s == "plain_ruby_model"
+  fixture.is_a?(Hash) && fixture.fetch("execution_model",
+                                       rails_registry["execution_model"]).to_s == "plain_ruby_model"
 end
 
-routing_expected = routing_case_count.nil? ? [] : [routing_case_count, repetitions, routing_case_count * repetitions]
+routing_expected = if routing_case_count.nil?
+                     []
+                   else
+                     [routing_case_count, repetitions,
+                      routing_case_count * repetitions]
+                   end
 claim_rules = [
   { label: "skills", files: CURRENT_FACING_DOCS,
     pattern: /(\d+)\*{0,2} (?:agent-executable )?skills\b/, expected: [skill_count] },
@@ -250,7 +271,9 @@ claim_rules.each do |rule|
     path = File.join(root, relative)
     next [] unless File.file?(path)
 
-    File.read(path, encoding: "UTF-8").scan(rule[:pattern]).map { |captures| [relative, captures.map(&:to_i)] }
+    File.read(path, encoding: "UTF-8").scan(rule[:pattern]).map do |captures|
+      [relative, captures.map(&:to_i)]
+    end
   end
   errors << "#{rule[:label]} count is not stated in #{rule[:files].join(', ')}" if observed.empty?
   observed.each do |relative, values|

@@ -37,7 +37,8 @@ class RailsActionCableSystemTest < Minitest::Test
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    %w[action-cable-connection-auth action-cable-channel-authorization action-cable-stream-contract action-cable-broadcast-contract action-cable-reconciliation action-cable-capacity action-cable-failure-boundary].each do |name|
+    %w[action-cable-connection-auth action-cable-channel-authorization action-cable-stream-contract
+       action-cable-broadcast-contract action-cable-reconciliation action-cable-capacity action-cable-failure-boundary].each do |name|
       assert_includes rails_patterns, "patterns/rails/#{name}.md"
     end
 
@@ -52,13 +53,15 @@ class RailsActionCableSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_action_cable
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-action-cable/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-action-cable/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Action Cable"
     assert_includes routing, "rails-action-cable"
     assert_includes routing, "action-cable-reconciliation"
     assert_includes change_contract, "Rails Action Cable changes"
-    assert_includes change_contract, "authentication separate from per-channel/resource authorization"
+    assert_includes change_contract,
+                    "authentication separate from per-channel/resource authorization"
     assert_includes change_contract, "Action Cable as durable messaging"
   end
 
@@ -102,7 +105,9 @@ class RailsActionCableSystemTest < Minitest::Test
 
     assert_includes skill, "Authentication proves identity; it does not grant subscription access."
     assert_includes skill, "Do not use Action Cable as a durable queue."
-    assert_includes skill, "Never let a client select a broadcast namespace that it could not otherwise authorize."
-    assert_includes skill, "Do not claim a single broadcast after reconnect repairs all missed state."
+    assert_includes skill,
+                    "Never let a client select a broadcast namespace that it could not otherwise authorize."
+    assert_includes skill,
+                    "Do not claim a single broadcast after reconnect repairs all missed state."
   end
 end

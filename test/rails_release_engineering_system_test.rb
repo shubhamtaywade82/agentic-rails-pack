@@ -51,7 +51,8 @@ class RailsReleaseEngineeringSystemTest < Minitest::Test
 
   def test_routing_and_agent_contract_include_release_engineering
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-release-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-release-engineering/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Release engineering and release readiness"
     assert_includes routing, "rails-release-engineering"
@@ -92,8 +93,11 @@ class RailsReleaseEngineeringSystemTest < Minitest::Test
       "Failed release handling"
     ].each { |section| assert_includes skill, section }
 
-    assert_includes skill, "Do not treat a successful local build as evidence that the production artifact is identical."
-    assert_includes skill, "Never assume application rollback can reverse an irreversible database change."
-    assert_includes skill, "A healthy process with degraded user outcomes is not a successful release."
+    assert_includes skill,
+                    "Do not treat a successful local build as evidence that the production artifact is identical."
+    assert_includes skill,
+                    "Never assume application rollback can reverse an irreversible database change."
+    assert_includes skill,
+                    "A healthy process with degraded user outcomes is not a successful release."
   end
 end

@@ -96,7 +96,9 @@ class DocumentationDriftSystemTest < Minitest::Test
 
   def test_documentation_audit_detects_stale_handoff_inventory
     stderr, status = audit_with(
-      "docs/IMPLEMENTATION_HANDOFF.md" => ->(text) { text.sub(/\d+ evaluation cases/, "1 evaluation cases") }
+      "docs/IMPLEMENTATION_HANDOFF.md" => lambda { |text|
+        text.sub(/\d+ evaluation cases/, "1 evaluation cases")
+      }
     )
 
     refute_predicate status, :success?
@@ -104,7 +106,9 @@ class DocumentationDriftSystemTest < Minitest::Test
   end
 
   def test_documentation_audit_rejects_iteration_history_in_readme
-    stderr, status = audit_with("README.md" => ->(text) { "#{text}\n## Iteration 131 — Something\n" })
+    stderr, status = audit_with("README.md" => lambda { |text|
+      "#{text}\n## Iteration 131 — Something\n"
+    })
 
     refute_predicate status, :success?
     assert_includes stderr, "README.md mentions iterations"
@@ -125,7 +129,9 @@ class DocumentationDriftSystemTest < Minitest::Test
 
   def test_documentation_audit_detects_stale_release_inventory
     stderr, status = audit_with(
-      "RELEASE.md" => ->(text) { text.sub(/\d+ agent-executable skills/, "91 agent-executable skills") }
+      "RELEASE.md" => lambda { |text|
+        text.sub(/\d+ agent-executable skills/, "91 agent-executable skills")
+      }
     )
 
     refute_predicate status, :success?
@@ -175,7 +181,9 @@ class DocumentationDriftSystemTest < Minitest::Test
 
   def test_documentation_audit_detects_stale_routing_inventory_in_publishing_guide
     stderr, status = audit_with(
-      "docs/PUBLISHING.md" => ->(text) { text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99") }
+      "docs/PUBLISHING.md" => lambda { |text|
+        text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99")
+      }
     )
 
     refute_predicate status, :success?

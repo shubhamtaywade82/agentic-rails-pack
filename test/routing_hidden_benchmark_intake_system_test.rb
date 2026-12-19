@@ -45,8 +45,8 @@ class RoutingHiddenBenchmarkIntakeSystemTest < Minitest::Test
 #{stderr}"
       receipt = JSON.parse(File.read(output, encoding: "UTF-8"))
 
-      assert_equal true, receipt.fetch("verification").fetch("passed")
-      assert_equal false, receipt.fetch("verification").fetch("gold_labels_in_repository")
+      assert receipt.fetch("verification").fetch("passed")
+      refute receipt.fetch("verification").fetch("gold_labels_in_repository")
       assert_equal 102, receipt.fetch("external_execution").fetch("completed_runs")
       refute receipt.key?("cases")
       refute receipt.key?("gold_labels")

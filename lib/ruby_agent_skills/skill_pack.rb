@@ -31,11 +31,12 @@ module RubyAgentSkills
       FileUtils.mkdir_p(patterns_dir)
 
       selected_skills = Array(evaluation.fetch("skills", [])).map(&:to_s)
-      compatibility = compatibility_report(evaluation: evaluation, runtime_profile: runtime_profile || {})
+      compatibility = compatibility_report(evaluation: evaluation,
+                                           runtime_profile: runtime_profile || {})
       enforce_compatibility!(compatibility, strict: strict_compatibility)
 
       selected_patterns = Array(evaluation.fetch("patterns", [])).map do |pattern|
-        pattern.to_s.sub(/\Apattern:/, "")
+        pattern.to_s.delete_prefix("pattern:")
       end
 
       skill_files = selected_skills.map do |skill|
@@ -43,11 +44,13 @@ module RubyAgentSkills
         destination = File.join(skills_dir, skill, "SKILL.md")
         copy_file(source, destination)
         references = reference_sources(source).map do |reference|
-          reference_destination = File.join(skills_dir, skill, "references", File.basename(reference))
+          reference_destination = File.join(skills_dir, skill, "references",
+                                            File.basename(reference))
           copy_file(reference, reference_destination)
           { "path" => relative_path(reference_destination), "sha256" => digest(reference) }
         end
-        { "id" => skill, "path" => relative_path(destination), "sha256" => digest(source), "references" => references }
+        { "id" => skill, "path" => relative_path(destination), "sha256" => digest(source),
+          "references" => references }
       end
 
       pattern_files = selected_patterns.map do |pattern|
@@ -59,7 +62,8 @@ module RubyAgentSkills
 
       context_path = File.join(target, "context.md")
       write_context(context_path, evaluation, skill_files, pattern_files)
-      context_metrics = build_context_metrics(context_path, selected_skills, skill_files, pattern_files)
+      context_metrics = build_context_metrics(context_path, selected_skills, skill_files,
+                                              pattern_files)
       manifest = {
         "protocol_version" => 1,
         "skills_enabled" => true,
@@ -71,7 +75,7 @@ module RubyAgentSkills
       }
 
       manifest_path = File.join(target, "manifest.json")
-      File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
+      File.write(manifest_path, "#{JSON.pretty_generate(manifest)}\n", encoding: "UTF-8")
 
       {
         "root" => target,
@@ -110,7 +114,7 @@ module RubyAgentSkills
         "context_metrics" => context_metrics
       }
       manifest_path = File.join(target, "manifest.json")
-      File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
+      File.write(manifest_path, "#{JSON.pretty_generate(manifest)}\n", encoding: "UTF-8")
 
       {
         "root" => target,
@@ -129,13 +133,17 @@ module RubyAgentSkills
 
       Array(evaluation.fetch("skills", [])).map(&:to_s).each do |skill|
         metadata = @manifest.fetch("skills").fetch(skill)
-        requirements[skill] = VersionConstraint.evaluate(metadata.fetch("compatibility", {}), runtime_profile)
+        requirements[skill] =
+          VersionConstraint.evaluate(metadata.fetch("compatibility", {}), runtime_profile)
       end
 
-      Array(evaluation.fetch("patterns", [])).map { |pattern| pattern.to_s.sub(/\Apattern:/, "") }.each do |pattern|
+      Array(evaluation.fetch("patterns", [])).map do |pattern|
+        pattern.to_s.delete_prefix("pattern:")
+      end.each do |pattern|
         source = resolve_pattern(pattern)
         metadata = pattern_metadata(source)
-        requirements[pattern] = VersionConstraint.evaluate(metadata.fetch("compatibility", {}), runtime_profile)
+        requirements[pattern] =
+          VersionConstraint.evaluate(metadata.fetch("compatibility", {}), runtime_profile)
       end
 
       statuses = requirements.values.map { |value| value.fetch("status") }
@@ -152,7 +160,8 @@ module RubyAgentSkills
       return if %w[supported unspecified].include?(status)
       return if status == "unknown" && !strict
 
-      raise IncompatibleError, "incompatible skill/pattern compatibility: #{report.fetch('requirements').inspect}"
+      raise IncompatibleError,
+            "incompatible skill/pattern compatibility: #{report.fetch('requirements').inspect}"
     end
 
     def aggregate_compatibility_status(statuses)
@@ -183,7 +192,7 @@ module RubyAgentSkills
       # example, also under "testing"); that is a deliberate cross-listing of
       # the same file, not an ambiguous match, so dedupe before comparing.
       paths = @manifest.fetch("patterns").values.flat_map { |entry| entry.fetch("paths") }.uniq
-      relative = pattern.sub(%r{\Apatterns/}, "")
+      relative = pattern.delete_prefix("patterns/")
       exact = paths.find { |path| path.delete_prefix("patterns/").delete_suffix(".md") == relative }
       return exact if exact
 
@@ -241,7 +250,10 @@ module RubyAgentSkills
       skill_files.each do |entry|
         lines << ""
         lines << "## #{entry.fetch('id')}"
-        lines << File.read(File.join(root, @manifest.fetch("skills").fetch(entry.fetch("id")).fetch("path")), encoding: "UTF-8").strip
+        lines << File.read(
+          File.join(root,
+                    @manifest.fetch("skills").fetch(entry.fetch("id")).fetch("path")), encoding: "UTF-8"
+        ).strip
         next if entry.fetch("references").empty?
 
         lines << ""
@@ -259,7 +271,7 @@ module RubyAgentSkills
         end
       end
 
-      File.write(path, lines.join("\n") + "\n", encoding: "UTF-8")
+      File.write(path, "#{lines.join("\n")}\n", encoding: "UTF-8")
     end
   end
 end

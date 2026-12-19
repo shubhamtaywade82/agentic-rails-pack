@@ -13,7 +13,8 @@ class RailsBenchmarkCampaignSystemTest < Minitest::Test
     assert_equal "benchmarks/rails/fixtures.yml", benchmark.fetch("fixture_registry")
     assert_equal "benchmarks/rails/campaign.yml", benchmark.fetch("campaign_manifest")
 
-    campaign = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/campaign.yml"), encoding: "UTF-8"))
+    campaign = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/campaign.yml"),
+                                        encoding: "UTF-8"))
     ids = Array(campaign.fetch("evaluations"))
 
     assert_equal ids.uniq, ids
@@ -26,7 +27,8 @@ class RailsBenchmarkCampaignSystemTest < Minitest::Test
 
     assert_empty(ids - public_ids.keys, "campaign contains unknown Rails evaluations")
 
-    fixture_registry = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/fixtures.yml"), encoding: "UTF-8"))
+    fixture_registry = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/fixtures.yml"),
+                                                encoding: "UTF-8"))
 
     assert_equal ids.sort, fixture_registry.fetch("fixtures").keys.sort
 

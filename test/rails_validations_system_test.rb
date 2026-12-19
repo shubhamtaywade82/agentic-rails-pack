@@ -34,7 +34,8 @@ class RailsValidationsSystemTest < Minitest::Test
 
     assert_equal "skills/rails-validations/SKILL.md", skill.fetch("path")
 
-    %w[validation errors validation context uniqueness validates_associated validates_with strict validation custom validator validation bypass].each do |trigger|
+    %w[validation errors validation context uniqueness validates_associated validates_with strict
+       validation custom validator validation bypass].each do |trigger|
       assert_includes skill.fetch("triggers").join(" "), trigger
     end
 
@@ -55,13 +56,16 @@ class RailsValidationsSystemTest < Minitest::Test
       assert_includes rails_patterns, "patterns/rails/#{name}.md"
     end
 
-    assert_includes manifest.fetch("patterns").fetch("testing").fetch("paths"), "patterns/rails/validation-testing.md"
-    assert_includes manifest.fetch("evaluations").fetch("rails-validations").fetch("paths"), "evals/rails/validations-contract.yml"
+    assert_includes manifest.fetch("patterns").fetch("testing").fetch("paths"),
+                    "patterns/rails/validation-testing.md"
+    assert_includes manifest.fetch("evaluations").fetch("rails-validations").fetch("paths"),
+                    "evals/rails/validations-contract.yml"
   end
 
   def test_router_and_agent_contract_include_validations
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-validations/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-validations/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Validation deep engineering"
     assert_includes routing, "validation-uniqueness-database-contract"
@@ -84,18 +88,21 @@ class RailsValidationsSystemTest < Minitest::Test
       Strict validations
       Validation callbacks
       Validation bypass paths
-      API, form, and controller integration
+      API form and controller integration
       Security and tenant isolation
       Verification
     ].each { |section| assert_includes skill, section }
 
     assert_includes skill, "Validation is not authorization"
-    assert_includes skill, "A uniqueness validator improves feedback but does not create database uniqueness enforcement"
-    assert_includes skill, "Do not use custom contexts to make ordinary save silently accept invalid domain states."
+    assert_includes skill,
+                    "A uniqueness validator improves feedback but does not create database uniqueness enforcement"
+    assert_includes skill,
+                    "Do not use custom contexts to make ordinary save silently accept invalid domain states."
   end
 
   def test_evaluation_activates_expected_skills_and_patterns
-    evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/validations-contract.yml"), encoding: "UTF-8"))
+    evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/validations-contract.yml"),
+                                          encoding: "UTF-8"))
 
     assert_includes evaluation.fetch("skills"), "rails-validations"
     assert_includes evaluation.fetch("skills"), "rails-active-record"

@@ -9,7 +9,9 @@ require "yaml"
 options = { root: nil }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/skill-pack-verify --root PATH"
-  opts.on("--root PATH", "Agent skills directory containing .ruby-agent-skills") { |v| options[:root] = File.expand_path(v) }
+  opts.on("--root PATH", "Agent skills directory containing .ruby-agent-skills") do |v|
+    options[:root] = File.expand_path(v)
+  end
 end.parse!
 
 root = options[:root] || ENV["RUBY_AGENT_SKILLS_ROOT"].to_s
@@ -25,19 +27,22 @@ abort "installed manifest not found: #{manifest_path}" unless File.file?(manifes
 abort "installed routing contract not found: #{routing_path}" unless File.file?(routing_path)
 
 metadata = JSON.parse(File.read(metadata_path, encoding: "UTF-8"))
-manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                       aliases: false)
 
 errors = []
 errors << "unsupported installation protocol" unless metadata["protocol_version"].to_i == 1
-unless Digest::SHA256.file(manifest_path).hexdigest == metadata.dig("integrity", "skill_manifest_sha256")
+unless Digest::SHA256.file(manifest_path).hexdigest == metadata.dig("integrity",
+                                                                    "skill_manifest_sha256")
   errors << "manifest SHA-256 mismatch"
 end
-unless Digest::SHA256.file(routing_path).hexdigest == metadata.dig("integrity", "routing_contract_sha256")
+unless Digest::SHA256.file(routing_path).hexdigest == metadata.dig("integrity",
+                                                                   "routing_contract_sha256")
   errors << "routing contract SHA-256 mismatch"
 end
 
 expected_skills = manifest.fetch("skills")
-expected_skills.each do |name, _entry|
+expected_skills.each_key do |name|
   skill_path = File.join(root, name, "SKILL.md")
   errors << "missing installed skill: #{name}" unless File.file?(skill_path)
 end
@@ -52,10 +57,14 @@ unless installed_skill_dirs.sort == expected_skills.keys.sort
   errors << "installed skill set mismatch"
 end
 
-expected_patterns = manifest.fetch("patterns").values.flat_map { |entry| Array(entry.fetch("paths")) }.uniq
-expected_pattern_files = expected_patterns.map { |relative| File.join(patterns_root, relative.delete_prefix("patterns/")) }.sort
+expected_patterns = manifest.fetch("patterns").values.flat_map do |entry|
+  Array(entry.fetch("paths"))
+end.uniq
+expected_pattern_files = expected_patterns.map do |relative|
+  File.join(patterns_root, relative.delete_prefix("patterns/"))
+end.sort
 expected_pattern_files.each do |path|
-  relative = path.delete_prefix(patterns_root + "/")
+  relative = path.delete_prefix("#{patterns_root}/")
   errors << "missing installed pattern: #{relative}" unless File.file?(path)
 end
 installed_pattern_files = Dir[File.join(patterns_root, "**", "*.md")]
@@ -129,7 +138,8 @@ rescue KeyError, TypeError
 end
 
 begin
-  skill_hashes = verify_file_hashes(metadata.dig("integrity", "skill_files"), root: root, label: "skill file")
+  skill_hashes = verify_file_hashes(metadata.dig("integrity", "skill_files"), root: root,
+                                                                              label: "skill file")
   # Every file shipped in a skill directory (SKILL.md and its references) is
   # recorded, so a missing, altered, or injected reference fails verification.
   installed_skill_files = expected_skills.keys.flat_map do |name|
@@ -139,8 +149,12 @@ begin
   end.sort
   required_skill_files = expected_skills.keys.map { |name| "#{name}/SKILL.md" }
   errors << "skill integrity set mismatch" unless (required_skill_files - skill_hashes.keys).empty?
-  (installed_skill_files - skill_hashes.keys).each { |relative| errors << "unrecorded skill file: #{relative}" }
-  (skill_hashes.keys - installed_skill_files).each { |relative| errors << "recorded skill file outside installed skills: #{relative}" }
+  (installed_skill_files - skill_hashes.keys).each do |relative|
+    errors << "unrecorded skill file: #{relative}"
+  end
+  (skill_hashes.keys - installed_skill_files).each do |relative|
+    errors << "recorded skill file outside installed skills: #{relative}"
+  end
 
   pattern_entries = Array(metadata.dig("integrity", "pattern_files")).map do |entry|
     entry.merge("path" => entry.fetch("path").delete_prefix("patterns/"))

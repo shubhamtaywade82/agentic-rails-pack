@@ -39,15 +39,17 @@ class RoutingRemediationSystemTest < Minitest::Test
       report = File.join(dir, "report.json")
 
       write_campaign(baseline, primary_skill: "rails-authorization", candidate: true, accuracy: 0.0)
-      write_campaign(candidate, primary_skill: "rails-authorization", candidate: false, accuracy: 1.0)
+      write_campaign(candidate, primary_skill: "rails-authorization", candidate: false,
+                                accuracy: 1.0)
 
       stdout, stderr, status = run_compare(baseline, candidate, "--output", report)
 
       assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       result = JSON.parse(File.read(report, encoding: "UTF-8"))
 
-      assert_equal true, result.fetch("gate").fetch("passed")
-      assert_includes result.fetch("confusions").fetch("resolved"), %w[rails-authorization rails-active-record]
+      assert result.fetch("gate").fetch("passed")
+      assert_includes result.fetch("confusions").fetch("resolved"),
+                      %w[rails-authorization rails-active-record]
       assert_empty result.fetch("confusions").fetch("new")
       assert_in_delta(1.0, result.fetch("deltas").fetch("primary_accuracy"))
     end
@@ -58,8 +60,10 @@ class RoutingRemediationSystemTest < Minitest::Test
       baseline = File.join(dir, "baseline.json")
       candidate = File.join(dir, "candidate.json")
 
-      write_campaign(baseline, primary_skill: "rails-authorization", candidate: false, accuracy: 1.0)
-      write_campaign(candidate, primary_skill: "rails-authorization", candidate: true, accuracy: 0.0)
+      write_campaign(baseline, primary_skill: "rails-authorization", candidate: false,
+                               accuracy: 1.0)
+      write_campaign(candidate, primary_skill: "rails-authorization", candidate: true,
+                                accuracy: 0.0)
 
       _stdout, _stderr, status = run_compare(baseline, candidate)
 
@@ -72,8 +76,10 @@ class RoutingRemediationSystemTest < Minitest::Test
       baseline = File.join(dir, "baseline.json")
       candidate = File.join(dir, "candidate.json")
 
-      write_campaign(baseline, primary_skill: "rails-authorization", candidate: false, accuracy: 1.0)
-      write_campaign(candidate, primary_skill: "rails-authorization", candidate: false, accuracy: 0.0)
+      write_campaign(baseline, primary_skill: "rails-authorization", candidate: false,
+                               accuracy: 1.0)
+      write_campaign(candidate, primary_skill: "rails-authorization", candidate: false,
+                                accuracy: 0.0)
 
       stdout, _stderr, status = run_compare(baseline, candidate)
 

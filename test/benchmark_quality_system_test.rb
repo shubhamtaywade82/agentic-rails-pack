@@ -31,7 +31,8 @@ class BenchmarkQualitySystemTest < Minitest::Test
         require_same_agent_command_when_using_agent_command: true
       ].each { |contract| assert_includes text, contract, "#{path} missing #{contract}" }
       assert_match(/repetitions:\s+3/, text, "#{path} must default to three repetitions")
-      assert_includes text, "hidden_cases: external-only", "#{path} must disclose public/hidden benchmark boundary"
+      assert_includes text, "hidden_cases: external-only",
+                      "#{path} must disclose public/hidden benchmark boundary"
     end
   end
 
@@ -39,18 +40,21 @@ class BenchmarkQualitySystemTest < Minitest::Test
     public_ids = Dir[File.join(ROOT, "evals", "rails", "*.yml")].map do |path|
       YAML.safe_load(File.read(path, encoding: "UTF-8")).fetch("id")
     end.sort
-    campaign = YAML.safe_load(File.read(File.join(ROOT, "benchmarks", "rails", "campaign.yml"), encoding: "UTF-8"))
+    campaign = YAML.safe_load(File.read(File.join(ROOT, "benchmarks", "rails", "campaign.yml"),
+                                        encoding: "UTF-8"))
 
     assert_equal public_ids, Array(campaign.fetch("evaluations")).sort
-    assert_equal true, campaign.fetch("controls").fetch("require_all_public_evaluations")
+    assert campaign.fetch("controls").fetch("require_all_public_evaluations")
   end
 
   def test_design_pattern_campaign_covers_every_public_design_pattern_evaluation
     public_ids = Dir[File.join(ROOT, "evals", "design-patterns", "*.yml")].map do |path|
-      YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("id")
+      YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                         aliases: false).fetch("id")
     end.sort
     campaign = YAML.safe_load(
-      File.read(File.join(ROOT, "benchmarks", "design-patterns", "campaign.yml"), encoding: "UTF-8"),
+      File.read(File.join(ROOT, "benchmarks", "design-patterns", "campaign.yml"),
+                encoding: "UTF-8"),
       permitted_classes: [],
       aliases: false
     )
@@ -60,7 +64,8 @@ class BenchmarkQualitySystemTest < Minitest::Test
 
   def test_design_pattern_campaign_uses_current_corpus_revision
     campaign = YAML.safe_load(
-      File.read(File.join(ROOT, "benchmarks", "design-patterns", "campaign.yml"), encoding: "UTF-8"),
+      File.read(File.join(ROOT, "benchmarks", "design-patterns", "campaign.yml"),
+                encoding: "UTF-8"),
       permitted_classes: [],
       aliases: false
     )
@@ -79,7 +84,8 @@ class BenchmarkQualitySystemTest < Minitest::Test
     ].flatten.sort
 
     static_only.each do |path|
-      data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+      data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                                aliases: false)
 
       assert_equal "static-only", data.fetch("coverage"), path
     end
@@ -88,9 +94,11 @@ class BenchmarkQualitySystemTest < Minitest::Test
   end
 
   def test_benchmark_campaign_result_schema_keeps_provenance
-    schema = File.read(File.join(ROOT, "docs", "BENCHMARK_CAMPAIGN_RESULT_SCHEMA.md"), encoding: "UTF-8")
+    schema = File.read(File.join(ROOT, "docs", "BENCHMARK_CAMPAIGN_RESULT_SCHEMA.md"),
+                       encoding: "UTF-8")
 
-    %w[campaign_version evaluation_set source fixture_root verifier execution controls].each do |field|
+    %w[campaign_version evaluation_set source fixture_root verifier execution
+       controls].each do |field|
       assert_includes schema, field
     end
   end
@@ -116,7 +124,8 @@ class BenchmarkExecutionModelTest < Minitest::Test
         FileUtils.cp_r(File.join(ROOT, name), dir)
       end
       yield dir
-      Open3.capture3(RbConfig.ruby, File.join(dir, "scripts", "audit_benchmark_quality.rb"), chdir: dir)
+      Open3.capture3(RbConfig.ruby, File.join(dir, "scripts", "audit_benchmark_quality.rb"),
+                     chdir: dir)
     end
   end
 
@@ -126,7 +135,8 @@ class BenchmarkExecutionModelTest < Minitest::Test
     end
 
     refute_predicate status, :success?
-    assert_includes stderr, "fixture #{PLAIN_FIXTURE} declares plain_ruby_model but is a Rails application"
+    assert_includes stderr,
+                    "fixture #{PLAIN_FIXTURE} declares plain_ruby_model but is a Rails application"
   end
 
   def test_rails_application_declaration_without_a_rails_app_is_rejected
@@ -137,7 +147,8 @@ class BenchmarkExecutionModelTest < Minitest::Test
     end
 
     refute_predicate status, :success?
-    assert_includes stderr, "fixture #{PLAIN_FIXTURE} declares rails_application but has no Rails application"
+    assert_includes stderr,
+                    "fixture #{PLAIN_FIXTURE} declares rails_application but has no Rails application"
   end
 
   # The grader restores these support paths from the pristine fixture, so the
@@ -145,7 +156,9 @@ class BenchmarkExecutionModelTest < Minitest::Test
   def test_rails_application_must_restore_its_lockfile_and_config
     _stdout, stderr, status = audit_copy_with do |dir|
       path = File.join(dir, FIXTURES_YML)
-      File.write(path, File.read(path).sub(BOOTABLE_SUPPORT, "support_paths: [Gemfile, config, test/test_helper.rb]"))
+      File.write(path,
+                 File.read(path).sub(BOOTABLE_SUPPORT,
+                                     "support_paths: [Gemfile, config, test/test_helper.rb]"))
     end
 
     refute_predicate status, :success?
@@ -155,7 +168,9 @@ class BenchmarkExecutionModelTest < Minitest::Test
   def test_rails_application_support_paths_must_exist
     _stdout, stderr, status = audit_copy_with do |dir|
       path = File.join(dir, FIXTURES_YML)
-      File.write(path, File.read(path).sub(BOOTABLE_SUPPORT, BOOTABLE_SUPPORT.sub("test_helper.rb", "missing_helper.rb")))
+      File.write(path,
+                 File.read(path).sub(BOOTABLE_SUPPORT,
+                                     BOOTABLE_SUPPORT.sub("test_helper.rb", "missing_helper.rb")))
     end
 
     refute_predicate status, :success?
@@ -165,11 +180,13 @@ class BenchmarkExecutionModelTest < Minitest::Test
   def test_unknown_execution_model_is_rejected
     _stdout, stderr, status = audit_copy_with do |dir|
       path = File.join(dir, FIXTURES_YML)
-      File.write(path, File.read(path).sub("execution_model: plain_ruby_model", "execution_model: bogus"))
+      File.write(path,
+                 File.read(path).sub("execution_model: plain_ruby_model", "execution_model: bogus"))
     end
 
     refute_predicate status, :success?
-    assert_includes stderr, "execution_model \"bogus\" must be one of plain_ruby_model, rails_application"
+    assert_includes stderr,
+                    "execution_model \"bogus\" must be one of plain_ruby_model, rails_application"
   end
 
   def test_plain_ruby_fixture_without_justification_is_rejected

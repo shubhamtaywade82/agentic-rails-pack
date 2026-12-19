@@ -192,7 +192,7 @@ module KitStackPackConformance
   end
 end
 
-if $0 == __FILE__
+if $PROGRAM_NAME == __FILE__
   root = File.expand_path("..", __dir__)
   errors = KitStackPackConformance.run(root)
   if errors.empty?

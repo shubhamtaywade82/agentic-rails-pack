@@ -44,7 +44,8 @@ class RailsApiIntegrationSystemTest < Minitest::Test
   end
 
   def test_api_evaluations_activate_skill
-    %w[external-api-client.yml rails-rest-contract.yml rails-authentication-boundary.yml].each do |filename|
+    %w[external-api-client.yml rails-rest-contract.yml
+       rails-authentication-boundary.yml].each do |filename|
       evaluation = YAML.safe_load(
         File.read(File.join(ROOT, "evals/ruby-workshop", filename), encoding: "UTF-8")
       )

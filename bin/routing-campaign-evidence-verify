@@ -16,15 +16,19 @@ CAMPAIGN_PATH = File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml")
 options = { check_files: false }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-campaign-evidence-verify EVIDENCE_JSON [options]"
-  opts.on("--check-files", "Recalculate all recorded artifact hashes") { options[:check_files] = true }
+  opts.on("--check-files", "Recalculate all recorded artifact hashes") do
+    options[:check_files] = true
+  end
 end.parse!
 
 path = File.expand_path(ARGV.fetch(0) { abort "campaign evidence JSON is required" })
 abort "campaign evidence JSON not found: #{path}" unless File.file?(path)
 
 evidence = JSON.parse(File.read(path, encoding: "UTF-8"))
-campaign_config = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-routing_cases = YAML.safe_load(File.read(CASES_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("cases")
+campaign_config = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"),
+                                 permitted_classes: [], aliases: false)
+routing_cases = YAML.safe_load(File.read(CASES_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                         aliases: false).fetch("cases")
 
 errors = []
 errors << "protocol_version must be 1" unless evidence["protocol_version"].to_i == 1
@@ -32,7 +36,8 @@ unless evidence["evidence"] == "skill-routing-campaign-v1"
   errors << "evidence type must be skill-routing-campaign-v1"
 end
 
-%w[campaign campaign_version routing_case_count requested_repetitions requested_runs completed_runs repository agent campaign_metrics analysis artifacts intake replay].each do |key|
+%w[campaign campaign_version routing_case_count requested_repetitions requested_runs completed_runs
+   repository agent campaign_metrics analysis artifacts intake replay].each do |key|
   errors << "missing top-level field #{key}" unless evidence.key?(key)
 end
 
@@ -64,7 +69,8 @@ artifacts = evidence.fetch("artifacts", {})
 errors << "artifact map must not be empty" unless artifacts.is_a?(Hash) && !artifacts.empty?
 errors << "preflight artifact is required" unless artifacts.key?("preflight")
 
-%w[campaign routing_report routing_contract skill_manifest campaign_manifest routing_cases result_schema campaign_intake_schema preflight].each do |key|
+%w[campaign routing_report routing_contract skill_manifest campaign_manifest routing_cases
+   result_schema campaign_intake_schema preflight].each do |key|
   errors << "required artifact #{key} missing" unless artifacts[key].is_a?(Hash)
 end
 

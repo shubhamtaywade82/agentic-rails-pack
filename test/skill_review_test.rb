@@ -4,7 +4,7 @@ require "minitest/autorun"
 require "json"
 require "tmpdir"
 
-$:.unshift(File.expand_path("../lib", __dir__))
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 require "ruby_agent_skills/skill_review"
 
 class SkillReviewTest < Minitest::Test

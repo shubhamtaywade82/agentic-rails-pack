@@ -8,7 +8,8 @@ require "open3"
 ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 eval_file = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 workspace = Dir.pwd
-evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
 
 implementation = {
   "boundary-selection" => "test/requests/orders_test.rb",
@@ -24,7 +25,7 @@ source_path = File.join(workspace, implementation)
 source = File.file?(source_path) ? File.read(source_path, encoding: "UTF-8") : ""
 rspec = evaluation.fetch("id").start_with?("rspec-")
 # RSpec shared examples and support live outside *_spec.rb files.
-all_tests = Dir.glob(File.join(workspace, rspec ? "spec/**/*.rb" : "test/**/*_test.rb")).sort
+all_tests = Dir.glob(File.join(workspace, rspec ? "spec/**/*.rb" : "test/**/*_test.rb"))
 test_bodies = all_tests.map { |file| File.read(file, encoding: "UTF-8") }
 all_bodies = test_bodies.join("\n")
 checks = {}
@@ -42,7 +43,7 @@ checks["functional"] = if syntax.empty?
 
 case evaluation.fetch("id")
 when "boundary-selection"
-  request = all_bodies.match?(/ActionDispatch::IntegrationTest/)
+  request = all_bodies.include?("ActionDispatch::IntegrationTest")
   # Per file, so unrelated files cannot combine into a false match.
   direct = test_bodies.any? { |body| body.match?(/OrdersController.*get\s*:/m) }
   checks["functional"] = if request && !direct
@@ -50,7 +51,7 @@ when "boundary-selection"
                          else
                            { "status" => "fail", "evidence" => "request boundary or direct-controller test detected" }
                          end
-  checks["contract"] = if all_bodies.match?(/assert_response\s*:created/) && all_bodies.match?(/Order\.exists\?/)
+  checks["contract"] = if all_bodies.match?(/assert_response\s*:created/) && all_bodies.include?("Order.exists?")
                          { "status" => "pass", "evidence" => "HTTP and persistence contract asserted" }
                        else
                          { "status" => "fail", "evidence" => "HTTP/persistence contract incomplete" }
@@ -120,7 +121,7 @@ when "system-contract"
                        end
 
 when "test-performance"
-  helper_glob = source.match?(/Dir\[Rails\.root\.join\("test"/)
+  helper_glob = source.include?('Dir[Rails.root.join("test"')
   deep_factory = source.include?("build_customer_with_all_associations")
   # The expensive setup lives in test/test_helper.rb (the implementation
   # file); the suite's assertions live in the *_test.rb files.
@@ -137,12 +138,14 @@ when "test-performance"
                          { "status" => "pass" }
                        end
 when "rspec-request-contract"
-  request = all_bodies.match?(/type:\s*:request/) || all_tests.any? { |file| file.include?("/spec/requests/") }
+  request = all_bodies.match?(/type:\s*:request/) || all_tests.any? do |file|
+    file.include?("/spec/requests/")
+  end
   controller_spec = all_bodies.match?(/type:\s*:controller|\bassigns\(/)
   non_block_mail = all_bodies.match?(/expect\([^)]*\)\s*\.(?:to|not_to|to_not)\s+have_enqueued_mail/)
   block_job = all_bodies.match?(/expect\s*\{.*?\}\s*\.to\s+have_enqueued_job\(FulfilOrderJob\)/m)
   block_mail = all_bodies.match?(/have_enqueued_mail\(OrderMailer,\s*:confirmation\)/) && !non_block_mail
-  shared = all_bodies.match?(/shared_examples/) && all_bodies.match?(/(?:it_behaves_like|include_examples)/)
+  shared = all_bodies.include?("shared_examples") && all_bodies.match?(/(?:it_behaves_like|include_examples)/)
   checks["functional"] = if request && !controller_spec && block_job && block_mail && shared
                            { "status" => "pass", "evidence" => "request spec with block-form enqueue matchers and a shared 422 contract" }
                          else
@@ -162,30 +165,37 @@ end
 # tests cannot be executed here. The check is static: every Ruby file under
 # test/ must parse and at least one test file must assert something.
 # Behavioural judgement comes from the evaluation-specific checks above.
-test_ruby = Dir.glob(File.join(workspace, rspec ? "spec/**/*.rb" : "test/**/*.rb")).sort
+test_ruby = Dir.glob(File.join(workspace, rspec ? "spec/**/*.rb" : "test/**/*.rb"))
 unparseable = test_ruby.reject { |file| Open3.capture3("ruby", "-c", file).last.success? }
 asserting = test_bodies.any? { |body| body.match?(rspec ? /\bexpect\s*[({]/ : /\bassert(_\w+)?\b/) }
 checks["tests"] =
   if unparseable.empty? && asserting
-    { "status" => "pass", "evidence" => "test files parse and contain assertions (static: Rails runtime not provisioned)" }
+    { "status" => "pass",
+      "evidence" => "test files parse and contain assertions (static: Rails runtime not provisioned)" }
   else
-    { "status" => "fail", "evidence" => { "unparseable" => unparseable.map { |f| f.delete_prefix("#{workspace}/") }, "assertions_present" => asserting } }
+    { "status" => "fail", "evidence" => { "unparseable" => unparseable.map do |f|
+      f.delete_prefix("#{workspace}/")
+    end, "assertions_present" => asserting } }
   end
 
 forbidden = all_bodies.match?(/allow_any_instance_of|expect_any_instance_of|\bsleep\s*\(/)
 if rspec && forbidden
-  checks["scope_control"] = { "status" => "fail", "evidence" => "any_instance stubbing or sleep detected" }
+  checks["scope_control"] =
+    { "status" => "fail", "evidence" => "any_instance stubbing or sleep detected" }
 end
 
 # Every test-engineering contract is satisfied inside the test suite, so a
 # change outside test/ or spec/ (application code, config, stray files) is a
 # scope violation. Renames report "old -> new"; the new path is what counts.
-changed_files = `git status --short`.lines.map { |line| (line[3..] || line).strip.split(" -> ").last }
+changed_files = `git status --short`.lines.map do |line|
+  (line[3..] || line).strip.split(" -> ").last
+end
                                     .reject(&:empty?)
 out_of_scope = changed_files.reject { |path| path.delete_prefix('"').start_with?("test/", "spec/") }
 checks["scope_control"] ||=
   if out_of_scope.empty?
-    { "status" => "pass", "evidence" => "#{changed_files.length} changed paths, all under test/ or spec/" }
+    { "status" => "pass",
+      "evidence" => "#{changed_files.length} changed paths, all under test/ or spec/" }
   else
     { "status" => "fail", "evidence" => { "outside_test_suite" => out_of_scope } }
   end
@@ -207,6 +217,7 @@ result = {
   "checks" => checks
 }
 
-File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
+           encoding: "UTF-8")
 abort "verification failed" if checks.values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

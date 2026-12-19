@@ -14,8 +14,12 @@ options = { output: nil, allow_dirty: false }
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-evidence EXPERIMENT_DIR [options]"
-  opts.on("--output PATH", "Write evidence JSON to PATH") { |value| options[:output] = File.expand_path(value) }
-  opts.on("--allow-dirty", "Allow packaging evidence from a dirty Git worktree") { options[:allow_dirty] = true }
+  opts.on("--output PATH", "Write evidence JSON to PATH") do |value|
+    options[:output] = File.expand_path(value)
+  end
+  opts.on("--allow-dirty", "Allow packaging evidence from a dirty Git worktree") do
+    options[:allow_dirty] = true
+  end
 end.parse!
 
 experiment_dir = File.expand_path(ARGV.fetch(0) { abort "experiment directory is required" })
@@ -59,7 +63,8 @@ git_branch = git_branch_status.success? ? git_branch_stdout.strip : ""
 git_branch = ENV["GITHUB_HEAD_REF"].to_s.strip if git_branch.empty?
 git_branch = ENV["GITHUB_REF_NAME"].to_s.strip if git_branch.empty?
 git_branch = "detached" if git_branch.empty?
-git_status_stdout, git_status_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all")
+git_status_stdout, git_status_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain",
+                                                      "--untracked-files=all")
 abort "unable to inspect repository worktree" unless git_status_status.success?
 worktree_entries = git_status_stdout.lines.map(&:strip).reject(&:empty?)
 worktree_clean = worktree_entries.empty?
@@ -101,10 +106,13 @@ evidence = {
     "baseline_routing_contract" => contract_metadata(baseline),
     "candidate_routing_contract" => contract_metadata(candidate),
     "skill_manifest" => { "path" => manifest_path, "sha256" => sha256(manifest_path) },
-    "campaign_manifest" => { "path" => campaign_manifest_path, "sha256" => sha256(campaign_manifest_path) },
+    "campaign_manifest" => { "path" => campaign_manifest_path,
+                             "sha256" => sha256(campaign_manifest_path) },
     "result_schema" => { "path" => result_schema_path, "sha256" => sha256(result_schema_path) },
-    "remediation_policy" => { "path" => remediation_policy_path, "sha256" => sha256(remediation_policy_path) },
-    "evidence_schema" => { "path" => evidence_schema_path, "sha256" => sha256(evidence_schema_path) }
+    "remediation_policy" => { "path" => remediation_policy_path,
+                              "sha256" => sha256(remediation_policy_path) },
+    "evidence_schema" => { "path" => evidence_schema_path,
+                           "sha256" => sha256(evidence_schema_path) }
   },
   "metrics" => {
     "baseline" => baseline.fetch("metrics"),
@@ -123,7 +131,7 @@ evidence["comparison_provenance"] = comparison.fetch("provenance") if comparison
 
 abort "baseline/candidate compatibility mismatch" unless evidence.fetch("compatibility").values.all?
 if options[:output]
-  File.write(options[:output], JSON.pretty_generate(evidence) + "\n", encoding: "UTF-8")
+  File.write(options[:output], "#{JSON.pretty_generate(evidence)}\n", encoding: "UTF-8")
 end
 
 puts JSON.pretty_generate(evidence)

@@ -11,10 +11,12 @@ manifest = YAML.safe_load(
 )
 
 skills = manifest.fetch("skills").keys.to_set
-patterns = manifest.fetch("patterns").values.flat_map { |entry| entry.fetch("paths") }.map do |path|
+patterns = manifest.fetch("patterns").values.flat_map do |entry|
+  entry.fetch("paths")
+end.to_set do |path|
   path.delete_prefix("patterns/").delete_suffix(".md")
-end.to_set
-pattern_names = patterns.map { |path| File.basename(path) }.to_set
+end
+pattern_names = patterns.to_set { |path| File.basename(path) }
 errors = []
 
 runner = manifest.fetch("runner", {})
@@ -24,7 +26,8 @@ end
 
 benchmark_manifest = manifest.fetch("benchmarks", {})
 benchmark_manifest.each do |name, entry|
-  %w[fixture_registry fixture_root verifier campaign_documentation comparison_schema campaign_result_schema campaign_manifest adapter_protocol].each do |key|
+  %w[fixture_registry fixture_root verifier campaign_documentation comparison_schema
+     campaign_result_schema campaign_manifest adapter_protocol].each do |key|
     errors << "benchmark #{name} missing #{key}" if entry[key].to_s.empty?
   end
 
@@ -65,7 +68,7 @@ benchmark_manifest.each do |name, entry|
       permitted_classes: [],
       aliases: false
     )
-    fixture_ids = registry.fetch("fixtures", {}).keys.map(&:to_s).to_set
+    fixture_ids = registry.fetch("fixtures", {}).keys.to_set(&:to_s)
 
     campaign_path = File.join(ROOT, entry["campaign_manifest"].to_s)
     if File.file?(campaign_path)
@@ -75,7 +78,8 @@ benchmark_manifest.each do |name, entry|
         aliases: false
       )
       errors << "benchmark #{name} campaign id missing" if campaign["id"].to_s.empty?
-      required_campaign_fields = %w[id version evaluation_set fixture_root verifier evaluations execution]
+      required_campaign_fields = %w[id version evaluation_set fixture_root verifier evaluations
+                                    execution]
       required_campaign_fields.each do |key|
         errors << "benchmark #{name} campaign missing #{key}" unless campaign.key?(key)
       end
@@ -85,10 +89,10 @@ benchmark_manifest.each do |name, entry|
       unless campaign["verifier"].to_s == entry["verifier"].to_s
         errors << "benchmark #{name} campaign verifier mismatch"
       end
-      repetitions = campaign.fetch("execution", {}).fetch("repetitions", nil)
+      repetitions = campaign.dig("execution", "repetitions")
       errors << "benchmark #{name} campaign repetitions must be >= 1" unless repetitions.to_i >= 1
 
-      campaign_ids = Array(campaign["evaluations"]).map(&:to_s).to_set
+      campaign_ids = Array(campaign["evaluations"]).to_set(&:to_s)
       unless campaign_ids.length == Array(campaign["evaluations"]).length
         errors << "benchmark #{name} campaign evaluations must be unique"
       end
@@ -102,8 +106,9 @@ benchmark_manifest.each do |name, entry|
       end
 
       public_ids = Dir[File.join(ROOT, "evals", name, "*.yml")].to_h do |path|
-        data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-        [data.fetch("id").to_s, path.delete_prefix(ROOT + "/")]
+        data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                                  aliases: false)
+        [data.fetch("id").to_s, path.delete_prefix("#{ROOT}/")]
       end
       unknown = campaign_ids - public_ids.keys.to_set
       unless unknown.empty?
@@ -116,16 +121,19 @@ benchmark_manifest.each do |name, entry|
 end
 
 evaluation_manifest = manifest.fetch("evaluations", {})
-manifest_eval_paths = evaluation_manifest.values.flat_map { |entry| entry.fetch("paths", []) }.to_set
+manifest_eval_paths = evaluation_manifest.values.flat_map do |entry|
+  entry.fetch("paths", [])
+end.to_set
 
-eval_files = Dir[File.join(ROOT, "evals", "**", "*.yml")].sort
+eval_files = Dir[File.join(ROOT, "evals", "**", "*.yml")]
 abort "no evaluation files found" if eval_files.empty?
 
-required = %w[id version title category source skills patterns prompt constraints checks cases grading]
+required = %w[id version title category source skills patterns prompt constraints checks cases
+              grading]
 ids = Set.new
 
 eval_files.each do |path|
-  relative = path.delete_prefix(ROOT + "/")
+  relative = path.delete_prefix("#{ROOT}/")
   begin
     data = YAML.safe_load(
       File.read(path, encoding: "UTF-8"),
@@ -161,7 +169,7 @@ eval_files.each do |path|
   end
 
   Array(data["patterns"]).each do |pattern|
-    normalized = pattern.to_s.sub(/\Apattern:/, "")
+    normalized = pattern.to_s.delete_prefix("pattern:")
     unless patterns.include?(normalized) || pattern_names.include?(normalized)
       errors << "#{relative}: unknown pattern #{normalized}"
     end
@@ -189,17 +197,19 @@ eval_files.each do |path|
   checks = Array(data["checks"]).map(&:to_s)
   errors << "#{relative}: missing required check functional" unless checks.include?("functional")
   errors << "#{relative}: missing required check tests" unless checks.include?("tests")
-  if data.fetch("constraints", {}).is_a?(Hash) && data.fetch("constraints").fetch("required_design", []).to_a.any? { |item| item.to_s.downcase.include?("object-oriented") || item.to_s == "oop" } && !checks.include?("oop")
+  if data.fetch("constraints",
+                {}).is_a?(Hash) && data.fetch("constraints").fetch("required_design",
+                                                                   []).to_a.any? do |item|
+                                     item.to_s.downcase.include?("object-oriented") || item.to_s == "oop"
+                                   end && !checks.include?("oop")
     errors << "#{relative}: missing required check oop"
   end
 
   constraints = data["constraints"]
   errors << "#{relative}: constraints must be a mapping" unless constraints.is_a?(Hash)
   errors << "#{relative}: grading must be a mapping" unless data["grading"].is_a?(Hash)
-end
 
-eval_files.each do |path|
-  relative = path.delete_prefix(ROOT + "/")
+  relative = path.delete_prefix("#{ROOT}/")
   unless manifest_eval_paths.include?(relative)
     errors << "#{relative}: missing from manifest evaluations section"
   end

@@ -44,7 +44,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
       manifest_path = File.join(archive, "ARCHIVE_MANIFEST.json")
       manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
       manifest.fetch("artifacts").fetch("raw_result")["archive_path"] = "../outside.json"
-      File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
+      File.write(manifest_path, "#{JSON.pretty_generate(manifest)}\n", encoding: "UTF-8")
 
       _stdout, stderr, status = run_verifier(archive)
 
@@ -74,7 +74,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
       evidence_path = File.join(archive, "evidence.json")
       evidence = JSON.parse(File.read(evidence_path, encoding: "UTF-8"))
       evidence["analysis"]["primary_accuracy"] = 0.0
-      File.write(evidence_path, JSON.pretty_generate(evidence) + "\n", encoding: "UTF-8")
+      File.write(evidence_path, "#{JSON.pretty_generate(evidence)}\n", encoding: "UTF-8")
 
       _stdout, stderr, status = run_verifier(archive)
 
@@ -132,7 +132,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
     }
 
     evidence_path = File.join(archive, "evidence.json")
-    File.write(evidence_path, JSON.pretty_generate(evidence) + "\n", encoding: "UTF-8")
+    File.write(evidence_path, "#{JSON.pretty_generate(evidence)}\n", encoding: "UTF-8")
 
     evidence_sha = Digest::SHA256.file(evidence_path).hexdigest
     artifact_sha = Digest::SHA256.file(artifact_path).hexdigest
@@ -163,7 +163,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
     }
     File.write(
       File.join(archive, "ARCHIVE_MANIFEST.json"),
-      JSON.pretty_generate(manifest) + "\n",
+      "#{JSON.pretty_generate(manifest)}\n",
       encoding: "UTF-8"
     )
 

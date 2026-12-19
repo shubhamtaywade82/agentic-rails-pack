@@ -30,17 +30,23 @@ OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-campaign --model MODEL [options]"
   opts.on("--model NAME", "Local Ollama model name") { |value| options[:model] = value }
   opts.on("--url URL", "Ollama base URL (default: OLLAMA_URL or http://127.0.0.1:11434)") { |value| options[:url] = value }
-  opts.on("--runs COUNT", Integer, "Override routing repetitions") { |value| options[:runs] = value }
-  opts.on("--timeout SECONDS", Integer, "Maximum runtime per routing repetition") { |value| options[:timeout] = value }
+  opts.on("--runs COUNT", Integer, "Override routing repetitions") do |value|
+    options[:runs] = value
+  end
+  opts.on("--timeout SECONDS", Integer, "Maximum runtime per routing repetition") do |value|
+    options[:timeout] = value
+  end
   opts.on("--output DIR", "Campaign output directory") { |value| options[:output] = value }
-  opts.on("--resume", "Resume verified completed runs in the existing campaign output") { options[:resume] = true }
+  opts.on("--resume", "Resume verified completed runs in the existing campaign output") do
+    options[:resume] = true
+  end
 end.parse!
 
 abort "--model is required" if options[:model].to_s.empty?
 
 base_url = options[:url].sub(%r{/+$}, "")
 
-FileUtils.mkdir_p(options[:output]) unless Dir.exist?(options[:output])
+FileUtils.mkdir_p(options[:output])
 campaign_json = File.join(options[:output], "campaign.json")
 report_json = File.join(options[:output], "routing-report.json")
 preflight_json = File.join(options[:output], "preflight.json")

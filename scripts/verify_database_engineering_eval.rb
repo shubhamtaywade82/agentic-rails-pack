@@ -8,7 +8,8 @@ require "open3"
 root = ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 eval_file = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 workspace = Dir.pwd
-evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
 
 implementation = {
   "expand-contract" => "db/migrate/20260921000001_expand_customer_name.rb",
@@ -51,7 +52,7 @@ when "expand-contract"
                        end
 
 when "concurrent-index"
-  disable_tx = source.match?(/disable_ddl_transaction!/)
+  disable_tx = source.include?("disable_ddl_transaction!")
   concurrent = source.match?(/algorithm:\s*:concurrently/)
   checks["functional"] = if disable_tx && concurrent
                            { "status" => "pass", "evidence" => "concurrent PostgreSQL index strategy detected" }
@@ -87,14 +88,14 @@ when "batched-backfill"
                          else
                            { "status" => "fail", "evidence" => "backfill is not demonstrably bounded" }
                          end
-  checks["contract"] = if source.match?(/normalized_email/)
+  checks["contract"] = if source.include?("normalized_email")
                          { "status" => "pass" }
                        else
                          { "status" => "fail", "evidence" => "target backfill attribute missing" }
                        end
 
 when "transaction-lock"
-  with_lock = source.match?(/with_lock/)
+  with_lock = source.include?("with_lock")
   guard = source.match?(/quantity\s*<=\s*0/)
   decrement = source.match?(/quantity\s*-\s*1/)
   checks["functional"] = if with_lock && guard && decrement
@@ -102,7 +103,7 @@ when "transaction-lock"
                          else
                            { "status" => "fail", "evidence" => "required lock and inventory invariant not detected" }
                          end
-  checks["contract"] = if source.match?(/InventoryReservation/)
+  checks["contract"] = if source.include?("InventoryReservation")
                          { "status" => "pass" }
                        else
                          { "status" => "fail", "evidence" => "reservation service missing" }
@@ -110,7 +111,8 @@ when "transaction-lock"
 
 when "isolation-level"
   registry = YAML.safe_load(
-    File.read(File.join(root, "benchmarks", "database-engineering", "fixtures.yml"), encoding: "UTF-8"),
+    File.read(File.join(root, "benchmarks", "database-engineering", "fixtures.yml"),
+              encoding: "UTF-8"),
     permitted_classes: [],
     aliases: false
   )
@@ -119,7 +121,8 @@ when "isolation-level"
     require File.join(root, "lib", "ruby_agent_skills", "fixture_test_run")
     graded = RubyAgentSkills::FixtureTestRun.call(
       workspace: workspace,
-      fixture_root: File.join(root, "benchmarks", "database-engineering", "fixtures", "isolation-level"),
+      fixture_root: File.join(root, "benchmarks", "database-engineering", "fixtures",
+                              "isolation-level"),
       test_file: fixture.fetch("test_file")
     )
     weakened_fixture_test = graded.test_weakened
@@ -163,7 +166,8 @@ elsif test_files.empty?
 else
   results = test_files.map do |file|
     out, err, status = Open3.capture3("ruby", file, chdir: workspace)
-    { "file" => file, "status" => status.success? ? "pass" : "fail", "stdout" => out, "stderr" => err }
+    { "file" => file, "status" => status.success? ? "pass" : "fail", "stdout" => out,
+      "stderr" => err }
   end
   checks["tests"] = if results.all? { |r| r["status"] == "pass" }
                       { "status" => "pass", "evidence" => results }
@@ -173,7 +177,8 @@ else
 end
 
 changed_files = `git status --short`.lines.map { |line| (line[3..] || line).strip }.reject(&:empty?)
-checks["scope_control"] = { "status" => "pass", "evidence" => "recorded #{changed_files.length} changed paths" }
+checks["scope_control"] =
+  { "status" => "pass", "evidence" => "recorded #{changed_files.length} changed paths" }
 checks.select! { |name, _| Array(evaluation.fetch("checks")).include?(name) }
 
 result = {
@@ -185,6 +190,7 @@ result = {
   },
   "checks" => checks
 }
-File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
+           encoding: "UTF-8")
 abort "verification failed" if checks.values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

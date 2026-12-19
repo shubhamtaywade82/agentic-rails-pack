@@ -45,10 +45,14 @@ class RoutingCampaignHandoffBindingSystemTest < Minitest::Test
         "worktree_clean" => true
       },
       "artifacts" => {
-        "skill_manifest_sha256" => Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest,
-        "campaign_manifest_sha256" => Digest::SHA256.file(File.join(root, "router/ROUTING_CAMPAIGN.yml")).hexdigest,
-        "routing_cases_sha256" => Digest::SHA256.file(File.join(root, "router/ROUTING_CASES.yml")).hexdigest,
-        "result_schema_sha256" => Digest::SHA256.file(File.join(root, "docs/ROUTING_EVAL_RESULT_SCHEMA.md")).hexdigest
+        "skill_manifest_sha256" => Digest::SHA256.file(File.join(root,
+                                                                 "skill-manifest.yml")).hexdigest,
+        "campaign_manifest_sha256" => Digest::SHA256.file(File.join(root,
+                                                                    "router/ROUTING_CAMPAIGN.yml")).hexdigest,
+        "routing_cases_sha256" => Digest::SHA256.file(File.join(root,
+                                                                "router/ROUTING_CASES.yml")).hexdigest,
+        "result_schema_sha256" => Digest::SHA256.file(File.join(root,
+                                                                "docs/ROUTING_EVAL_RESULT_SCHEMA.md")).hexdigest
       }
     }
   end

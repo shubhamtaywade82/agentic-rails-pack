@@ -63,7 +63,8 @@ class RailsActiveSupportSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_active_support
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-active-support/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-active-support/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Active Support"
     assert_includes routing, "rails-active-support"
@@ -104,7 +105,8 @@ class RailsActiveSupportSystemTest < Minitest::Test
     ].each { |section| assert_includes skill, section }
 
     assert_includes skill, "Do not use instrumentation as the business event bus."
-    assert_includes skill, "Never assume CurrentAttributes automatically propagates into every background job"
+    assert_includes skill,
+                    "Never assume CurrentAttributes automatically propagates into every background job"
     assert_includes skill, "Do not use class_attribute as hidden mutable global application state."
     assert_includes skill, "prefer an explicit allowlisted mapping"
   end

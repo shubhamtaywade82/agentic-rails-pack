@@ -12,7 +12,8 @@ ROOT = File.expand_path("..", __dir__)
 options = { allow_git_sha_drift: false }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-campaign-handoff-verify HANDOFF_JSON"
-  opts.on("--allow-git-sha-drift", "Allow Git SHA drift only when all content hashes still match") do
+  opts.on("--allow-git-sha-drift",
+          "Allow Git SHA drift only when all content hashes still match") do
     options[:allow_git_sha_drift] = true
   end
 end.parse!
@@ -88,7 +89,8 @@ paths.each do |key, path_value|
   errors << "#{key} mismatch: handoff=#{expected} current=#{actual}" unless actual == expected
 end
 
-status_output, status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all")
+status_output, status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain",
+                                       "--untracked-files=all")
 abort "unable to inspect repository worktree" unless status.success?
 errors << "repository worktree is dirty" unless status_output.strip.empty?
 

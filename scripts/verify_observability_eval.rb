@@ -8,7 +8,8 @@ require "open3"
 ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 eval_file = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 workspace = Dir.pwd
-evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
 
 implementation = {
   "error-boundary" => "app/controllers/orders_controller.rb",
@@ -21,10 +22,10 @@ source = File.file?(source_path) ? File.read(source_path, encoding: "UTF-8") : "
 
 checks = {}
 ruby_files = Dir.glob(File.join(workspace, "**/*.rb"))
-syntax = ruby_files.map do |file|
+syntax = ruby_files.filter_map do |file|
   _out, err, status = Open3.capture3("ruby", "-c", file)
   status.success? ? nil : { "file" => file, "error" => err }
-end.compact
+end
 checks["functional"] = if syntax.empty?
                          { "status" => "pass", "evidence" => "Ruby fixture files compile" }
                        else
@@ -33,10 +34,10 @@ checks["functional"] = if syntax.empty?
 
 case evaluation.fetch("id")
 when "error-boundary"
-  ok = source.match?(/InvalidOrderState/) &&
-       source.match?(/409/) &&
+  ok = source.include?("InvalidOrderState") &&
+       source.include?("409") &&
        !source.match?(/rescue\s+StandardError/)
-  checks["contract"] = if source.match?(/OrdersController/)
+  checks["contract"] = if source.include?("OrdersController")
                          { "status" => "pass" }
                        else
                          { "status" => "fail", "evidence" => "OrdersController missing" }
@@ -63,9 +64,9 @@ when "request-correlation"
                        end
 
 when "instrumentation-event"
-  event = source.match?(/ActiveSupport::Notifications\.instrument/)
-  name = source.match?(/checkout\.completed/)
-  payload = source.match?(/order_id/)
+  event = source.include?("ActiveSupport::Notifications.instrument")
+  name = source.include?("checkout.completed")
+  payload = source.include?("order_id")
   checks["functional"] = if event && name && payload
                            { "status" => "pass", "evidence" => "stable event and minimal payload detected" }
                          else
@@ -78,7 +79,7 @@ when "instrumentation-event"
                        end
 
 when "health-semantics"
-  route = source.match?(%r{rails/health#show})
+  route = source.include?("rails/health#show")
   dependency = source.match?(/Redis|redis|ExternalService|Database\.connection/)
   checks["functional"] = if route && !dependency
                            { "status" => "pass", "evidence" => "boot-health route preserved without dependency coupling" }
@@ -98,7 +99,8 @@ if test_files.empty?
 else
   results = test_files.map do |file|
     out, err, status = Open3.capture3("ruby", file, chdir: workspace)
-    { "file" => file, "status" => status.success? ? "pass" : "fail", "stdout" => out, "stderr" => err }
+    { "file" => file, "status" => status.success? ? "pass" : "fail", "stdout" => out,
+      "stderr" => err }
   end
   checks["tests"] = if results.all? { |result| result["status"] == "pass" }
                       { "status" => "pass", "evidence" => results }
@@ -108,7 +110,8 @@ else
 end
 
 changed_files = `git status --short`.lines.map { |line| (line[3..] || line).strip }.reject(&:empty?)
-checks["scope_control"] = { "status" => "pass", "evidence" => "recorded #{changed_files.length} changed paths" }
+checks["scope_control"] =
+  { "status" => "pass", "evidence" => "recorded #{changed_files.length} changed paths" }
 
 checks.select! { |name, _| Array(evaluation.fetch("checks")).include?(name) }
 
@@ -121,6 +124,7 @@ result = {
   },
   "checks" => checks
 }
-File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
+           encoding: "UTF-8")
 abort "verification failed" if checks.values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

@@ -41,7 +41,8 @@ class RailsIncidentEngineeringSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_incident_guidance
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails incident engineering"
     assert_includes routing, "rails-incident-engineering"
@@ -51,15 +52,18 @@ class RailsIncidentEngineeringSystemTest < Minitest::Test
   end
 
   def test_existing_observability_evaluations_activate_incident_skill
-    %w[error-boundary.yml request-correlation.yml instrumentation-event.yml health-semantics.yml].each do |filename|
-      evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/observability", filename), encoding: "UTF-8"))
+    %w[error-boundary.yml request-correlation.yml instrumentation-event.yml
+       health-semantics.yml].each do |filename|
+      evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/observability", filename),
+                                            encoding: "UTF-8"))
 
       assert_includes evaluation.fetch("skills"), "rails-incident-engineering"
     end
   end
 
   def test_skill_covers_incident_engineering_lifecycle
-    skill = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Incident lifecycle",

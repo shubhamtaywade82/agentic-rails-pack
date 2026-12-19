@@ -24,7 +24,9 @@ options = {
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/agent-benchmark --command COMMAND [options]"
 
-  opts.on("--command COMMAND", "Trusted command that drives the coding agent") { |value| options[:command] = value }
+  opts.on("--command COMMAND", "Trusted command that drives the coding agent") do |value|
+    options[:command] = value
+  end
   opts.on("--provider NAME") { |value| options[:provider] = value }
   opts.on("--model NAME") { |value| options[:model] = value }
   opts.on("--model-version VALUE") { |value| options[:model_version] = value }

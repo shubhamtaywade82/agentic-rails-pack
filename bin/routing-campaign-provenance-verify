@@ -11,7 +11,8 @@ ROOT = File.expand_path("..", __dir__)
 options = { allow_repository_drift: false }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-campaign-provenance-verify CAMPAIGN_DIR"
-  opts.on("--allow-repository-drift", "Allow current repository identity to differ from recorded preflight; emit a warning") do
+  opts.on("--allow-repository-drift",
+          "Allow current repository identity to differ from recorded preflight; emit a warning") do
     options[:allow_repository_drift] = true
   end
 end.parse!

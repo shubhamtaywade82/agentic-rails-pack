@@ -56,7 +56,8 @@ class CorpusQualitySystemTest < Minitest::Test
     paths.each do |path|
       text = File.read(path, encoding: "UTF-8")
 
-      assert_match(/^coverage: static-only$/, text, "#{path} must declare its non-campaign coverage")
+      assert_match(/^coverage: static-only$/, text,
+                   "#{path} must declare its non-campaign coverage")
     end
   end
 

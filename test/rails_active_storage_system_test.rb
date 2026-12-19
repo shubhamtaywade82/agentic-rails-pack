@@ -36,7 +36,8 @@ class RailsActiveStorageSystemTest < Minitest::Test
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    %w[active-storage-boundary active-storage-upload-security active-storage-direct-upload active-storage-serving active-storage-processing active-storage-purge].each do |name|
+    %w[active-storage-boundary active-storage-upload-security active-storage-direct-upload
+       active-storage-serving active-storage-processing active-storage-purge].each do |name|
       assert_includes rails_patterns, "patterns/rails/#{name}.md"
     end
 
@@ -51,7 +52,8 @@ class RailsActiveStorageSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_active_storage
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-active-storage/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-active-storage/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Active Storage"
     assert_includes routing, "rails-active-storage"
@@ -96,9 +98,11 @@ class RailsActiveStorageSystemTest < Minitest::Test
       "Testing"
     ].each { |section| assert_includes skill, section }
 
-    assert_includes skill, "Never interpret possession of a signed blob ID as proof that the caller owns the target resource."
+    assert_includes skill,
+                    "Never interpret possession of a signed blob ID as proof that the caller owns the target resource."
     assert_includes skill, "Never switch private storage to public as a debugging shortcut."
     assert_includes skill, "Do not retry every storage error blindly."
-    assert_includes skill, "Never claim storage durability, complete replication, or successful migration without provider/runtime evidence."
+    assert_includes skill,
+                    "Never claim storage durability, complete replication, or successful migration without provider/runtime evidence."
   end
 end

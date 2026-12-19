@@ -35,12 +35,15 @@ class RailsSerializationGlobalidSystemTest < Minitest::Test
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes rails, p }
-    assert_includes m.fetch("evaluations").fetch("rails-serialization-globalid-engineering").fetch("paths"), "evals/rails/serialization-globalid-contract.yml"
+    assert_includes m.fetch("evaluations").fetch("rails-serialization-globalid-engineering").fetch("paths"),
+                    "evals/rails/serialization-globalid-contract.yml"
   end
 
   def test_router_agents_validator
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8"
+    )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     assert_includes routing, "Rails Serialization and Global IDs engineering"
@@ -51,7 +54,10 @@ class RailsSerializationGlobalidSystemTest < Minitest::Test
   end
 
   def test_evaluation_contract
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/serialization-globalid-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(File.read(
+                         File.join(ROOT,
+                                   "evals/rails/serialization-globalid-contract.yml"), encoding: "UTF-8"
+                       ))
 
     assert_includes e.fetch("skills"), "rails-serialization-globalid-engineering"
     assert_includes e.fetch("patterns"), "globalid-identity-contract"
@@ -60,7 +66,8 @@ class RailsSerializationGlobalidSystemTest < Minitest::Test
   end
 
   def test_skill_contract
-    s = File.read(File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8")
+    s = File.read(File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"),
+                  encoding: "UTF-8")
 
     [
       "Serialization boundary", "ActiveModel serialization", "JSON representation",

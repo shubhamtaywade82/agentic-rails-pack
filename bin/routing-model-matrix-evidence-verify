@@ -14,7 +14,9 @@ options = { check_files: false }
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-evidence-verify MATRIX_EVIDENCE_JSON [options]"
-  opts.on("--check-files", "Recalculate the plan, evidence, and archive hashes") { options[:check_files] = true }
+  opts.on("--check-files", "Recalculate the plan, evidence, and archive hashes") do
+    options[:check_files] = true
+  end
 end.parse!
 
 path = File.expand_path(ARGV.fetch(0) { abort "matrix evidence JSON is required" })
@@ -33,7 +35,7 @@ def archive_tree(path)
     abort "archive contains a symlink: #{entry}" if File.symlink?(entry)
     next unless File.file?(entry)
 
-    relative = entry.delete_prefix(File.expand_path(path) + "/")
+    relative = entry.delete_prefix("#{File.expand_path(path)}/")
     files[relative] = {
       "sha256" => sha256(entry),
       "bytes" => File.size(entry)

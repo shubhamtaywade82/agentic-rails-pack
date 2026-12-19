@@ -25,7 +25,7 @@ end
 
 def write_json(path, value)
   FileUtils.mkdir_p(File.dirname(File.expand_path(path)))
-  File.write(path, JSON.pretty_generate(value) + "\n", encoding: "UTF-8")
+  File.write(path, "#{JSON.pretty_generate(value)}\n", encoding: "UTF-8")
 end
 
 def status_value(result, name)
@@ -136,7 +136,8 @@ when "campaign"
   end.parse!(ARGV)
 
   manifest_path ||= File.join(ROOT, "benchmarks", "ruby-training", "campaign.yml")
-  campaign = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+  campaign = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                         aliases: false)
   campaign_fixture_root = File.expand_path(campaign.fetch("fixture_root"), ROOT)
   campaign_verifier = File.expand_path(campaign.fetch("verifier"), ROOT)
   unless Dir.exist?(campaign_fixture_root)
@@ -197,7 +198,9 @@ when "campaign"
       "manifest_sha256" => Digest::SHA256.file(File.expand_path(manifest_path)).hexdigest,
       "verifier_sha256" => Digest::SHA256.file(campaign_verifier).hexdigest,
       "fixture_registry_sha256" => File.file?(registry_path) ? Digest::SHA256.file(registry_path).hexdigest : nil,
-      "fixtures_sha256" => Digest::SHA256.hexdigest(selected_ids.map { |id| "#{id}:#{fixtures.digest(id)}" }.join("\n"))
+      "fixtures_sha256" => Digest::SHA256.hexdigest(selected_ids.map do |id|
+        "#{id}:#{fixtures.digest(id)}"
+      end.join("\n"))
     },
     "measurement" => {
       "requested_repetitions" => repetitions,
@@ -242,7 +245,9 @@ when "campaign"
       )
       skills_runs << skills_path
 
-      if !options[:continue_on_failure] && [baseline, skills].any? { |result| result.fetch("overall") == "failed" }
+      if !options[:continue_on_failure] && [baseline, skills].any? do |result|
+        result.fetch("overall") == "failed"
+      end
         break
       end
     end
@@ -251,8 +256,12 @@ when "campaign"
     aggregate = {}
     checks.each do |name|
       aggregate[name] = {
-        "baseline" => baseline_runs.map { |path| status_value(JSON.parse(File.read(path, encoding: "UTF-8")), name) }.tally,
-        "skills_enabled" => skills_runs.map { |path| status_value(JSON.parse(File.read(path, encoding: "UTF-8")), name) }.tally
+        "baseline" => baseline_runs.map do |path|
+          status_value(JSON.parse(File.read(path, encoding: "UTF-8")), name)
+        end.tally,
+        "skills_enabled" => skills_runs.map do |path|
+          status_value(JSON.parse(File.read(path, encoding: "UTF-8")), name)
+        end.tally
       }
     end
 
@@ -267,13 +276,19 @@ when "campaign"
       "skills_results" => skills_runs,
       "dimensions" => aggregate,
       "context_metrics" => {
-        "baseline" => JSON.parse(File.read(baseline_runs.first, encoding: "UTF-8")).fetch("context_metrics", {}),
-        "skills_enabled" => JSON.parse(File.read(skills_runs.first, encoding: "UTF-8")).fetch("context_metrics", {})
+        "baseline" => JSON.parse(File.read(baseline_runs.first, encoding: "UTF-8")).fetch(
+          "context_metrics", {}
+        ),
+        "skills_enabled" => JSON.parse(File.read(skills_runs.first, encoding: "UTF-8")).fetch(
+          "context_metrics", {}
+        )
       }
     }
   end
 
-  complete_evaluations = campaign_result["evaluations"].count { |_id, value| value.fetch("complete") }
+  complete_evaluations = campaign_result["evaluations"].count do |_id, value|
+    value.fetch("complete")
+  end
   campaign_result["measurement"]["evaluations_complete"] = complete_evaluations
   campaign_result["measurement"]["complete"] =
     campaign_result["evaluations"].length == selected_ids.length && complete_evaluations == selected_ids.length
@@ -282,7 +297,8 @@ when "campaign"
   write_json(comparison_path, campaign_result)
   puts JSON.pretty_generate(campaign_result)
 
-  if campaign.fetch("controls", {}).fetch("require_complete_repetitions", false) && !campaign_result["measurement"]["complete"]
+  if campaign.fetch("controls", {}).fetch("require_complete_repetitions",
+                                          false) && !campaign_result["measurement"]["complete"]
     abort "campaign incomplete: one or more evaluations did not complete all requested paired repetitions"
   end
 

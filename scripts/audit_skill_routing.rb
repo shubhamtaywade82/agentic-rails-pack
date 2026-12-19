@@ -74,7 +74,7 @@ required_boundaries = %w[
   engine-vs-host-routing
   encryption-vs-operations
 ]
-covered_boundaries = entries.map { |entry| entry["boundary"].to_s }.to_set
+covered_boundaries = entries.to_set { |entry| entry["boundary"].to_s }
 missing_boundaries = required_boundaries.reject { |boundary| covered_boundaries.include?(boundary) }
 unless missing_boundaries.empty?
   errors << "routing boundary coverage missing: #{missing_boundaries.join(', ')}"
@@ -153,7 +153,8 @@ errors << "routing evidence archiver missing" unless File.file?(evidence_archive
 unless routing_contract["evidence_archive_schema"].to_s == "docs/ROUTING_EVIDENCE_ARCHIVE_SCHEMA.md"
   errors << "manifest evidence archive schema path missing"
 end
-evidence_archive_schema_path = File.join(ROOT, routing_contract.fetch("evidence_archive_schema", ""))
+evidence_archive_schema_path = File.join(ROOT,
+                                         routing_contract.fetch("evidence_archive_schema", ""))
 errors << "routing evidence archive schema missing" unless File.file?(evidence_archive_schema_path)
 unless routing_contract["campaign_verifier"].to_s == "bin/routing-campaign-verify"
   errors << "manifest campaign verifier path missing"
@@ -168,28 +169,36 @@ errors << "routing campaign intake schema missing" unless File.file?(campaign_in
 unless routing_contract["campaign_evidence_packager"].to_s == "bin/routing-campaign-evidence"
   errors << "manifest campaign evidence packager path missing"
 end
-campaign_evidence_packager_path = File.join(ROOT, routing_contract.fetch("campaign_evidence_packager", ""))
+campaign_evidence_packager_path = File.join(ROOT,
+                                            routing_contract.fetch("campaign_evidence_packager",
+                                                                   ""))
 unless File.file?(campaign_evidence_packager_path)
   errors << "routing campaign evidence packager missing"
 end
 unless routing_contract["campaign_evidence_schema"].to_s == "docs/ROUTING_CAMPAIGN_EVIDENCE_SCHEMA.md"
   errors << "manifest campaign evidence schema path missing"
 end
-campaign_evidence_schema_path = File.join(ROOT, routing_contract.fetch("campaign_evidence_schema", ""))
+campaign_evidence_schema_path = File.join(ROOT,
+                                          routing_contract.fetch("campaign_evidence_schema", ""))
 unless File.file?(campaign_evidence_schema_path)
   errors << "routing campaign evidence schema missing"
 end
 unless routing_contract["campaign_evidence_verifier"].to_s == "bin/routing-campaign-evidence-verify"
   errors << "manifest campaign evidence verifier path missing"
 end
-campaign_evidence_verifier_path = File.join(ROOT, routing_contract.fetch("campaign_evidence_verifier", ""))
+campaign_evidence_verifier_path = File.join(ROOT,
+                                            routing_contract.fetch("campaign_evidence_verifier",
+                                                                   ""))
 unless File.file?(campaign_evidence_verifier_path)
   errors << "routing campaign evidence verifier missing"
 end
 unless routing_contract["campaign_evidence_verification_schema"].to_s == "docs/ROUTING_CAMPAIGN_EVIDENCE_VERIFICATION_SCHEMA.md"
   errors << "manifest campaign evidence verification schema path missing"
 end
-campaign_evidence_verification_schema_path = File.join(ROOT, routing_contract.fetch("campaign_evidence_verification_schema", ""))
+campaign_evidence_verification_schema_path = File.join(ROOT,
+                                                       routing_contract.fetch(
+                                                         "campaign_evidence_verification_schema", ""
+                                                       ))
 unless File.file?(campaign_evidence_verification_schema_path)
   errors << "routing campaign evidence verification schema missing"
 end
@@ -201,7 +210,8 @@ errors << "routing campaign preflight missing" unless File.file?(campaign_prefli
 unless routing_contract["campaign_preflight_schema"].to_s == "docs/ROUTING_CAMPAIGN_PREFLIGHT_SCHEMA.md"
   errors << "manifest campaign preflight schema path missing"
 end
-campaign_preflight_schema_path = File.join(ROOT, routing_contract.fetch("campaign_preflight_schema", ""))
+campaign_preflight_schema_path = File.join(ROOT,
+                                           routing_contract.fetch("campaign_preflight_schema", ""))
 unless File.file?(campaign_preflight_schema_path)
   errors << "routing campaign preflight schema missing"
 end
@@ -216,16 +226,19 @@ end
 unless routing_contract["external_handoff_verifier"].to_s == "bin/routing-campaign-handoff-verify"
   errors << "manifest external handoff verifier path missing"
 end
-external_handoff_verifier_path = File.join(ROOT, routing_contract.fetch("external_handoff_verifier", ""))
+external_handoff_verifier_path = File.join(ROOT,
+                                           routing_contract.fetch("external_handoff_verifier", ""))
 errors << "external handoff verifier missing" unless File.file?(external_handoff_verifier_path)
-external_handoff_schema_path = File.join(ROOT, routing_contract.fetch("external_handoff_schema", ""))
+external_handoff_schema_path = File.join(ROOT,
+                                         routing_contract.fetch("external_handoff_schema", ""))
 errors << "routing external handoff schema missing" unless File.file?(external_handoff_schema_path)
 unless routing_contract["hidden_benchmark_contract"].to_s == "router/ROUTING_HIDDEN_BENCHMARK.yml"
   errors << "manifest hidden benchmark contract path missing"
 end
 hidden_benchmark_path = File.join(ROOT, routing_contract.fetch("hidden_benchmark_contract", ""))
 errors << "hidden benchmark contract missing" unless File.file?(hidden_benchmark_path)
-hidden_benchmark = YAML.safe_load(File.read(hidden_benchmark_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+hidden_benchmark = YAML.safe_load(File.read(hidden_benchmark_path, encoding: "UTF-8"),
+                                  permitted_classes: [], aliases: false)
 unless hidden_benchmark["source"] == "external-only"
   errors << "hidden benchmark must be external-only"
 end
@@ -245,7 +258,8 @@ unless routing_contract["model_matrix_schema"].to_s == "docs/ROUTING_MODEL_MATRI
 end
 model_matrix_schema_path = File.join(ROOT, routing_contract.fetch("model_matrix_schema", ""))
 errors << "routing model matrix schema missing" unless File.file?(model_matrix_schema_path)
-model_matrix = YAML.safe_load(File.read(model_matrix_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+model_matrix = YAML.safe_load(File.read(model_matrix_path, encoding: "UTF-8"),
+                              permitted_classes: [], aliases: false)
 unless model_matrix["source"] == "explicit-runtime-configuration"
   errors << "model matrix must use explicit runtime configuration"
 end
@@ -261,7 +275,10 @@ end
 unless routing_contract["model_matrix_campaign_runner"].to_s == "bin/routing-model-matrix-campaign"
   errors << "manifest model matrix campaign runner path missing"
 end
-model_matrix_campaign_runner_path = File.join(ROOT, routing_contract.fetch("model_matrix_campaign_runner", ""))
+model_matrix_campaign_runner_path = File.join(ROOT,
+                                              routing_contract.fetch(
+                                                "model_matrix_campaign_runner", ""
+                                              ))
 unless File.file?(model_matrix_campaign_runner_path)
   errors << "model matrix campaign runner missing"
 end
@@ -276,7 +293,8 @@ errors << "hidden benchmark intake missing" unless File.file?(hidden_intake_path
 unless routing_contract["hidden_benchmark_intake_schema"].to_s == "docs/ROUTING_HIDDEN_BENCHMARK_INTAKE.md"
   errors << "manifest hidden benchmark intake schema path missing"
 end
-hidden_intake_schema_path = File.join(ROOT, routing_contract.fetch("hidden_benchmark_intake_schema", ""))
+hidden_intake_schema_path = File.join(ROOT,
+                                      routing_contract.fetch("hidden_benchmark_intake_schema", ""))
 errors << "hidden benchmark intake schema missing" unless File.file?(hidden_intake_schema_path)
 unless hidden_benchmark.fetch("ingestion", {})["evidence_copy_into_repository"] == "forbidden"
   errors << "hidden benchmark must forbid repository evidence copies"
@@ -287,16 +305,23 @@ end
 unless routing_contract["campaign_provenance_verifier"].to_s == "bin/routing-campaign-provenance-verify"
   errors << "manifest campaign provenance verifier path missing"
 end
-campaign_provenance_verifier_path = File.join(ROOT, routing_contract.fetch("campaign_provenance_verifier", ""))
+campaign_provenance_verifier_path = File.join(ROOT,
+                                              routing_contract.fetch(
+                                                "campaign_provenance_verifier", ""
+                                              ))
 unless File.file?(campaign_provenance_verifier_path)
   errors << "campaign provenance verifier missing"
 end
 unless routing_contract["campaign_provenance_schema"].to_s == "docs/ROUTING_CAMPAIGN_PROVENANCE_BINDING.md"
   errors << "manifest campaign provenance schema path missing"
 end
-campaign_provenance_schema_path = File.join(ROOT, routing_contract.fetch("campaign_provenance_schema", ""))
+campaign_provenance_schema_path = File.join(ROOT,
+                                            routing_contract.fetch("campaign_provenance_schema",
+                                                                   ""))
 errors << "campaign provenance schema missing" unless File.file?(campaign_provenance_schema_path)
-campaign_preflight_verifier_path = File.join(ROOT, routing_contract.fetch("campaign_preflight_verifier", ""))
+campaign_preflight_verifier_path = File.join(ROOT,
+                                             routing_contract.fetch("campaign_preflight_verifier",
+                                                                    ""))
 unless File.file?(campaign_preflight_verifier_path)
   errors << "routing campaign preflight verifier missing"
 end
@@ -308,7 +333,8 @@ errors << "routing campaign intake v2 missing" unless File.file?(campaign_intake
 unless routing_contract["campaign_intake_v2_schema"].to_s == "docs/ROUTING_CAMPAIGN_INTAKE_V2.md"
   errors << "manifest campaign intake v2 schema path missing"
 end
-campaign_intake_v2_schema_path = File.join(ROOT, routing_contract.fetch("campaign_intake_v2_schema", ""))
+campaign_intake_v2_schema_path = File.join(ROOT,
+                                           routing_contract.fetch("campaign_intake_v2_schema", ""))
 unless File.file?(campaign_intake_v2_schema_path)
   errors << "routing campaign intake v2 schema missing"
 end
@@ -320,7 +346,8 @@ errors << "routing evidence schema missing" unless File.file?(evidence_schema_pa
 
 campaign_path = File.join(ROOT, routing_contract.fetch("campaign_manifest", ""))
 if File.file?(campaign_path)
-  campaign = YAML.safe_load(File.read(campaign_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+  campaign = YAML.safe_load(File.read(campaign_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                         aliases: false)
   errors << "routing campaign id missing" if campaign["id"].to_s.empty?
   repetitions = campaign.fetch("execution", {}).fetch("repetitions", 0).to_i
   errors << "routing campaign repetitions must be >= 1" unless repetitions >= 1

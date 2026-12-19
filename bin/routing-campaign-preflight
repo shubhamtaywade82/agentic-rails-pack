@@ -27,9 +27,15 @@ OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-campaign-preflight --model MODEL [options]"
   opts.on("--model NAME", "Ollama model name") { |value| options[:model] = value }
   opts.on("--url URL", "Ollama base URL") { |value| options[:url] = value }
-  opts.on("--runs COUNT", Integer, "Override repetitions per case") { |value| options[:runs] = value }
-  opts.on("--timeout SECONDS", Integer, "Planned per-run timeout") { |value| options[:timeout] = value }
-  opts.on("--output PATH", "Write preflight JSON to PATH") { |value| options[:output] = File.expand_path(value) }
+  opts.on("--runs COUNT", Integer, "Override repetitions per case") do |value|
+    options[:runs] = value
+  end
+  opts.on("--timeout SECONDS", Integer, "Planned per-run timeout") do |value|
+    options[:timeout] = value
+  end
+  opts.on("--output PATH", "Write preflight JSON to PATH") do |value|
+    options[:output] = File.expand_path(value)
+  end
 end.parse!
 
 abort "--model is required" if options[:model].to_s.empty?
@@ -52,7 +58,9 @@ def get_json(url)
   http = Net::HTTP.new(uri.host, uri.port)
   http.use_ssl = uri.scheme == "https"
   response = http.request(Net::HTTP::Get.new(uri))
-  abort "Ollama unavailable at #{url}: #{response.code} #{response.message}" unless response.is_a?(Net::HTTPSuccess)
+  unless response.is_a?(Net::HTTPSuccess)
+    abort "Ollama unavailable at #{url}: #{response.code} #{response.message}"
+  end
   JSON.parse(response.body)
 rescue SocketError, Errno::ECONNREFUSED, Errno::ETIMEDOUT, Net::OpenTimeout, Net::ReadTimeout => e
   abort "Ollama unavailable at #{url}: #{e.message}"
@@ -105,7 +113,7 @@ preflight = {
 }
 
 if options[:output]
-  File.write(options[:output], JSON.pretty_generate(preflight) + "\n", encoding: "UTF-8")
+  File.write(options[:output], "#{JSON.pretty_generate(preflight)}\n", encoding: "UTF-8")
 end
 
 puts JSON.pretty_generate(preflight)

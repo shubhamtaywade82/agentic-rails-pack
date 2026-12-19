@@ -17,8 +17,12 @@ ARCHIVER = File.join(ROOT, "bin", "routing-archive")
 options = { output: nil, archive: nil }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-campaign-import CAMPAIGN_DIR [options]"
-  opts.on("--output PATH", "Campaign evidence JSON output path") { |v| options[:output] = File.expand_path(v) }
-  opts.on("--archive DIR", "Archive root; creates immutable evidence archive") { |v| options[:archive] = File.expand_path(v) }
+  opts.on("--output PATH", "Campaign evidence JSON output path") do |v|
+    options[:output] = File.expand_path(v)
+  end
+  opts.on("--archive DIR", "Archive root; creates immutable evidence archive") do |v|
+    options[:archive] = File.expand_path(v)
+  end
 end.parse!
 
 campaign_dir = File.expand_path(ARGV.fetch(0) { abort "campaign directory is required" })

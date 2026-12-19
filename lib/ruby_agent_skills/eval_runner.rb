@@ -22,7 +22,7 @@ module RubyAgentSkills
     end
 
     def evaluation_files
-      Dir[File.join(root, "evals", "**", "*.yml")].sort
+      Dir[File.join(root, "evals", "**", "*.yml")]
     end
 
     def evaluations
@@ -56,11 +56,12 @@ module RubyAgentSkills
 
     def write_packet(id, output:)
       FileUtils.mkdir_p(File.dirname(File.expand_path(output)))
-      File.write(output, JSON.pretty_generate(packet(id)) + "\n", encoding: "UTF-8")
+      File.write(output, "#{JSON.pretty_generate(packet(id))}\n", encoding: "UTF-8")
       output
     end
 
-    def run(id:, workspace:, agent_command:, verify_command: nil, output: nil, timeout: DEFAULT_TIMEOUT, skills_enabled: false)
+    def run(id:, workspace:, agent_command:, verify_command: nil, output: nil,
+            timeout: DEFAULT_TIMEOUT, skills_enabled: false)
       evaluation = find(id)
       source_workspace = File.expand_path(workspace)
       unless Dir.exist?(source_workspace)
@@ -100,12 +101,12 @@ module RubyAgentSkills
       # scripts/validate_evals.rb.
       return warn_skip(path) unless data.is_a?(Hash)
 
-      data["__path"] = path.delete_prefix(root + "/") if path.start_with?(root + "/")
+      data["__path"] = path.delete_prefix("#{root}/") if path.start_with?("#{root}/")
       data
     end
 
     def warn_skip(path)
-      relative = path.delete_prefix(root + "/")
+      relative = path.delete_prefix("#{root}/")
       warn "eval_runner: skipping #{relative}: top-level value must be a mapping"
       nil
     end
@@ -130,12 +131,16 @@ module RubyAgentSkills
           "exit_code" => nil, "timed_out" => false, "stdout" => nil, "stderr" => nil,
           "duration_seconds" => nil
         },
-        "patch" => { "git_repository" => false, "status" => nil, "diff_stat" => nil, "diff" => nil },
-        "checks" => evaluation.fetch("checks", []).to_h { |check| [check, { "status" => "not_evaluated" }] }
+        "patch" => { "git_repository" => false, "status" => nil, "diff_stat" => nil,
+                     "diff" => nil },
+        "checks" => evaluation.fetch("checks", []).to_h do |check|
+          [check, { "status" => "not_evaluated" }]
+        end
       }
     end
 
-    def runner_env(evaluation, workspace, prompt_path, eval_path, result_path, skill_pack, skills_enabled)
+    def runner_env(evaluation, workspace, prompt_path, eval_path, result_path, skill_pack,
+                   skills_enabled)
       {
         "RUBY_AGENT_EVAL_ID" => evaluation.fetch("id"),
         "RUBY_AGENT_EVAL_PROMPT" => prompt_path,
@@ -152,7 +157,8 @@ module RubyAgentSkills
       }
     end
 
-    def run_in_temp_workspace(source_workspace:, evaluation:, result:, agent_command:, verify_command:, timeout:, skills_enabled:)
+    def run_in_temp_workspace(source_workspace:, evaluation:, result:, agent_command:,
+                              verify_command:, timeout:, skills_enabled:)
       Dir.mktmpdir("ruby-agent-eval-") do |temp_dir|
         FileUtils.cp_r("#{source_workspace}/.", temp_dir)
         ensure_git_repository(temp_dir)
@@ -172,7 +178,8 @@ module RubyAgentSkills
         result["configuration"]["runtime_profile"] = runtime_profile
         result["configuration"]["compatibility"] = compatibility
         result["context_metrics"] = initial_context_metrics(skill_pack)
-        env = runner_env(evaluation, temp_dir, prompt_path, eval_path, result_path, skill_pack, skills_enabled)
+        env = runner_env(evaluation, temp_dir, prompt_path, eval_path, result_path, skill_pack,
+                         skills_enabled)
         run_command(agent_command, temp_dir, agent_env(env), timeout, result["agent"])
         run_git_snapshot(temp_dir, result["patch"])
         # Only the verifier may report check results.
@@ -192,7 +199,7 @@ module RubyAgentSkills
       eval_path = File.join(metadata_dir, "evaluation.yml")
       result_path = File.join(metadata_dir, "result.json")
       File.write(prompt_path, evaluation.fetch("prompt"), encoding: "UTF-8")
-      File.write(eval_path, YAML.dump(evaluation.reject { |k, _| k == "__path" }), encoding: "UTF-8")
+      File.write(eval_path, YAML.dump(evaluation.except("__path")), encoding: "UTF-8")
       [prompt_path, eval_path, result_path]
     end
 
@@ -284,14 +291,17 @@ module RubyAgentSkills
       return if Dir.exist?(File.join(workdir, ".git"))
 
       system("git", "-C", workdir, "init", "-q") or raise Error, "git init failed"
-      system("git", "-C", workdir, "config", "user.email", "benchmark@ruby-agent-skills.local") or raise Error, "git config failed"
-      system("git", "-C", workdir, "config", "user.name", "Ruby Agent Skills Benchmark") or raise Error, "git config failed"
+      system("git", "-C", workdir, "config", "user.email",
+             "benchmark@ruby-agent-skills.local") or raise Error, "git config failed"
+      system("git", "-C", workdir, "config", "user.name",
+             "Ruby Agent Skills Benchmark") or raise Error, "git config failed"
 
       exclude = File.join(workdir, ".git", "info", "exclude")
       File.open(exclude, "a", encoding: "UTF-8") { |file| file.puts(".ruby-agent-eval/") }
 
       system("git", "-C", workdir, "add", "-A") or raise Error, "git add failed"
-      system("git", "-C", workdir, "commit", "-qm", "benchmark baseline") or raise Error, "git baseline commit failed"
+      system("git", "-C", workdir, "commit", "-qm",
+             "benchmark baseline") or raise Error, "git baseline commit failed"
     end
 
     def run_git_snapshot(workdir, patch)
@@ -345,8 +355,10 @@ module RubyAgentSkills
 
       used_skills = Array(metadata["used_skills"]).map(&:to_s)
       used_refs = Array(metadata["used_references"]).map(&:to_s)
-      unused_skill_paths = select_unused_paths(metrics.fetch("skill_paths", []), used_skills, by_skill: true)
-      unused_ref_paths = select_unused_paths(metrics.fetch("reference_paths", []), used_refs, by_skill: false)
+      unused_skill_paths = select_unused_paths(metrics.fetch("skill_paths", []), used_skills,
+                                               by_skill: true)
+      unused_ref_paths = select_unused_paths(metrics.fetch("reference_paths", []), used_refs,
+                                             by_skill: false)
       metrics["unused_context"] = {
         "observed" => true,
         "unused_skills" => unused_skill_paths.length,
@@ -380,14 +392,14 @@ module RubyAgentSkills
         return "failed"
       end
       return "failed" if statuses.include?("fail")
-      return "passed" if statuses.any? && statuses.none? { |status| status == "not_evaluated" }
+      return "passed" if statuses.any? && statuses.none?("not_evaluated")
 
       "incomplete"
     end
 
     def write_result(output, result)
       FileUtils.mkdir_p(File.dirname(File.expand_path(output)))
-      File.write(output, JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+      File.write(output, "#{JSON.pretty_generate(result)}\n", encoding: "UTF-8")
     end
 
     def elapsed(started)

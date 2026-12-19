@@ -8,7 +8,8 @@ ROOT = ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 EVAL_FILE = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 WORKSPACE = Dir.pwd
 
-evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
 fixture_registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/concurrency/fixtures.yml"), encoding: "UTF-8"),
   permitted_classes: [],
@@ -25,10 +26,16 @@ begin
   counter = Counter.new
   threads = Array.new(20) { Thread.new { 100.times { counter.increment } } }
   threads.each(&:join)
-  checks["functional"] = counter.value == 2000 ? { "status" => "pass" } : { "status" => "fail", "evidence" => counter.value.inspect }
+  checks["functional"] =
+    if counter.value == 2000
+      { "status" => "pass" }
+    else
+      { "status" => "fail",
+        "evidence" => counter.value.inspect }
+    end
 
   checks["contract"] =
-    if source.match?(/Mutex|Monitor/) && source.match?(/synchronize/)
+    if source.match?(/Mutex|Monitor/) && source.include?("synchronize")
       { "status" => "pass", "evidence" => "shared state is explicitly synchronized" }
     else
       { "status" => "fail", "evidence" => "no explicit synchronization primitive found" }
@@ -38,7 +45,9 @@ rescue StandardError => e
   checks["contract"] ||= { "status" => "not_evaluated" }
 end
 
-changed_files = `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+changed_files = `git status --short`.lines.map do |line|
+  line[3..] || line
+end.map(&:strip).reject(&:empty?)
 checks["tests"] =
   if changed_files.any? { |path| path.start_with?("test/", "spec/") }
     { "status" => "pass", "evidence" => "agent changed a test/spec file" }
@@ -52,10 +61,11 @@ result = {
     "fixture" => fixture,
     "changed_files" => changed_files
   },
-  "checks" => checks.select { |name, _| Array(evaluation.fetch("checks")).include?(name) }
+  "checks" => checks.slice(*Array(evaluation.fetch("checks")))
 }
 
-File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
+           encoding: "UTF-8")
 if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
   abort "verification failed"
 end

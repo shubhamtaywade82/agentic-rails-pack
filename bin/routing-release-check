@@ -17,17 +17,26 @@ BUNDLE_VERIFIER = File.join(ROOT, "bin", "routing-release-bundle-verify")
 options = { evidence: nil, archive: nil, bundle: nil }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-release-check [options]"
-  opts.on("--evidence PATH", "Completed public campaign evidence JSON") { |v| options[:evidence] = File.expand_path(v) }
-  opts.on("--archive DIR", "Immutable archive root containing the campaign evidence") { |v| options[:archive] = File.expand_path(v) }
-  opts.on("--bundle DIR", "Verified release evidence bundle") { |v| options[:bundle] = File.expand_path(v) }
+  opts.on("--evidence PATH", "Completed public campaign evidence JSON") do |v|
+    options[:evidence] = File.expand_path(v)
+  end
+  opts.on("--archive DIR", "Immutable archive root containing the campaign evidence") do |v|
+    options[:archive] = File.expand_path(v)
+  end
+  opts.on("--bundle DIR", "Verified release evidence bundle") do |v|
+    options[:bundle] = File.expand_path(v)
+  end
 end.parse!
 
-config = YAML.safe_load(File.read(CONFIG_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-hidden = YAML.safe_load(File.read(HIDDEN_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+config = YAML.safe_load(File.read(CONFIG_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                   aliases: false)
+hidden = YAML.safe_load(File.read(HIDDEN_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                   aliases: false)
 errors = []
 
 campaign = config.fetch("campaign")
-unless config.dig("gates", "hidden_benchmark_external_only") == true && hidden["source"] == "external-only"
+unless config.dig("gates",
+                  "hidden_benchmark_external_only") == true && hidden["source"] == "external-only"
   errors << "hidden benchmark is not external-only"
 end
 unless config.dig("controls", "no_synthetic_results") == true

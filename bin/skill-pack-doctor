@@ -9,7 +9,9 @@ require "open3"
 options = {}
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/skill-pack-doctor --root PATH"
-  opts.on("--root PATH", "Installed agent skill root") { |value| options[:root] = File.expand_path(value) }
+  opts.on("--root PATH", "Installed agent skill root") do |value|
+    options[:root] = File.expand_path(value)
+  end
 end.parse!
 
 root = options[:root] || ENV["RUBY_AGENT_SKILLS_ROOT"].to_s

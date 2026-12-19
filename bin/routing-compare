@@ -78,7 +78,8 @@ rescue JSON::ParserError => e
 end
 
 begin
-  policy = YAML.safe_load(File.read(options[:policy], encoding: "UTF-8"), permitted_classes: [], aliases: false)
+  policy = YAML.safe_load(File.read(options[:policy], encoding: "UTF-8"), permitted_classes: [],
+                                                                          aliases: false)
 rescue Psych::SyntaxError => e
   abort "remediation policy YAML is invalid: #{e.message}"
 end
@@ -114,7 +115,9 @@ candidate_metrics = candidate.fetch("metrics")
 baseline_recomputed = recomputed_metrics(baseline)
 candidate_recomputed = recomputed_metrics(candidate)
 
-unless metrics_match?(baseline_metrics, baseline_recomputed) && metrics_match?(candidate_metrics, candidate_recomputed)
+unless metrics_match?(baseline_metrics,
+                      baseline_recomputed) && metrics_match?(candidate_metrics,
+                                                             candidate_recomputed)
   errors << "metrics do not match recomputed run data"
 end
 
@@ -165,10 +168,22 @@ case_deltas = []
   before_runs = before.fetch("runs").select { |run| run["status"] == "completed" }
   after_runs = after.fetch("runs").select { |run| run["status"] == "completed" }
   expected = before.fetch("expected_primary_skill")
-  before_accuracy = before_runs.empty? ? 0.0 : before_runs.count { |run| run.fetch("observed").fetch("primary_skill") == expected }.fdiv(before_runs.length)
-  after_accuracy = after_runs.empty? ? 0.0 : after_runs.count { |run| run.fetch("observed").fetch("primary_skill") == expected }.fdiv(after_runs.length)
+  before_accuracy = if before_runs.empty?
+                      0.0
+                    else
+                      before_runs.count do |run|
+                        run.fetch("observed").fetch("primary_skill") == expected
+                      end.fdiv(before_runs.length)
+                    end
+  after_accuracy = if after_runs.empty?
+                     0.0
+                   else
+                     after_runs.count do |run|
+                       run.fetch("observed").fetch("primary_skill") == expected
+                     end.fdiv(after_runs.length)
+                   end
   delta = after_accuracy - before_accuracy
-  if gate.fetch("reject_case_accuracy_regression") && delta < 0
+  if gate.fetch("reject_case_accuracy_regression") && delta.negative?
     errors << "case #{case_id} regressed in primary accuracy"
   end
   case_deltas << {
@@ -191,8 +206,10 @@ report = {
   "candidate" => { "campaign" => candidate.fetch("campaign"), "agent" => candidate.fetch("agent") },
   "provenance" => {
     "baseline" => { "path" => File.expand_path(baseline_path), "sha256" => sha256(baseline_path) },
-    "candidate" => { "path" => File.expand_path(candidate_path), "sha256" => sha256(candidate_path) },
-    "remediation_policy" => { "path" => File.expand_path(options[:policy]), "sha256" => sha256(options[:policy]) },
+    "candidate" => { "path" => File.expand_path(candidate_path),
+                     "sha256" => sha256(candidate_path) },
+    "remediation_policy" => { "path" => File.expand_path(options[:policy]),
+                              "sha256" => sha256(options[:policy]) },
     "comparator" => { "path" => File.expand_path(__FILE__), "sha256" => sha256(__FILE__) }
   },
   "deltas" => {
@@ -211,7 +228,7 @@ report = {
 }
 
 if options[:output]
-  File.write(options[:output], JSON.pretty_generate(report) + "\n", encoding: "UTF-8")
+  File.write(options[:output], "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8")
 end
 puts JSON.pretty_generate(report)
 exit(1) unless errors.empty?

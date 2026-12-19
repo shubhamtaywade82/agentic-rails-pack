@@ -20,7 +20,7 @@ class RoutingEvaluationSystemTest < Minitest::Test
     assert_equal 50, Array(data.fetch("cases")).length
     assert_predicate Array(data.fetch("cases")), :all? do |entry|
       entry.fetch("primary_skills").length == 1 &&
-        entry.fetch("secondary_skills").none? { |skill| skill == entry.fetch("primary_skills").first }
+        entry.fetch("secondary_skills").none?(entry.fetch("primary_skills").first)
     end
   end
 
@@ -30,7 +30,9 @@ class RoutingEvaluationSystemTest < Minitest::Test
       permitted_classes: [],
       aliases: false
     )
-    review_case = Array(data.fetch("cases")).find { |entry| entry.fetch("id") == "ai-code-review-generated-change" }
+    review_case = Array(data.fetch("cases")).find do |entry|
+      entry.fetch("id") == "ai-code-review-generated-change"
+    end
 
     refute_nil review_case
     assert_equal ["ai-code-review"], review_case.fetch("primary_skills")
@@ -46,7 +48,9 @@ class RoutingEvaluationSystemTest < Minitest::Test
       permitted_classes: [],
       aliases: false
     )
-    regexp_case = Array(data.fetch("cases")).find { |entry| entry.fetch("id") == "ruby-regexp-extraction-contract" }
+    regexp_case = Array(data.fetch("cases")).find do |entry|
+      entry.fetch("id") == "ruby-regexp-extraction-contract"
+    end
 
     refute_nil regexp_case
     assert_equal ["ruby-data-types"], regexp_case.fetch("primary_skills")
@@ -71,12 +75,13 @@ class RoutingEvaluationSystemTest < Minitest::Test
 
       campaign = JSON.parse(File.read(File.join(dir, "campaign.json"), encoding: "UTF-8"))
 
-      assert_equal true, campaign.fetch("complete")
+      assert campaign.fetch("complete")
       assert_in_delta 1.0, campaign.fetch("metrics").fetch("primary_accuracy"), 0.0001
       assert_in_delta 1.0, campaign.fetch("metrics").fetch("secondary_recall"), 0.0001
       assert_equal 3, campaign.fetch("requested_repetitions")
       assert_equal 3, campaign.fetch("completed_runs")
-      assert_equal 3, campaign.fetch("confusion_matrix").fetch("rails-authentication").fetch("rails-authentication")
+      assert_equal 3,
+                   campaign.fetch("confusion_matrix").fetch("rails-authentication").fetch("rails-authentication")
     end
   end
 
@@ -127,7 +132,7 @@ class RoutingCampaignContractSystemTest < Minitest::Test
 
     assert_equal "skill-routing-public-v1", campaign.fetch("id")
     assert_equal 3, campaign.fetch("execution").fetch("repetitions")
-    assert_equal true, campaign.fetch("execution").fetch("fresh_workspace_per_run")
+    assert campaign.fetch("execution").fetch("fresh_workspace_per_run")
     assert_equal "external-only", campaign.fetch("controls").fetch("hidden_cases")
   end
 end
@@ -196,12 +201,12 @@ class OllamaRoutingAgentSystemTest < Minitest::Test
       assert_equal "rails-authentication", result.fetch("primary_skill")
       assert_equal ["rails-security"], result.fetch("secondary_skills")
       assert_equal "test-model", request_body.fetch("model")
-      assert_equal false, request_body.fetch("stream")
+      refute request_body.fetch("stream")
       assert_equal "json", request_body.fetch("format")
     end
   ensure
-    server.close if server
-    server_thread.join if server_thread
+    server&.close
+    server_thread&.join
   end
 end
 
@@ -213,7 +218,10 @@ class ClaudeAdapterModelSystemTest < Minitest::Test
   def test_claude_adapters_refuse_to_run_without_an_explicit_model
     Dir.mktmpdir do |dir|
       %w[RUBY_AGENT_CONTEXT_FILE RUBY_AGENT_ROUTING_PROMPT_FILE RUBY_AGENT_ROUTING_MANIFEST_FILE
-         RUBY_AGENT_ROUTING_ROUTER_FILE].each { |key| File.write(File.join(dir, key), "skills: {}\n") }
+         RUBY_AGENT_ROUTING_ROUTER_FILE].each do |key|
+        File.write(File.join(dir, key),
+                   "skills: {}\n")
+      end
       env = Dir.children(dir).to_h { |key| [key, File.join(dir, key)] }
                .merge("RUBY_AGENT_ROUTING_RESULT_FILE" => File.join(dir, "result.json"),
                       "RUBY_AGENT_ROUTING_CASE_ID" => "case", "CLAUDE_MODEL" => nil,

@@ -13,8 +13,8 @@ class RoutingModelMatrixSystemTest < Minitest::Test
     )
 
     assert_empty config.fetch("models")
-    assert_equal true, config.fetch("controls").fetch("descriptive_comparison_only")
-    assert_equal true, config.fetch("controls").fetch("do_not_compare_unexecuted_models")
+    assert config.fetch("controls").fetch("descriptive_comparison_only")
+    assert config.fetch("controls").fetch("do_not_compare_unexecuted_models")
   end
 
   def test_schema_exists

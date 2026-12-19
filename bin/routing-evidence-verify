@@ -11,8 +11,12 @@ COMPARISON_VERIFIER = File.expand_path("routing-compare-verify", __dir__)
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-evidence-verify EVIDENCE_JSON [options]"
-  opts.on("--check-files", "Verify SHA-256 hashes for recorded artifact paths") { options[:check_files] = true }
-  opts.on("--allow-dirty", "Accept evidence captured from an explicitly allowed dirty worktree") { options[:allow_dirty] = true }
+  opts.on("--check-files", "Verify SHA-256 hashes for recorded artifact paths") do
+    options[:check_files] = true
+  end
+  opts.on("--allow-dirty", "Accept evidence captured from an explicitly allowed dirty worktree") do
+    options[:allow_dirty] = true
+  end
 end.parse!
 
 path = File.expand_path(ARGV.fetch(0) { abort "evidence JSON is required" })
@@ -25,7 +29,8 @@ errors << "protocol_version must be 1" unless evidence["protocol_version"].to_i 
 unless evidence["evidence"] == "skill-routing-experiment-v1"
   errors << "evidence type must be skill-routing-experiment-v1"
 end
-%w[campaign campaign_version routing_case_count requested_repetitions repository agent compatibility artifacts metrics gate replay].each do |key|
+%w[campaign campaign_version routing_case_count requested_repetitions repository agent
+   compatibility artifacts metrics gate replay].each do |key|
   errors << "missing top-level field #{key}" unless evidence.key?(key)
 end
 

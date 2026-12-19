@@ -30,17 +30,25 @@ class RailsInitializationConfigurationSystemTest < Minitest::Test
     s = m.fetch("skills").fetch("rails-initialization-configuration-engineering")
 
     assert_equal "skills/rails-initialization-configuration-engineering/SKILL.md", s.fetch("path")
-    %w[initializer config.initializers config/application.rb config/environment.rb config/boot.rb config.ru config.x before_initialize after_initialize to_prepare load_defaults].each { |t| assert_includes s.fetch("triggers"), t }
+    %w[initializer config.initializers config/application.rb config/environment.rb config/boot.rb
+       config.ru config.x before_initialize after_initialize to_prepare load_defaults].each do |t|
+      assert_includes s.fetch("triggers"), t
+    end
     paths = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes paths, p }
-    assert_includes m.fetch("patterns").fetch("testing").fetch("paths"), "patterns/rails/initializer-testing-contract.md"
-    assert_includes m.fetch("evaluations").fetch("rails-initialization-configuration-engineering").fetch("paths"), "evals/rails/initialization-configuration-contract.yml"
+    assert_includes m.fetch("patterns").fetch("testing").fetch("paths"),
+                    "patterns/rails/initializer-testing-contract.md"
+    assert_includes m.fetch("evaluations").fetch("rails-initialization-configuration-engineering").fetch("paths"),
+                    "evals/rails/initialization-configuration-contract.yml"
   end
 
   def test_router_agents_validator
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-initialization-configuration-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT,
+                "skills/rails-initialization-configuration-engineering/SKILL.md"), encoding: "UTF-8"
+    )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     assert_includes routing, "Rails Initialization and Configuration engineering"
@@ -51,7 +59,10 @@ class RailsInitializationConfigurationSystemTest < Minitest::Test
   end
 
   def test_evaluation_contract
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/initialization-configuration-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(File.read(
+                         File.join(ROOT,
+                                   "evals/rails/initialization-configuration-contract.yml"), encoding: "UTF-8"
+                       ))
 
     assert_includes e.fetch("skills"), "rails-initialization-configuration-engineering"
     assert_includes e.fetch("patterns"), "configuration-precedence-contract"
@@ -60,9 +71,15 @@ class RailsInitializationConfigurationSystemTest < Minitest::Test
   end
 
   def test_skill_contract
-    s = File.read(File.join(ROOT, "skills/rails-initialization-configuration-engineering/SKILL.md"), encoding: "UTF-8")
+    s = File.read(
+      File.join(ROOT,
+                "skills/rails-initialization-configuration-engineering/SKILL.md"), encoding: "UTF-8"
+    )
 
-    %w[Core contract Configuration ownership Configuration precedence Initialization ordering Lifecycle hooks and reloading External dependencies at boot Environment separation Secrets and configuration safety Testing strategy].each { |x| assert_includes s, x }
+    %w[Core contract Configuration ownership Configuration precedence Initialization ordering
+       Lifecycle hooks and reloading External dependencies at boot Environment separation Secrets and configuration safety Testing strategy].each do |x|
+      assert_includes s, x
+    end
     assert_includes s, "Do not claim boot correctness from static inspection alone."
   end
 end

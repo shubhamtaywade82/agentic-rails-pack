@@ -15,8 +15,12 @@ ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 options = { destination: nil, label: nil }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-archive EVIDENCE_JSON --destination DIR"
-  opts.on("--destination DIR", "Archive root directory") { |value| options[:destination] = File.expand_path(value) }
-  opts.on("--label NAME", "Optional human-readable archive label") { |value| options[:label] = value }
+  opts.on("--destination DIR", "Archive root directory") do |value|
+    options[:destination] = File.expand_path(value)
+  end
+  opts.on("--label NAME", "Optional human-readable archive label") do |value|
+    options[:label] = value
+  end
 end.parse!
 
 evidence_path = File.expand_path(ARGV.fetch(0) { abort "evidence JSON is required" })
@@ -45,7 +49,9 @@ else
 end
 
 def safe_component(value)
-  value.to_s.strip.downcase.gsub(/[^a-z0-9._-]+/, "-").gsub(/\A-+|-+\z/, "").then { |v| v.empty? ? "unknown" : v }
+  value.to_s.strip.downcase.gsub(/[^a-z0-9._-]+/, "-").gsub(/\A-+|-+\z/, "").then do |v|
+    v.empty? ? "unknown" : v
+  end
 end
 
 campaign = safe_component(evidence.fetch("campaign"))
@@ -105,7 +111,7 @@ if evidence.key?("analysis_provenance")
 end
 
 manifest_path = File.join(archive_dir, "ARCHIVE_MANIFEST.json")
-File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
+File.write(manifest_path, "#{JSON.pretty_generate(manifest)}\n", encoding: "UTF-8")
 
 _, verify_err, verify_status = Open3.capture3(
   RbConfig.ruby, ARCHIVE_VERIFIER, archive_dir, chdir: ROOT

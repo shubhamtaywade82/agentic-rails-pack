@@ -84,6 +84,7 @@ class RailsCachingSystemTest < Minitest::Test
     assert_includes skill, "A cache key is part of the data contract."
     assert_includes skill, "A short TTL is not a substitute for correct invalidation"
     assert_includes skill, "Never cache exceptions or authorization failures as successful values."
-    assert_includes skill, "Do not add distributed locks because stampede is theoretically possible."
+    assert_includes skill,
+                    "Do not add distributed locks because stampede is theoretically possible."
   end
 end

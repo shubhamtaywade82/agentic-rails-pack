@@ -34,7 +34,8 @@ class RailsActionMailerSystemTest < Minitest::Test
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    %w[mailer-contract mailer-delivery-semantics mailer-provider-boundary mailer-security-boundary mailer-observability].each do |name|
+    %w[mailer-contract mailer-delivery-semantics mailer-provider-boundary mailer-security-boundary
+       mailer-observability].each do |name|
       assert_includes rails_patterns, "patterns/rails/#{name}.md"
     end
 
@@ -49,7 +50,8 @@ class RailsActionMailerSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_mailer_guidance
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-action-mailer/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-action-mailer/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Action Mailer"
     assert_includes routing, "rails-action-mailer"
@@ -90,8 +92,10 @@ class RailsActionMailerSystemTest < Minitest::Test
       "Testing"
     ].each { |section| assert_includes skill, section }
 
-    assert_includes skill, "Do not use synchronous delivery from request paths merely because it is simpler."
-    assert_includes skill, "Do not assume a failed SMTP/API call means the provider definitely did not send."
+    assert_includes skill,
+                    "Do not use synchronous delivery from request paths merely because it is simpler."
+    assert_includes skill,
+                    "Do not assume a failed SMTP/API call means the provider definitely did not send."
     assert_includes skill, "Never print SMTP credentials"
   end
 end

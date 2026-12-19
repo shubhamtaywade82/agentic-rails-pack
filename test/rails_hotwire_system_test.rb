@@ -119,6 +119,7 @@ class RailsHotwireSystemTest < Minitest::Test
 
     assert_includes skill, "A Turbo Frame establishes a DOM replacement boundary."
     assert_includes skill, "Never treat a frame ID, DOM ID, or stream target as permission."
-    assert_includes skill, "Do not claim Hotwire correctness merely because the page appears to work manually."
+    assert_includes skill,
+                    "Do not claim Hotwire correctness merely because the page appears to work manually."
   end
 end

@@ -21,9 +21,11 @@ class StackMinimalityToolSystemTest < Minitest::Test
 
   def test_debt_reports_markers_without_scanning_build_output
     Dir.mktmpdir("stack-minimality") do |dir|
-      File.write(File.join(dir, "app.rb"), "# stack-minimality: sequential path; revisit when volume exceeds 1m rows\n")
+      File.write(File.join(dir, "app.rb"),
+                 "# stack-minimality: sequential path; revisit when volume exceeds 1m rows\n")
       FileUtils.mkdir_p(File.join(dir, "node_modules"))
-      File.write(File.join(dir, "node_modules", "ignored.js"), "// stack-minimality: should not be reported\n")
+      File.write(File.join(dir, "node_modules", "ignored.js"),
+                 "// stack-minimality: should not be reported\n")
 
       stdout, stderr, status = Open3.capture3(COMMAND, "debt", dir, chdir: ROOT)
 
@@ -45,7 +47,8 @@ class StackMinimalityToolSystemTest < Minitest::Test
       system("git", "init", "-q", dir)
       File.write(File.join(dir, "README.md"), "one\n")
       system("git", "-C", dir, "add", "README.md")
-      system("git", "-C", dir, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "-m", "init")
+      system("git", "-C", dir, "-c", "user.name=Test", "-c", "user.email=test@example.com",
+             "commit", "-q", "-m", "init")
       File.write(File.join(dir, "README.md"), "one\ntwo\n")
 
       stdout, stderr, status = Open3.capture3(COMMAND, "evidence", dir, chdir: ROOT)

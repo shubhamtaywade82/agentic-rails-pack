@@ -31,17 +31,24 @@ class RailsEncryptionCredentialsSystemTest < Minitest::Test
     s = m.fetch("skills").fetch("rails-encryption-credentials-engineering")
 
     assert_equal "skills/rails-encryption-credentials-engineering/SKILL.md", s.fetch("path")
-    %w[credentials config/credentials.yml.enc config/credentials master.key RAILS_MASTER_KEY credentials:edit credentials:show secret_key_base Active Record Encryption ActiveRecord::Encryption encrypts deterministic encryption encrypted attribute key rotation db:encryption:init].each { |t| assert_includes s.fetch("triggers"), t }
+    %w[credentials config/credentials.yml.enc config/credentials master.key RAILS_MASTER_KEY
+       credentials:edit credentials:show secret_key_base Active Record Encryption ActiveRecord::Encryption encrypts deterministic encryption encrypted attribute key rotation db:encryption:init].each do |t|
+      assert_includes s.fetch("triggers"), t
+    end
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes rails, p }
-    assert_includes m.fetch("patterns").fetch("testing").fetch("paths"), "patterns/rails/credentials-testing-contract.md"
-    assert_includes m.fetch("evaluations").fetch("rails-encryption-credentials-engineering").fetch("paths"), "evals/rails/encryption-credentials-contract.yml"
+    assert_includes m.fetch("patterns").fetch("testing").fetch("paths"),
+                    "patterns/rails/credentials-testing-contract.md"
+    assert_includes m.fetch("evaluations").fetch("rails-encryption-credentials-engineering").fetch("paths"),
+                    "evals/rails/encryption-credentials-contract.yml"
   end
 
   def test_router_agents_validator
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8"
+    )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     assert_includes routing, "Rails Encryption and Credentials engineering"
@@ -52,7 +59,10 @@ class RailsEncryptionCredentialsSystemTest < Minitest::Test
   end
 
   def test_evaluation_contract
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/encryption-credentials-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(File.read(
+                         File.join(ROOT,
+                                   "evals/rails/encryption-credentials-contract.yml"), encoding: "UTF-8"
+                       ))
 
     assert_includes e.fetch("skills"), "rails-encryption-credentials-engineering"
     assert_includes e.fetch("patterns"), "active-record-encryption-contract"
@@ -61,7 +71,8 @@ class RailsEncryptionCredentialsSystemTest < Minitest::Test
   end
 
   def test_skill_contract
-    s = File.read(File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8")
+    s = File.read(File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"),
+                  encoding: "UTF-8")
 
     [
       "Credential stores and environment selection", "Master-key boundary", "Secret lifecycle",

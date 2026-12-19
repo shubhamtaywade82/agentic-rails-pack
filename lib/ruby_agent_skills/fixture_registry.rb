@@ -55,7 +55,8 @@ module RubyAgentSkills
     # never falls back to a conventional directory.
     def entry(eval_id)
       unless @fixtures.key?(eval_id.to_s)
-        raise Error, "fixture #{eval_id} is not registered in #{registry_path.delete_prefix("#{root}/")}"
+        raise Error,
+              "fixture #{eval_id} is not registered in #{registry_path.delete_prefix("#{root}/")}"
       end
 
       value = @fixtures.fetch(eval_id.to_s)
@@ -83,7 +84,9 @@ module RubyAgentSkills
     # against different starting states are not silently compared.
     def digest(eval_id)
       base = path(eval_id)
-      files = Dir.glob(File.join(base, "**", "*"), File::FNM_DOTMATCH).select { |p| File.file?(p) }.sort
+      files = Dir.glob(File.join(base, "**", "*"), File::FNM_DOTMATCH).select do |p|
+        File.file?(p)
+      end.sort
       files.each_with_object(Digest::SHA256.new) do |file, sha|
         sha << file.delete_prefix("#{base}/") << "\0" << File.binread(file) << "\0"
       end.hexdigest
@@ -100,7 +103,8 @@ module RubyAgentSkills
     def noop_expected(eval_id)
       value = entry(eval_id).fetch("noop_expected", "fail").to_s
       unless NOOP_EXPECTATIONS.include?(value)
-        raise Error, "fixture #{eval_id}: noop_expected must be one of #{NOOP_EXPECTATIONS.join(', ')}"
+        raise Error,
+              "fixture #{eval_id}: noop_expected must be one of #{NOOP_EXPECTATIONS.join(', ')}"
       end
       if value == "pass" && entry(eval_id)["noop_rationale"].to_s.strip.empty?
         raise Error, "fixture #{eval_id}: noop_expected: pass requires a noop_rationale"
@@ -133,7 +137,8 @@ module RubyAgentSkills
     def load_fixtures
       return {} unless registered?
 
-      data = YAML.safe_load(File.read(registry_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+      data = YAML.safe_load(File.read(registry_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                         aliases: false)
       if data.is_a?(Hash) && data.key?("execution_model")
         @execution_model_default = data.fetch("execution_model").to_s
       end

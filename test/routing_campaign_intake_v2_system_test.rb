@@ -8,7 +8,8 @@ class RoutingCampaignIntakeV2SystemTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
 
   def test_preflight_verifier_is_runtime_independent
-    source = File.read(File.join(ROOT, "bin", "routing-campaign-preflight-verify"), encoding: "UTF-8")
+    source = File.read(File.join(ROOT, "bin", "routing-campaign-preflight-verify"),
+                       encoding: "UTF-8")
 
     refute_includes source, "/api/tags"
     refute_includes source, "/api/version"

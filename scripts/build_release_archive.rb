@@ -33,8 +33,12 @@ options = { version: nil, output: File.join(ROOT, "dist"), self_test: false,
 OptionParser.new do |opts|
   opts.banner = "usage: ruby scripts/build_release_archive.rb --version vX.Y.Z [--output DIR] [--self-test]"
   opts.on("--version V", "Release version tag (e.g. v1.0.0)") { |v| options[:version] = v }
-  opts.on("--output DIR", "Output directory (default: dist)") { |v| options[:output] = File.expand_path(v) }
-  opts.on("--self-test", "Extract the archive and verify an offline install") { options[:self_test] = true }
+  opts.on("--output DIR", "Output directory (default: dist)") do |v|
+    options[:output] = File.expand_path(v)
+  end
+  opts.on("--self-test", "Extract the archive and verify an offline install") do
+    options[:self_test] = true
+  end
   opts.on("--notes-dir DIR", "Per-version notes directory (default: docs/releases)") do |v|
     options[:notes_dir] = File.expand_path(v)
   end
@@ -100,9 +104,12 @@ SHIPPED_DIRS.each do |dir|
   abort "missing release directory: #{dir}" unless File.directory?(File.join(ROOT, dir))
 end
 
-manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"),
+                          permitted_classes: [], aliases: false)
 skill_count = manifest.fetch("skills").length
-pattern_count = Dir[File.join(ROOT, "patterns", "**", "*.md")].reject { |p| p.end_with?("/README.md") }.length
+pattern_count = Dir[File.join(ROOT, "patterns", "**", "*.md")].count do |p|
+  !p.end_with?("/README.md")
+end
 
 git_sha = Dir.chdir(ROOT) do
   out, _err, status = Open3.capture3("git", "rev-parse", "HEAD")
@@ -144,11 +151,14 @@ Dir.mktmpdir("agentic-rails-pack-release") do |stage|
                       .sort
                       .to_h do |path|
                         staged = File.join(archive_root, path)
-                        [path, { "bytes" => File.size(staged), "sha256" => Digest::SHA256.file(staged).hexdigest }]
+                        [path,
+                         { "bytes" => File.size(staged),
+                           "sha256" => Digest::SHA256.file(staged).hexdigest }]
                       end
 
   release = inventory.merge("files" => file_inventory)
-  File.write(File.join(archive_root, "RELEASE.json"), JSON.pretty_generate(release) + "\n", encoding: "UTF-8")
+  File.write(File.join(archive_root, "RELEASE.json"), "#{JSON.pretty_generate(release)}\n",
+             encoding: "UTF-8")
 
   # Deterministic archive: sorted entries, fixed mtime/owner for reproducible builds.
   tar_args = [
@@ -166,7 +176,12 @@ archive_bytes = File.size(archive_path)
 # Version-specific changes (deprecations, removals, migrations) come from
 # docs/releases/<version>.md when present, ahead of the generic sections.
 version_notes_path = File.join(options[:notes_dir], "#{version}.md")
-version_notes = File.file?(version_notes_path) ? File.read(version_notes_path, encoding: "UTF-8").strip : ""
+version_notes = if File.file?(version_notes_path)
+                  File.read(version_notes_path,
+                            encoding: "UTF-8").strip
+                else
+                  ""
+                end
 version_section = version_notes.empty? ? "" : "\n## Changes in this release\n\n#{version_notes}\n"
 
 notes = <<~NOTES
@@ -243,7 +258,8 @@ if options[:self_test]
     abort "offline installation verification failed:\n#{out}\n#{err}" unless status.success?
 
     doctor = File.join(archive_root, "bin", "skill-pack-doctor")
-    out, err, status = Open3.capture3({ "RUBY_AGENT_SKILLS_ROOT" => installed_root }, RbConfig.ruby, doctor, "--root", installed_root)
+    out, err, status = Open3.capture3({ "RUBY_AGENT_SKILLS_ROOT" => installed_root },
+                                      RbConfig.ruby, doctor, "--root", installed_root)
     abort "offline installation doctor failed:\n#{out}\n#{err}" unless status.success?
 
     release = JSON.parse(File.read(File.join(archive_root, "RELEASE.json"), encoding: "UTF-8"))

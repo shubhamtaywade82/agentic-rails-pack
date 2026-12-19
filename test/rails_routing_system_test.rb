@@ -32,7 +32,8 @@ class RailsRoutingSystemTest < Minitest::Test
     skill = manifest.fetch("skills").fetch("rails-routing")
 
     assert_equal "skills/rails-routing/SKILL.md", skill.fetch("path")
-    %w[routes route resources nested namespace scope constraints subdomain host format polymorphic direct resolve concern catch-all mounted localized precedence].each do |trigger|
+    %w[routes route resources nested namespace scope constraints subdomain host format polymorphic
+       direct resolve concern catch-all mounted localized precedence].each do |trigger|
       assert_includes skill.fetch("triggers").join(" "), trigger
     end
 
@@ -52,8 +53,10 @@ class RailsRoutingSystemTest < Minitest::Test
       assert_includes rails_patterns, "patterns/rails/#{name}.md"
     end
 
-    assert_includes manifest.fetch("patterns").fetch("testing").fetch("paths"), "patterns/testing/route-testing.md"
-    assert_includes manifest.fetch("evaluations").fetch("rails-routing").fetch("paths"), "evals/rails/routing-contract.yml"
+    assert_includes manifest.fetch("patterns").fetch("testing").fetch("paths"),
+                    "patterns/testing/route-testing.md"
+    assert_includes manifest.fetch("evaluations").fetch("rails-routing").fetch("paths"),
+                    "evals/rails/routing-contract.yml"
   end
 
   def test_router_and_agent_contract_include_routing
@@ -90,14 +93,17 @@ class RailsRoutingSystemTest < Minitest::Test
       "Testing and verification"
     ].each { |section| assert_includes skill, section }
 
-    assert_includes skill, "Routing answers which endpoint receives a request, not whether the actor may perform the operation."
+    assert_includes skill,
+                    "Routing answers which endpoint receives a request, not whether the actor may perform the operation."
     assert_includes skill, "first matching route wins"
-    assert_includes skill, "Do not perform database writes, network calls, authorization workflows, or business transactions inside constraints."
+    assert_includes skill,
+                    "Do not perform database writes, network calls, authorization workflows, or business transactions inside constraints."
     assert_includes skill, "assert_generates"
   end
 
   def test_evaluation_activates_expected_skills_and_patterns
-    evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/routing-contract.yml"), encoding: "UTF-8"))
+    evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/routing-contract.yml"),
+                                          encoding: "UTF-8"))
 
     assert_includes evaluation.fetch("skills"), "rails-routing"
     assert_includes evaluation.fetch("skills"), "rails-action-controller"

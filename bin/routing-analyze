@@ -161,7 +161,9 @@ cases.each do |case_id, case_data|
 end
 
 confusions.reject! { |entry| entry["count"].zero? }
-confusions.sort_by! { |entry| [-entry["count"], entry["expected_primary_skill"], entry["observed_primary_skill"]] }
+confusions.sort_by! do |entry|
+  [-entry["count"], entry["expected_primary_skill"], entry["observed_primary_skill"]]
+end
 unstable_cases = case_reports.select { |entry| entry["unstable"] }
 
 reported_completed_runs = campaign.fetch("completed_runs").to_i
@@ -175,7 +177,13 @@ end
 primary_accuracy = completed_runs.zero? ? 0.0 : primary_matches.fdiv(completed_runs)
 secondary_recall = secondary_expected.zero? ? 1.0 : secondary_matched.fdiv(secondary_expected)
 average_unexpected_secondary_count = completed_runs.zero? ? 0.0 : unexpected_secondary_total.fdiv(completed_runs)
-average_repetition_stability = case_reports.empty? ? 0.0 : case_reports.sum { |entry| entry["repetition_stability"] }.fdiv(case_reports.length)
+average_repetition_stability = if case_reports.empty?
+                                 0.0
+                               else
+                                 case_reports.sum do |entry|
+                                   entry["repetition_stability"]
+                                 end.fdiv(case_reports.length)
+                               end
 
 report = {
   "protocol_version" => campaign.fetch("protocol_version"),
@@ -213,7 +221,7 @@ report = {
 }
 
 output = options[:output]
-File.write(output, JSON.pretty_generate(report) + "\n", encoding: "UTF-8") if output
+File.write(output, "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8") if output
 puts JSON.pretty_generate(report)
 
 exit(1) unless campaign.fetch("complete") && errors.empty? && completed_runs == requested_runs

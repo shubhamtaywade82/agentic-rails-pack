@@ -17,12 +17,12 @@ errors = []
 warnings = []
 campaign_ids = Set.new
 
-campaign_files = Dir[File.join(BENCHMARK_ROOT, "*", "campaign.yml")].sort
+campaign_files = Dir[File.join(BENCHMARK_ROOT, "*", "campaign.yml")]
 abort "no benchmark campaigns found" if campaign_files.empty?
 
 campaign_files.each do |campaign_path|
   family = File.basename(File.dirname(campaign_path))
-  relative_campaign = campaign_path.delete_prefix(ROOT + "/")
+  relative_campaign = campaign_path.delete_prefix("#{ROOT}/")
 
   begin
     campaign = YAML.safe_load(
@@ -35,7 +35,8 @@ campaign_files.each do |campaign_path|
     next
   end
 
-  required = %w[id version evaluation_set source fixture_root verifier evaluations execution controls]
+  required = %w[id version evaluation_set source fixture_root verifier evaluations execution
+                controls]
   required.each { |key| errors << "#{relative_campaign}: missing #{key}" unless campaign.key?(key) }
 
   id = campaign["id"].to_s
@@ -54,7 +55,8 @@ campaign_files.each do |campaign_path|
   unless execution.fetch("repetitions", 0).to_i >= 3
     errors << "#{relative_campaign}: repetitions must be >= 3"
   end
-  %w[paired fresh_workspace_per_run same_fixture_for_pair require_same_agent_command_when_using_agent_command].each do |key|
+  %w[paired fresh_workspace_per_run same_fixture_for_pair
+     require_same_agent_command_when_using_agent_command].each do |key|
     errors << "#{relative_campaign}: execution.#{key} must be true" unless execution[key] == true
   end
   unless controls["hidden_cases"].to_s == "external-only"
@@ -63,7 +65,7 @@ campaign_files.each do |campaign_path|
 
   fixture_registry = File.join(ROOT, "benchmarks", family, "fixtures.yml")
   unless File.file?(fixture_registry)
-    errors << "#{relative_campaign}: missing fixture registry #{fixture_registry.delete_prefix(ROOT + '/')}"
+    errors << "#{relative_campaign}: missing fixture registry #{fixture_registry.delete_prefix("#{ROOT}/")}"
   end
   next unless File.file?(fixture_registry)
 
@@ -77,7 +79,7 @@ campaign_files.each do |campaign_path|
   unless campaign_evals.uniq.length == campaign_evals.length
     errors << "#{relative_campaign}: campaign evaluations must be unique"
   end
-  unless fixtures.keys.map(&:to_s).to_set == campaign_evals.to_set
+  unless fixtures.keys.to_set(&:to_s) == campaign_evals.to_set
     errors << "#{relative_campaign}: fixture ids do not match campaign evaluations"
   end
 
@@ -105,7 +107,8 @@ campaign_files.each do |campaign_path|
 
       gemfile = File.join(fixture_root, "Gemfile")
       boots_rails = File.file?(File.join(fixture_root, "config", "application.rb")) ||
-                    (File.file?(gemfile) && File.read(gemfile, encoding: "UTF-8").match?(/^\s*gem\s+["']rails["']/))
+                    (File.file?(gemfile) && File.read(gemfile,
+                                                      encoding: "UTF-8").match?(/^\s*gem\s+["']rails["']/))
       if declared_model == "rails_application" && !boots_rails
         errors << "#{relative_campaign}: fixture #{eval_id} declares rails_application but has no Rails application (config/application.rb or a Gemfile with gem \"rails\")"
       end
@@ -152,7 +155,9 @@ campaign_files.each do |campaign_path|
       if "#{File.expand_path(reference_root)}/".start_with?("#{File.expand_path(fixture_root)}/")
         errors << "#{relative_campaign}: fixture #{eval_id} reference must live outside the agent workspace"
       end
-      Dir.glob(File.join(reference_root, "**", "*"), File::FNM_DOTMATCH).select { |p| File.file?(p) }.each do |path|
+      Dir.glob(File.join(reference_root, "**", "*"), File::FNM_DOTMATCH).select do |p|
+        File.file?(p)
+      end.each do |path|
         relative = path.delete_prefix("#{reference_root}/")
         next if resolver.implementation_files(eval_id).include?(relative)
         # Tests are part of the deliverable for evaluations that require them.
@@ -202,9 +207,10 @@ campaign_files.each do |campaign_path|
       end
     end
 
-    all_eval_paths = Dir[File.join(EVAL_ROOT, "**", "*.yml")].sort
+    all_eval_paths = Dir[File.join(EVAL_ROOT, "**", "*.yml")]
     eval_path = all_eval_paths.find do |path|
-      YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("id").to_s == eval_id.to_s
+      YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                         aliases: false).fetch("id").to_s == eval_id.to_s
     end
 
     unless eval_path
@@ -213,35 +219,45 @@ campaign_files.each do |campaign_path|
 
     next unless eval_path
 
-    evaluation = YAML.safe_load(File.read(eval_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    evaluation = YAML.safe_load(File.read(eval_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                         aliases: false)
     if evaluation["source"].to_s.empty?
       errors << "#{relative_campaign}: evaluation #{eval_id} source is empty"
     end
   end
 end
 
-Dir[File.join(BENCHMARK_ROOT, "*", "references", "*")].sort.each do |reference_dir|
+Dir[File.join(BENCHMARK_ROOT, "*", "references", "*")].each do |reference_dir|
   family = File.basename(File.dirname(reference_dir, 2))
   registry_path = File.join(BENCHMARK_ROOT, family, "fixtures.yml")
-  registry = File.file?(registry_path) ? YAML.safe_load(File.read(registry_path, encoding: "UTF-8"), permitted_classes: [], aliases: false) : {}
+  registry = if File.file?(registry_path)
+               YAML.safe_load(
+                 File.read(registry_path, encoding: "UTF-8"), permitted_classes: [], aliases: false
+               )
+             else
+               {}
+             end
   next if registry.fetch("fixtures", {}).key?(File.basename(reference_dir))
 
-  errors << "#{reference_dir.delete_prefix(ROOT + '/')}: reference has no registered fixture"
+  errors << "#{reference_dir.delete_prefix("#{ROOT}/")}: reference has no registered fixture"
 end
 
-all_public_eval_paths = Dir[File.join(EVAL_ROOT, "**", "*.yml")].sort
+all_public_eval_paths = Dir[File.join(EVAL_ROOT, "**", "*.yml")]
 benchmarked_eval_ids = campaign_files.flat_map do |campaign_path|
-  data = YAML.safe_load(File.read(campaign_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+  data = YAML.safe_load(File.read(campaign_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
   Array(data["evaluations"]).map(&:to_s)
 end.to_set
 
 unbenchmarked_paths = all_public_eval_paths.reject do |path|
-  id = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("id").to_s
+  id = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                          aliases: false).fetch("id").to_s
   benchmarked_eval_ids.include?(id)
 end
 
 static_only_paths = unbenchmarked_paths.select do |path|
-  YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)["coverage"].to_s == "static-only"
+  YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                     aliases: false)["coverage"].to_s == "static-only"
 end
 unclassified_paths = unbenchmarked_paths - static_only_paths
 
@@ -254,22 +270,32 @@ if unclassified_paths.any?
   warnings << "public evaluations without a benchmark campaign or explicit static-only classification: #{unclassified_paths.length} files (#{unclassified_cases} cases)"
 end
 
-rails_eval_paths = Dir[File.join(EVAL_ROOT, "rails", "*.yml")].sort
-rails_eval_ids = rails_eval_paths.map do |path|
-  YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("id").to_s
-end.to_set
+rails_eval_paths = Dir[File.join(EVAL_ROOT, "rails", "*.yml")]
+rails_eval_ids = rails_eval_paths.to_set do |path|
+  YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                     aliases: false).fetch("id").to_s
+end
 rails_campaign = campaign_files.find { |path| File.basename(File.dirname(path)) == "rails" }
-rails_campaign_data = rails_campaign ? YAML.safe_load(File.read(rails_campaign, encoding: "UTF-8"), permitted_classes: [], aliases: false) : {}
+rails_campaign_data = if rails_campaign
+                        YAML.safe_load(File.read(rails_campaign, encoding: "UTF-8"),
+                                       permitted_classes: [], aliases: false)
+                      else
+                        {}
+                      end
 rails_benchmarked_ids = Set.new(Array(rails_campaign_data["evaluations"]).map(&:to_s))
 rails_unbenchmarked_ids = rails_eval_ids - rails_benchmarked_ids
 
-if rails_campaign_data.dig("controls", "require_all_public_evaluations") == true && !rails_unbenchmarked_ids.empty?
+if rails_campaign_data.dig("controls",
+                           "require_all_public_evaluations") == true && !rails_unbenchmarked_ids.empty?
   errors << "rails campaign does not cover all public Rails evaluations: #{rails_unbenchmarked_ids.to_a.sort.join(', ')}"
 end
 
 puts "Benchmark quality audit"
 puts "  campaigns: #{campaign_files.length}"
-puts "  campaign evaluations: #{campaign_files.sum { |path| YAML.safe_load(File.read(path, encoding: 'UTF-8'), permitted_classes: [], aliases: false).fetch('evaluations').length }}"
+puts "  campaign evaluations: #{campaign_files.sum do |path|
+  YAML.safe_load(File.read(path, encoding: 'UTF-8'), permitted_classes: [],
+                                                     aliases: false).fetch('evaluations').length
+end}"
 puts "  campaign-covered evaluations: #{benchmarked_eval_ids.length}"
 puts "  static-only evaluations: #{static_only_paths.length}"
 puts "  unclassified evaluations: #{unclassified_paths.length}"

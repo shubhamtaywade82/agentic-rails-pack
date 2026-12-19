@@ -11,7 +11,9 @@ command = ARGV.shift
 
 case command
 when "list"
-  runner.evaluations.each { |evaluation| puts "#{evaluation.fetch('id')}\t#{evaluation.fetch('title')}" }
+  runner.evaluations.each do |evaluation|
+    puts "#{evaluation.fetch('id')}\t#{evaluation.fetch('title')}"
+  end
 when "show"
   id = ARGV.shift
   abort "usage: bin/eval show EVAL_ID" unless id

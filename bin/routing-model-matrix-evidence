@@ -10,7 +10,9 @@ options = { output: nil }
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-evidence MATRIX_PLAN_JSON [options]"
-  opts.on("--output PATH", "Write matrix evidence JSON to PATH") { |value| options[:output] = File.expand_path(value) }
+  opts.on("--output PATH", "Write matrix evidence JSON to PATH") do |value|
+    options[:output] = File.expand_path(value)
+  end
 end.parse!
 
 plan_path = File.expand_path(ARGV.fetch(0) { abort "matrix plan JSON is required" })
@@ -37,7 +39,7 @@ def archive_metadata(path)
     abort "archive contains a symlink: #{entry}" if File.symlink?(entry)
     next unless File.file?(entry)
 
-    relative = entry.delete_prefix(File.expand_path(path) + "/")
+    relative = entry.delete_prefix("#{File.expand_path(path)}/")
     files[relative] = {
       "sha256" => sha256(entry),
       "bytes" => File.size(entry)
@@ -119,7 +121,7 @@ evidence = {
 
 if options[:output]
   FileUtils.mkdir_p(File.dirname(options[:output]))
-  File.write(options[:output], JSON.pretty_generate(evidence) + "\n", encoding: "UTF-8")
+  File.write(options[:output], "#{JSON.pretty_generate(evidence)}\n", encoding: "UTF-8")
 end
 
 puts JSON.pretty_generate(evidence)

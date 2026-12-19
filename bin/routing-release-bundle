@@ -26,11 +26,21 @@ options = {
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-release-bundle --public-evidence PATH --public-archive DIR --output DIR [options]"
-  opts.on("--public-evidence PATH", "Verified public campaign evidence JSON") { |v| options[:public_evidence] = File.expand_path(v) }
-  opts.on("--public-archive DIR", "Verified immutable public campaign archive directory") { |v| options[:public_archive] = File.expand_path(v) }
-  opts.on("--matrix-evidence PATH", "Optional verified multi-model matrix evidence JSON") { |v| options[:matrix_evidence] = File.expand_path(v) }
-  opts.on("--hidden-receipt PATH", "Optional safe hidden benchmark receipt JSON") { |v| options[:hidden_receipt] = File.expand_path(v) }
-  opts.on("--output DIR", "New release bundle directory") { |v| options[:output] = File.expand_path(v) }
+  opts.on("--public-evidence PATH", "Verified public campaign evidence JSON") do |v|
+    options[:public_evidence] = File.expand_path(v)
+  end
+  opts.on("--public-archive DIR", "Verified immutable public campaign archive directory") do |v|
+    options[:public_archive] = File.expand_path(v)
+  end
+  opts.on("--matrix-evidence PATH", "Optional verified multi-model matrix evidence JSON") do |v|
+    options[:matrix_evidence] = File.expand_path(v)
+  end
+  opts.on("--hidden-receipt PATH", "Optional safe hidden benchmark receipt JSON") do |v|
+    options[:hidden_receipt] = File.expand_path(v)
+  end
+  opts.on("--output DIR", "New release bundle directory") do |v|
+    options[:output] = File.expand_path(v)
+  end
 end.parse!
 
 abort "--public-evidence is required" unless options[:public_evidence]
@@ -48,7 +58,8 @@ abort "release bundle output already exists: #{options[:output]}" if File.exist?
 git_sha, git_status = Open3.capture2("git", "-C", ROOT, "rev-parse", "HEAD")
 abort "unable to resolve repository HEAD" unless git_status.success?
 
-worktree, worktree_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all")
+worktree, worktree_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain",
+                                           "--untracked-files=all")
 abort "unable to inspect repository worktree" unless worktree_status.success?
 unless worktree.strip.empty?
   abort "repository worktree must be clean before creating a release bundle"
@@ -61,14 +72,20 @@ def run!(command, message)
   stdout
 end
 
-run!([RbConfig.ruby, RELEASE_CHECK, "--evidence", options[:public_evidence], "--archive", options[:public_archive]], "public release gates failed")
-run!([RbConfig.ruby, CAMPAIGN_EVIDENCE_VERIFIER, options[:public_evidence], "--check-files"], "public campaign evidence verification failed")
+run!(
+  [RbConfig.ruby, RELEASE_CHECK, "--evidence", options[:public_evidence], "--archive",
+   options[:public_archive]], "public release gates failed"
+)
+run!([RbConfig.ruby, CAMPAIGN_EVIDENCE_VERIFIER, options[:public_evidence], "--check-files"],
+     "public campaign evidence verification failed")
 
 if options[:matrix_evidence]
-  run!([RbConfig.ruby, MATRIX_EVIDENCE_VERIFIER, options[:matrix_evidence], "--check-files"], "matrix evidence verification failed")
+  run!([RbConfig.ruby, MATRIX_EVIDENCE_VERIFIER, options[:matrix_evidence], "--check-files"],
+       "matrix evidence verification failed")
 end
 if options[:hidden_receipt]
-  run!([RbConfig.ruby, HIDDEN_RECEIPT_VERIFIER, options[:hidden_receipt], "--check-files"], "hidden benchmark receipt verification failed")
+  run!([RbConfig.ruby, HIDDEN_RECEIPT_VERIFIER, options[:hidden_receipt], "--check-files"],
+       "hidden benchmark receipt verification failed")
 end
 
 FileUtils.mkdir_p(options[:output])
@@ -111,7 +128,7 @@ def archive_metadata(path)
     abort "release bundle archive contains a symlink: #{entry}" if File.symlink?(entry)
     next unless File.file?(entry)
 
-    relative = entry.delete_prefix(File.expand_path(path) + "/")
+    relative = entry.delete_prefix("#{File.expand_path(path)}/")
     files[relative] = file_metadata(entry).slice("sha256", "bytes")
   end
   canonical = files.sort.to_h
@@ -139,7 +156,7 @@ manifest["components"]["matrix"] = { "evidence" => file_metadata(matrix_target) 
 manifest["components"]["hidden"] = { "receipt" => file_metadata(hidden_target) } if hidden_target
 
 manifest_path = File.join(options[:output], "RELEASE_MANIFEST.json")
-File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
+File.write(manifest_path, "#{JSON.pretty_generate(manifest)}\n", encoding: "UTF-8")
 
 verify_stdout, verify_stderr, verify_status = Open3.capture3(
   RbConfig.ruby,

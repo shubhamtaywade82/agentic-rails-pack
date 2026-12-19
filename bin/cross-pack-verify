@@ -348,4 +348,4 @@ module RubyAgentSkills
   end
 end
 
-exit RubyAgentSkills::CrossPackVerify.run(ARGV) if $0 == __FILE__
+exit RubyAgentSkills::CrossPackVerify.run(ARGV) if $PROGRAM_NAME == __FILE__

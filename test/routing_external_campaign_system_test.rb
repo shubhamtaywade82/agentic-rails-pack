@@ -17,7 +17,8 @@ class RoutingExternalCampaignSystemTest < Minitest::Test
 
   def test_hidden_benchmark_is_external_only
     path = File.join(ROOT, "router", "ROUTING_HIDDEN_BENCHMARK.yml")
-    config = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    config = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                                aliases: false)
 
     assert_equal "external-only", config.fetch("source")
     assert_equal "external-only", config.fetch("cases").fetch("gold_labels")

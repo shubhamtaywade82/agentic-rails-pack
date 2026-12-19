@@ -312,4 +312,4 @@ module PlanningTracker
   end
 end
 
-exit PlanningTracker::CLI.new(ARGV).run if $0 == __FILE__
+exit PlanningTracker::CLI.new(ARGV).run if $PROGRAM_NAME == __FILE__

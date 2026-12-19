@@ -60,7 +60,7 @@ class RuntimeProfileTest < Minitest::Test
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
       assert_nil profile.fetch("ruby").fetch("resolved")
-      assert_equal true, profile.fetch("ruby").fetch("conflict")
+      assert profile.fetch("ruby").fetch("conflict")
       assert_equal "conflict", profile.fetch("ruby").fetch("status")
     end
   end

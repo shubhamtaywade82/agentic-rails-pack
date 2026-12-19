@@ -18,10 +18,15 @@ options = {
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-hidden-benchmark-intake EVIDENCE_JSON [options]"
-  opts.on("--expected-runs COUNT", Integer, "Private benchmark operator supplied expected execution count") { |value| options[:expected_runs] = value }
+  opts.on("--expected-runs COUNT", Integer,
+          "Private benchmark operator supplied expected execution count") do |value|
+    options[:expected_runs] = value
+  end
   opts.on("--provider NAME", "Expected external provider") { |value| options[:provider] = value }
   opts.on("--model NAME", "Expected external model") { |value| options[:model] = value }
-  opts.on("--output PATH", "Write a safe evidence receipt") { |value| options[:output] = File.expand_path(value) }
+  opts.on("--output PATH", "Write a safe evidence receipt") do |value|
+    options[:output] = File.expand_path(value)
+  end
 end.parse!
 
 path = File.expand_path(ARGV.fetch(0) { abort "external evidence JSON is required" })
@@ -30,7 +35,8 @@ abort "--expected-runs must be >= 1" unless options[:expected_runs].to_i >= 1
 abort "--provider is required" if options[:provider].to_s.strip.empty?
 abort "--model is required" if options[:model].to_s.strip.empty?
 
-contract = YAML.safe_load(File.read(CONTRACT_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+contract = YAML.safe_load(File.read(CONTRACT_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                       aliases: false)
 abort "hidden benchmark source must be external-only" unless contract["source"] == "external-only"
 unless contract.dig("cases", "repository_storage") == "forbidden"
   abort "hidden benchmark repository storage must be forbidden"
@@ -43,7 +49,8 @@ unless contract.dig("controls", "receipt_must_not_contain_hidden_cases_or_gold_l
 end
 
 evidence = JSON.parse(File.read(path, encoding: "UTF-8"))
-required = %w[protocol_version benchmark source case_count repetitions completed_runs agent artifact]
+required = %w[protocol_version benchmark source case_count repetitions completed_runs agent
+              artifact]
 missing = required.reject { |key| evidence.key?(key) }
 abort "missing required evidence fields: #{missing.join(', ')}" unless missing.empty?
 
@@ -108,6 +115,6 @@ receipt = {
 }
 
 if options[:output]
-  File.write(options[:output], JSON.pretty_generate(receipt) + "\n", encoding: "UTF-8")
+  File.write(options[:output], "#{JSON.pretty_generate(receipt)}\n", encoding: "UTF-8")
 end
 puts JSON.pretty_generate(receipt)

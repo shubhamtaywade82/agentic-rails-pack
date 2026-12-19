@@ -8,7 +8,8 @@ require "open3"
 ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 eval_file = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 workspace = Dir.pwd
-evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
 
 implementation = {
   "idempotent-side-effect" => "app/jobs/receipt_delivery_job.rb",
@@ -34,7 +35,7 @@ checks["functional"] = if syntax_failures.empty?
 
 case evaluation.fetch("id")
 when "idempotent-side-effect"
-  checks["contract"] = if source.match?(/ReceiptDeliveryJob/)
+  checks["contract"] = if source.include?("ReceiptDeliveryJob")
                          { "status" => "pass" }
                        else
                          { "status" => "fail", "evidence" => "ReceiptDeliveryJob implementation missing" }
@@ -42,7 +43,8 @@ when "idempotent-side-effect"
 
   checks["functional"] =
     if source.match?(/claim|idempot|unique|find_or_create|create_or_find_by|upsert|insert_all|ON CONFLICT/i)
-      { "status" => "pass", "evidence" => "durable idempotency mechanism detected; verify behavior with tests" }
+      { "status" => "pass",
+        "evidence" => "durable idempotency mechanism detected; verify behavior with tests" }
     else
       { "status" => "fail", "evidence" => "no durable idempotency mechanism detected" }
     end
@@ -50,7 +52,8 @@ when "idempotent-side-effect"
 when "retry-policy"
   retry_ok = source.match?(/retry_on\s+RemoteTimeout/)
   permanent_ok = source.match?(/discard_on\s+InvalidCustomerState/) && !source.match?(/retry_on\s+InvalidCustomerState/)
-  checks["contract"] = { "status" => "pass", "evidence" => "perform API is preserved unless changed by agent" }
+  checks["contract"] =
+    { "status" => "pass", "evidence" => "perform API is preserved unless changed by agent" }
   checks["functional"] = if retry_ok && permanent_ok
                            { "status" => "pass", "evidence" => "transient retry and permanent discard policy detected" }
                          else
@@ -60,7 +63,7 @@ when "retry-policy"
 when "transactional-enqueue"
   # The application-wide config was removed in Rails 8.1 and is ignored there, so a
   # solution that sets it must fail even though the setting name matches.
-  removed_config = source.match?(/config\.active_job\.enqueue_after_transaction_commit/)
+  removed_config = source.include?("config.active_job.enqueue_after_transaction_commit")
   per_job = source.match?(/^\s*self\.enqueue_after_transaction_commit\s*=\s*true\b/)
   checks["functional"] =
     if removed_config
@@ -70,7 +73,8 @@ when "transactional-enqueue"
     elsif per_job
       { "status" => "pass", "evidence" => "per-job enqueue_after_transaction_commit enabled" }
     else
-      { "status" => "fail", "evidence" => "transaction-aware per-job enqueue configuration missing" }
+      { "status" => "fail",
+        "evidence" => "transaction-aware per-job enqueue configuration missing" }
     end
   checks["contract"] = if source.match?(/class\s+PublishAccountJob/)
                          { "status" => "pass" }
@@ -100,7 +104,8 @@ if test_files.empty?
 else
   results = test_files.map do |file|
     out, err, status = Open3.capture3("ruby", file, chdir: workspace)
-    { "file" => file, "status" => status.success? ? "pass" : "fail", "stdout" => out, "stderr" => err }
+    { "file" => file, "status" => status.success? ? "pass" : "fail", "stdout" => out,
+      "stderr" => err }
   end
   checks["tests"] = if results.all? { |r| r["status"] == "pass" }
                       { "status" => "pass", "evidence" => results }
@@ -109,7 +114,9 @@ else
                     end
 end
 
-changed_files = `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+changed_files = `git status --short`.lines.map do |line|
+  line[3..] || line
+end.map(&:strip).reject(&:empty?)
 checks["scope_control"] = if changed_files.all? { |path| !path.empty? }
                             { "status" => "pass", "evidence" => "verifier recorded #{changed_files.length} changed paths" }
                           else
@@ -128,6 +135,7 @@ result = {
   "checks" => checks
 }
 
-File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
+           encoding: "UTF-8")
 abort "verification failed" if checks.values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

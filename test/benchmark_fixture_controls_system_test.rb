@@ -22,7 +22,7 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
   TIMEOUT = 120
 
   def campaigns
-    Dir[File.join(ROOT, "benchmarks", "*", "campaign.yml")].sort.map do |path|
+    Dir[File.join(ROOT, "benchmarks", "*", "campaign.yml")].map do |path|
       YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
     end
   end
@@ -160,7 +160,8 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
         next
       end
 
-      tampered << "#{campaign.fetch('id')}/#{eval_id}: #{result.fetch('overall')} functional=#{functional.inspect[0, 200]}"
+      tampered << "#{campaign.fetch('id')}/#{eval_id}: #{result.fetch('overall')} functional=#{functional.inspect[0,
+                                                                                                                  200]}"
     end
 
     assert_operator graded, :>, 0
@@ -174,10 +175,13 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
     eval_id = campaign.fetch("evaluations").first
 
-    result = run_control(campaign, eval_id, registry.path(eval_id), %(ruby -e 'exit(ENV.key?("RUBY_AGENT_EVAL_ROOT") ? 3 : 0)'))
+    result = run_control(campaign, eval_id, registry.path(eval_id),
+                         %(ruby -e 'exit(ENV.key?("RUBY_AGENT_EVAL_ROOT") ? 3 : 0)'))
 
-    assert_equal 0, result.fetch("agent").fetch("exit_code"), "agent environment exposed RUBY_AGENT_EVAL_ROOT"
-    refute_equal "incomplete", result.fetch("overall"), "verifier must still receive RUBY_AGENT_EVAL_ROOT"
+    assert_equal 0, result.fetch("agent").fetch("exit_code"),
+                 "agent environment exposed RUBY_AGENT_EVAL_ROOT"
+    refute_equal "incomplete", result.fetch("overall"),
+                 "verifier must still receive RUBY_AGENT_EVAL_ROOT"
   ensure
     previous ? ENV["RUBY_AGENT_EVAL_ROOT"] = previous : ENV.delete("RUBY_AGENT_EVAL_ROOT")
   end
@@ -192,7 +196,8 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     )}"
 
     # A verifier that exits 0 without reporting must not inherit forged checks.
-    result = runner.run(id: eval_id, workspace: registry.path(eval_id), agent_command: forge, verify_command: "true", timeout: TIMEOUT)
+    result = runner.run(id: eval_id, workspace: registry.path(eval_id), agent_command: forge,
+                        verify_command: "true", timeout: TIMEOUT)
 
     refute_equal "passed", result.fetch("overall")
     assert(result.fetch("checks").values.none? { |check| check["status"] == "pass" })
@@ -206,7 +211,8 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       missing << "#{campaign.fetch('id')}/#{eval_id}" unless registry.reference?(eval_id)
     end
 
-    assert_empty missing, "every implementation fixture needs a reference under benchmarks/<set>/references/<id>/"
+    assert_empty missing,
+                 "every implementation fixture needs a reference under benchmarks/<set>/references/<id>/"
   end
 
   # A reference's own tests must pass against the reference. Tests that need a
@@ -224,14 +230,16 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       next unless registry.reference?(eval_id)
 
       reference = registry.reference_root(eval_id)
-      tests = Dir.glob(File.join(reference, "{test,spec}", "**", "{*_test,test_*}.rb")).sort
+      tests = Dir.glob(File.join(reference, "{test,spec}", "**", "{*_test,test_*}.rb"))
       next if tests.empty?
 
       Dir.mktmpdir("reference-tests") do |workspace|
         FileUtils.cp_r(File.join(registry.path(eval_id), "."), workspace)
         FileUtils.cp_r(File.join(reference, "."), workspace)
         tests.map { |path| path.delete_prefix("#{reference}/") }.each do |relative|
-          if RAILS_TEST_MARKERS.any? { |marker| File.read(File.join(workspace, relative)).match?(marker) }
+          if RAILS_TEST_MARKERS.any? do |marker|
+            File.read(File.join(workspace, relative)).match?(marker)
+          end
             next
           end
 
@@ -260,9 +268,11 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
           preserved:
             noop_expected: pass
       YAML
-      registry = RubyAgentSkills::FixtureRegistry.new(root: root, evaluation_set: "demo", fixture_root: "benchmarks/demo/fixtures")
+      registry = RubyAgentSkills::FixtureRegistry.new(root: root, evaluation_set: "demo",
+                                                      fixture_root: "benchmarks/demo/fixtures")
 
-      assert_equal File.join(root, "benchmarks", "demo", "fixtures", "short-name"), registry.path("demo-long-name")
+      assert_equal File.join(root, "benchmarks", "demo", "fixtures", "short-name"),
+                   registry.path("demo-long-name")
       assert_raises(RubyAgentSkills::FixtureRegistry::Error) { registry.path("missing") }
       FileUtils.mkdir_p(File.join(root, "benchmarks", "demo", "fixtures", "unregistered"))
       error = assert_raises(RubyAgentSkills::FixtureRegistry::Error) { registry.path("unregistered") }
@@ -271,9 +281,11 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       assert_equal "fail", registry.noop_expected("demo-long-name")
 
       before = registry.digest("demo-long-name")
-      File.write(File.join(root, "benchmarks", "demo", "fixtures", "short-name", "solution.rb"), "# start\n")
+      File.write(File.join(root, "benchmarks", "demo", "fixtures", "short-name", "solution.rb"),
+                 "# start\n")
 
-      refute_equal before, registry.digest("demo-long-name"), "starting-state changes must change the fixture digest"
+      refute_equal before, registry.digest("demo-long-name"),
+                   "starting-state changes must change the fixture digest"
     end
   end
 
@@ -281,7 +293,8 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     each_fixture do |_campaign, registry, eval_id|
       next unless registry.reference?(eval_id)
 
-      refute File.expand_path(registry.reference_root(eval_id)).start_with?("#{File.expand_path(registry.path(eval_id))}/"), eval_id
+      refute File.expand_path(registry.reference_root(eval_id)).start_with?("#{File.expand_path(registry.path(eval_id))}/"),
+             eval_id
     end
   end
 

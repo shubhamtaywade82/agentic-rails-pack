@@ -60,7 +60,8 @@ class RailsActionViewSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_action_view
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-action-view/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-action-view/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Action View"
     assert_includes routing, "rails-action-view"
@@ -105,7 +106,9 @@ class RailsActionViewSystemTest < Minitest::Test
 
     assert_includes skill, "Never mark user input HTML-safe"
     assert_includes skill, "Do not use locale-specific templates as an authorization mechanism."
-    assert_includes skill, "Never cache a private fragment under a key shared across tenants or authorization scopes."
-    assert_includes skill, "Do not make ordinary rendering tests depend on external network services."
+    assert_includes skill,
+                    "Never cache a private fragment under a key shared across tenants or authorization scopes."
+    assert_includes skill,
+                    "Do not make ordinary rendering tests depend on external network services."
   end
 end

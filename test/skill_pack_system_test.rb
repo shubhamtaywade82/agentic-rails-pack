@@ -25,7 +25,8 @@ class SkillPackSystemTest < Minitest::Test
     FileUtils.mkdir_p(File.join(root, "patterns", "one"))
     FileUtils.mkdir_p(File.join(root, "patterns", "two"))
 
-    File.write(File.join(root, "skills", "demo", "SKILL.md"), "---\nname: demo\ndescription: Demo.\n---\n\n# Demo\n")
+    File.write(File.join(root, "skills", "demo", "SKILL.md"),
+               "---\nname: demo\ndescription: Demo.\n---\n\n# Demo\n")
     FileUtils.mkdir_p(File.join(root, "skills", "demo", "references"))
     File.write(File.join(root, "skills", "demo", "references", "detail.md"), "# Detail\n")
     File.write(File.join(root, "patterns", "one", "shared.md"), "# One\n")
@@ -56,13 +57,15 @@ class SkillPackSystemTest < Minitest::Test
     workspace = Dir.mktmpdir("workspace")
     pack = RubyAgentSkills::SkillPack.new(root: root)
     result = pack.materialize(
-      evaluation: { "prompt" => "Demo", "skills" => ["demo"], "patterns" => ["pattern:patterns/one/shared"] },
+      evaluation: { "prompt" => "Demo", "skills" => ["demo"],
+                    "patterns" => ["pattern:patterns/one/shared"] },
       workspace: workspace
     )
 
     manifest = JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8"))
 
-    assert_equal Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest, manifest.fetch("skill_manifest_sha256")
+    assert_equal Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest,
+                 manifest.fetch("skill_manifest_sha256")
     assert File.directory?(result.fetch("skills_dir"))
     assert File.directory?(result.fetch("patterns_dir"))
   end
@@ -71,7 +74,10 @@ class SkillPackSystemTest < Minitest::Test
     root = build_pack
     workspace = Dir.mktmpdir("workspace")
     pack = RubyAgentSkills::SkillPack.new(root: root)
-    result = pack.materialize(evaluation: { "prompt" => "Demo", "skills" => ["demo"], "patterns" => [] }, workspace: workspace)
+    result = pack.materialize(
+      evaluation: { "prompt" => "Demo", "skills" => ["demo"],
+                    "patterns" => [] }, workspace: workspace
+    )
 
     reference = File.join(result.fetch("skills_dir"), "demo", "references", "detail.md")
 
@@ -79,10 +85,13 @@ class SkillPackSystemTest < Minitest::Test
 
     entry = JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8")).fetch("skills").first
 
-    assert_equal([".ruby-agent-eval/skill-pack/skills/demo/references/detail.md"], entry.fetch("references").map { |ref| ref.fetch("path") })
+    assert_equal([".ruby-agent-eval/skill-pack/skills/demo/references/detail.md"], entry.fetch("references").map do |ref|
+      ref.fetch("path")
+    end)
     assert_equal Digest::SHA256.file(File.join(root, "skills", "demo", "references", "detail.md")).hexdigest,
                  entry.fetch("references").first.fetch("sha256")
-    assert_includes File.read(result.fetch("context"), encoding: "UTF-8"), "References for demo load on demand"
+    assert_includes File.read(result.fetch("context"), encoding: "UTF-8"),
+                    "References for demo load on demand"
   end
 
   def test_materialized_patterns_preserve_relative_paths
@@ -122,8 +131,9 @@ class SkillPackSystemTest < Minitest::Test
     assert File.directory?(result.fetch("patterns_dir"))
     manifest = JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8"))
 
-    assert_equal false, manifest.fetch("skills_enabled")
-    assert_equal Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest, manifest.fetch("skill_manifest_sha256")
+    refute manifest.fetch("skills_enabled")
+    assert_equal Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest,
+                 manifest.fetch("skill_manifest_sha256")
   end
 
   def test_materialize_rejects_known_incompatible_skill
@@ -162,7 +172,9 @@ class SkillPackSystemTest < Minitest::Test
       runtime_profile: { "ruby" => { "resolved" => nil, "status" => "unknown" } }
     )
 
-    assert_equal "unknown", JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8")).dig("compatibility", "requirements", "demo", "requirements", "ruby", "status")
+    assert_equal "unknown",
+                 JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8")).dig("compatibility",
+                                                                                        "requirements", "demo", "requirements", "ruby", "status")
   end
 
   def test_strict_materialize_rejects_unknown_runtime

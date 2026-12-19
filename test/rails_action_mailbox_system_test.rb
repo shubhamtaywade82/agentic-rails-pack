@@ -61,7 +61,8 @@ class RailsActionMailboxSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_action_mailbox
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-action-mailbox/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-action-mailbox/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Action Mailbox"
     assert_includes routing, "rails-action-mailbox"
@@ -106,9 +107,11 @@ class RailsActionMailboxSystemTest < Minitest::Test
     ].each { |section| assert_includes skill, section }
 
     assert_includes skill, "Never log full raw email bodies by default."
-    assert_includes skill, "Do not assume one InboundEmail row means the business effect has happened exactly once."
+    assert_includes skill,
+                    "Do not assume one InboundEmail row means the business effect has happened exactly once."
     assert_includes skill, "Treat inbound email as hostile input."
-    assert_includes skill, "Do not trust From, Reply-To, Return-Path, or arbitrary headers as authentication"
+    assert_includes skill,
+                    "Do not trust From, Reply-To, Return-Path, or arbitrary headers as authentication"
     assert_includes skill, "Never claim that inbound email is exactly-once"
   end
 end

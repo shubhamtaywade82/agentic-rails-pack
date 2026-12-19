@@ -8,7 +8,8 @@ class RoutingEvidenceVerifierSystemTest < Minitest::Test
 
   def test_verifier_rejects_non_json_input
     verifier = File.join(ROOT, "bin", "routing-evidence-verify")
-    _stdout, stderr, status = Open3.capture3(RbConfig.ruby, verifier, File.join(ROOT, "docs", "ROUTING_EVIDENCE_SCHEMA.md"), chdir: ROOT)
+    _stdout, stderr, status = Open3.capture3(RbConfig.ruby, verifier,
+                                             File.join(ROOT, "docs", "ROUTING_EVIDENCE_SCHEMA.md"), chdir: ROOT)
 
     refute_predicate status, :success?
     refute_empty stderr

@@ -32,16 +32,22 @@ class RailsOperationalTasksMaintenanceSystemTest < Minitest::Test
     s = m.fetch("skills").fetch("rails-operational-tasks-maintenance")
 
     assert_equal "skills/rails-operational-tasks-maintenance/SKILL.md", s.fetch("path")
-    %w[Rake task lib/tasks bin/rails runner maintenance cleanup backfill repair reconciliation dry-run idempotent checkpoint lock runbook].each { |t| assert_includes s.fetch("triggers"), t }
+    %w[Rake task lib/tasks bin/rails runner maintenance cleanup backfill repair reconciliation
+       dry-run idempotent checkpoint lock runbook].each do |t|
+      assert_includes s.fetch("triggers"), t
+    end
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes rails, p }
-    assert_includes m.fetch("evaluations").fetch("rails-operational-tasks-maintenance").fetch("paths"), "evals/rails/operational-tasks-maintenance-contract.yml"
+    assert_includes m.fetch("evaluations").fetch("rails-operational-tasks-maintenance").fetch("paths"),
+                    "evals/rails/operational-tasks-maintenance-contract.yml"
   end
 
   def test_router_agents_validator
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"), encoding: "UTF-8"
+    )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     assert_includes routing, "Rails Operational Tasks and Maintenance engineering"
@@ -52,7 +58,10 @@ class RailsOperationalTasksMaintenanceSystemTest < Minitest::Test
   end
 
   def test_evaluation_contract
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/operational-tasks-maintenance-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(File.read(
+                         File.join(ROOT,
+                                   "evals/rails/operational-tasks-maintenance-contract.yml"), encoding: "UTF-8"
+                       ))
 
     assert_includes e.fetch("skills"), "rails-operational-tasks-maintenance"
     assert_includes e.fetch("patterns"), "idempotent-maintenance-contract"
@@ -61,7 +70,8 @@ class RailsOperationalTasksMaintenanceSystemTest < Minitest::Test
   end
 
   def test_skill_contract
-    s = File.read(File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"), encoding: "UTF-8")
+    s = File.read(File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"),
+                  encoding: "UTF-8")
 
     [
       "Task ownership and naming", "Preconditions and environment gates", "Idempotency and resumability",
@@ -69,6 +79,7 @@ class RailsOperationalTasksMaintenanceSystemTest < Minitest::Test
       "Dry run and operator feedback", "Failure handling and recovery", "Scheduling and recurring operations",
       "Data repair and backfills", "Testing strategy"
     ].each { |x| assert_includes s, x }
-    assert_includes s, "Prefer a task or runner workflow that can be inspected, tested, and rerun safely"
+    assert_includes s,
+                    "Prefer a task or runner workflow that can be inspected, tested, and rerun safely"
   end
 end

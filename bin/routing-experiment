@@ -28,12 +28,22 @@ options = {
 
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-experiment --command COMMAND --baseline-router PATH --candidate-router PATH"
-  opts.on("--command COMMAND", "Same trusted agent command for both campaigns") { |value| options[:command] = value }
-  opts.on("--baseline-router PATH", "Baseline routing contract snapshot") { |value| options[:baseline_router] = File.expand_path(value) }
-  opts.on("--candidate-router PATH", "Candidate routing contract snapshot") { |value| options[:candidate_router] = File.expand_path(value) }
-  opts.on("--output DIR", "Experiment output directory") { |value| options[:output] = File.expand_path(value) }
+  opts.on("--command COMMAND", "Same trusted agent command for both campaigns") do |value|
+    options[:command] = value
+  end
+  opts.on("--baseline-router PATH", "Baseline routing contract snapshot") do |value|
+    options[:baseline_router] = File.expand_path(value)
+  end
+  opts.on("--candidate-router PATH", "Candidate routing contract snapshot") do |value|
+    options[:candidate_router] = File.expand_path(value)
+  end
+  opts.on("--output DIR", "Experiment output directory") do |value|
+    options[:output] = File.expand_path(value)
+  end
   opts.on("--runs COUNT", Integer, "Override repetitions") { |value| options[:runs] = value }
-  opts.on("--timeout SECONDS", Integer, "Maximum runtime per case") { |value| options[:timeout] = value }
+  opts.on("--timeout SECONDS", Integer, "Maximum runtime per case") do |value|
+    options[:timeout] = value
+  end
   opts.on("--provider NAME") { |value| options[:provider] = value }
   opts.on("--model NAME") { |value| options[:model] = value }
   opts.on("--model-version VALUE") { |value| options[:model_version] = value }
@@ -69,8 +79,10 @@ def run_campaign(evaluator, _command, router, output, args, runs)
   abort "routing campaign failed for #{router}: #{status.exitstatus}" unless status.success?
 end
 
-run_campaign(EVALUATOR, options[:command], options[:baseline_router], baseline, common_args, options[:runs])
-run_campaign(EVALUATOR, options[:command], options[:candidate_router], candidate, common_args, options[:runs])
+run_campaign(EVALUATOR, options[:command], options[:baseline_router], baseline, common_args,
+             options[:runs])
+run_campaign(EVALUATOR, options[:command], options[:candidate_router], candidate, common_args,
+             options[:runs])
 
 compare_argv = [
   RbConfig.ruby, COMPARATOR, baseline, candidate,

@@ -21,7 +21,8 @@ end
 
 readme = File.read(File.join(ROOT, "README.md"), encoding: "UTF-8")
 changelog = File.read(File.join(ROOT, "CHANGELOG.md"), encoding: "UTF-8")
-manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"),
+                          permitted_classes: [], aliases: false)
 
 iterations_path = File.join(ROOT, "docs", "ITERATIONS.md")
 iterations = File.file?(iterations_path) ? File.read(iterations_path, encoding: "UTF-8") : ""
@@ -62,7 +63,9 @@ end
 
 actual_inventory = {
   "Skills" => Dir[File.join(ROOT, "skills", "*", "SKILL.md")].length,
-  "Implementation patterns" => Dir[File.join(ROOT, "patterns", "**", "*.md")].reject { |p| p.end_with?("/README.md") }.length,
+  "Implementation patterns" => Dir[File.join(ROOT, "patterns", "**", "*.md")].count do |p|
+    !p.end_with?("/README.md")
+  end,
   "Evaluation cases" => evaluation_case_count(ROOT),
   "Dedicated system/contract tests" => Dir[File.join(ROOT, "test", "*_system_test.rb")].length
 }
@@ -80,7 +83,10 @@ manifest_name = manifest["name"].to_s
 errors << "manifest name missing" if manifest_name.empty?
 errors << "manifest version must be >= 2" unless manifest["version"].to_i >= 2
 
-text_files = Dir[File.join(ROOT, "*.md")] + Dir[File.join(ROOT, "docs", "*.md")] + Dir[File.join(ROOT, "router", "*.md")]
+text_files = Dir[File.join(ROOT,
+                           "*.md")] + Dir[File.join(ROOT, "docs",
+                                                    "*.md")] + Dir[File.join(ROOT, "router",
+                                                                             "*.md")]
 # Unreadable or non-UTF-8 docs are reported and excluded from the stale-marker
 # scan, never silently dropped: scrubbing keeps valid bytes, and a report line
 # makes the exclusion reviewable.

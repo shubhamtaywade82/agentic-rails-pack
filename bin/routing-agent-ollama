@@ -100,4 +100,4 @@ normalized = {
   }
 }
 
-File.write(result_file, JSON.pretty_generate(normalized) + "\n", encoding: "UTF-8")
+File.write(result_file, "#{JSON.pretty_generate(normalized)}\n", encoding: "UTF-8")

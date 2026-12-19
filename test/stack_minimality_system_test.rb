@@ -88,7 +88,8 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
 
   def test_all_stack_minimality_evaluations_have_required_contract_shape
     Dir[File.join(ROOT, "evals", "stack-minimality", "*.yml")].each do |path|
-      data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+      data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                                aliases: false)
 
       # Versions increase when an evaluation's contract changes.
       assert_operator data.fetch("version"), :>=, 1

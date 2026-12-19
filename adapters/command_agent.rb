@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+require "English"
 require "digest"
 require_relative "../lib/ruby_agent_skills/agent_adapter"
 
@@ -17,7 +18,7 @@ abort "RUBY_AGENT_CONTEXT_FILE is required" if context_file.empty? || !File.file
 
 started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 success = system(command, chdir: workspace)
-status = $?
+status = $CHILD_STATUS
 
 if metadata_file && !metadata_file.empty?
   RubyAgentSkills::AgentAdapter.write_metadata(

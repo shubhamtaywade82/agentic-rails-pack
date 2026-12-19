@@ -69,7 +69,8 @@ class RailsAssociationsSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_associations
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-associations/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-associations/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Associations"
     assert_includes routing, "rails-associations"

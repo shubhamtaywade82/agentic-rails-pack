@@ -14,7 +14,9 @@ ROUTING_PATH = File.join(ROOT, "router", "ROUTING.md")
 path = File.expand_path(ARGV.fetch(0) { abort "preflight JSON is required" })
 abort "preflight JSON not found: #{path}" unless File.file?(path)
 
-load_yaml = ->(file) { YAML.safe_load(File.read(file, encoding: "UTF-8"), permitted_classes: [], aliases: false) }
+load_yaml = lambda { |file|
+  YAML.safe_load(File.read(file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+}
 preflight = JSON.parse(File.read(path, encoding: "UTF-8"))
 campaign = load_yaml.call(CAMPAIGN_PATH)
 cases = Array(load_yaml.call(CASES_PATH).fetch("cases"))

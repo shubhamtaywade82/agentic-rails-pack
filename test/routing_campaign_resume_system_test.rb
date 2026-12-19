@@ -71,7 +71,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
       first_run = final_campaign.fetch("cases").fetch(CASE_ID).fetch("runs").first
       second_run = final_campaign.fetch("cases").fetch(CASE_ID).fetch("runs").last
 
-      assert_equal true, first_run.fetch("resumed")
+      assert first_run.fetch("resumed")
       refute second_run.key?("resumed")
       assert_includes stdout, "Resumed #{CASE_ID} run 1"
     end

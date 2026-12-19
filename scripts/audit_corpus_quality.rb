@@ -21,10 +21,12 @@ implementation_anchor = lambda do |text|
   text.match?(%r{\b(class|module|def|function|interface|type|const|SELECT|INSERT|UPDATE|rails runner|bin/rails|bundle exec|npm run|yarn|pnpm)\b}i)
 end
 
-skill_files = Dir[File.join(SKILL_ROOT, "*", "SKILL.md")].sort
-pattern_files = Dir[File.join(PATTERN_ROOT, "**", "*.md")].reject { |p| p.end_with?("/README.md") }.sort
-eval_files = Dir[File.join(EVAL_ROOT, "**", "*.yml")].sort
-campaign_files = Dir[File.join(BENCHMARK_ROOT, "*", "campaign.yml")].sort
+skill_files = Dir[File.join(SKILL_ROOT, "*", "SKILL.md")]
+pattern_files = Dir[File.join(PATTERN_ROOT, "**", "*.md")].reject do |p|
+  p.end_with?("/README.md")
+end.sort
+eval_files = Dir[File.join(EVAL_ROOT, "**", "*.yml")]
+campaign_files = Dir[File.join(BENCHMARK_ROOT, "*", "campaign.yml")]
 
 skill_example_count = 0
 skill_executable_count = 0
@@ -63,27 +65,27 @@ eval_ids = {}
 eval_files.each do |path|
   data = yaml.call(path)
   id = data.fetch("id").to_s
-  errors << "#{path.delete_prefix(ROOT + '/')}: duplicate evaluation id #{id}" if eval_ids.key?(id)
+  errors << "#{path.delete_prefix("#{ROOT}/")}: duplicate evaluation id #{id}" if eval_ids.key?(id)
   eval_ids[id] = path
 
   cases = Array(data["cases"])
   eval_nonempty_cases += 1 unless cases.empty?
-  errors << "#{path.delete_prefix(ROOT + '/')}: cases must not be empty" if cases.empty?
+  errors << "#{path.delete_prefix("#{ROOT}/")}: cases must not be empty" if cases.empty?
 
   cases.each_with_index do |item, index|
     unless item.is_a?(Hash)
-      errors << "#{path.delete_prefix(ROOT + '/')}: case #{index} must be a mapping"
+      errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} must be a mapping"
     end
     next unless item.is_a?(Hash)
 
     if item["name"].to_s.empty?
-      errors << "#{path.delete_prefix(ROOT + '/')}: case #{index} missing name"
+      errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing name"
     end
     unless item.key?("input")
-      errors << "#{path.delete_prefix(ROOT + '/')}: case #{index} missing input"
+      errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing input"
     end
     unless item.key?("expected")
-      errors << "#{path.delete_prefix(ROOT + '/')}: case #{index} missing expected"
+      errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing expected"
     end
   end
 
@@ -139,7 +141,9 @@ puts "Corpus quality audit"
 puts "  Skills: #{skill_files.length}"
 puts "  skills: #{skill_example_count}/#{skill_files.length} with reference examples (fenced code blocks)"
 puts "  skills: #{skill_executable_count}/#{skill_files.length} with executable examples (named code fences)"
-puts "  skill example languages: #{skill_language_counts.sort.map { |k, v| "#{k}=#{v}" }.join(', ')}"
+puts "  skill example languages: #{skill_language_counts.sort.map do |k, v|
+  "#{k}=#{v}"
+end.join(', ')}"
 puts "  Patterns: #{pattern_files.length}"
 puts "  patterns: #{pattern_example_count}/#{pattern_files.length} with Structure/example code"
 puts "  patterns: #{pattern_anchor_count}/#{pattern_files.length} with implementation anchors"
@@ -151,7 +155,9 @@ puts "  evaluations: #{eval_diagnostic}/#{eval_files.length} with >=3 grading di
 puts "  evaluations: #{eval_binary_only}/#{eval_files.length} binary-only grading"
 puts "  Benchmark coverage: #{benchmark_ids.length}/#{eval_files.length} evaluation IDs covered by campaigns"
 puts "  unbenchmarked: #{unbenchmarked.length} files (#{unbenchmarked_cases} cases)"
-puts "  unbenchmarked ids: #{unbenchmarked.map { |path| File.basename(path, '.yml') }.sort.join(', ')}"
+puts "  unbenchmarked ids: #{unbenchmarked.map do |path|
+  File.basename(path, '.yml')
+end.sort.join(', ')}"
 puts "  static-only: #{static_only.length} files (#{static_only_cases} cases)"
 puts "  Routing: #{skill_names.length - missing_routes.length}/#{skill_names.length} skills routed"
 puts "  routing trigger collisions: #{trigger_collisions}"

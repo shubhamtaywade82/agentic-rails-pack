@@ -12,7 +12,8 @@ WORKSPACE = Dir.pwd
 require File.join(ROOT, "lib", "ruby_agent_skills", "fixture_registry")
 require File.join(ROOT, "lib", "ruby_agent_skills", "fixture_test_run")
 
-evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
 registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/rails/fixtures.yml"), encoding: "UTF-8"),
   permitted_classes: [],
@@ -20,7 +21,9 @@ registry = YAML.safe_load(
 )
 fixture = registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 # A bootable application runs under its own Gemfile; plain fixtures run as before.
-bundled = fixture.fetch("execution_model", registry.fetch("execution_model", "plain_ruby_model")) == "rails_application"
+bundled = fixture.fetch("execution_model",
+                        registry.fetch("execution_model",
+                                       "plain_ruby_model")) == "rails_application"
 
 def check(status, evidence = nil)
   result = { "status" => status }
@@ -38,7 +41,7 @@ def changed_files
   stdout.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
 end
 
-source = Dir[File.join(WORKSPACE, "lib", "**", "*.rb")].sort.map do |path|
+source = Dir[File.join(WORKSPACE, "lib", "**", "*.rb")].map do |path|
   File.read(path, encoding: "UTF-8")
 end.join("
 ")
@@ -69,11 +72,15 @@ begin
   test_source = File.file?(test_file) ? File.read(test_file, encoding: "UTF-8") : ""
   checks["tests"] =
     if graded.test_weakened
-      check("fail", "workspace test removes or alters original fixture assertions; the fixture test may only be extended")
+      check("fail",
+            "workspace test removes or alters original fixture assertions; the fixture test may only be extended")
     elsif test_source.match?(/Minitest|assert|refute|def test_/) && status.success?
-      check("pass", graded.test_modified ? "workspace tests pass (extended from fixture tests)" : "workspace tests pass")
+      check("pass",
+            graded.test_modified ? "workspace tests pass (extended from fixture tests)" : "workspace tests pass")
     else
-      check("fail", "missing workspace tests or failing workspace test suite: #{tail(stdout + stderr, 2000)}")
+      check("fail",
+            "missing workspace tests or failing workspace test suite: #{tail(stdout + stderr,
+                                                                             2000)}")
     end
 
   required = Array(fixture["required_regex"])
@@ -115,7 +122,7 @@ result = {
     "fixture" => fixture,
     "changed_files" => files
   },
-  "checks" => checks.select { |name, _| declared.include?(name) }
+  "checks" => checks.slice(*declared)
 }
 
 File.write(

@@ -14,8 +14,12 @@ ANALYZER = File.join(ROOT, "bin", "routing-analyze")
 options = { output: nil, allow_dirty: false }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-campaign-evidence CAMPAIGN_DIR [options]"
-  opts.on("--output PATH", "Write campaign evidence JSON to PATH") { |value| options[:output] = File.expand_path(value) }
-  opts.on("--allow-dirty", "Allow evidence capture from a dirty Git worktree") { options[:allow_dirty] = true }
+  opts.on("--output PATH", "Write campaign evidence JSON to PATH") do |value|
+    options[:output] = File.expand_path(value)
+  end
+  opts.on("--allow-dirty", "Allow evidence capture from a dirty Git worktree") do
+    options[:allow_dirty] = true
+  end
 end.parse!
 
 campaign_dir = File.expand_path(ARGV.fetch(0) { abort "campaign directory is required" })
@@ -61,7 +65,8 @@ git_branch = branch_status.success? ? branch_out.strip : ""
 git_branch = ENV["GITHUB_HEAD_REF"].to_s.strip if git_branch.empty?
 git_branch = ENV["GITHUB_REF_NAME"].to_s.strip if git_branch.empty?
 git_branch = "detached" if git_branch.empty?
-status_out, status_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all")
+status_out, status_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain",
+                                           "--untracked-files=all")
 abort "unable to inspect repository worktree" unless status_status.success?
 status_entries = status_out.lines.map(&:strip).reject(&:empty?)
 worktree_clean = status_entries.empty?
@@ -128,7 +133,7 @@ evidence = {
 }
 
 if options[:output]
-  File.write(options[:output], JSON.pretty_generate(evidence) + "\n", encoding: "UTF-8")
+  File.write(options[:output], "#{JSON.pretty_generate(evidence)}\n", encoding: "UTF-8")
 end
 
 puts JSON.pretty_generate(evidence)

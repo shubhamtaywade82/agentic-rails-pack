@@ -72,7 +72,8 @@ class RailsAssetBuildSystemTest < Minitest::Test
 
   def test_router_and_agent_contract_include_asset_building
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-asset-build-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-asset-build-engineering/SKILL.md"),
+                                encoding: "UTF-8")
 
     assert_includes routing, "Rails Asset and Build Infrastructure engineering"
     assert_includes routing, "rails-asset-build-engineering"
@@ -94,7 +95,8 @@ class RailsAssetBuildSystemTest < Minitest::Test
   end
 
   def test_skill_covers_build_boundary
-    skill = File.read(File.join(ROOT, "skills/rails-asset-build-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-asset-build-engineering/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Strategy selection",

@@ -59,8 +59,13 @@ ARCHIVE_NAME = /\Aagentic-rails-pack-(v\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z][0-9A-Za-
 options = { checksums: nil, check_files: false }
 OptionParser.new do |opts|
   opts.banner = "usage: ruby scripts/verify_release_archive.rb ARCHIVE [--checksums SHA256SUMS] [--check-files]"
-  opts.on("--checksums PATH", "Verify the archive against a published SHA256SUMS file") { |v| options[:checksums] = File.expand_path(v) }
-  opts.on("--check-files", "Verify every shipped file against RELEASE.json size/SHA-256 provenance") { options[:check_files] = true }
+  opts.on("--checksums PATH", "Verify the archive against a published SHA256SUMS file") do |v|
+    options[:checksums] = File.expand_path(v)
+  end
+  opts.on("--check-files",
+          "Verify every shipped file against RELEASE.json size/SHA-256 provenance") do
+    options[:check_files] = true
+  end
 end.parse!
 
 archive = File.expand_path(ARGV.fetch(0) { abort "release archive is required" })
@@ -72,7 +77,9 @@ filename_version = File.basename(archive)[ARCHIVE_NAME, 1]
 if options[:checksums]
   sums = options[:checksums]
   if File.file?(sums)
-    expected = File.readlines(sums, chomp: true).find { |line| line.end_with?("  #{File.basename(archive)}") }
+    expected = File.readlines(sums, chomp: true).find do |line|
+      line.end_with?("  #{File.basename(archive)}")
+    end
     if expected
       unless expected.split.first == Digest::SHA256.file(archive).hexdigest
         errors << "archive SHA-256 mismatch"
@@ -105,7 +112,8 @@ if errors.empty?
     extract = File.join(tmp, "extract")
     FileUtils.mkdir_p(extract)
 
-    _stdout, stderr, status = Open3.capture3("tar", "-xzf", archive, "-C", extract, "--no-same-owner")
+    _stdout, stderr, status = Open3.capture3("tar", "-xzf", archive, "-C", extract,
+                                             "--no-same-owner")
     unless status.success?
       errors << "archive extraction failed: #{stderr.strip}"
       next
@@ -124,7 +132,9 @@ if errors.empty?
       # FNM_DOTMATCH yields literal "."/".." entries that collapse to a parent.
       [".", ".."].include?(File.basename(path))
     end
-    if shipped.any? { |path| File.symlink?(path) || !File.expand_path(path).start_with?(archive_root_prefix) }
+    if shipped.any? do |path|
+      File.symlink?(path) || !File.expand_path(path).start_with?(archive_root_prefix)
+    end
       errors << "archive contains unsafe path or symlink"
       next
     end
@@ -159,11 +169,16 @@ if errors.empty?
         errors << "invalid release git SHA"
       end
 
-      manifest = YAML.safe_load(File.read(File.join(archive_root, "skill-manifest.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+      manifest = YAML.safe_load(
+        File.read(File.join(archive_root, "skill-manifest.yml"),
+                  encoding: "UTF-8"), permitted_classes: [], aliases: false
+      )
       unless metadata.fetch("skills") == manifest.fetch("skills").length
         errors << "skill inventory mismatch"
       end
-      pattern_count = Dir[File.join(archive_root, "patterns", "**", "*.md")].reject { |p| p.end_with?("/README.md") }.length
+      pattern_count = Dir[File.join(archive_root, "patterns", "**", "*.md")].count do |p|
+        !p.end_with?("/README.md")
+      end
       errors << "pattern inventory mismatch" unless metadata.fetch("patterns") == pattern_count
 
       files = metadata.fetch("files")
@@ -196,13 +211,16 @@ if errors.empty?
       end
 
       if options[:check_files]
-        shipped.select { |path| File.file?(path) }.map { |path| path.delete_prefix(archive_root_prefix) }.each do |relative|
+        shipped.select do |path|
+          File.file?(path)
+        end.map { |path| path.delete_prefix(archive_root_prefix) }.each do |relative|
           next if relative == "RELEASE.json"
 
           errors << "unrecorded file shipped in archive: #{relative}" unless files.key?(relative)
         end
       end
-    rescue JSON::ParserError, KeyError, TypeError, NoMethodError, Errno::ENOENT, Psych::Exception => e
+    rescue JSON::ParserError, KeyError, TypeError, NoMethodError, Errno::ENOENT,
+           Psych::Exception => e
       errors << "invalid RELEASE.json: #{e.message}"
     end
   end

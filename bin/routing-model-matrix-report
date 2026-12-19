@@ -10,8 +10,12 @@ HISTORY_VERIFIER = File.join(File.expand_path("..", __dir__), "bin", "routing-hi
 OptionParser.new do |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-report HISTORY_JSON [options]"
   opts.on("--campaign ID", "Campaign identifier to include") { |v| options[:campaign] = v }
-  opts.on("--output PATH", "Write descriptive comparison JSON") { |v| options[:output] = File.expand_path(v) }
-  opts.on("--verify", "Require every referenced archive to pass integrity verification") { options[:verify] = true }
+  opts.on("--output PATH", "Write descriptive comparison JSON") do |v|
+    options[:output] = File.expand_path(v)
+  end
+  opts.on("--verify", "Require every referenced archive to pass integrity verification") do
+    options[:verify] = true
+  end
 end.parse!
 
 path = File.expand_path(ARGV.fetch(0) { abort "history JSON is required" })
@@ -30,7 +34,10 @@ history = JSON.parse(File.read(path, encoding: "UTF-8"))
 entries = Array(history.fetch("entries")).select { |entry| entry["campaign"] == options[:campaign] }
 abort "no archived campaign entries found for #{options[:campaign]}" if entries.empty?
 
-groups = entries.group_by { |entry| [entry.dig("agent", "provider"), entry.dig("agent", "model"), entry.dig("agent", "model_version")] }
+groups = entries.group_by do |entry|
+  [entry.dig("agent", "provider"), entry.dig("agent", "model"),
+   entry.dig("agent", "model_version")]
+end
 
 rows = groups.map do |identity, group|
   metrics = group.map { |entry| entry.fetch("campaign_metrics") }
@@ -39,12 +46,14 @@ rows = groups.map do |identity, group|
     "model" => identity[1],
     "model_version" => identity[2],
     "archives" => group.length,
-    "latest_capture" => group.map { |entry| entry["captured_at"] }.compact.max,
-    "requested_runs" => group.map { |entry| entry["requested_runs"] }.compact,
-    "completed_runs" => group.map { |entry| entry["completed_runs"] }.compact,
-    "primary_accuracy" => metrics.map { |m| m["primary_accuracy"] }.compact,
-    "secondary_recall" => metrics.map { |m| m["secondary_recall"] }.compact,
-    "average_unexpected_secondary_count" => metrics.map { |m| m["average_unexpected_secondary_count"] }.compact
+    "latest_capture" => group.filter_map { |entry| entry["captured_at"] }.max,
+    "requested_runs" => group.filter_map { |entry| entry["requested_runs"] },
+    "completed_runs" => group.filter_map { |entry| entry["completed_runs"] },
+    "primary_accuracy" => metrics.filter_map { |m| m["primary_accuracy"] },
+    "secondary_recall" => metrics.filter_map { |m| m["secondary_recall"] },
+    "average_unexpected_secondary_count" => metrics.filter_map do |m|
+      m["average_unexpected_secondary_count"]
+    end
   }
 end
 
@@ -57,6 +66,6 @@ report = {
 }
 
 if options[:output]
-  File.write(options[:output], JSON.pretty_generate(report) + "\n", encoding: "UTF-8")
+  File.write(options[:output], "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8")
 end
 puts JSON.pretty_generate(report)
