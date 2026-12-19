@@ -52,8 +52,9 @@ if entries.is_a?(Array)
       next
     end
 
-    %w[archive_id campaign evidence_type repository agent campaign_metrics requested_runs
-       completed_runs analysis artifact_count archive_path].each do |key|
+    required_history_keys = %w[archive_id campaign evidence_type repository agent campaign_metrics requested_runs
+       completed_runs analysis artifact_count archive_path]
+    required_history_keys.each do |key|
       errors << "history entry missing #{key}" unless entry.key?(key)
     end
 
