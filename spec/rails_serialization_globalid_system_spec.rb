@@ -3,47 +3,48 @@
 require "yaml"
 
 RSpec.describe "RailsSerializationGlobalidSystem" do
-  ROOT_4fe600 = File.expand_path("..", __dir__)
-  REQUIRED_PATHS = %w[
-    skills/rails-serialization-globalid-engineering/SKILL.md
-    patterns/rails/serialization-boundary-contract.md
-    patterns/rails/serializable-hash-allowlist.md
-    patterns/rails/json-representation-contract.md
-    patterns/rails/nested-serialization-boundary.md
-    patterns/rails/sensitive-serialization-contract.md
-    patterns/rails/serialization-versioning-contract.md
-    patterns/rails/globalid-identity-contract.md
-    patterns/rails/signed-globalid-integrity-contract.md
-    patterns/rails/globalid-locator-allowlist.md
-    patterns/rails/globalid-resolution-failure-contract.md
-    patterns/rails/activejob-argument-serialization-contract.md
-    patterns/rails/custom-activejob-serializer-contract.md
-    evals/rails/serialization-globalid-contract.yml
-  ].freeze
+  let(:required_paths) do
+    %w[
+      skills/rails-serialization-globalid-engineering/SKILL.md
+      patterns/rails/serialization-boundary-contract.md
+      patterns/rails/serializable-hash-allowlist.md
+      patterns/rails/json-representation-contract.md
+      patterns/rails/nested-serialization-boundary.md
+      patterns/rails/sensitive-serialization-contract.md
+      patterns/rails/serialization-versioning-contract.md
+      patterns/rails/globalid-identity-contract.md
+      patterns/rails/signed-globalid-integrity-contract.md
+      patterns/rails/globalid-locator-allowlist.md
+      patterns/rails/globalid-resolution-failure-contract.md
+      patterns/rails/activejob-argument-serialization-contract.md
+      patterns/rails/custom-activejob-serializer-contract.md
+      evals/rails/serialization-globalid-contract.yml
+    ]
+  end
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT_4fe600, p))).to be true }
+    required_paths.each { |p| expect(File.file?(File.join(ROOT_DIR, p))).to be true }
   end
 
   it "manifest registration" do
-    m = YAML.safe_load(File.read(File.join(ROOT_4fe600, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_DIR, "skill-manifest.yml"), encoding: "UTF-8"))
     s = m.fetch("skills").fetch("rails-serialization-globalid-engineering")
 
     expect(s.fetch("path")).to eq("skills/rails-serialization-globalid-engineering/SKILL.md")
     %w[serialization serializable_hash as_json to_json GlobalID SignedGlobalID GlobalID::Locator to_global_id to_signed_global_id to_sgid Active Job arguments custom serializer deserialization].each { |t| expect(s.fetch("triggers")).to include(t) }
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
-    REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
+    required_paths.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
     expect(m.fetch("evaluations").fetch("rails-serialization-globalid-engineering").fetch("paths")).to include("evals/rails/serialization-globalid-contract.yml")
   end
 
   it "router agents validator" do
-    routing = File.read(File.join(ROOT_4fe600, "router/ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_DIR, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT_4fe600,
+      File.join(ROOT_DIR,
                 "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8"
     )
-    validator = File.read(File.join(ROOT_4fe600, "bin/validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_DIR, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Serialization and Global IDs engineering")
     expect(routing).to include("rails-serialization-globalid-engineering")
@@ -54,7 +55,7 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
 
   it "evaluation contract" do
     e = YAML.safe_load(File.read(
-                         File.join(ROOT_4fe600,
+                         File.join(ROOT_DIR,
                                    "evals/rails/serialization-globalid-contract.yml"), encoding: "UTF-8"
                        ))
 
@@ -65,7 +66,7 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT_4fe600, "skills/rails-serialization-globalid-engineering/SKILL.md"),
+    s = File.read(File.join(ROOT_DIR, "skills/rails-serialization-globalid-engineering/SKILL.md"),
                   encoding: "UTF-8")
 
     [

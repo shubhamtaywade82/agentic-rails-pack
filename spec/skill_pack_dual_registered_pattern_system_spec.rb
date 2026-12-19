@@ -5,23 +5,25 @@ require "fileutils"
 require "ruby_agent_skills/skill_pack"
 
 RSpec.describe "SkillPackDualRegisteredPatternSystem" do
-  MANIFEST = <<~YAML
-    version: 2
-    patterns:
-      ruby:
-        paths:
-          - patterns/one/cross-listed.md
-      testing:
-        paths:
-          - patterns/one/cross-listed.md
-    skills:
-      demo:
-        family: ruby
-        path: skills/demo/SKILL.md
-        triggers:
-          - demo
-    evaluations: {}
-  YAML
+  let(:manifest_yaml) do
+    <<~YAML
+      version: 2
+      patterns:
+        ruby:
+          paths:
+            - patterns/one/cross-listed.md
+        testing:
+          paths:
+            - patterns/one/cross-listed.md
+      skills:
+        demo:
+          family: ruby
+          path: skills/demo/SKILL.md
+          triggers:
+            - demo
+      evaluations: {}
+    YAML
+  end
 
   def build_pack
     root = Dir.mktmpdir("skill-pack-dual")
@@ -30,7 +32,7 @@ RSpec.describe "SkillPackDualRegisteredPatternSystem" do
     File.write(File.join(root, "skills", "demo", "SKILL.md"),
                "---\nname: demo\ndescription: Demo.\n---\n\n# Demo\n")
     File.write(File.join(root, "patterns", "one", "cross-listed.md"), "# Cross-listed\n")
-    File.write(File.join(root, "skill-manifest.yml"), MANIFEST)
+    File.write(File.join(root, "skill-manifest.yml"), manifest_yaml)
     root
   end
 

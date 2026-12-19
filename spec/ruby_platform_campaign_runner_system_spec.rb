@@ -6,13 +6,12 @@ require "rbconfig"
 require "tmpdir"
 
 RSpec.describe "RubyPlatformCampaignRunnerSystem" do
-  ROOT_b9ca07 = File.expand_path("..", __dir__)
-  FAMILIES = %w[ruby-toolchain ruby-gem-development].freeze
+  let(:families) { %w[ruby-toolchain ruby-gem-development] }
 
   def campaign_command(family, output)
     [
-      RbConfig.ruby, File.join(ROOT_b9ca07, "bin", "benchmark"), "campaign",
-      "--manifest", File.join(ROOT_b9ca07, "benchmarks", family, "campaign.yml"),
+      RbConfig.ruby, File.join(ROOT_DIR, "bin", "benchmark"), "campaign",
+      "--manifest", File.join(ROOT_DIR, "benchmarks", family, "campaign.yml"),
       "--agent-command", "true", "--runs", "3", "--continue-on-failure",
       "--output", output
     ]
@@ -26,7 +25,7 @@ RSpec.describe "RubyPlatformCampaignRunnerSystem" do
 
   def run_campaign(family)
     Dir.mktmpdir("ruby-platform-campaign") do |output|
-      _, _, status = Open3.capture3(*campaign_command(family, output), chdir: ROOT_b9ca07)
+      _, _, status = Open3.capture3(*campaign_command(family, output), chdir: ROOT_DIR)
       [status.success?, campaign_result(family, output)]
     end
   rescue StandardError
@@ -43,7 +42,7 @@ RSpec.describe "RubyPlatformCampaignRunnerSystem" do
   end
 
   it "foundation campaigns complete three paired repetitions" do
-    failures = FAMILIES.reject { |family| complete_campaign?(family) }
+    failures = families.reject { |family| complete_campaign?(family) }
 
     expect(failures).to be_empty, "foundation benchmark campaign smoke run did not complete"
   end

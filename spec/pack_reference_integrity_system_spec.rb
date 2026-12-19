@@ -5,8 +5,7 @@ require "tmpdir"
 require "fileutils"
 
 RSpec.describe "PackReferenceIntegritySystem" do
-  ROOT_0297ed = File.expand_path("..", __dir__)
-  def audit_path = File.join(ROOT_0297ed, "scripts", "audit_pack_reference_integrity.rb")
+  def audit_path = File.join(ROOT_DIR, "scripts", "audit_pack_reference_integrity.rb")
 
   def run_audit(root)
     out, _err, status = Open3.capture3("ruby", audit_path, "--root", root)
@@ -20,7 +19,7 @@ RSpec.describe "PackReferenceIntegritySystem" do
   end
 
   it "shipped skills and patterns pass the audit" do
-    result = run_audit(ROOT_0297ed)
+    result = run_audit(ROOT_DIR)
 
     expect(result[:status]).to be_success
     expect(result[:out]).to include("Pack reference integrity audit passed.")

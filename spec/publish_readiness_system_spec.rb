@@ -7,12 +7,11 @@ require "yaml"
 require "fileutils"
 
 RSpec.describe "PublishReadinessSystem" do
-  ROOT_2fa73f = File.expand_path("..", __dir__)
-  REQUIRED_TOOLS = %w[bash dirname git].freeze
+  let(:required_tools) { %w[bash dirname git] }
 
   before do
     @tool_dir = Dir.mktmpdir("toolless-path")
-    REQUIRED_TOOLS.each do |tool|
+    required_tools.each do |tool|
       path = ENV.fetch("PATH").split(File::PATH_SEPARATOR).map { |dir| File.join(dir, tool) }
                 .find { |candidate| File.executable?(candidate) }
       File.symlink(path, File.join(@tool_dir, tool))
@@ -25,7 +24,7 @@ RSpec.describe "PublishReadinessSystem" do
 
   it "spec check reports unavailable without skills ref" do
     _out, err, status = Open3.capture3({ "PATH" => @tool_dir },
-                                       File.join(ROOT_2fa73f, "bin", "skills-spec-check"))
+                                       File.join(ROOT_DIR, "bin", "skills-spec-check"))
 
     expect(status.exitstatus).to eq(3)
     expect(err).to include("skills-ref unavailable")
@@ -33,7 +32,7 @@ RSpec.describe "PublishReadinessSystem" do
 
   it "readiness never reports missing tools as ready" do
     out, _err, status = Open3.capture3({ "PATH" => @tool_dir }, RbConfig.ruby,
-                                       File.join(ROOT_2fa73f, "bin", "publish-readiness"),
+                                       File.join(ROOT_DIR, "bin", "publish-readiness"),
                                        "--only", "spec,cli_list,cli_install")
 
     expect(status).not_to be_success
@@ -42,7 +41,7 @@ RSpec.describe "PublishReadinessSystem" do
   end
 
   it "readiness rejects unknown checks" do
-    _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT_2fa73f, "bin", "publish-readiness"),
+    _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT_DIR, "bin", "publish-readiness"),
                                        "--only", "publish")
 
     expect(status).not_to be_success
@@ -50,10 +49,10 @@ RSpec.describe "PublishReadinessSystem" do
   end
 
   it "every skill declares the repository license" do
-    expect(File.read(File.join(ROOT_2fa73f, "LICENSE"),
+    expect(File.read(File.join(ROOT_DIR, "LICENSE"),
                      encoding: "UTF-8")).to match(/\AMIT License/)
 
-    Dir[File.join(ROOT_2fa73f, "skills", "*", "SKILL.md")].each do |path|
+    Dir[File.join(ROOT_DIR, "skills", "*", "SKILL.md")].each do |path|
       frontmatter = File.read(path, encoding: "UTF-8")[/\A---\n(.*?)\n---\n/m, 1]
 
       expect(YAML.safe_load(frontmatter)["license"]).to eq("MIT")
@@ -61,16 +60,16 @@ RSpec.describe "PublishReadinessSystem" do
   end
 
   it "ci runs the official specification check" do
-    workflow = File.read(File.join(ROOT_2fa73f, ".github", "workflows", "validate.yml"),
+    workflow = File.read(File.join(ROOT_DIR, ".github", "workflows", "validate.yml"),
                          encoding: "UTF-8")
-    reusable = File.read(File.join(ROOT_2fa73f, ".github", "workflows", "reusable-ruby-ci.yml"),
+    reusable = File.read(File.join(ROOT_DIR, ".github", "workflows", "reusable-ruby-ci.yml"),
                          encoding: "UTF-8")
 
     expect(workflow.include?("bin/skills-spec-check") || reusable.include?("bin/skills-spec-check")).to be true
   end
 
   it "validator executes this system test" do
-    validator = File.read(File.join(ROOT_2fa73f, "bin", "validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
     expect(validator).to include("test/publish_readiness_system_test.rb")
   end

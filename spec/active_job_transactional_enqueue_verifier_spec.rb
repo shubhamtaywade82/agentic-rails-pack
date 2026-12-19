@@ -8,9 +8,8 @@ require "tmpdir"
 require "yaml"
 
 RSpec.describe "ActiveJobTransactionalEnqueueVerifier" do
-  ROOT_e71963 = File.expand_path("..", __dir__)
-  VERIFIER = File.join(ROOT_e71963, "scripts", "verify_active_job_eval.rb")
-  REMOVED_CONFIG = "Rails.application.config.active_job.enqueue_after_transaction_commit = true"
+  let(:verifier) { File.join(ROOT_DIR, "scripts", "verify_active_job_eval.rb") }
+  let(:removed_config) { "Rails.application.config.active_job.enqueue_after_transaction_commit = true" }
 
   def run_functional(source)
     Dir.mktmpdir do |workspace|
@@ -22,11 +21,11 @@ RSpec.describe "ActiveJobTransactionalEnqueueVerifier" do
 
       Open3.capture3(
         {
-          "RUBY_AGENT_EVAL_ROOT" => ROOT_e71963,
+          "RUBY_AGENT_EVAL_ROOT" => ROOT_DIR,
           "RUBY_AGENT_EVAL_FILE" => eval_file,
           "RUBY_AGENT_EVAL_RESULT_FILE" => result_file
         },
-        RbConfig.ruby, VERIFIER,
+        RbConfig.ruby, verifier,
         chdir: workspace
       )
       JSON.parse(File.read(result_file, encoding: "UTF-8")).dig("checks", "functional")
@@ -44,7 +43,7 @@ RSpec.describe "ActiveJobTransactionalEnqueueVerifier" do
   end
 
   it "removed config key fails even though its name matches" do
-    functional = run_functional("#{REMOVED_CONFIG}\n" \
+    functional = run_functional("#{removed_config}\n" \
                                 "class PublishAccountJob < ApplicationJob\nend\n")
 
     expect(functional.fetch("status")).to eq("fail")
@@ -53,7 +52,7 @@ RSpec.describe "ActiveJobTransactionalEnqueueVerifier" do
 
   it "removed config key still fails when a per job setting is present" do
     functional = run_functional(<<~RUBY)
-      #{REMOVED_CONFIG}
+      #{removed_config}
       class PublishAccountJob < ApplicationJob
         self.enqueue_after_transaction_commit = true
       end

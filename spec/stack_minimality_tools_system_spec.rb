@@ -6,11 +6,10 @@ require "tmpdir"
 require "fileutils"
 
 RSpec.describe "StackMinimalityToolSystem" do
-  ROOT_45d12f = File.expand_path("..", __dir__)
-  COMMAND = File.join(ROOT_45d12f, "bin", "stack-minimality")
+  let(:command) { File.join(ROOT_DIR, "bin", "stack-minimality") }
 
   it "help lists supported commands" do
-    stdout, stderr, status = Open3.capture3(COMMAND, "help", chdir: ROOT_45d12f)
+    stdout, stderr, status = Open3.capture3(command, "help", chdir: ROOT_DIR)
 
     expect(status).to be_success, "#{stdout}\n#{stderr}"
     expect(stdout).to include("stack-minimality")
@@ -26,7 +25,7 @@ RSpec.describe "StackMinimalityToolSystem" do
       File.write(File.join(dir, "node_modules", "ignored.js"),
                  "// stack-minimality: should not be reported\n")
 
-      stdout, stderr, status = Open3.capture3(COMMAND, "debt", dir, chdir: ROOT_45d12f)
+      stdout, stderr, status = Open3.capture3(command, "debt", dir, chdir: ROOT_DIR)
 
       expect(status).to be_success, "#{stdout}\n#{stderr}"
       data = JSON.parse(stdout)
@@ -50,7 +49,7 @@ RSpec.describe "StackMinimalityToolSystem" do
              "commit", "-q", "-m", "init")
       File.write(File.join(dir, "README.md"), "one\ntwo\n")
 
-      stdout, stderr, status = Open3.capture3(COMMAND, "evidence", dir, chdir: ROOT_45d12f)
+      stdout, stderr, status = Open3.capture3(command, "evidence", dir, chdir: ROOT_DIR)
 
       expect(status).to be_success, "#{stdout}\n#{stderr}"
       data = JSON.parse(stdout)

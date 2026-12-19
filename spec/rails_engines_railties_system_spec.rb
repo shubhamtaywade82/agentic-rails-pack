@@ -3,48 +3,49 @@
 require "yaml"
 
 RSpec.describe "RailsEnginesRailtiesSystem" do
-  ROOT_27a62f = File.expand_path("..", __dir__)
-  REQUIRED_PATHS = %w[
-    skills/rails-engines-railties-engineering/SKILL.md
-    patterns/rails/engine-boundary-contract.md
-    patterns/rails/engine-namespace-isolation.md
-    patterns/rails/engine-mount-routing-contract.md
-    patterns/rails/engine-configuration-boundary.md
-    patterns/rails/railtie-initialization-boundary.md
-    patterns/rails/engine-autoloading-contract.md
-    patterns/rails/engine-dependency-compatibility.md
-    patterns/rails/engine-host-override-contract.md
-    patterns/rails/engine-generator-task-contract.md
-    patterns/rails/engine-asset-integration-contract.md
-    patterns/rails/engine-dummy-app-testing.md
-    patterns/rails/engine-cross-engine-composition.md
-    evals/rails/engines-railties-contract.yml
-  ].freeze
+  let(:required_paths) do
+    %w[
+      skills/rails-engines-railties-engineering/SKILL.md
+      patterns/rails/engine-boundary-contract.md
+      patterns/rails/engine-namespace-isolation.md
+      patterns/rails/engine-mount-routing-contract.md
+      patterns/rails/engine-configuration-boundary.md
+      patterns/rails/railtie-initialization-boundary.md
+      patterns/rails/engine-autoloading-contract.md
+      patterns/rails/engine-dependency-compatibility.md
+      patterns/rails/engine-host-override-contract.md
+      patterns/rails/engine-generator-task-contract.md
+      patterns/rails/engine-asset-integration-contract.md
+      patterns/rails/engine-dummy-app-testing.md
+      patterns/rails/engine-cross-engine-composition.md
+      evals/rails/engines-railties-contract.yml
+    ]
+  end
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each { |p| expect(File.file?(File.join(ROOT_27a62f, p))).to be true }
+    required_paths.each { |p| expect(File.file?(File.join(ROOT_DIR, p))).to be true }
   end
 
   it "manifest registration" do
-    m = YAML.safe_load(File.read(File.join(ROOT_27a62f, "skill-manifest.yml"), encoding: "UTF-8"))
+    m = YAML.safe_load(File.read(File.join(ROOT_DIR, "skill-manifest.yml"), encoding: "UTF-8"))
     s = m.fetch("skills").fetch("rails-engines-railties-engineering")
 
     expect(s.fetch("path")).to eq("skills/rails-engines-railties-engineering/SKILL.md")
     %w[Rails::Engine Rails::Railtie Engine Railtie plugin mountable isolate_namespace engine routes engine.rb railtie.rb generators engine gemspec].each { |t| expect(s.fetch("triggers")).to include(t) }
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
-    REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
+    required_paths.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
     expect(m.fetch("patterns").fetch("testing").fetch("paths")).to include("patterns/rails/engine-dummy-app-testing.md")
     expect(m.fetch("evaluations").fetch("rails-engines-railties-engineering").fetch("paths")).to include("evals/rails/engines-railties-contract.yml")
   end
 
   it "router agents validator" do
-    routing = File.read(File.join(ROOT_27a62f, "router/ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_DIR, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT_27a62f,
+      File.join(ROOT_DIR,
                 "skills/rails-engines-railties-engineering/SKILL.md"), encoding: "UTF-8"
     )
-    validator = File.read(File.join(ROOT_27a62f, "bin/validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_DIR, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Engines and Railties engineering")
     expect(routing).to include("rails-engines-railties-engineering")
@@ -54,7 +55,7 @@ RSpec.describe "RailsEnginesRailtiesSystem" do
   end
 
   it "evaluation contract" do
-    e = YAML.safe_load(File.read(File.join(ROOT_27a62f, "evals/rails/engines-railties-contract.yml"),
+    e = YAML.safe_load(File.read(File.join(ROOT_DIR, "evals/rails/engines-railties-contract.yml"),
                                  encoding: "UTF-8"))
 
     expect(e.fetch("skills")).to include("rails-engines-railties-engineering")
@@ -64,7 +65,7 @@ RSpec.describe "RailsEnginesRailtiesSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT_27a62f, "skills/rails-engines-railties-engineering/SKILL.md"),
+    s = File.read(File.join(ROOT_DIR, "skills/rails-engines-railties-engineering/SKILL.md"),
                   encoding: "UTF-8")
 
     [

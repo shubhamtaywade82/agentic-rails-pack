@@ -7,8 +7,6 @@ require "fileutils"
 require "tmpdir"
 
 RSpec.describe "RoutingBenchmarkHistorySystem" do
-  ROOT_d46ffa = File.expand_path("..", __dir__)
-
   it "history indexes campaign archives without ranking" do
     Dir.mktmpdir("routing-history") do |dir|
       archive = File.join(dir, "skill-routing-public-v1", "model-a", "sha")
@@ -29,7 +27,7 @@ RSpec.describe "RoutingBenchmarkHistorySystem" do
         )
       )
       stdout, stderr, status = Open3.capture3(
-        RbConfig.ruby, File.join(ROOT_d46ffa, "bin", "routing-history"), dir, chdir: ROOT_d46ffa
+        RbConfig.ruby, File.join(ROOT_DIR, "bin", "routing-history"), dir, chdir: ROOT_DIR
       )
 
       expect(status).to be_success, "#{stdout}\n#{stderr}"
@@ -40,7 +38,7 @@ RSpec.describe "RoutingBenchmarkHistorySystem" do
   end
 
   it "model report declares descriptive only" do
-    source = File.read(File.join(ROOT_d46ffa, "bin", "routing-model-matrix-report"),
+    source = File.read(File.join(ROOT_DIR, "bin", "routing-model-matrix-report"),
                        encoding: "UTF-8")
 
     expect(source).to include('"comparison" => "descriptive-only"')
@@ -49,7 +47,7 @@ RSpec.describe "RoutingBenchmarkHistorySystem" do
   end
 
   it "validator executes this system test" do
-    validator = File.read(File.join(ROOT_d46ffa, "bin", "validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
     expect(validator).to include("test/routing_benchmark_history_system_test.rb")
   end

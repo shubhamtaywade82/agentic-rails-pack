@@ -3,12 +3,11 @@
 require "json"
 
 RSpec.describe "ProfilePackSystem" do
-  ROOT_29e42d = File.expand_path("..", __dir__)
-  PATH = File.join(ROOT_29e42d, "stack-pack", "agentic-rails-pack", "profile.json")
-  RISK_BANDS = %w[R0 R1 R2 R3 R4].freeze
+  let(:profile_path) { File.join(ROOT_DIR, "stack-pack", "agentic-rails-pack", "profile.json") }
+  let(:risk_bands) { %w[R0 R1 R2 R3 R4] }
 
   def data
-    @data ||= JSON.parse(File.read(PATH))
+    @data ||= JSON.parse(File.read(profile_path))
   end
 
   def assert_argv_entry(name, argv)
@@ -19,7 +18,7 @@ RSpec.describe "ProfilePackSystem" do
   end
 
   it "artifact exists and parses" do
-    expect(File.file?(PATH)).to be true
+    expect(File.file?(profile_path)).to be true
     expect(data).to be_a(Hash)
   end
 
@@ -44,7 +43,7 @@ RSpec.describe "ProfilePackSystem" do
       expect(rule.key?("pattern")).to be true
       expect(rule["pattern"]).to be_a(String)
       expect(rule["pattern"]).not_to be_empty
-      expect(RISK_BANDS).to include(rule["risk"])
+      expect(risk_bands).to include(rule["risk"])
     end
   end
 

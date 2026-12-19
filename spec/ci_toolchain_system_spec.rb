@@ -4,13 +4,11 @@ require "open3"
 require "rbconfig"
 
 RSpec.describe "CiToolchainSystem" do
-  ROOT_eb214d = File.expand_path("..", __dir__)
-
   it "ci toolchain audit passes" do
     stdout, stderr, status = Open3.capture3(
       RbConfig.ruby,
-      File.join(ROOT_eb214d, "scripts", "audit_ci_toolchain.rb"),
-      chdir: ROOT_eb214d
+      File.join(ROOT_DIR, "scripts", "audit_ci_toolchain.rb"),
+      chdir: ROOT_DIR
     )
 
     expect(status).to be_success, "#{stdout}\n#{stderr}"
@@ -18,9 +16,9 @@ RSpec.describe "CiToolchainSystem" do
   end
 
   it "validate workflow uses node24 compatible checkout" do
-    workflow = File.read(File.join(ROOT_eb214d, ".github", "workflows", "validate.yml"),
+    workflow = File.read(File.join(ROOT_DIR, ".github", "workflows", "validate.yml"),
                          encoding: "UTF-8")
-    reusable = File.read(File.join(ROOT_eb214d, ".github", "workflows", "reusable-ruby-ci.yml"),
+    reusable = File.read(File.join(ROOT_DIR, ".github", "workflows", "reusable-ruby-ci.yml"),
                          encoding: "UTF-8")
     combined = workflow + reusable
 

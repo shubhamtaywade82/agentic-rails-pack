@@ -3,33 +3,33 @@
 require "yaml"
 
 RSpec.describe "RailsRackMiddlewareSystem" do
-  ROOT_2b13f0 = File.expand_path("..", __dir__)
-
-  REQUIRED_PATHS = %w[
-    skills/rails-rack-middleware-engineering/SKILL.md
-    patterns/rails/rack-request-response-contract.md
-    patterns/rails/middleware-stack-ordering.md
-    patterns/rails/custom-rack-middleware-contract.md
-    patterns/rails/middleware-short-circuit-contract.md
-    patterns/rails/middleware-exception-propagation.md
-    patterns/rails/middleware-thread-safety.md
-    patterns/rails/request-id-correlation-boundary.md
-    patterns/rails/middleware-security-boundary.md
-    patterns/rails/middleware-rate-limit-boundary.md
-    patterns/rails/trusted-proxy-header-contract.md
-    patterns/rails/middleware-testing.md
-    patterns/rails/middleware-observability-boundary.md
-    evals/rails/rack-middleware-contract.yml
-  ].freeze
+  let(:required_paths) do
+    %w[
+      skills/rails-rack-middleware-engineering/SKILL.md
+      patterns/rails/rack-request-response-contract.md
+      patterns/rails/middleware-stack-ordering.md
+      patterns/rails/custom-rack-middleware-contract.md
+      patterns/rails/middleware-short-circuit-contract.md
+      patterns/rails/middleware-exception-propagation.md
+      patterns/rails/middleware-thread-safety.md
+      patterns/rails/request-id-correlation-boundary.md
+      patterns/rails/middleware-security-boundary.md
+      patterns/rails/middleware-rate-limit-boundary.md
+      patterns/rails/trusted-proxy-header-contract.md
+      patterns/rails/middleware-testing.md
+      patterns/rails/middleware-observability-boundary.md
+      evals/rails/rack-middleware-contract.yml
+    ]
+  end
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT_2b13f0, relative))).to be true
+    required_paths.each do |relative|
+      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
     end
   end
 
   it "manifest registers rack skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_2b13f0, "skill-manifest.yml"),
+    manifest = YAML.safe_load(File.read(File.join(ROOT_DIR, "skill-manifest.yml"),
                                         encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-rack-middleware-engineering")
 
@@ -40,7 +40,7 @@ RSpec.describe "RailsRackMiddlewareSystem" do
     end
     rails = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
+    required_paths.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
     testing = manifest.fetch("patterns").fetch("testing").fetch("paths")
 
     expect(testing).to include("patterns/rails/middleware-testing.md")
@@ -48,9 +48,9 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   end
 
   it "router and agents contract" do
-    routing = File.read(File.join(ROOT_2b13f0, "router/ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_DIR, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
-      File.join(ROOT_2b13f0, "skills/rails-rack-middleware-engineering/SKILL.md"), encoding: "UTF-8"
+      File.join(ROOT_DIR, "skills/rails-rack-middleware-engineering/SKILL.md"), encoding: "UTF-8"
     )
 
     expect(routing).to include("Rails Rack/Middleware engineering")
@@ -62,7 +62,7 @@ RSpec.describe "RailsRackMiddlewareSystem" do
 
   it "evaluation contract" do
     evaluation = YAML.safe_load(File.read(
-                                  File.join(ROOT_2b13f0,
+                                  File.join(ROOT_DIR,
                                             "evals/rails/rack-middleware-contract.yml"), encoding: "UTF-8"
                                 ))
 
@@ -73,7 +73,7 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   end
 
   it "skill covers boundary" do
-    skill = File.read(File.join(ROOT_2b13f0, "skills/rails-rack-middleware-engineering/SKILL.md"),
+    skill = File.read(File.join(ROOT_DIR, "skills/rails-rack-middleware-engineering/SKILL.md"),
                       encoding: "UTF-8")
 
     [

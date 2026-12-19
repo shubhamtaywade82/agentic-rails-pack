@@ -3,15 +3,13 @@
 require "yaml"
 
 RSpec.describe "RoutingReleaseReadinessSystem" do
-  ROOT_36fc8d = File.expand_path("..", __dir__)
-
   def public_routing_case_count
-    YAML.safe_load_file(File.join(ROOT_36fc8d, "router", "ROUTING_CASES.yml")).fetch("cases").length
+    YAML.safe_load_file(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml")).fetch("cases").length
   end
 
   it "release contract requires current completed runs" do
     config = YAML.safe_load(
-      File.read(File.join(ROOT_36fc8d, "router", "ROUTING_RELEASE.yml"),
+      File.read(File.join(ROOT_DIR, "router", "ROUTING_RELEASE.yml"),
                 encoding: "UTF-8"), permitted_classes: [], aliases: false
     )
 
@@ -26,7 +24,7 @@ RSpec.describe "RoutingReleaseReadinessSystem" do
 
   it "release policy forbids synthetic and unverified results" do
     config = YAML.safe_load(
-      File.read(File.join(ROOT_36fc8d, "router", "ROUTING_RELEASE.yml"),
+      File.read(File.join(ROOT_DIR, "router", "ROUTING_RELEASE.yml"),
                 encoding: "UTF-8"), permitted_classes: [], aliases: false
     )
 
@@ -35,7 +33,7 @@ RSpec.describe "RoutingReleaseReadinessSystem" do
   end
 
   it "release check is explicitly evidence driven" do
-    source = File.read(File.join(ROOT_36fc8d, "bin", "routing-release-check"), encoding: "UTF-8")
+    source = File.read(File.join(ROOT_DIR, "bin", "routing-release-check"), encoding: "UTF-8")
 
     expect(source).to include("routing-campaign-evidence-verify")
     expect(source).to include("expected_runs")
@@ -43,7 +41,7 @@ RSpec.describe "RoutingReleaseReadinessSystem" do
   end
 
   it "validator executes this system test" do
-    source = File.read(File.join(ROOT_36fc8d, "bin", "validate"), encoding: "UTF-8")
+    source = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
     expect(source).to include("test/routing_release_readiness_system_test.rb")
   end

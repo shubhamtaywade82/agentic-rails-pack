@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe "RailsFlowExplorerRfeMcpSystem" do
-  ROOT_087fe7 = File.expand_path("..", __dir__)
-
   def source(path)
-    File.read(File.join(ROOT_087fe7, path), encoding: "UTF-8")
+    File.read(File.join(ROOT_DIR, path), encoding: "UTF-8")
   end
 
   let(:guide) { source("skills/agent-workflow/references/ruby-rails-mcp-tools.md") }

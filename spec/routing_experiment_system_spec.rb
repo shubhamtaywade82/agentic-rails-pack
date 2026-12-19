@@ -7,8 +7,6 @@ require "tmpdir"
 require "yaml"
 
 RSpec.describe "RoutingExperimentSystem" do
-  ROOT_e36aa9 = File.expand_path("..", __dir__)
-
   it "experiment keeps agent configuration fixed and detects improvement" do
     Dir.mktmpdir("routing-experiment") do |dir|
       baseline_router = File.join(dir, "baseline.md")
@@ -22,7 +20,7 @@ RSpec.describe "RoutingExperimentSystem" do
 
       stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
-        File.join(ROOT_e36aa9, "bin", "routing-experiment"),
+        File.join(ROOT_DIR, "bin", "routing-experiment"),
         "--command", command,
         "--baseline-router", baseline_router,
         "--candidate-router", candidate_router,
@@ -30,7 +28,7 @@ RSpec.describe "RoutingExperimentSystem" do
         "--model", "test-model",
         "--tool-mode", "test",
         "--output", output,
-        chdir: ROOT_e36aa9
+        chdir: ROOT_DIR
       )
 
       expect(status).to be_success, "#{stdout}\n#{stderr}"
@@ -42,7 +40,7 @@ RSpec.describe "RoutingExperimentSystem" do
 
       expect(baseline.fetch("metrics").fetch("primary_accuracy") == 1.0).to be false
       cases = YAML.safe_load(
-        File.read(File.join(ROOT_e36aa9, "router", "ROUTING_CASES.yml"),
+        File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"),
                   encoding: "UTF-8"), permitted_classes: [], aliases: false
       ).fetch("cases")
       correct = cases.count do |routing_case|
@@ -63,7 +61,7 @@ RSpec.describe "RoutingExperimentSystem" do
   end
 
   it "validator executes this system test" do
-    validator = File.read(File.join(ROOT_e36aa9, "bin", "validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
     expect(validator).to include("test/routing_experiment_system_test.rb")
   end

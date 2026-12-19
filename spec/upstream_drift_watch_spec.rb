@@ -5,11 +5,9 @@ require "yaml"
 require_relative "../lib/ruby_agent_skills/upstream_drift_watch"
 
 RSpec.describe "UpstreamDriftWatch" do
-  ROOT_89654c = File.expand_path("..", __dir__)
-
   def watch(ruby_items, rails_items)
     RubyAgentSkills::UpstreamDriftWatch.new(
-      registry_path: File.join(ROOT_89654c, "framework-drift.yml"),
+      registry_path: File.join(ROOT_DIR, "framework-drift.yml"),
       ruby_json: ruby_items.to_json,
       rails_json: rails_items.to_json
     ).call
@@ -36,7 +34,7 @@ RSpec.describe "UpstreamDriftWatch" do
 
   it "scheduled workflow is sha pinned and read only" do
     workflow = File.read(
-      File.join(ROOT_89654c, ".github", "workflows", "framework-drift-watch.yml"),
+      File.join(ROOT_DIR, ".github", "workflows", "framework-drift-watch.yml"),
       encoding: "UTF-8"
     )
 

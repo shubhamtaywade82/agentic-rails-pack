@@ -41,11 +41,10 @@ DUPLICATED_TEMPLATE = <<~YAML
 YAML
 
 RSpec.describe "DataCatalogsSystemTest" do
-  ROOT_09ac76 = File.expand_path("..", __dir__)
-  AUDIT = File.join(ROOT_09ac76, "scripts", "audit_data_catalogs.rb")
+  let(:audit) { File.join(ROOT_DIR, "scripts", "audit_data_catalogs.rb") }
 
   it "test_repository_passes_data_catalog_audit" do
-    stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT_09ac76)
+    stdout, stderr, status = Open3.capture3(RbConfig.ruby, audit, chdir: ROOT_DIR)
 
     expect(status).to be_success, "#{stdout}\n#{stderr}"
     expect(stdout).to include("Data catalog audit passed.")
@@ -111,7 +110,7 @@ RSpec.describe "DataCatalogsSystemTest" do
   private
 
   def audit(dir)
-    Open3.capture3(RbConfig.ruby, AUDIT, "--root", dir, chdir: ROOT_09ac76)
+    Open3.capture3(RbConfig.ruby, audit, "--root", dir, chdir: ROOT_DIR)
   end
 
   def audit_status(dir)

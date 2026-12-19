@@ -3,27 +3,27 @@
 require "yaml"
 
 RSpec.describe "RailsApiIntegrationSystem" do
-  ROOT_bcf218 = File.expand_path("..", __dir__)
-
-  REQUIRED_PATHS = %w[
-    skills/rails-api-integration/SKILL.md
-    patterns/rails/api-contract-versioning.md
-    patterns/ruby-design/resilient-http-client.md
-    patterns/rails/webhook-ingestion.md
-    patterns/rails/idempotent-request.md
-    evals/ruby-workshop/external-api-client.yml
-    evals/ruby-workshop/rails-rest-contract.yml
-    evals/ruby-workshop/rails-authentication-boundary.yml
-  ].freeze
+  let(:required_paths) do
+    %w[
+      skills/rails-api-integration/SKILL.md
+      patterns/rails/api-contract-versioning.md
+      patterns/ruby-design/resilient-http-client.md
+      patterns/rails/webhook-ingestion.md
+      patterns/rails/idempotent-request.md
+      evals/ruby-workshop/external-api-client.yml
+      evals/ruby-workshop/rails-rest-contract.yml
+      evals/ruby-workshop/rails-authentication-boundary.yml
+    ]
+  end
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT_bcf218, relative))).to be true
+    required_paths.each do |relative|
+      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
     end
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_bcf218, "skill-manifest.yml"),
+    manifest = YAML.safe_load(File.read(File.join(ROOT_DIR, "skill-manifest.yml"),
                                         encoding: "UTF-8"))
 
     skill = manifest.fetch("skills").fetch("rails-api-integration")
@@ -43,7 +43,7 @@ RSpec.describe "RailsApiIntegrationSystem" do
     %w[external-api-client.yml rails-rest-contract.yml
        rails-authentication-boundary.yml].each do |filename|
       evaluation = YAML.safe_load(
-        File.read(File.join(ROOT_bcf218, "evals/ruby-workshop", filename), encoding: "UTF-8")
+        File.read(File.join(ROOT_DIR, "evals/ruby-workshop", filename), encoding: "UTF-8")
       )
 
       expect(evaluation.fetch("skills")).to include("rails-api-integration")
@@ -51,7 +51,7 @@ RSpec.describe "RailsApiIntegrationSystem" do
   end
 
   it "routing contains integration composition" do
-    routing = File.read(File.join(ROOT_bcf218, "router", "ROUTING.md"), encoding: "UTF-8")
+    routing = File.read(File.join(ROOT_DIR, "router", "ROUTING.md"), encoding: "UTF-8")
 
     expect(routing).to include("Rails API and integration architecture")
     expect(routing).to include("rails-api-integration")

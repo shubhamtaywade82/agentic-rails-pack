@@ -14,18 +14,20 @@ RSpec.describe "FixtureRegistryExecutionModel" do
     end
   end
 
-  INHERITANCE_YAML = <<~YAML
-    execution_model: plain_ruby_model
-    fixtures:
-      inherited:
-        root: benchmarks/demo/fixtures/inherited
-      booted:
-        root: benchmarks/demo/fixtures/booted
-        execution_model: rails_application
-  YAML
+  let(:inheritance_yaml) do
+    <<~YAML
+      execution_model: plain_ruby_model
+      fixtures:
+        inherited:
+          root: benchmarks/demo/fixtures/inherited
+        booted:
+          root: benchmarks/demo/fixtures/booted
+          execution_model: rails_application
+    YAML
+  end
 
   it "entries inherit the registry default unless they declare their own" do
-    with_registry(INHERITANCE_YAML) do |registry|
+    with_registry(inheritance_yaml) do |registry|
       expect(registry.execution_model("inherited")).to eq("plain_ruby_model")
       expect(registry.execution_model("booted")).to eq("rails_application")
     end

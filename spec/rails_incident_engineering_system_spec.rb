@@ -3,28 +3,28 @@
 require "yaml"
 
 RSpec.describe "RailsIncidentEngineeringSystem" do
-  ROOT_526317 = File.expand_path("..", __dir__)
-
-  REQUIRED_PATHS = %w[
-    skills/rails-incident-engineering/SKILL.md
-    patterns/rails/incident-triage.md
-    patterns/rails/operational-runbook.md
-    patterns/rails/alert-actionability.md
-    patterns/rails/diagnostic-context.md
-    patterns/rails/incident-timeline.md
-    patterns/rails/safe-production-debugging.md
-    patterns/rails/recovery-verification.md
-    patterns/rails/post-incident-review.md
-  ].freeze
+  let(:required_paths) do
+    %w[
+      skills/rails-incident-engineering/SKILL.md
+      patterns/rails/incident-triage.md
+      patterns/rails/operational-runbook.md
+      patterns/rails/alert-actionability.md
+      patterns/rails/diagnostic-context.md
+      patterns/rails/incident-timeline.md
+      patterns/rails/safe-production-debugging.md
+      patterns/rails/recovery-verification.md
+      patterns/rails/post-incident-review.md
+    ]
+  end
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT_526317, relative))).to be true
+    required_paths.each do |relative|
+      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
     end
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_526317, "skill-manifest.yml"),
+    manifest = YAML.safe_load(File.read(File.join(ROOT_DIR, "skill-manifest.yml"),
                                         encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-incident-engineering")
 
@@ -36,12 +36,12 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    REQUIRED_PATHS.drop(1).each { |relative| expect(rails_patterns).to include(relative) }
+    required_paths.drop(1).each { |relative| expect(rails_patterns).to include(relative) }
   end
 
   it "router and agent contract include incident guidance" do
-    routing = File.read(File.join(ROOT_526317, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT_526317, "skills/rails-incident-engineering/SKILL.md"),
+    routing = File.read(File.join(ROOT_DIR, "router", "ROUTING.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT_DIR, "skills/rails-incident-engineering/SKILL.md"),
                                 encoding: "UTF-8")
 
     expect(routing).to include("Rails incident engineering")
@@ -54,7 +54,7 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
   it "existing observability evaluations activate incident skill" do
     %w[error-boundary.yml request-correlation.yml instrumentation-event.yml
        health-semantics.yml].each do |filename|
-      evaluation = YAML.safe_load(File.read(File.join(ROOT_526317, "evals/observability", filename),
+      evaluation = YAML.safe_load(File.read(File.join(ROOT_DIR, "evals/observability", filename),
                                             encoding: "UTF-8"))
 
       expect(evaluation.fetch("skills")).to include("rails-incident-engineering")
@@ -62,7 +62,7 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
   end
 
   it "skill covers incident engineering lifecycle" do
-    skill = File.read(File.join(ROOT_526317, "skills/rails-incident-engineering/SKILL.md"),
+    skill = File.read(File.join(ROOT_DIR, "skills/rails-incident-engineering/SKILL.md"),
                       encoding: "UTF-8")
 
     [

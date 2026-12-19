@@ -2,31 +2,30 @@
 
 require_relative "../lib/ruby_agent_skills/version_constraint"
 
-RSpec.describe "VersionConstraint" do
-  V = RubyAgentSkills::VersionConstraint
+RSpec.describe RubyAgentSkills::VersionConstraint do
 
   it "supports greater than requirement" do
-    expect(V.satisfies?("8.1.4", ">= 8.1")).to be true
-    expect(V.satisfies?("7.2.2", ">= 8.1")).to be false
+    expect(described_class.satisfies?("8.1.4", ">= 8.1")).to be true
+    expect(described_class.satisfies?("7.2.2", ">= 8.1")).to be false
   end
 
   it "supports pessimistic requirement" do
-    expect(V.satisfies?("8.1.4", "~> 8.1.0")).to be true
-    expect(V.satisfies?("8.2.0", "~> 8.1.0")).to be false
+    expect(described_class.satisfies?("8.1.4", "~> 8.1.0")).to be true
+    expect(described_class.satisfies?("8.2.0", "~> 8.1.0")).to be false
   end
 
   it "supports comma separated requirements" do
-    expect(V.satisfies?("3.3.12", ">= 3.2, < 3.4")).to be true
-    expect(V.satisfies?("3.4.1", ">= 3.2, < 3.4")).to be false
+    expect(described_class.satisfies?("3.3.12", ">= 3.2, < 3.4")).to be true
+    expect(described_class.satisfies?("3.4.1", ">= 3.2, < 3.4")).to be false
   end
 
   it "normalizes ruby patch identifiers" do
-    expect(V.satisfies?("3.3.6p108", ">= 3.3")).to be true
+    expect(described_class.satisfies?("3.3.6p108", ">= 3.3")).to be true
   end
 
   it "rejects invalid requirements" do
-    expect { V.satisfies?("8.1.4", "rails-eight") }.to raise_error(V::InvalidRequirement)
-    expect { V.satisfies?("not-a-version", ">= 8.1") }.to raise_error(V::InvalidVersion)
+    expect { described_class.satisfies?("8.1.4", "rails-eight") }.to raise_error(described_class::InvalidRequirement)
+    expect { described_class.satisfies?("not-a-version", ">= 8.1") }.to raise_error(described_class::InvalidVersion)
   end
 
   it "evaluates runtime profile states" do
@@ -35,7 +34,7 @@ RSpec.describe "VersionConstraint" do
       "rails" => { "resolved" => "8.1.4", "status" => "resolved" }
     }
 
-    result = V.evaluate({ "ruby" => ">= 3.2", "rails" => "~> 8.1.0" }, profile)
+    result = described_class.evaluate({ "ruby" => ">= 3.2", "rails" => "~> 8.1.0" }, profile)
 
     expect(result.fetch("status")).to eq("supported")
     expect(result.dig("requirements", "ruby", "status")).to eq("supported")
@@ -47,13 +46,13 @@ RSpec.describe "VersionConstraint" do
       "rails" => { "resolved" => nil, "status" => "conflict" }
     }
 
-    result = V.evaluate({ "rails" => ">= 8.1" }, profile)
+    result = described_class.evaluate({ "rails" => ">= 8.1" }, profile)
 
     expect(result.fetch("status")).to eq("conflict")
   end
 
   it "marks missing runtime as unknown" do
-    result = V.evaluate(
+    result = described_class.evaluate(
       { "rails" => ">= 8.1" },
       { "rails" => { "resolved" => nil, "status" => "unknown" } }
     )
@@ -63,26 +62,26 @@ RSpec.describe "VersionConstraint" do
   end
 
   it "empty requirements are unspecified" do
-    expect(V.evaluate({}, {}).fetch("status")).to eq("unspecified")
+    expect(described_class.evaluate({}, {}).fetch("status")).to eq("unspecified")
   end
 
   it "minimum reads the lower bound of each operator" do
-    expect(V.minimum(">= 8.1")).to eq(Gem::Version.new("8.1"))
-    expect(V.minimum("~> 7.2")).to eq(Gem::Version.new("7.2"))
-    expect(V.minimum("= 8.0")).to eq(Gem::Version.new("8.0"))
+    expect(described_class.minimum(">= 8.1")).to eq(Gem::Version.new("8.1"))
+    expect(described_class.minimum("~> 7.2")).to eq(Gem::Version.new("7.2"))
+    expect(described_class.minimum("= 8.0")).to eq(Gem::Version.new("8.0"))
   end
 
   it "minimum takes the greatest lower bound of comma separated requirements" do
-    expect(V.minimum(">= 7.1, < 8")).to eq(Gem::Version.new("7.1"))
-    expect(V.minimum(">= 3.2, >= 3.1")).to eq(Gem::Version.new("3.2"))
+    expect(described_class.minimum(">= 7.1, < 8")).to eq(Gem::Version.new("7.1"))
+    expect(described_class.minimum(">= 3.2, >= 3.1")).to eq(Gem::Version.new("3.2"))
   end
 
   it "minimum is nil without a lower bound" do
-    expect(V.minimum("< 9")).to be_nil
-    expect(V.minimum("!= 8.1")).to be_nil
+    expect(described_class.minimum("< 9")).to be_nil
+    expect(described_class.minimum("!= 8.1")).to be_nil
   end
 
   it "minimum rejects invalid requirements" do
-    expect { V.minimum("bogus") }.to raise_error(V::InvalidRequirement)
+    expect { described_class.minimum("bogus") }.to raise_error(described_class::InvalidRequirement)
   end
 end

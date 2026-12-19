@@ -3,27 +3,27 @@
 require "yaml"
 
 RSpec.describe "RailsEventDrivenMessagingSystem" do
-  ROOT_b6bec4 = File.expand_path("..", __dir__)
-
-  REQUIRED_PATHS = %w[
-    skills/rails-event-driven-messaging/SKILL.md
-    patterns/rails/event-envelope.md
-    patterns/rails/event-schema-evolution.md
-    patterns/rails/consumer-group-partitioning.md
-    patterns/rails/dead-letter-replay.md
-    patterns/rails/message-observability.md
-    patterns/rails/broker-capacity.md
-    patterns/rails/message-handler-boundary.md
-  ].freeze
+  let(:required_paths) do
+    %w[
+      skills/rails-event-driven-messaging/SKILL.md
+      patterns/rails/event-envelope.md
+      patterns/rails/event-schema-evolution.md
+      patterns/rails/consumer-group-partitioning.md
+      patterns/rails/dead-letter-replay.md
+      patterns/rails/message-observability.md
+      patterns/rails/broker-capacity.md
+      patterns/rails/message-handler-boundary.md
+    ]
+  end
 
   it "required artifacts exist" do
-    REQUIRED_PATHS.each do |relative|
-      expect(File.file?(File.join(ROOT_b6bec4, relative))).to be true
+    required_paths.each do |relative|
+      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
     end
   end
 
   it "manifest registers skill and patterns" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_b6bec4, "skill-manifest.yml"),
+    manifest = YAML.safe_load(File.read(File.join(ROOT_DIR, "skill-manifest.yml"),
                                         encoding: "UTF-8"))
 
     skill = manifest.fetch("skills").fetch("rails-event-driven-messaging")
@@ -36,14 +36,14 @@ RSpec.describe "RailsEventDrivenMessagingSystem" do
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    REQUIRED_PATHS.drop(1).each do |relative|
+    required_paths.drop(1).each do |relative|
       expect(rails_patterns).to include(relative)
     end
   end
 
   it "router and agent contract include messaging guidance" do
-    routing = File.read(File.join(ROOT_b6bec4, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT_b6bec4, "skills/rails-event-driven-messaging/SKILL.md"),
+    routing = File.read(File.join(ROOT_DIR, "router", "ROUTING.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT_DIR, "skills/rails-event-driven-messaging/SKILL.md"),
                                 encoding: "UTF-8")
 
     expect(routing).to include("Event-driven messaging architecture")
@@ -54,7 +54,7 @@ RSpec.describe "RailsEventDrivenMessagingSystem" do
   end
 
   it "skill covers operational message contract" do
-    skill = File.read(File.join(ROOT_b6bec4, "skills/rails-event-driven-messaging/SKILL.md"),
+    skill = File.read(File.join(ROOT_DIR, "skills/rails-event-driven-messaging/SKILL.md"),
                       encoding: "UTF-8")
 
     [

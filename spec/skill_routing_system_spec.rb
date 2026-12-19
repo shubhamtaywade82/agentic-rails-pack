@@ -5,13 +5,11 @@ require "rbconfig"
 require "yaml"
 
 RSpec.describe "SkillRoutingSystem" do
-  ROOT_c51d4b = File.expand_path("..", __dir__)
-
   it "routing quality audit passes" do
     stdout, stderr, status = Open3.capture3(
       RbConfig.ruby,
-      File.join(ROOT_c51d4b, "scripts", "audit_skill_routing.rb"),
-      chdir: ROOT_c51d4b
+      File.join(ROOT_DIR, "scripts", "audit_skill_routing.rb"),
+      chdir: ROOT_DIR
     )
 
     expect(status).to be_success, "#{stdout}\n#{stderr}"
@@ -19,9 +17,9 @@ RSpec.describe "SkillRoutingSystem" do
   end
 
   it "cases reference registered skills" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "skill-manifest.yml"),
+    manifest = YAML.safe_load(File.read(File.join(ROOT_DIR, "skill-manifest.yml"),
                                         encoding: "UTF-8"))
-    cases = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "router", "ROUTING_CASES.yml"),
+    cases = YAML.safe_load(File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"),
                                      encoding: "UTF-8"))
     skills = manifest.fetch("skills").keys
 
@@ -34,7 +32,7 @@ RSpec.describe "SkillRoutingSystem" do
 
   it "agent workflow explains primary secondary ownership" do
     workflow = File.read(
-      File.join(ROOT_c51d4b, "skills", "agent-workflow", "SKILL.md"),
+      File.join(ROOT_DIR, "skills", "agent-workflow", "SKILL.md"),
       encoding: "UTF-8"
     )
 
@@ -46,7 +44,7 @@ RSpec.describe "SkillRoutingSystem" do
 
   it "routing cases cover high risk overlaps" do
     cases = YAML.safe_load(
-      File.read(File.join(ROOT_c51d4b, "router", "ROUTING_CASES.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"), encoding: "UTF-8")
     )
 
     boundaries = Array(cases.fetch("cases")).map { |entry| entry.fetch("boundary") }
@@ -63,9 +61,9 @@ RSpec.describe "SkillRoutingSystem" do
 
   it "mcp routing precision on consolidated overlap cases" do
     require_relative "../lib/ruby_agent_skills/mcp_server"
-    manifest = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "skill-manifest.yml"),
+    manifest = YAML.safe_load(File.read(File.join(ROOT_DIR, "skill-manifest.yml"),
                                         encoding: "UTF-8"))
-    cases = YAML.safe_load(File.read(File.join(ROOT_c51d4b, "router", "ROUTING_CASES.yml"),
+    cases = YAML.safe_load(File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"),
                                      encoding: "UTF-8"))
                 .fetch("cases").to_h do |entry|
       [entry.fetch("id"), entry]
@@ -92,7 +90,7 @@ RSpec.describe "SkillRoutingSystem" do
   end
 
   it "validator executes this system test" do
-    validator = File.read(File.join(ROOT_c51d4b, "bin", "validate"), encoding: "UTF-8")
+    validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
     expect(validator).to include("test/skill_routing_system_test.rb")
   end
