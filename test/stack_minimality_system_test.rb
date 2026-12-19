@@ -55,7 +55,7 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
     SKILLS.each do |skill|
       content = File.read(File.join(ROOT, "skills", skill, "SKILL.md"), encoding: "UTF-8")
 
-      [
+      required_sections = [
         "Purpose",
         "Activate when",
         "Repository inspection",
@@ -65,7 +65,8 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
         "Agent review checklist",
         "Verification",
         "Source foundation"
-      ].each do |section|
+      ]
+      required_sections.each do |section|
         assert_includes content, "## #{section}", "#{skill} missing #{section}"
       end
     end

@@ -24,12 +24,13 @@ class BenchmarkQualitySystemTest < Minitest::Test
     Dir[File.join(ROOT, "benchmarks", "*", "campaign.yml")].each do |path|
       text = File.read(path, encoding: "UTF-8")
 
-      %w[
+      required_contracts = %w[
         paired: true
         fresh_workspace_per_run: true
         same_fixture_for_pair: true
         require_same_agent_command_when_using_agent_command: true
-      ].each { |contract| assert_includes text, contract, "#{path} missing #{contract}" }
+      ]
+      required_contracts.each { |contract| assert_includes text, contract, "#{path} missing #{contract}" }
       assert_match(/repetitions:\s+3/, text, "#{path} must default to three repetitions")
       assert_includes text, "hidden_cases: external-only",
                       "#{path} must disclose public/hidden benchmark boundary"

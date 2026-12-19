@@ -67,7 +67,7 @@ pattern_files.each do |path|
 
   body = text[(closing + 5)..] || ""
 
-  [
+  required_sections = [
     "Problem",
     "Use when",
     "Do not use when",
@@ -77,7 +77,8 @@ pattern_files.each do |path|
     "Testing",
     "Review checklist",
     "Related skills"
-  ].each do |section|
+  ]
+  required_sections.each do |section|
     errors << "#{relative}: missing #{section}" unless body.include?("## #{section}")
   end
 end

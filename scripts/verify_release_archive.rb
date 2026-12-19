@@ -130,7 +130,8 @@ if errors.empty?
 
     shipped = Dir.glob(File.join(archive_root, "**", "*"), File::FNM_DOTMATCH).reject do |path|
       # FNM_DOTMATCH yields literal "."/".." entries that collapse to a parent.
-      [".", ".."].include?(File.basename(path))
+      parent_entries = [".", ".."]
+      parent_entries.include?(File.basename(path))
     end
     if shipped.any? do |path|
       File.symlink?(path) || !File.expand_path(path).start_with?(archive_root_prefix)

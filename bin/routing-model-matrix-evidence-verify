@@ -30,7 +30,8 @@ def archive_tree(path)
   abort "archive directory not found: #{path}" unless Dir.exist?(path)
   files = {}
   Dir.glob(File.join(path, "**", "*"), File::FNM_DOTMATCH).sort.each do |entry|
-    next if [".", ".."].include?(File.basename(entry))
+    parent_entries = [".", ".."]
+    next if parent_entries.include?(File.basename(entry))
 
     abort "archive contains a symlink: #{entry}" if File.symlink?(entry)
     next unless File.file?(entry)

@@ -456,22 +456,6 @@ Minitest/MultipleAssertions:
     - 'test/stack_minimality_system_test.rb'
     - 'test/stack_minimality_tools_system_test.rb'
 
-# Offense count: 15
-# Configuration parameters: MinSize.
-Performance/CollectionLiteralInLoop:
-  Exclude:
-    - 'bin/routing-history-verify'
-    - 'bin/routing-model-matrix-evidence'
-    - 'bin/routing-model-matrix-evidence-verify'
-    - 'bin/routing-release-bundle'
-    - 'bin/routing-release-bundle-verify'
-    - 'scripts/audit_benchmark_quality.rb'
-    - 'scripts/validate_evals.rb'
-    - 'scripts/validate_patterns.rb'
-    - 'scripts/verify_release_archive.rb'
-    - 'test/benchmark_quality_system_test.rb'
-    - 'test/stack_minimality_system_test.rb'
-
 # Offense count: 151
 # Configuration parameters: Max, CountAsOne.
 RSpec/ExampleLength:

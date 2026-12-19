@@ -100,8 +100,9 @@ if entries.is_a?(Array)
         errors << "archive manifest SHA-256 mismatch for #{entry['archive_id']}" unless
           entry["archive_manifest_sha256"] == actual_manifest_sha
       end
-      %w[archive_id captured_at evidence_type repository agent campaign_metrics requested_runs
-         completed_runs analysis].each do |key|
+      manifest_keys = %w[archive_id captured_at evidence_type repository agent campaign_metrics requested_runs
+         completed_runs analysis]
+      manifest_keys.each do |key|
         unless entry[key] == manifest[key]
           errors << "#{key} does not match archive manifest for #{entry['archive_id']}"
         end

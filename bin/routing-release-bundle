@@ -123,7 +123,8 @@ end
 def archive_metadata(path)
   files = {}
   Dir.glob(File.join(path, "**", "*"), File::FNM_DOTMATCH).sort.each do |entry|
-    next if [".", ".."].include?(File.basename(entry))
+    parent_entries = [".", ".."]
+    next if parent_entries.include?(File.basename(entry))
 
     abort "release bundle archive contains a symlink: #{entry}" if File.symlink?(entry)
     next unless File.file?(entry)

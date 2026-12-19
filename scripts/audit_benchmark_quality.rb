@@ -55,8 +55,9 @@ campaign_files.each do |campaign_path|
   unless execution.fetch("repetitions", 0).to_i >= 3
     errors << "#{relative_campaign}: repetitions must be >= 3"
   end
-  %w[paired fresh_workspace_per_run same_fixture_for_pair
-     require_same_agent_command_when_using_agent_command].each do |key|
+  required_execution_keys = %w[paired fresh_workspace_per_run same_fixture_for_pair
+     require_same_agent_command_when_using_agent_command]
+  required_execution_keys.each do |key|
     errors << "#{relative_campaign}: execution.#{key} must be true" unless execution[key] == true
   end
   unless controls["hidden_cases"].to_s == "external-only"
@@ -125,7 +126,8 @@ campaign_files.each do |campaign_path|
       # helper that decides how the contract runs.
       if declared_model == "rails_application"
         support_paths = Array(fixture["support_paths"]).map(&:to_s)
-        %w[Gemfile Gemfile.lock config].each do |required_support|
+        required_support_names = %w[Gemfile Gemfile.lock config]
+        required_support_names.each do |required_support|
           next if support_paths.include?(required_support)
 
           errors << "#{relative_campaign}: fixture #{eval_id} rails_application must list #{required_support} in support_paths so the grader restores the application it boots"

@@ -26,8 +26,9 @@ end
 
 benchmark_manifest = manifest.fetch("benchmarks", {})
 benchmark_manifest.each do |name, entry|
-  %w[fixture_registry fixture_root verifier campaign_documentation comparison_schema
-     campaign_result_schema campaign_manifest adapter_protocol].each do |key|
+  required_benchmark_keys = %w[fixture_registry fixture_root verifier campaign_documentation comparison_schema
+     campaign_result_schema campaign_manifest adapter_protocol]
+  required_benchmark_keys.each do |key|
     errors << "benchmark #{name} missing #{key}" if entry[key].to_s.empty?
   end
 
@@ -175,7 +176,8 @@ eval_files.each do |path|
     end
   end
 
-  %w[title source prompt].each do |field|
+  required_fields = %w[title source prompt]
+  required_fields.each do |field|
     errors << "#{relative}: #{field} must not be empty" if data[field].to_s.strip.empty?
   end
 
@@ -188,7 +190,8 @@ eval_files.each do |path|
         errors << "#{relative}: case #{index} must be a mapping"
         next
       end
-      %w[name input expected].each do |key|
+      required_case_keys = %w[name input expected]
+      required_case_keys.each do |key|
         errors << "#{relative}: case #{index} missing #{key}" unless test_case.key?(key)
       end
     end
