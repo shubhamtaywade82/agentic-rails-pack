@@ -31,15 +31,25 @@ errors = []
 case_ids = routing_cases.map { |entry| entry.fetch("id") }.sort
 expected_case_count = routing_cases.length
 expected_repetitions = options[:expected_repetitions] || campaign_manifest.fetch("execution").fetch("repetitions").to_i
-expected_runs = options[:expected_runs] || expected_case_count * expected_repetitions
+expected_runs = options[:expected_runs] || (expected_case_count * expected_repetitions)
 
 errors << "protocol_version must be 1" unless campaign["protocol_version"].to_i == 1
 errors << "campaign id mismatch" unless campaign["campaign"] == campaign_manifest.fetch("id")
-errors << "campaign version mismatch" unless campaign["campaign_version"].to_i == campaign_manifest.fetch("version").to_i
-errors << "routing_case_count must equal #{expected_case_count}" unless campaign["routing_case_count"].to_i == expected_case_count
-errors << "requested_repetitions must equal #{expected_repetitions}" unless campaign["requested_repetitions"].to_i == expected_repetitions
-errors << "requested_runs must equal #{expected_runs}" unless campaign["requested_runs"].to_i == expected_runs
-errors << "completed_runs must equal requested_runs" unless campaign["completed_runs"].to_i == campaign["requested_runs"].to_i
+unless campaign["campaign_version"].to_i == campaign_manifest.fetch("version").to_i
+  errors << "campaign version mismatch"
+end
+unless campaign["routing_case_count"].to_i == expected_case_count
+  errors << "routing_case_count must equal #{expected_case_count}"
+end
+unless campaign["requested_repetitions"].to_i == expected_repetitions
+  errors << "requested_repetitions must equal #{expected_repetitions}"
+end
+unless campaign["requested_runs"].to_i == expected_runs
+  errors << "requested_runs must equal #{expected_runs}"
+end
+unless campaign["completed_runs"].to_i == campaign["requested_runs"].to_i
+  errors << "completed_runs must equal requested_runs"
+end
 errors << "campaign must be marked complete" unless campaign["complete"] == true
 
 agent = campaign.fetch("agent", {})
@@ -47,29 +57,45 @@ errors << "agent provider is missing" if agent["provider"].to_s.strip.empty?
 errors << "agent model is missing" if agent["model"].to_s.strip.empty?
 
 cases = campaign.fetch("cases", {})
-errors << "campaign cases must contain exactly the public routing case IDs" unless cases.keys.sort == case_ids
+unless cases.keys.sort == case_ids
+  errors << "campaign cases must contain exactly the public routing case IDs"
+end
 
 routing_cases.each do |expected_case|
   id = expected_case.fetch("id")
   data = cases[id]
   next unless data
 
-  errors << "#{id}: requested_repetitions mismatch" unless data["requested_repetitions"].to_i == expected_repetitions
+  unless data["requested_repetitions"].to_i == expected_repetitions
+    errors << "#{id}: requested_repetitions mismatch"
+  end
   runs = Array(data["runs"])
-  errors << "#{id}: expected #{expected_repetitions} runs, got #{runs.length}" unless runs.length == expected_repetitions
-  errors << "#{id}: completed_repetitions mismatch" unless data["completed_repetitions"].to_i == expected_repetitions
+  unless runs.length == expected_repetitions
+    errors << "#{id}: expected #{expected_repetitions} runs, got #{runs.length}"
+  end
+  unless data["completed_repetitions"].to_i == expected_repetitions
+    errors << "#{id}: completed_repetitions mismatch"
+  end
   errors << "#{id}: case must be complete" unless data["complete"] == true
-  errors << "#{id}: expected primary mismatch" unless data["expected_primary_skill"] == expected_case.fetch("primary_skills").first
+  unless data["expected_primary_skill"] == expected_case.fetch("primary_skills").first
+    errors << "#{id}: expected primary mismatch"
+  end
 
   runs.each_with_index do |run, index|
     errors << "#{id}: run #{index + 1} is not completed" unless run["status"] == "completed"
     observed = run["observed"] || {}
     primary = observed["primary_skill"].to_s
-    errors << "#{id}: run #{index + 1} has unknown primary skill #{primary}" unless skills.include?(primary)
+    unless skills.include?(primary)
+      errors << "#{id}: run #{index + 1} has unknown primary skill #{primary}"
+    end
     secondary = Array(observed["secondary_skills"]).map(&:to_s)
     unknown = secondary.reject { |skill| skills.include?(skill) }
-    errors << "#{id}: run #{index + 1} has unknown secondary skills #{unknown.join(", ")}" unless unknown.empty?
-    errors << "#{id}: run #{index + 1} contains primary skill in secondary list" if secondary.include?(primary)
+    unless unknown.empty?
+      errors << "#{id}: run #{index + 1} has unknown secondary skills #{unknown.join(', ')}"
+    end
+    if secondary.include?(primary)
+      errors << "#{id}: run #{index + 1} contains primary skill in secondary list"
+    end
   end
 end
 
@@ -79,9 +105,9 @@ if errors.any?
 end
 
 puts "Routing campaign intake verification"
-puts "  campaign: #{campaign.fetch("campaign")}"
-puts "  cases: #{campaign.fetch("routing_case_count")}"
-puts "  repetitions: #{campaign.fetch("requested_repetitions")}"
-puts "  total runs: #{campaign.fetch("requested_runs")}"
-puts "  agent: #{agent.fetch("provider")}/#{agent.fetch("model")}"
+puts "  campaign: #{campaign.fetch('campaign')}"
+puts "  cases: #{campaign.fetch('routing_case_count')}"
+puts "  repetitions: #{campaign.fetch('requested_repetitions')}"
+puts "  total runs: #{campaign.fetch('requested_runs')}"
+puts "  agent: #{agent.fetch('provider')}/#{agent.fetch('model')}"
 puts "Routing campaign intake verification passed."

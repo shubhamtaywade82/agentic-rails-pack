@@ -19,7 +19,7 @@ VERIFIER = File.join(ROOT, "bin", "routing-campaign-verify")
 
 options = {
   url: ENV.fetch("OLLAMA_URL", "http://127.0.0.1:11434"),
-  model: ENV["OLLAMA_MODEL"],
+  model: ENV.fetch("OLLAMA_MODEL", nil),
   output: File.join(Dir.tmpdir, "ruby-agent-routing-campaign"),
   runs: nil,
   timeout: 300,
@@ -58,7 +58,9 @@ preflight_args.insert(4, "--runs", options[:runs].to_s) if options[:runs]
 preflight_stdout, preflight_stderr, preflight_status = Open3.capture3(*preflight_args, chdir: ROOT)
 warn preflight_stderr unless preflight_stderr.empty?
 puts preflight_stdout
-abort "routing campaign preflight failed with exit code #{preflight_status.exitstatus}" unless preflight_status.success?
+unless preflight_status.success?
+  abort "routing campaign preflight failed with exit code #{preflight_status.exitstatus}"
+end
 preflight = JSON.parse(File.read(preflight_json, encoding: "UTF-8"))
 model_digest = preflight.dig("runtime", "model", "digest")
 command = [
@@ -82,7 +84,9 @@ evaluator_args = [
   "--timeout", options[:timeout].to_s,
   "--output", campaign_json
 ]
-evaluator_args.insert(evaluator_args.index("--output"), "--runs", options[:runs].to_s) if options[:runs]
+if options[:runs]
+  evaluator_args.insert(evaluator_args.index("--output"), "--runs", options[:runs].to_s)
+end
 evaluator_args.insert(evaluator_args.index("--output"), "--resume") if options[:resume]
 
 stdout, stderr, status = Open3.capture3(*evaluator_args, chdir: ROOT)
@@ -99,7 +103,9 @@ verify_stdout, verify_stderr, verify_status = Open3.capture3(
 )
 warn verify_stderr unless verify_stderr.empty?
 puts verify_stdout
-abort "routing campaign intake verification failed with exit code #{verify_status.exitstatus}" unless verify_status.success?
+unless verify_status.success?
+  abort "routing campaign intake verification failed with exit code #{verify_status.exitstatus}"
+end
 
 analysis_stdout, analysis_stderr, analysis_status = Open3.capture3(
   RbConfig.ruby,
@@ -111,7 +117,9 @@ analysis_stdout, analysis_stderr, analysis_status = Open3.capture3(
 )
 warn analysis_stderr unless analysis_stderr.empty?
 puts analysis_stdout
-abort "routing analysis failed with exit code #{analysis_status.exitstatus}" unless analysis_status.success?
+unless analysis_status.success?
+  abort "routing analysis failed with exit code #{analysis_status.exitstatus}"
+end
 
 puts "Routing campaign complete: #{campaign_json}"
 puts "Routing analysis: #{report_json}"

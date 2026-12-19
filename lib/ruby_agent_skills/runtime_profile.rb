@@ -23,7 +23,9 @@ module RubyAgentSkills
       candidates = []
 
       exact = read(root, ".ruby-version")
-      add_candidate(candidates, exact.strip, ".ruby-version", "exact") if exact && !exact.strip.empty?
+      if exact && !exact.strip.empty?
+        add_candidate(candidates, exact.strip, ".ruby-version", "exact")
+      end
 
       lock = read(root, "Gemfile.lock")
       if lock
@@ -48,7 +50,9 @@ module RubyAgentSkills
       tool_versions = read(root, ".tool-versions")
       if tool_versions
         line = tool_versions.lines.find { |entry| entry.match?(/^ruby\s+/) }
-        add_candidate(candidates, line.split.drop(1).join(" "), ".tool-versions:ruby", "tool_version") if line
+        if line
+          add_candidate(candidates, line.split.drop(1).join(" "), ".tool-versions:ruby", "tool_version")
+        end
       end
 
       [".mise.toml", "mise.toml"].each do |name|
@@ -143,8 +147,12 @@ module RubyAgentSkills
 
     def warnings(root)
       warnings = []
-      warnings << "Gemfile.lock is missing; concrete dependency versions cannot be resolved." unless File.file?(File.join(root, "Gemfile.lock"))
-      warnings << ".ruby-version is missing; inspect other runtime sources before choosing Ruby APIs." unless File.file?(File.join(root, ".ruby-version"))
+      unless File.file?(File.join(root, "Gemfile.lock"))
+        warnings << "Gemfile.lock is missing; concrete dependency versions cannot be resolved."
+      end
+      unless File.file?(File.join(root, ".ruby-version"))
+        warnings << ".ruby-version is missing; inspect other runtime sources before choosing Ruby APIs."
+      end
       warnings
     end
 

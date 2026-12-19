@@ -14,7 +14,7 @@ class RoutingCampaignProvenanceBindingSystemTest < Minitest::Test
     Dir.mktmpdir("routing-provenance") do |dir|
       _out, err, status = Open3.capture3(RbConfig.ruby, RUNNER, dir, chdir: ROOT)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "preflight.json not found"
     end
   end
@@ -34,7 +34,7 @@ class RoutingCampaignProvenanceBindingSystemTest < Minitest::Test
       File.write(File.join(dir, "preflight.json"), JSON.pretty_generate(preflight))
       out, err, status = Open3.capture3(RbConfig.ruby, RUNNER, dir, chdir: ROOT)
 
-      assert status.success?, "#{out}
+      assert_predicate status, :success?, "#{out}
 #{err}"
       assert_includes out, "repository hashes: matched"
     end
@@ -53,7 +53,7 @@ class RoutingCampaignProvenanceBindingSystemTest < Minitest::Test
       File.write(File.join(dir, "preflight.json"), JSON.pretty_generate({ "repository" => repository }))
       _out, err, status = Open3.capture3(RbConfig.ruby, RUNNER, dir, "--allow-repository-drift", chdir: ROOT)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "manifest_sha256 mismatch"
     end
   end

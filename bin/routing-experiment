@@ -20,10 +20,10 @@ options = {
   output: File.join(Dir.tmpdir, "ruby-agent-routing-experiment"),
   timeout: 300,
   runs: nil,
-  provider: ENV["RUBY_AGENT_PROVIDER"],
-  model: ENV["RUBY_AGENT_MODEL"],
-  model_version: ENV["RUBY_AGENT_MODEL_VERSION"],
-  tool_mode: ENV["RUBY_AGENT_TOOL_MODE"]
+  provider: ENV.fetch("RUBY_AGENT_PROVIDER", nil),
+  model: ENV.fetch("RUBY_AGENT_MODEL", nil),
+  model_version: ENV.fetch("RUBY_AGENT_MODEL_VERSION", nil),
+  tool_mode: ENV.fetch("RUBY_AGENT_TOOL_MODE", nil)
 }
 
 OptionParser.new do |opts|
@@ -60,7 +60,7 @@ common_args = [
 ]
 common_args += ["--model-version", options[:model_version]] if options[:model_version]
 
-def run_campaign(evaluator, command, router, output, args, runs)
+def run_campaign(evaluator, _command, router, output, args, runs)
   argv = [RbConfig.ruby, evaluator, *args, "--router", router, "--output", output]
   argv.insert(argv.index("--router"), "--runs", runs.to_s) if runs
   stdout, stderr, status = Open3.capture3(*argv, chdir: File.dirname(evaluator))

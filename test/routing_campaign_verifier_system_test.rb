@@ -15,7 +15,7 @@ class RoutingCampaignVerifierSystemTest < Minitest::Test
       File.write(path, JSON.pretty_generate(campaign))
       _stdout, stderr, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-campaign-verify"), path, chdir: ROOT)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "campaign cases must contain exactly the public routing case IDs"
     end
   end
@@ -45,7 +45,7 @@ class RoutingCampaignVerifierSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "campaign cases must contain exactly the public routing case IDs"
     end
   end
@@ -57,7 +57,7 @@ class RoutingCampaignVerifierSystemTest < Minitest::Test
       File.write(path, JSON.pretty_generate(campaign))
       _stdout, stderr, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-campaign-verify"), path, chdir: ROOT)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "completed_runs must equal requested_runs"
     end
   end

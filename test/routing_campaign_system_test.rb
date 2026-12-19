@@ -48,7 +48,7 @@ class RoutingCampaignSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
 
       report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
 
@@ -76,7 +76,7 @@ class RoutingCampaignSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "Ollama unavailable"
     end
   end

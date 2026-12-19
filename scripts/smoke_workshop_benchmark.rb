@@ -8,35 +8,35 @@ require "tmpdir"
 root = File.expand_path("..", __dir__)
 
 agent_script = <<~'RUBY'
-  require "fileutils"
+    require "fileutils"
 
-  case ENV.fetch("RUBY_AGENT_EVAL_ID")
-  when "enumerable-transform"
-    File.write("lib/solution.rb", <<~'CODE')
-      class Catalog
-        def available_names(products)
-          products.select { |product| product[:available] }
-                  .map { |product| product[:name] }
+    case ENV.fetch("RUBY_AGENT_EVAL_ID")
+    when "enumerable-transform"
+      File.write("lib/solution.rb", <<~'CODE')
+        class Catalog
+          def available_names(products)
+            products.select { |product| product[:available] }
+                    .map { |product| product[:name] }
+          end
         end
-      end
-    CODE
-    File.write("test/catalog_test.rb", "Catalog test coverage
-")
-  when "method-contract"
-    File.write("lib/solution.rb", <<~'CODE')
-      class NotificationFormatter
-        def format(recipient:, channel:)
-          channel = channel.to_sym
-          raise ArgumentError unless %i[email sms].include?(channel)
-          "#{channel}: #{recipient}"
+      CODE
+      File.write("test/catalog_test.rb", "Catalog test coverage
+  ")
+    when "method-contract"
+      File.write("lib/solution.rb", <<~'CODE')
+        class NotificationFormatter
+          def format(recipient:, channel:)
+            channel = channel.to_sym
+            raise ArgumentError unless %i[email sms].include?(channel)
+            "#{channel}: #{recipient}"
+          end
         end
-      end
-    CODE
-    File.write("test/notification_formatter_test.rb", "NotificationFormatter test coverage
-")
-  else
-    abort "unsupported smoke evaluation"
-  end
+      CODE
+      File.write("test/notification_formatter_test.rb", "NotificationFormatter test coverage
+  ")
+    else
+      abort "unsupported smoke evaluation"
+    end
 RUBY
 
 command = "ruby -e #{Shellwords.escape(agent_script)}"

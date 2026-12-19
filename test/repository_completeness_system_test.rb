@@ -13,7 +13,7 @@ class RepositoryCompletenessSystemTest < Minitest::Test
       chdir: ROOT
     )
 
-    assert status.success?, "#{stdout}\n#{stderr}"
+    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
     assert_includes stdout, "Completeness audit passed."
   end
 

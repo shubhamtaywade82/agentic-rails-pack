@@ -14,7 +14,7 @@ class SkillRoutingSystemTest < Minitest::Test
       chdir: ROOT
     )
 
-    assert status.success?, "#{stdout}\n#{stderr}"
+    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
     assert_includes stdout, "Skill routing quality audit passed."
   end
 

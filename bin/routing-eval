@@ -6,7 +6,6 @@ require "fileutils"
 require "json"
 require "open3"
 require "optparse"
-require "set"
 require "time"
 require "yaml"
 
@@ -138,10 +137,16 @@ end
 def validate_existing_campaign!(campaign, campaign_version:, selected_count:, repetitions:, routing_contract:, provider:, model:, model_version:, tool_mode:, routing_inputs:)
   errors = []
   errors << "campaign identity mismatch" unless campaign["campaign"] == "skill-routing-public-v1"
-  errors << "campaign version mismatch" unless campaign["campaign_version"].to_i == campaign_version.to_i
-  errors << "routing case count mismatch" unless campaign["routing_case_count"].to_i == selected_count
+  unless campaign["campaign_version"].to_i == campaign_version.to_i
+    errors << "campaign version mismatch"
+  end
+  unless campaign["routing_case_count"].to_i == selected_count
+    errors << "routing case count mismatch"
+  end
   errors << "repetition count mismatch" unless campaign["requested_repetitions"].to_i == repetitions
-  errors << "routing contract mismatch" unless File.expand_path(campaign["routing_contract"].to_s) == File.expand_path(routing_contract)
+  unless File.expand_path(campaign["routing_contract"].to_s) == File.expand_path(routing_contract)
+    errors << "routing contract mismatch"
+  end
   existing_inputs = campaign.fetch("routing_inputs", {})
   routing_inputs.each do |key, expected|
     errors << "routing input #{key} mismatch" unless existing_inputs[key].to_s == expected
@@ -150,10 +155,12 @@ def validate_existing_campaign!(campaign, campaign_version:, selected_count:, re
   existing_agent = campaign.fetch("agent", {})
   errors << "provider mismatch" if provider && existing_agent["provider"].to_s != provider.to_s
   errors << "model mismatch" if model && existing_agent["model"].to_s != model.to_s
-  errors << "model version mismatch" if model_version && existing_agent["model_version"].to_s != model_version.to_s
+  if model_version && existing_agent["model_version"].to_s != model_version.to_s
+    errors << "model version mismatch"
+  end
   errors << "tool mode mismatch" if tool_mode && existing_agent["tool_mode"].to_s != tool_mode.to_s
 
-  abort "cannot resume incompatible campaign: #{errors.join("; ")}" unless errors.empty?
+  abort "cannot resume incompatible campaign: #{errors.join('; ')}" unless errors.empty?
 end
 
 def recover_run(run_dir:, case_id:, run_number:, expected_primary:, expected_secondary:, boundary:, skills:)
@@ -212,10 +219,10 @@ options = {
   runs: nil,
   timeout: 300,
   router: File.join(ROOT, "router", "ROUTING.md"),
-  provider: ENV["RUBY_AGENT_PROVIDER"],
-  model: ENV["RUBY_AGENT_MODEL"],
-  model_version: ENV["RUBY_AGENT_MODEL_VERSION"],
-  tool_mode: ENV["RUBY_AGENT_TOOL_MODE"],
+  provider: ENV.fetch("RUBY_AGENT_PROVIDER", nil),
+  model: ENV.fetch("RUBY_AGENT_MODEL", nil),
+  model_version: ENV.fetch("RUBY_AGENT_MODEL_VERSION", nil),
+  tool_mode: ENV.fetch("RUBY_AGENT_TOOL_MODE", nil),
   resume: false
 }
 
@@ -265,7 +272,9 @@ routing_inputs = {
 }
 
 if options[:resume]
-  abort "cannot resume without an existing campaign checkpoint: #{campaign_path}" unless File.file?(campaign_path)
+  unless File.file?(campaign_path)
+    abort "cannot resume without an existing campaign checkpoint: #{campaign_path}"
+  end
   existing_campaign = JSON.parse(File.read(campaign_path, encoding: "UTF-8"))
   validate_existing_campaign!(
     existing_campaign,
@@ -385,10 +394,16 @@ selected.each do |entry|
         primary = observed.fetch("primary_skill").to_s
         secondary = Array(observed.fetch("secondary_skills")).map(&:to_s).uniq
 
-        validation_errors << "primary skill #{primary} is not registered" unless skills.include?(primary)
-        validation_errors << "secondary skills contain the primary skill" if secondary.include?(primary)
+        unless skills.include?(primary)
+          validation_errors << "primary skill #{primary} is not registered"
+        end
+        if secondary.include?(primary)
+          validation_errors << "secondary skills contain the primary skill"
+        end
         unknown_secondary = secondary.reject { |skill| skills.include?(skill) }
-        validation_errors << "unknown secondary skills: #{unknown_secondary.join(", ")}" unless unknown_secondary.empty?
+        unless unknown_secondary.empty?
+          validation_errors << "unknown secondary skills: #{unknown_secondary.join(', ')}"
+        end
 
         matched_secondary = expected_secondary & secondary
         unexpected_secondary = secondary - expected_secondary
@@ -438,7 +453,7 @@ selected.each do |entry|
       end
     end
 
-    if case_runs.empty? || case_runs.last.fetch("status") == "invalid" && !case_runs.last.key?("observed")
+    if case_runs.empty? || (case_runs.last.fetch("status") == "invalid" && !case_runs.last.key?("observed"))
       case_runs << {
         "run_number" => run_number,
         "status" => "invalid",

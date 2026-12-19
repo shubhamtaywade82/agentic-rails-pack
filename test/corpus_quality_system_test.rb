@@ -22,7 +22,7 @@ class CorpusQualitySystemTest < Minitest::Test
   def test_corpus_quality_audit_passes_and_reports_exact_measurements
     stdout, stderr, status = run_audit
 
-    assert status.success?, "#{stdout}
+    assert_predicate status, :success?, "#{stdout}
 #{stderr}"
 
     %w[
@@ -33,9 +33,9 @@ class CorpusQualitySystemTest < Minitest::Test
       Benchmark coverage:
       Routing:
     ].each { |marker| assert_includes stdout, marker }
-    assert_match(/skills: \d+\/\d+ with reference examples/, stdout)
-    assert_match(/patterns: \d+\/\d+ with implementation anchors/, stdout)
-    assert_match(/evaluations: \d+\/\d+ with non-empty cases/, stdout)
+    assert_match(%r{skills: \d+/\d+ with reference examples}, stdout)
+    assert_match(%r{patterns: \d+/\d+ with implementation anchors}, stdout)
+    assert_match(%r{evaluations: \d+/\d+ with non-empty cases}, stdout)
     assert_match(/unbenchmarked: #{KNOWN_UNBENCHMARKED.size} files /, stdout)
   end
 

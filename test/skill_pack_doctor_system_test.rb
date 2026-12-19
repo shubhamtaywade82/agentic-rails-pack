@@ -28,7 +28,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
       ---
 
       # Demo
-      MARKDOWN
+    MARKDOWN
     File.write(File.join(dir, "patterns", "ruby", "demo.md"), <<~MARKDOWN, encoding: "UTF-8")
       ---
       name: demo
@@ -55,7 +55,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
       Review.
       ## Related skills
       demo
-      MARKDOWN
+    MARKDOWN
     File.write(File.join(dir, "router", "ROUTING.md"), "# Routing
 ", encoding: "UTF-8")
     File.write(File.join(dir, "docs", "SKILL_CONTRACT.md"), "# Contract
@@ -85,13 +85,15 @@ class SkillPackDoctorSystemTest < Minitest::Test
     Open3.capture3("git", "-C", dir, "config", "user.name", "Test")
     Open3.capture3("git", "-C", dir, "add", ".")
     stdout, stderr, status = Open3.capture3("git", "-C", dir, "commit", "-m", "test source")
-    abort "git commit failed: #{stdout}
-#{stderr}" unless status.success?
+    unless status.success?
+      abort "git commit failed: #{stdout}
+#{stderr}"
+    end
     dir
   end
 
   def install(source, project)
-    previous = ENV["RUBY_AGENT_SKILLS_REPO"]
+    previous = ENV.fetch("RUBY_AGENT_SKILLS_REPO", nil)
     ENV["RUBY_AGENT_SKILLS_REPO"] = source
     Open3.capture3(
       "bash", INSTALLER,
@@ -108,7 +110,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
     project = Dir.mktmpdir("agentic-rails-pack-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}
+    assert_predicate status, :success?, "#{out}
 #{err}"
 
     target = File.join(project, ".agents", "skills")
@@ -116,7 +118,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
       RbConfig.ruby, DOCTOR, "--root", target, chdir: ROOT
     )
 
-    assert doctor_status.success?, "#{stdout}
+    assert_predicate doctor_status, :success?, "#{stdout}
 #{stderr}"
     assert_includes stdout, "Ruby Agent Skills doctor passed"
     assert_includes stdout, "content verification: passed"
@@ -127,7 +129,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
     project = Dir.mktmpdir("agentic-rails-pack-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}
+    assert_predicate status, :success?, "#{out}
 #{err}"
 
     target = File.join(project, ".agents", "skills")
@@ -140,7 +142,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
       RbConfig.ruby, DOCTOR, "--root", target, chdir: ROOT
     )
 
-    refute doctor_status.success?
+    refute_predicate doctor_status, :success?
     assert_includes stderr, "skill"
   end
 

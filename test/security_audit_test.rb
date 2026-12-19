@@ -14,13 +14,13 @@ class SecurityAuditCliTest < Minitest::Test
     Dir.mktmpdir do |root|
       output, status = Open3.capture2({ "PATH" => "" }, RbConfig.ruby, File.join(ROOT, "bin/security-audit"), root)
 
-      assert status.success?
+      assert_predicate status, :success?
       result = JSON.parse(output)
 
       assert_equal 1, result.fetch("schema_version")
       assert_equal root, result.fetch("repository")
-      assert result.fetch("checks").fetch("brakeman").fetch("status").to_s.match?(/pass|fail|skipped/)
-      assert result.fetch("checks").fetch("bundler-audit").fetch("status").to_s.match?(/pass|fail|skipped/)
+      assert_match(/pass|fail|skipped/, result.fetch("checks").fetch("brakeman").fetch("status").to_s)
+      assert_match(/pass|fail|skipped/, result.fetch("checks").fetch("bundler-audit").fetch("status").to_s)
     end
   end
 end

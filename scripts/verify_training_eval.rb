@@ -48,7 +48,9 @@ end
 # A valid triplet per the evaluation's grading definition: ascending, drawn
 # from the input multiset, summing to the target. Any valid triplet passes.
 def valid_triplet?(values, target, actual)
-  return false unless actual.is_a?(Array) && actual.length == 3 && actual == actual.sort && actual.sum == target
+  unless actual.is_a?(Array) && actual.length == 3 && actual == actual.sort && actual.sum == target
+    return false
+  end
 
   actual.tally.all? { |value, count| values.count(value) >= count }
 end
@@ -126,21 +128,27 @@ unless checks.key?("functional")
           cart.add_product("Slice", 1)
           raise "unavailable product was accepted"
         rescue StandardError => e
-          raise unless e.message.downcase.include?("product_not_available") || e.message.downcase.include?("not available")
+          unless e.message.downcase.include?("product_not_available") || e.message.downcase.include?("not available")
+            raise
+          end
         end
 
         begin
           cart.add_product("Fruity", 2)
           raise "inventory limit was accepted"
         rescue StandardError => e
-          raise unless e.message.downcase.include?("insufficient_inventory") || e.message.downcase.include?("available")
+          unless e.message.downcase.include?("insufficient_inventory") || e.message.downcase.include?("available")
+            raise
+          end
         end
 
         begin
           cart.remove_product("Fruity", 2)
           raise "cart quantity limit was accepted"
         rescue StandardError => e
-          raise unless e.message.downcase.include?("insufficient_cart_quantity") || e.message.downcase.include?("cart")
+          unless e.message.downcase.include?("insufficient_cart_quantity") || e.message.downcase.include?("cart")
+            raise
+          end
         end
 
         checks["functional"] = check("pass")
@@ -151,19 +159,19 @@ unless checks.key?("functional")
         failures.concat(%w[functional contract])
       end
     end
-    rescue StandardError => e
-      # A missing class or method is a failed submission, not a verifier crash.
-      checks["functional"] = check("fail", "#{e.class}: #{e.message}")
-      failures << "functional"
+  rescue StandardError => e
+    # A missing class or method is a failed submission, not a verifier crash.
+    checks["functional"] = check("fail", "#{e.class}: #{e.message}")
+    failures << "functional"
   end
 end
 
 class_names = Array(fixture.fetch("classes"))
 missing_classes = class_names.reject { |name| source.match?(/\bclass\s+#{Regexp.escape(name)}\b/) }
-checks["oop"] = missing_classes.empty? ? check("pass", "declared benchmark classes are present") : check("fail", "missing class definitions: #{missing_classes.join(", ")}")
+checks["oop"] = missing_classes.empty? ? check("pass", "declared benchmark classes are present") : check("fail", "missing class definitions: #{missing_classes.join(', ')}")
 
-changed_files = %x{git status --short}.lines.map { |line| line[3..] || line }.map(&:strip)
-test_changes = changed_files.any? { |path| path.start_with?("test/", "spec/") || path.match?(/(^|\/)test_/) }
+changed_files = `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip)
+test_changes = changed_files.any? { |path| path.start_with?("test/", "spec/") || path.match?(%r{(^|/)test_}) }
 checks["tests"] = test_changes ? check("pass", "agent changed a test/spec file") : check("fail", "no test/spec changes detected")
 
 if evaluation.fetch("checks").include?("edge_cases")
@@ -179,7 +187,7 @@ if evaluation.fetch("checks").include?("forbidden_constructs")
     if forbidden.empty? && has_bitwise_and
       check("pass", "no division/modulo operators detected and bitwise AND is present")
     elsif forbidden.any?
-      check("fail", "forbidden operators detected: #{forbidden.uniq.join(", ")}")
+      check("fail", "forbidden operators detected: #{forbidden.uniq.join(', ')}")
     else
       check("fail", "required bitwise AND operator not detected")
     end
@@ -216,7 +224,9 @@ if evaluation.fetch("checks").include?("complexity")
   when "majority-element"
     obvious_violation = source.match?(/\.sort(?:\b|\s*\()/) || source.match?(/\.tally\b/) || source.match?(/group_by/) || source.match?(/Hash(?:\.new)?\b/)
     checks["complexity"] = obvious_violation ? check("fail", "obvious sort/counting structure detected") : check("pass", "no obvious sort/counting structure detected")
-    checks["auxiliary_space"] = checks["complexity"].dup if evaluation.fetch("checks").include?("auxiliary_space")
+    if evaluation.fetch("checks").include?("auxiliary_space")
+      checks["auxiliary_space"] = checks["complexity"].dup
+    end
   when "power-of-two"
     checks["complexity"] = source.match?(/&/) ? check("pass", "bitwise constant-time shape detected") : check("not_evaluated", "bitwise expression not proven")
   else
@@ -239,6 +249,8 @@ result = {
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
-abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+  abort "verification failed"
+end
 
 puts JSON.pretty_generate(result)

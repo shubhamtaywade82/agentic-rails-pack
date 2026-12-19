@@ -31,16 +31,20 @@ errors = []
   end
 
   digest = metadata["sha256"].to_s
-  errors << "provenance #{key} sha256 must be 64 hex characters" unless digest.match?(/\A[0-9a-f]{64}\z/)
+  unless digest.match?(/\A[0-9a-f]{64}\z/)
+    errors << "provenance #{key} sha256 must be 64 hex characters"
+  end
 
-  if options[:check_files]
-    artifact_path = metadata["path"].to_s
-    if artifact_path.empty?
-      errors << "provenance #{key} path is empty"
-    elsif !File.file?(artifact_path)
-      errors << "provenance #{key} unavailable at #{artifact_path}"
-    else
-      errors << "provenance #{key} SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
+  next unless options[:check_files]
+
+  artifact_path = metadata["path"].to_s
+  if artifact_path.empty?
+    errors << "provenance #{key} path is empty"
+  elsif !File.file?(artifact_path)
+    errors << "provenance #{key} unavailable at #{artifact_path}"
+  else
+    unless Digest::SHA256.file(artifact_path).hexdigest == digest
+      errors << "provenance #{key} SHA-256 mismatch"
     end
   end
 end
@@ -63,15 +67,17 @@ if errors.empty?
     _stdout, stderr, status = Open3.capture3(*command, chdir: ROOT)
     warn stderr unless stderr.empty?
 
-    unless File.file?(temp.path)
-      errors << "recomputed comparison report was not generated"
-    else
+    if File.file?(temp.path)
       begin
         recomputed = JSON.parse(File.read(temp.path, encoding: "UTF-8"))
-        errors << "comparison report does not match recomputed comparison" unless recomputed == comparison
+        unless recomputed == comparison
+          errors << "comparison report does not match recomputed comparison"
+        end
       rescue JSON::ParserError => e
         errors << "recomputed comparison report is invalid: #{e.message}"
       end
+    else
+      errors << "recomputed comparison report was not generated"
     end
 
     if status.exitstatus.nil?

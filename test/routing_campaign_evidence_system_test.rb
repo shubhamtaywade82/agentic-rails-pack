@@ -20,7 +20,7 @@ class RoutingCampaignEvidenceSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "campaign intake verification failed"
     end
   end

@@ -38,7 +38,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
       chdir: ROOT
     )
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
     File.join(output_dir, "agentic-rails-pack-#{VERSION}.tar.gz")
   end
 
@@ -70,7 +70,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
       Dir.mktmpdir("release-extract") do |extracted|
         _out, err, status = Open3.capture3("tar", "-xzf", archive, "-C", extracted)
 
-        assert status.success?, err
+        assert_predicate status, :success?, err
 
         archive_root = File.join(extracted, ARCHIVE_DIR)
 
@@ -125,14 +125,14 @@ class ReleaseArchiveSystemTest < Minitest::Test
       Dir.mktmpdir("release-extract") do |extracted|
         _out, err, status = Open3.capture3("tar", "-xzf", archive, "-C", extracted)
 
-        assert status.success?, err
+        assert_predicate status, :success?, err
 
         project = File.join(dir, "project")
         FileUtils.mkdir_p(project)
         archive_root = File.join(extracted, ARCHIVE_DIR)
         out, err, status = install_from(archive_root, project)
 
-        assert status.success?, "#{out}\n#{err}"
+        assert_predicate status, :success?, "#{out}\n#{err}"
 
         target = File.join(project, ".agents", "skills")
         metadata = JSON.parse(File.read(File.join(target, ".ruby-agent-skills", "INSTALLATION.json"), encoding: "UTF-8"))
@@ -144,7 +144,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
         verify = File.join(target, ".ruby-agent-skills", "skill-pack-verify")
         vout, verr, vstatus = Open3.capture3(RbConfig.ruby, verify, "--root", target)
 
-        assert vstatus.success?, "#{vout}\n#{verr}"
+        assert_predicate vstatus, :success?, "#{vout}\n#{verr}"
       end
     end
   end
@@ -170,7 +170,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
                                         "--output", File.join(dir, "dist"),
                                         "--notes-dir", notes_dir, chdir: ROOT)
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate status, :success?, "#{out}\n#{err}"
       notes = File.read(File.join(dir, "dist", "release-notes.md"), encoding: "UTF-8")
 
       assert_includes notes, "## Changes in this release\n\n### Deprecated\n\nold-skill moved."

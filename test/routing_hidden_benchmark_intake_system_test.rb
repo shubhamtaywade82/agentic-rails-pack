@@ -41,7 +41,7 @@ class RoutingHiddenBenchmarkIntakeSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}
+      assert_predicate status, :success?, "#{stdout}
 #{stderr}"
       receipt = JSON.parse(File.read(output, encoding: "UTF-8"))
 
@@ -84,7 +84,7 @@ class RoutingHiddenBenchmarkIntakeSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "forbidden hidden payload fields"
     end
   end

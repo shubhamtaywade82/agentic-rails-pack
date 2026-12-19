@@ -44,7 +44,7 @@ paths.each { |key, path| actual[key] = Digest::SHA256.file(path).hexdigest }
 
 errors = []
 if actual["git_sha"] != expected["git_sha"]
-  message = "repository Git SHA mismatch: preflight=#{expected["git_sha"]} current=#{actual["git_sha"]}"
+  message = "repository Git SHA mismatch: preflight=#{expected['git_sha']} current=#{actual['git_sha']}"
   options[:allow_repository_drift] ? warn("WARN: #{message}") : errors << message
 end
 
@@ -60,7 +60,7 @@ if errors.any?
 end
 
 puts "Routing campaign provenance verification passed"
-puts "  git sha: #{expected["git_sha"]}"
+puts "  git sha: #{expected['git_sha']}"
 puts "  repository hashes: matched"
 if options[:allow_repository_drift]
   warn "Repository drift was allowed only for Git SHA; content hashes still had to match."

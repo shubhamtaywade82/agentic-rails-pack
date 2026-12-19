@@ -26,13 +26,17 @@ manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
 errors = []
 
 errors << "protocol_version must be 1" unless manifest["protocol_version"].to_i == 1
-errors << "release bundle type must be skill-routing-release-evidence-v1" unless manifest["release_bundle"] == "skill-routing-release-evidence-v1"
+unless manifest["release_bundle"] == "skill-routing-release-evidence-v1"
+  errors << "release bundle type must be skill-routing-release-evidence-v1"
+end
 errors << "repository git SHA is missing" if manifest.dig("repository", "git_sha").to_s.strip.empty?
 errors << "release policy provenance is missing" unless manifest.dig("release_policy", "sha256")
 
 components = manifest["components"]
 errors << "components must be a mapping" unless components.is_a?(Hash)
-errors << "public release component is required" unless components.is_a?(Hash) && components["public"].is_a?(Hash)
+unless components.is_a?(Hash) && components["public"].is_a?(Hash)
+  errors << "public release component is required"
+end
 
 def verify_file(metadata, errors, check_files:)
   unless metadata.is_a?(Hash)
@@ -89,7 +93,9 @@ def verify_archive(metadata, errors, check_files:)
   errors << "archive file map mismatch" unless canonical == metadata["files"]
 end
 
-verify_file(manifest["release_policy"], errors, check_files: options[:check_files]) if manifest["release_policy"].is_a?(Hash)
+if manifest["release_policy"].is_a?(Hash)
+  verify_file(manifest["release_policy"], errors, check_files: options[:check_files])
+end
 
 public_component = components.is_a?(Hash) ? components["public"] : nil
 if public_component.is_a?(Hash)
@@ -189,6 +195,6 @@ end
 
 puts "Routing release bundle verification"
 puts "  bundle: #{root}"
-puts "  components: #{components.keys.sort.join(", ")}"
-puts "  integrity: #{options[:check_files] ? "checked" : "schema-only"}"
+puts "  components: #{components.keys.sort.join(', ')}"
+puts "  integrity: #{options[:check_files] ? 'checked' : 'schema-only'}"
 puts "Routing release bundle verification passed."

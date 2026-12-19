@@ -24,7 +24,7 @@ class RailsBenchmarkCampaignSystemTest < Minitest::Test
       [data.fetch("id"), path]
     end
 
-    assert((ids - public_ids.keys).empty?, "campaign contains unknown Rails evaluations")
+    assert_empty(ids - public_ids.keys, "campaign contains unknown Rails evaluations")
 
     fixture_registry = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/fixtures.yml"), encoding: "UTF-8"))
 

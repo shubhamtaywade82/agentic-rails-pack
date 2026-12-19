@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 require "yaml"
-require "set"
 
 ROOT = File.expand_path("..", __dir__)
 manifest = YAML.safe_load(
@@ -33,14 +32,30 @@ benchmark_manifest.each do |name, entry|
   fixtures_root = File.join(ROOT, entry["fixture_root"].to_s)
   verifier_path = File.join(ROOT, entry["verifier"].to_s)
 
-  errors << "benchmark #{name} fixture registry missing #{entry["fixture_registry"]}" unless File.file?(registry_path)
-  errors << "benchmark #{name} fixture root missing #{entry["fixture_root"]}" unless Dir.exist?(fixtures_root)
-  errors << "benchmark #{name} verifier missing #{entry["verifier"]}" unless File.file?(verifier_path)
-  errors << "benchmark #{name} campaign documentation missing #{entry["campaign_documentation"]}" unless File.file?(File.join(ROOT, entry["campaign_documentation"].to_s))
-  errors << "benchmark #{name} comparison schema missing #{entry["comparison_schema"]}" unless File.file?(File.join(ROOT, entry["comparison_schema"].to_s))
-  errors << "benchmark #{name} campaign result schema missing #{entry["campaign_result_schema"]}" unless File.file?(File.join(ROOT, entry["campaign_result_schema"].to_s))
-  errors << "benchmark #{name} campaign manifest missing #{entry["campaign_manifest"]}" unless File.file?(File.join(ROOT, entry["campaign_manifest"].to_s))
-  errors << "benchmark #{name} adapter protocol missing #{entry["adapter_protocol"]}" unless File.file?(File.join(ROOT, entry["adapter_protocol"].to_s))
+  unless File.file?(registry_path)
+    errors << "benchmark #{name} fixture registry missing #{entry['fixture_registry']}"
+  end
+  unless Dir.exist?(fixtures_root)
+    errors << "benchmark #{name} fixture root missing #{entry['fixture_root']}"
+  end
+  unless File.file?(verifier_path)
+    errors << "benchmark #{name} verifier missing #{entry['verifier']}"
+  end
+  unless File.file?(File.join(ROOT, entry["campaign_documentation"].to_s))
+    errors << "benchmark #{name} campaign documentation missing #{entry['campaign_documentation']}"
+  end
+  unless File.file?(File.join(ROOT, entry["comparison_schema"].to_s))
+    errors << "benchmark #{name} comparison schema missing #{entry['comparison_schema']}"
+  end
+  unless File.file?(File.join(ROOT, entry["campaign_result_schema"].to_s))
+    errors << "benchmark #{name} campaign result schema missing #{entry['campaign_result_schema']}"
+  end
+  unless File.file?(File.join(ROOT, entry["campaign_manifest"].to_s))
+    errors << "benchmark #{name} campaign manifest missing #{entry['campaign_manifest']}"
+  end
+  unless File.file?(File.join(ROOT, entry["adapter_protocol"].to_s))
+    errors << "benchmark #{name} adapter protocol missing #{entry['adapter_protocol']}"
+  end
 
   next unless File.file?(registry_path)
 
@@ -64,24 +79,36 @@ benchmark_manifest.each do |name, entry|
       required_campaign_fields.each do |key|
         errors << "benchmark #{name} campaign missing #{key}" unless campaign.key?(key)
       end
-      errors << "benchmark #{name} campaign fixture_root mismatch" unless campaign["fixture_root"].to_s == entry["fixture_root"].to_s
-      errors << "benchmark #{name} campaign verifier mismatch" unless campaign["verifier"].to_s == entry["verifier"].to_s
+      unless campaign["fixture_root"].to_s == entry["fixture_root"].to_s
+        errors << "benchmark #{name} campaign fixture_root mismatch"
+      end
+      unless campaign["verifier"].to_s == entry["verifier"].to_s
+        errors << "benchmark #{name} campaign verifier mismatch"
+      end
       repetitions = campaign.fetch("execution", {}).fetch("repetitions", nil)
       errors << "benchmark #{name} campaign repetitions must be >= 1" unless repetitions.to_i >= 1
 
       campaign_ids = Array(campaign["evaluations"]).map(&:to_s).to_set
-      errors << "benchmark #{name} campaign evaluations must be unique" unless campaign_ids.length == Array(campaign["evaluations"]).length
+      unless campaign_ids.length == Array(campaign["evaluations"]).length
+        errors << "benchmark #{name} campaign evaluations must be unique"
+      end
       missing_fixtures = campaign_ids - fixture_ids
       extra_fixtures = fixture_ids - campaign_ids
-      errors << "benchmark #{name} missing fixtures: #{missing_fixtures.to_a.sort.join(", ")}" unless missing_fixtures.empty?
-      errors << "benchmark #{name} has unregistered fixtures: #{extra_fixtures.to_a.sort.join(", ")}" unless extra_fixtures.empty?
+      unless missing_fixtures.empty?
+        errors << "benchmark #{name} missing fixtures: #{missing_fixtures.to_a.sort.join(', ')}"
+      end
+      unless extra_fixtures.empty?
+        errors << "benchmark #{name} has unregistered fixtures: #{extra_fixtures.to_a.sort.join(', ')}"
+      end
 
       public_ids = Dir[File.join(ROOT, "evals", name, "*.yml")].to_h do |path|
         data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
         [data.fetch("id").to_s, path.delete_prefix(ROOT + "/")]
       end
       unknown = campaign_ids - public_ids.keys.to_set
-      errors << "benchmark #{name} campaign references unknown evaluations: #{unknown.to_a.sort.join(", ")}" unless unknown.empty?
+      unless unknown.empty?
+        errors << "benchmark #{name} campaign references unknown evaluations: #{unknown.to_a.sort.join(', ')}"
+      end
     end
   rescue Psych::Exception, KeyError => e
     errors << "benchmark #{name} fixture registry/campaign invalid: #{e.message}"
@@ -116,7 +143,7 @@ eval_files.each do |path|
   end
 
   required.each do |key|
-    value = data[key]
+    data[key]
     errors << "#{relative}: missing #{key}" unless data.key?(key)
   end
 
@@ -127,17 +154,17 @@ eval_files.each do |path|
     errors << "#{relative}: duplicate evaluation id #{id}"
   end
 
-  unless id.match?(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/)
-    errors << "#{relative}: id must be kebab-case"
-  end
+  errors << "#{relative}: id must be kebab-case" unless id.match?(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/)
 
   Array(data["skills"]).each do |skill|
     errors << "#{relative}: unknown skill #{skill}" unless skills.include?(skill)
   end
 
   Array(data["patterns"]).each do |pattern|
-    normalized = pattern.to_s.sub(%r{\Apattern:}, "")
-    errors << "#{relative}: unknown pattern #{normalized}" unless patterns.include?(normalized) || pattern_names.include?(normalized)
+    normalized = pattern.to_s.sub(/\Apattern:/, "")
+    unless patterns.include?(normalized) || pattern_names.include?(normalized)
+      errors << "#{relative}: unknown pattern #{normalized}"
+    end
   end
 
   %w[title source prompt].each do |field|
@@ -162,8 +189,8 @@ eval_files.each do |path|
   checks = Array(data["checks"]).map(&:to_s)
   errors << "#{relative}: missing required check functional" unless checks.include?("functional")
   errors << "#{relative}: missing required check tests" unless checks.include?("tests")
-  if data.fetch("constraints", {}).is_a?(Hash) && data.fetch("constraints").fetch("required_design", []).to_a.any? { |item| item.to_s.downcase.include?("object-oriented") || item.to_s == "oop" }
-    errors << "#{relative}: missing required check oop" unless checks.include?("oop")
+  if data.fetch("constraints", {}).is_a?(Hash) && data.fetch("constraints").fetch("required_design", []).to_a.any? { |item| item.to_s.downcase.include?("object-oriented") || item.to_s == "oop" } && !checks.include?("oop")
+    errors << "#{relative}: missing required check oop"
   end
 
   constraints = data["constraints"]
@@ -181,12 +208,14 @@ end
 evaluation_manifest.each do |name, entry|
   Array(entry.fetch("paths", [])).each do |relative|
     full_path = File.join(ROOT, relative)
-    errors << "manifest evaluation #{name} points to missing file #{relative}" unless File.file?(full_path)
+    unless File.file?(full_path)
+      errors << "manifest evaluation #{name} points to missing file #{relative}"
+    end
   end
 end
 
 if errors.any?
-  warn errors.map { |error| "ERROR: #{error}" }
+  warn(errors.map { |error| "ERROR: #{error}" })
   abort "#{errors.length} evaluation validation error(s)"
 end
 

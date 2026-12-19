@@ -74,7 +74,7 @@ class RoutingHistoryIntegritySystemTest < Minitest::Test
         RbConfig.ruby, verifier, history_path, "--check-files", chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "archive path escapes archive root"
     end
   end
@@ -120,14 +120,14 @@ class RoutingHistoryIntegritySystemTest < Minitest::Test
       verifier = File.join(ROOT, "bin", "routing-history-verify")
       _stdout, stderr, status = Open3.capture3(RbConfig.ruby, verifier, history_path, "--check-files", chdir: ROOT)
 
-      assert status.success?, stderr
+      assert_predicate status, :success?, stderr
 
       File.write(File.join(archive, "artifacts", "raw-result.json"), "tampered", encoding: "UTF-8")
       _stdout, mismatch_stderr, mismatch_status = Open3.capture3(
         RbConfig.ruby, verifier, history_path, "--check-files", chdir: ROOT
       )
 
-      refute mismatch_status.success?
+      refute_predicate mismatch_status, :success?
       assert_includes mismatch_stderr, "archive verification failed"
     end
   end

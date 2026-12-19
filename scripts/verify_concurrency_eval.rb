@@ -38,7 +38,7 @@ rescue StandardError => e
   checks["contract"] ||= { "status" => "not_evaluated" }
 end
 
-changed_files = %x{git status --short}.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+changed_files = `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
 checks["tests"] =
   if changed_files.any? { |path| path.start_with?("test/", "spec/") }
     { "status" => "pass", "evidence" => "agent changed a test/spec file" }
@@ -56,5 +56,7 @@ result = {
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
-abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+  abort "verification failed"
+end
 puts JSON.pretty_generate(result)

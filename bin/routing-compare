@@ -88,14 +88,26 @@ abort "remediation policy gate is required" unless policy["gate"].is_a?(Hash)
 gate = policy.fetch("gate")
 errors = []
 
-errors << "both baseline and candidate campaigns must be complete" unless baseline.fetch("complete") && candidate.fetch("complete")
+unless baseline.fetch("complete") && candidate.fetch("complete")
+  errors << "both baseline and candidate campaigns must be complete"
+end
 
-errors << "baseline and candidate campaign ids differ" unless baseline.fetch("campaign") == candidate.fetch("campaign")
-errors << "baseline and candidate campaign versions differ" unless baseline.fetch("campaign_version") == candidate.fetch("campaign_version")
-errors << "baseline and candidate agent configurations differ" unless baseline.fetch("agent") == candidate.fetch("agent")
+unless baseline.fetch("campaign") == candidate.fetch("campaign")
+  errors << "baseline and candidate campaign ids differ"
+end
+unless baseline.fetch("campaign_version") == candidate.fetch("campaign_version")
+  errors << "baseline and candidate campaign versions differ"
+end
+unless baseline.fetch("agent") == candidate.fetch("agent")
+  errors << "baseline and candidate agent configurations differ"
+end
 
-errors << "baseline and candidate routing case counts differ" unless baseline.fetch("routing_case_count") == candidate.fetch("routing_case_count")
-errors << "baseline and candidate repetition counts differ" unless baseline.fetch("requested_repetitions") == candidate.fetch("requested_repetitions")
+unless baseline.fetch("routing_case_count") == candidate.fetch("routing_case_count")
+  errors << "baseline and candidate routing case counts differ"
+end
+unless baseline.fetch("requested_repetitions") == candidate.fetch("requested_repetitions")
+  errors << "baseline and candidate repetition counts differ"
+end
 
 baseline_metrics = baseline.fetch("metrics")
 candidate_metrics = candidate.fetch("metrics")
@@ -110,9 +122,15 @@ primary_delta = candidate_recomputed.fetch("primary_accuracy") - baseline_recomp
 secondary_delta = candidate_recomputed.fetch("secondary_recall") - baseline_recomputed.fetch("secondary_recall")
 unexpected_delta = candidate_recomputed.fetch("average_unexpected_secondary_count") - baseline_recomputed.fetch("average_unexpected_secondary_count")
 
-errors << "primary accuracy regressed beyond allowed threshold" if primary_delta < -gate.fetch("max_primary_accuracy_drop").to_f
-errors << "secondary recall regressed beyond allowed threshold" if secondary_delta < -gate.fetch("max_secondary_recall_drop").to_f
-errors << "unexpected secondary count increased beyond allowed threshold" if unexpected_delta > gate.fetch("max_unexpected_secondary_count_increase").to_f
+if primary_delta < -gate.fetch("max_primary_accuracy_drop").to_f
+  errors << "primary accuracy regressed beyond allowed threshold"
+end
+if secondary_delta < -gate.fetch("max_secondary_recall_drop").to_f
+  errors << "secondary recall regressed beyond allowed threshold"
+end
+if unexpected_delta > gate.fetch("max_unexpected_secondary_count_increase").to_f
+  errors << "unexpected secondary count increased beyond allowed threshold"
+end
 
 def confusion_counts(campaign)
   counts = Hash.new(0)
@@ -134,7 +152,9 @@ baseline_confusions = confusion_counts(baseline)
 candidate_confusions = confusion_counts(candidate)
 new_confusions = candidate_confusions.keys - baseline_confusions.keys
 resolved_confusions = baseline_confusions.keys - candidate_confusions.keys
-errors << "candidate introduced new primary confusion pairs" if gate.fetch("reject_new_confusion_pairs") && !new_confusions.empty?
+if gate.fetch("reject_new_confusion_pairs") && !new_confusions.empty?
+  errors << "candidate introduced new primary confusion pairs"
+end
 
 case_deltas = []
 (baseline.fetch("cases").keys | candidate.fetch("cases").keys).sort.each do |case_id|
@@ -148,13 +168,19 @@ case_deltas = []
   before_accuracy = before_runs.empty? ? 0.0 : before_runs.count { |run| run.fetch("observed").fetch("primary_skill") == expected }.fdiv(before_runs.length)
   after_accuracy = after_runs.empty? ? 0.0 : after_runs.count { |run| run.fetch("observed").fetch("primary_skill") == expected }.fdiv(after_runs.length)
   delta = after_accuracy - before_accuracy
-  errors << "case #{case_id} regressed in primary accuracy" if gate.fetch("reject_case_accuracy_regression") && delta < 0
+  if gate.fetch("reject_case_accuracy_regression") && delta < 0
+    errors << "case #{case_id} regressed in primary accuracy"
+  end
   case_deltas << {
     "case_id" => case_id,
     "baseline_primary_accuracy" => before_accuracy,
     "candidate_primary_accuracy" => after_accuracy,
     "delta" => delta,
-    "status" => delta.positive? ? "improved" : delta.negative? ? "regressed" : "unchanged"
+    "status" => if delta.positive?
+                  "improved"
+                else
+                  delta.negative? ? "regressed" : "unchanged"
+                end
   }
 end
 
@@ -184,6 +210,8 @@ report = {
   "gate" => { "passed" => errors.empty?, "errors" => errors }
 }
 
-File.write(options[:output], JSON.pretty_generate(report) + "\n", encoding: "UTF-8") if options[:output]
+if options[:output]
+  File.write(options[:output], JSON.pretty_generate(report) + "\n", encoding: "UTF-8")
+end
 puts JSON.pretty_generate(report)
 exit(1) unless errors.empty?

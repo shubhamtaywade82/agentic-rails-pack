@@ -61,9 +61,7 @@ matrix = YAML.safe_load(File.read(MATRIX_PATH, encoding: "UTF-8"), permitted_cla
 campaign = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
 
 configured_models = Array(matrix.fetch("models")).map do |entry|
-  unless entry.is_a?(Hash)
-    abort "configured model entries must be mappings"
-  end
+  abort "configured model entries must be mappings" unless entry.is_a?(Hash)
   provider = entry["provider"].to_s
   name = entry["name"].to_s.strip
   abort "configured model provider must be ollama" unless provider == "ollama"
@@ -72,7 +70,9 @@ configured_models = Array(matrix.fetch("models")).map do |entry|
 end
 
 models = (configured_models + options[:models].map(&:strip)).reject(&:empty?).uniq
-abort "no models supplied; use --model NAME or configure router/ROUTING_MODEL_MATRIX.yml" if models.empty?
+if models.empty?
+  abort "no models supplied; use --model NAME or configure router/ROUTING_MODEL_MATRIX.yml"
+end
 
 abort "duplicate model names after normalization" unless models.uniq.length == models.length
 
@@ -84,7 +84,9 @@ expected_runs = Array(cases).length * repetitions
 
 git_sha, git_status = Open3.capture2("git", "-C", ROOT, "rev-parse", "HEAD")
 abort "unable to resolve repository HEAD" unless git_status.success?
-abort "repository worktree must be clean before matrix planning/execution" unless Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all").first.to_s.strip.empty?
+unless Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all").first.to_s.strip.empty?
+  abort "repository worktree must be clean before matrix planning/execution"
+end
 
 existing_provenance = {
   "git_sha" => git_sha.strip,
@@ -132,18 +134,32 @@ matrix_plan = {
 plan_path = File.join(options[:output], "matrix-plan.json")
 
 if options[:resume]
-  abort "cannot resume without an existing matrix checkpoint: #{plan_path}" unless File.file?(plan_path)
+  unless File.file?(plan_path)
+    abort "cannot resume without an existing matrix checkpoint: #{plan_path}"
+  end
   existing = JSON.parse(File.read(plan_path, encoding: "UTF-8"))
   errors = []
-  errors << "campaign identity mismatch" unless existing.dig("campaign", "id") == matrix_plan.dig("campaign", "id")
-  errors << "campaign version mismatch" unless existing.dig("campaign", "version").to_i == matrix_plan.dig("campaign", "version").to_i
+  unless existing.dig("campaign", "id") == matrix_plan.dig("campaign", "id")
+    errors << "campaign identity mismatch"
+  end
+  unless existing.dig("campaign", "version").to_i == matrix_plan.dig("campaign", "version").to_i
+    errors << "campaign version mismatch"
+  end
   errors << "repetition mismatch" unless existing.dig("campaign", "repetitions").to_i == repetitions
-  errors << "expected run count mismatch" unless existing.dig("campaign", "expected_runs_per_model").to_i == expected_runs
+  unless existing.dig("campaign", "expected_runs_per_model").to_i == expected_runs
+    errors << "expected run count mismatch"
+  end
   errors << "runtime URL mismatch" unless existing.dig("runtime", "url").to_s == base_url
-  errors << "timeout mismatch" unless existing.dig("runtime", "timeout_seconds").to_i == options[:timeout].to_i
-  errors << "model set mismatch" unless Array(existing["models"]).map { |entry| entry["name"] }.sort == models.sort
-  existing_provenance.each { |key, value| errors << "provenance #{key} mismatch" unless existing.dig("provenance", key).to_s == value.to_s }
-  abort "cannot resume incompatible matrix checkpoint: #{errors.join("; ")}" unless errors.empty?
+  unless existing.dig("runtime", "timeout_seconds").to_i == options[:timeout].to_i
+    errors << "timeout mismatch"
+  end
+  unless Array(existing["models"]).map { |entry| entry["name"] }.sort == models.sort
+    errors << "model set mismatch"
+  end
+  existing_provenance.each do |key, value|
+    errors << "provenance #{key} mismatch" unless existing.dig("provenance", key).to_s == value.to_s
+  end
+  abort "cannot resume incompatible matrix checkpoint: #{errors.join('; ')}" unless errors.empty?
   matrix_plan = existing
 else
   atomic_write(plan_path, JSON.pretty_generate(matrix_plan) + "\n")
@@ -157,7 +173,7 @@ end
 FileUtils.mkdir_p(options[:archive])
 
 models.each do |model|
-  slug = "#{model.gsub(/[^A-Za-z0-9._-]+/, "_")}-#{Digest::SHA256.hexdigest(model)[0, 12]}"
+  slug = "#{model.gsub(/[^A-Za-z0-9._-]+/, '_')}-#{Digest::SHA256.hexdigest(model)[0, 12]}"
   model_root = File.join(options[:output], slug)
   campaign_output = File.join(model_root, "routing-campaign-output")
   FileUtils.mkdir_p(model_root)
@@ -167,20 +183,28 @@ models.each do |model|
   if options[:resume] && existing_result && existing_result["status"] == "completed_and_archived"
     evidence_path = existing_result.fetch("evidence")
     archive_dir = existing_result.fetch("archive")
-    abort "cannot resume #{model}: recorded evidence is missing: #{evidence_path}" unless File.file?(evidence_path)
-    abort "cannot resume #{model}: recorded archive is missing: #{archive_dir}" unless Dir.exist?(archive_dir)
+    unless File.file?(evidence_path)
+      abort "cannot resume #{model}: recorded evidence is missing: #{evidence_path}"
+    end
+    unless Dir.exist?(archive_dir)
+      abort "cannot resume #{model}: recorded archive is missing: #{archive_dir}"
+    end
 
     _evidence_out, evidence_err, evidence_status = Open3.capture3(
       RbConfig.ruby, CAMPAIGN_EVIDENCE_VERIFY, evidence_path, "--check-files", chdir: ROOT
     )
     warn evidence_err unless evidence_err.empty?
-    abort "cannot resume #{model}: campaign evidence verification failed" unless evidence_status.success?
+    unless evidence_status.success?
+      abort "cannot resume #{model}: campaign evidence verification failed"
+    end
 
     _archive_out, archive_err, archive_status = Open3.capture3(
       RbConfig.ruby, ARCHIVE_VERIFIER, archive_dir, chdir: ROOT
     )
     warn archive_err unless archive_err.empty?
-    abort "cannot resume #{model}: archive integrity verification failed" unless archive_status.success?
+    unless archive_status.success?
+      abort "cannot resume #{model}: archive integrity verification failed"
+    end
 
     puts "Resumed matrix model #{model}: verified completed and archived evidence"
     next
@@ -203,7 +227,9 @@ models.each do |model|
     "--timeout", options[:timeout].to_s,
     "--output", campaign_output
   ]
-  command << "--resume" if options[:resume] && File.file?(File.join(campaign_output, "campaign.json"))
+  if options[:resume] && File.file?(File.join(campaign_output, "campaign.json"))
+    command << "--resume"
+  end
 
   stdout, stderr, status = Open3.capture3(*command, chdir: ROOT)
   File.write(File.join(model_root, "campaign.stdout.log"), stdout, encoding: "UTF-8")

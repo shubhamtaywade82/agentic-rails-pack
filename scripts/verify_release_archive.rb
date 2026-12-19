@@ -74,7 +74,9 @@ if options[:checksums]
   if File.file?(sums)
     expected = File.readlines(sums, chomp: true).find { |line| line.end_with?("  #{File.basename(archive)}") }
     if expected
-      errors << "archive SHA-256 mismatch" unless expected.split.first == Digest::SHA256.file(archive).hexdigest
+      unless expected.split.first == Digest::SHA256.file(archive).hexdigest
+        errors << "archive SHA-256 mismatch"
+      end
     else
       errors << "published checksum entry missing"
     end
@@ -90,7 +92,9 @@ if list_status.success?
     # GNU tar verbose listing: MODE OWNER/GROUP SIZE DATE TIME NAME
     path = line.chomp.split(/\s+/, 6).last.to_s
     errors << "unsafe archive entry type: #{line.strip}" unless %w[- d].include?(line[0])
-    errors << "unsafe archive entry: #{path}" if path.start_with?("/") || path.split("/").include?("..")
+    if path.start_with?("/") || path.split("/").include?("..")
+      errors << "unsafe archive entry: #{path}"
+    end
   end
 else
   errors << "unable to inspect archive: #{list_err.strip}"
@@ -125,8 +129,14 @@ if errors.empty?
       next
     end
 
-    REQUIRED_PATHS.each { |path| errors << "missing release path: #{path}" unless File.file?(File.join(archive_root, path)) }
-    REQUIRED_DIRS.each { |dir| errors << "missing release directory: #{dir}" unless File.directory?(File.join(archive_root, dir)) }
+    REQUIRED_PATHS.each do |path|
+      errors << "missing release path: #{path}" unless File.file?(File.join(archive_root, path))
+    end
+    REQUIRED_DIRS.each do |dir|
+      unless File.directory?(File.join(archive_root, dir))
+        errors << "missing release directory: #{dir}"
+      end
+    end
 
     release_path = File.join(archive_root, "RELEASE.json")
     next unless File.file?(release_path)
@@ -135,19 +145,31 @@ if errors.empty?
       metadata = JSON.parse(File.read(release_path, encoding: "UTF-8"))
       raise TypeError, "RELEASE.json must be an object" unless metadata.is_a?(Hash)
 
-      errors << "RELEASE.json protocol_version must be #{PROTOCOL_VERSION}" unless metadata["protocol_version"] == PROTOCOL_VERSION
+      unless metadata["protocol_version"] == PROTOCOL_VERSION
+        errors << "RELEASE.json protocol_version must be #{PROTOCOL_VERSION}"
+      end
       version = metadata.fetch("version")
-      errors << "archive version directory mismatch" unless File.basename(archive_root) == "agentic-rails-pack-#{version}"
-      errors << "archive filename/version mismatch" if filename_version && version != filename_version
-      errors << "invalid release git SHA" unless metadata.fetch("git_sha").to_s.match?(/\A[0-9a-f]{40}\z/)
+      unless File.basename(archive_root) == "agentic-rails-pack-#{version}"
+        errors << "archive version directory mismatch"
+      end
+      if filename_version && version != filename_version
+        errors << "archive filename/version mismatch"
+      end
+      unless metadata.fetch("git_sha").to_s.match?(/\A[0-9a-f]{40}\z/)
+        errors << "invalid release git SHA"
+      end
 
       manifest = YAML.safe_load(File.read(File.join(archive_root, "skill-manifest.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
-      errors << "skill inventory mismatch" unless metadata.fetch("skills") == manifest.fetch("skills").length
+      unless metadata.fetch("skills") == manifest.fetch("skills").length
+        errors << "skill inventory mismatch"
+      end
       pattern_count = Dir[File.join(archive_root, "patterns", "**", "*.md")].reject { |p| p.end_with?("/README.md") }.length
       errors << "pattern inventory mismatch" unless metadata.fetch("patterns") == pattern_count
 
       files = metadata.fetch("files")
-      raise TypeError, "RELEASE.json files must be an object" unless files.is_a?(Hash) && !files.empty?
+      unless files.is_a?(Hash) && !files.empty?
+        raise TypeError, "RELEASE.json files must be an object"
+      end
 
       files.each do |relative, record|
         target = File.expand_path(relative.to_s, archive_root)
@@ -165,8 +187,12 @@ if errors.empty?
           errors << "malformed release file record: #{relative}"
           next
         end
-        errors << "release file bytes mismatch: #{relative}" unless File.size(target) == record["bytes"]
-        errors << "release file SHA-256 mismatch: #{relative}" unless Digest::SHA256.file(target).hexdigest == record["sha256"]
+        unless File.size(target) == record["bytes"]
+          errors << "release file bytes mismatch: #{relative}"
+        end
+        unless Digest::SHA256.file(target).hexdigest == record["sha256"]
+          errors << "release file SHA-256 mismatch: #{relative}"
+        end
       end
 
       if options[:check_files]
@@ -189,9 +215,9 @@ end
 
 puts "Release archive verification"
 puts "  archive: #{archive}"
-puts "  checksum: #{options[:checksums] ? "verified" : "not requested"}"
+puts "  checksum: #{options[:checksums] ? 'verified' : 'not requested'}"
 puts "  RELEASE.json: verified"
 puts "  inventory: verified"
 puts "  required agent-facing surface: verified"
-puts "  file provenance: #{options[:check_files] ? "verified" : "recorded paths present"}"
+puts "  file provenance: #{options[:check_files] ? 'verified' : 'recorded paths present'}"
 puts "Release archive verification passed."

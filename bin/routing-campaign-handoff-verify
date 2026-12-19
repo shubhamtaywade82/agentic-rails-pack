@@ -24,7 +24,9 @@ handoff = JSON.parse(File.read(path, encoding: "UTF-8"))
 errors = []
 
 errors << "protocol_version must be 1" unless handoff["protocol_version"].to_i == 1
-errors << "handoff type must be skill-routing-external-run-v1" unless handoff["handoff"] == "skill-routing-external-run-v1"
+unless handoff["handoff"] == "skill-routing-external-run-v1"
+  errors << "handoff type must be skill-routing-external-run-v1"
+end
 
 campaign = handoff.fetch("campaign", {})
 runtime = handoff.fetch("runtime", {})
@@ -55,7 +57,9 @@ expected_cases = Array(cases).length
 expected_runs = expected_cases * expected_repetitions
 
 errors << "campaign id mismatch" unless campaign["id"] == campaign_config["id"]
-errors << "campaign version mismatch" unless campaign["version"].to_i == campaign_config["version"].to_i
+unless campaign["version"].to_i == campaign_config["version"].to_i
+  errors << "campaign version mismatch"
+end
 errors << "case count mismatch" unless campaign["case_count"].to_i == expected_cases
 errors << "repetitions mismatch" unless campaign["repetitions"].to_i == expected_repetitions
 errors << "expected run count mismatch" unless campaign["expected_runs"].to_i == expected_runs
@@ -66,7 +70,7 @@ abort "unable to resolve repository HEAD" unless git_status.success?
 current_git_sha = current_git_sha.strip
 
 if current_git_sha != repository["git_sha"].to_s
-  message = "repository Git SHA mismatch: handoff=#{repository["git_sha"]} current=#{current_git_sha}"
+  message = "repository Git SHA mismatch: handoff=#{repository['git_sha']} current=#{current_git_sha}"
   options[:allow_git_sha_drift] ? warn("WARN: #{message}") : errors << message
 end
 
@@ -94,8 +98,8 @@ if errors.any?
 end
 
 puts "Routing campaign handoff verification passed"
-puts "  campaign: #{campaign.fetch("id")}"
-puts "  cases: #{campaign.fetch("case_count")}"
-puts "  repetitions: #{campaign.fetch("repetitions")}"
-puts "  expected runs: #{campaign.fetch("expected_runs")}"
+puts "  campaign: #{campaign.fetch('id')}"
+puts "  cases: #{campaign.fetch('case_count')}"
+puts "  repetitions: #{campaign.fetch('repetitions')}"
+puts "  expected runs: #{campaign.fetch('expected_runs')}"
 puts "  repository content hashes: matched"

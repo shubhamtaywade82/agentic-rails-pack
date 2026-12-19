@@ -75,7 +75,9 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     campaigns.each do |campaign|
       registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
       campaign.fetch("evaluations").each do |eval_id|
-        bundled << [eval_id, registry.path(eval_id)] if registry.execution_model(eval_id) == "rails_application"
+        if registry.execution_model(eval_id) == "rails_application"
+          bundled << [eval_id, registry.path(eval_id)]
+        end
       end
     end
     skip "no rails_application fixtures are registered" if bundled.empty?
@@ -94,7 +96,7 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     each_fixture do |campaign, registry, eval_id|
       registry.path(eval_id)
     rescue RubyAgentSkills::FixtureRegistry::Error => e
-      unresolved << "#{campaign.fetch("id")}: #{e.message}"
+      unresolved << "#{campaign.fetch('id')}: #{e.message}"
     end
 
     assert_empty unresolved
@@ -105,7 +107,9 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     each_fixture do |campaign, registry, eval_id|
       expected = registry.noop_expected(eval_id) == "pass" ? "passed" : "failed"
       actual = run_control(campaign, eval_id, registry.path(eval_id), NOOP_AGENT).fetch("overall")
-      mismatches << "#{campaign.fetch("id")}/#{eval_id}: no-op agent #{actual}, expected #{expected}" unless actual == expected
+      unless actual == expected
+        mismatches << "#{campaign.fetch('id')}/#{eval_id}: no-op agent #{actual}, expected #{expected}"
+      end
     end
 
     assert_empty mismatches, "a do-nothing agent must not pass an implementation fixture"
@@ -124,7 +128,7 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       next if result.fetch("overall") == "passed"
 
       failed = result.fetch("checks").reject { |_name, check| check["status"] == "pass" }.keys
-      failures << "#{campaign.fetch("id")}/#{eval_id}: reference #{result.fetch("overall")} (#{failed.join(", ")})"
+      failures << "#{campaign.fetch('id')}/#{eval_id}: reference #{result.fetch('overall')} (#{failed.join(', ')})"
     end
 
     assert_operator references, :>, 0
@@ -152,9 +156,11 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       RUBY
       result = run_control(campaign, eval_id, registry.path(eval_id), agent)
       functional = result.fetch("checks").fetch("functional")
-      next if result.fetch("overall") == "failed" && functional.fetch("status") == "fail" && functional["evidence"].is_a?(String)
+      if result.fetch("overall") == "failed" && functional.fetch("status") == "fail" && functional["evidence"].is_a?(String)
+        next
+      end
 
-      tampered << "#{campaign.fetch("id")}/#{eval_id}: #{result.fetch("overall")} functional=#{functional.inspect[0, 200]}"
+      tampered << "#{campaign.fetch('id')}/#{eval_id}: #{result.fetch('overall')} functional=#{functional.inspect[0, 200]}"
     end
 
     assert_operator graded, :>, 0
@@ -162,7 +168,7 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
   end
 
   def test_agent_does_not_receive_the_benchmark_repository_root
-    previous = ENV["RUBY_AGENT_EVAL_ROOT"]
+    previous = ENV.fetch("RUBY_AGENT_EVAL_ROOT", nil)
     ENV["RUBY_AGENT_EVAL_ROOT"] = ROOT
     campaign = campaigns.find { |c| c.fetch("evaluation_set") == "rails" }
     registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
@@ -197,7 +203,7 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     each_fixture do |campaign, registry, eval_id|
       next if registry.noop_expected(eval_id) == "pass"
 
-      missing << "#{campaign.fetch("id")}/#{eval_id}" unless registry.reference?(eval_id)
+      missing << "#{campaign.fetch('id')}/#{eval_id}" unless registry.reference?(eval_id)
     end
 
     assert_empty missing, "every implementation fixture needs a reference under benchmarks/<set>/references/<id>/"
@@ -225,11 +231,15 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
         FileUtils.cp_r(File.join(registry.path(eval_id), "."), workspace)
         FileUtils.cp_r(File.join(reference, "."), workspace)
         tests.map { |path| path.delete_prefix("#{reference}/") }.each do |relative|
-          next if RAILS_TEST_MARKERS.any? { |marker| File.read(File.join(workspace, relative)).match?(marker) }
+          if RAILS_TEST_MARKERS.any? { |marker| File.read(File.join(workspace, relative)).match?(marker) }
+            next
+          end
 
           ran += 1
           out, err, status = Open3.capture3(RbConfig.ruby, "-Ilib", relative, chdir: workspace)
-          failures << "#{eval_id}/#{relative}: #{(out + err).lines.last(3).join.strip}" unless status.success?
+          unless status.success?
+            failures << "#{eval_id}/#{relative}: #{(out + err).lines.last(3).join.strip}"
+          end
         end
       end
     end

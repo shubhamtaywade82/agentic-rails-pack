@@ -11,7 +11,7 @@ class ProvenanceHygieneSystemTest < Minitest::Test
   def test_repository_passes_provenance_hygiene_audit
     stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT)
 
-    assert status.success?, "#{stdout}\n#{stderr}"
+    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
     assert_includes stdout, "Provenance hygiene audit passed."
   end
 
@@ -21,17 +21,17 @@ class ProvenanceHygieneSystemTest < Minitest::Test
 
       _stdout, _stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, dir, chdir: ROOT)
 
-      refute status.success?, "wrapped citation token must fail the audit"
+      refute_predicate status, :success?, "wrapped citation token must fail the audit"
     end
   end
 
   def test_audit_rejects_escaped_backticks_and_literal_newlines
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, "SKILL.md"), "use \`Mutex\` here\n| a | b |\n| c | d \\n| e |\n")
+      File.write(File.join(dir, "SKILL.md"), "use `Mutex` here\n| a | b |\n| c | d \\n| e |\n")
 
       _stdout, _stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, dir, chdir: ROOT)
 
-      refute status.success?, "escaped backtick and literal \\n must fail the audit"
+      refute_predicate status, :success?, "escaped backtick and literal \\n must fail the audit"
     end
   end
 
@@ -48,7 +48,7 @@ class ProvenanceHygieneSystemTest < Minitest::Test
 
       stdout, _stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, dir, chdir: ROOT)
 
-      assert status.success?, stdout
+      assert_predicate status, :success?, stdout
       assert_includes stdout, "Provenance hygiene audit passed."
     end
   end

@@ -20,7 +20,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
       archive = build_archive(dir)
       stdout, stderr, status = run_verifier(archive)
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       assert_includes stdout, "Routing evidence archive verification passed."
     end
   end
@@ -33,7 +33,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
 
       _stdout, stderr, status = run_verifier(archive)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "artifact raw_result SHA-256 mismatch"
     end
   end
@@ -48,7 +48,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
 
       _stdout, stderr, status = run_verifier(archive)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "archive path must be relative and stay within archive"
     end
   end
@@ -63,7 +63,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
 
       _stdout, stderr, status = run_verifier(archive)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "archive path traverses a symlink"
     end
   end
@@ -78,7 +78,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
 
       _stdout, stderr, status = run_verifier(archive)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "source evidence SHA-256 mismatch"
     end
   end

@@ -24,7 +24,7 @@ module RubyAgentSkills
         "tool_mode" => "RUBY_AGENT_TOOL_MODE",
         "temperature" => "RUBY_AGENT_TEMPERATURE"
       }.each do |key, env_name|
-        value = ENV[env_name]
+        value = ENV.fetch(env_name, nil)
         next if value.nil? || value.empty?
 
         metadata[key] = value

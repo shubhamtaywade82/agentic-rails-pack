@@ -11,8 +11,8 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   RUNNER = File.join(ROOT, "bin", "routing-model-matrix-campaign")
 
-  def run_runner(*args)
-    Open3.capture3(RbConfig.ruby, RUNNER, *args, chdir: ROOT)
+  def run_runner(*)
+    Open3.capture3(RbConfig.ruby, RUNNER, *, chdir: ROOT)
   end
 
   def test_matrix_contract_is_explicit_and_non_ranking
@@ -32,13 +32,13 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
         "--output", dir
       )
 
-      assert status.success?, "#{out}
+      assert_predicate status, :success?, "#{out}
 #{err}"
 
       plan = JSON.parse(File.read(File.join(dir, "matrix-plan.json"), encoding: "UTF-8"))
 
       assert_equal "plan", plan.fetch("mode")
-      assert_equal ["model-a", "model-b"], plan.fetch("models").map { |m| m.fetch("name") }
+      assert_equal(%w[model-a model-b], plan.fetch("models").map { |m| m.fetch("name") })
       cases = YAML.safe_load(
         File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"),
         permitted_classes: [],
@@ -61,7 +61,7 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
     Dir.mktmpdir("routing-model-matrix") do |dir|
       _out, err, status = run_runner("--output", dir)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "no models supplied"
     end
   end
@@ -70,7 +70,7 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
     Dir.mktmpdir("routing-model-matrix") do |dir|
       _out, err, status = run_runner("--model", "model-a", "--execute", "--output", dir)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "--archive is required"
     end
   end
@@ -85,7 +85,7 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
         "--resume"
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "cannot resume without an existing matrix checkpoint"
     end
   end
@@ -128,7 +128,7 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
         "--resume"
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "repetition mismatch"
     end
   end

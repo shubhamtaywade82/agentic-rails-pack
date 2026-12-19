@@ -13,7 +13,7 @@ class StackMinimalityToolSystemTest < Minitest::Test
   def test_help_lists_supported_commands
     stdout, stderr, status = Open3.capture3(COMMAND, "help", chdir: ROOT)
 
-    assert status.success?, "#{stdout}\n#{stderr}"
+    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
     assert_includes stdout, "stack-minimality"
     assert_includes stdout, "debt"
     assert_includes stdout, "evidence"
@@ -27,7 +27,7 @@ class StackMinimalityToolSystemTest < Minitest::Test
 
       stdout, stderr, status = Open3.capture3(COMMAND, "debt", dir, chdir: ROOT)
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       data = JSON.parse(stdout)
 
       assert_equal 1, data.fetch("marker_count")
@@ -50,7 +50,7 @@ class StackMinimalityToolSystemTest < Minitest::Test
 
       stdout, stderr, status = Open3.capture3(COMMAND, "evidence", dir, chdir: ROOT)
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       data = JSON.parse(stdout)
 
       assert_equal 1, data.fetch("changed_files")

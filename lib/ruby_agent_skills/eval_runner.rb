@@ -63,7 +63,9 @@ module RubyAgentSkills
     def run(id:, workspace:, agent_command:, verify_command: nil, output: nil, timeout: DEFAULT_TIMEOUT, skills_enabled: false)
       evaluation = find(id)
       source_workspace = File.expand_path(workspace)
-      raise Error, "workspace does not exist: #{source_workspace}" unless Dir.exist?(source_workspace)
+      unless Dir.exist?(source_workspace)
+        raise Error, "workspace does not exist: #{source_workspace}"
+      end
 
       result = base_result(evaluation, agent_command, verify_command, skills_enabled)
 
@@ -237,8 +239,16 @@ module RubyAgentSkills
           end
         rescue Timeout::Error
           timed_out = true
-          Process.kill("TERM", wait_thread.pid) rescue nil
-          Process.wait(wait_thread.pid) rescue nil
+          begin
+            Process.kill("TERM", wait_thread.pid)
+          rescue StandardError
+            nil
+          end
+          begin
+            Process.wait(wait_thread.pid)
+          rescue StandardError
+            nil
+          end
         end
         readers.each { |reader| reader.join(5) }
       end
@@ -366,7 +376,9 @@ module RubyAgentSkills
       statuses = result["checks"].values.map { |value| value.fetch("status", "not_evaluated") }
       return "failed" if result["agent"]["timed_out"] || result["verification"]["timed_out"]
       return "failed" if result["agent"]["exit_code"] && result["agent"]["exit_code"] != 0
-      return "failed" if result["verification"]["exit_code"] && result["verification"]["exit_code"] != 0
+      if result["verification"]["exit_code"] && result["verification"]["exit_code"] != 0
+        return "failed"
+      end
       return "failed" if statuses.include?("fail")
       return "passed" if statuses.any? && statuses.none? { |status| status == "not_evaluated" }
 

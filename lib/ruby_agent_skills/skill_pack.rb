@@ -35,7 +35,7 @@ module RubyAgentSkills
       enforce_compatibility!(compatibility, strict: strict_compatibility)
 
       selected_patterns = Array(evaluation.fetch("patterns", [])).map do |pattern|
-        pattern.to_s.sub(%r{\Apattern:}, "")
+        pattern.to_s.sub(/\Apattern:/, "")
       end
 
       skill_files = selected_skills.map do |skill|
@@ -96,7 +96,7 @@ module RubyAgentSkills
       context_path = File.join(target, "context.md")
       File.write(
         context_path,
-        "# Benchmark task\n\n#{evaluation.fetch("prompt").strip}\n",
+        "# Benchmark task\n\n#{evaluation.fetch('prompt').strip}\n",
         encoding: "UTF-8"
       )
       context_metrics = build_context_metrics(context_path, [], [], [])
@@ -132,7 +132,7 @@ module RubyAgentSkills
         requirements[skill] = VersionConstraint.evaluate(metadata.fetch("compatibility", {}), runtime_profile)
       end
 
-      Array(evaluation.fetch("patterns", [])).map { |pattern| pattern.to_s.sub(%r{\Apattern:}, "") }.each do |pattern|
+      Array(evaluation.fetch("patterns", [])).map { |pattern| pattern.to_s.sub(/\Apattern:/, "") }.each do |pattern|
         source = resolve_pattern(pattern)
         metadata = pattern_metadata(source)
         requirements[pattern] = VersionConstraint.evaluate(metadata.fetch("compatibility", {}), runtime_profile)
@@ -152,7 +152,7 @@ module RubyAgentSkills
       return if %w[supported unspecified].include?(status)
       return if status == "unknown" && !strict
 
-      raise IncompatibleError, "incompatible skill/pattern compatibility: #{report.fetch("requirements").inspect}"
+      raise IncompatibleError, "incompatible skill/pattern compatibility: #{report.fetch('requirements').inspect}"
     end
 
     def aggregate_compatibility_status(statuses)
@@ -190,7 +190,9 @@ module RubyAgentSkills
       candidates = paths.select { |path| File.basename(path, ".md") == File.basename(relative) }
       return candidates.first if candidates.length == 1
 
-      raise Error, "ambiguous pattern: #{pattern} (#{candidates.join(", ")})" if candidates.length > 1
+      if candidates.length > 1
+        raise Error, "ambiguous pattern: #{pattern} (#{candidates.join(', ')})"
+      end
 
       raise Error, "unknown pattern: #{pattern}"
     end
@@ -238,12 +240,12 @@ module RubyAgentSkills
 
       skill_files.each do |entry|
         lines << ""
-        lines << "## #{entry.fetch("id")}"
+        lines << "## #{entry.fetch('id')}"
         lines << File.read(File.join(root, @manifest.fetch("skills").fetch(entry.fetch("id")).fetch("path")), encoding: "UTF-8").strip
         next if entry.fetch("references").empty?
 
         lines << ""
-        lines << "References for #{entry.fetch("id")} load on demand from `#{File.dirname(entry.fetch("path"))}/references/`."
+        lines << "References for #{entry.fetch('id')} load on demand from `#{File.dirname(entry.fetch('path'))}/references/`."
       end
 
       unless pattern_files.empty?
@@ -251,7 +253,7 @@ module RubyAgentSkills
         lines << "# Enabled patterns"
         pattern_files.each do |entry|
           lines << ""
-          lines << "## #{entry.fetch("id")}"
+          lines << "## #{entry.fetch('id')}"
           source = resolve_pattern(entry.fetch("id"))
           lines << File.read(File.join(root, source), encoding: "UTF-8").strip
         end

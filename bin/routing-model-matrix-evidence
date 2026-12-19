@@ -56,20 +56,28 @@ end
 plan = JSON.parse(File.read(plan_path, encoding: "UTF-8"))
 errors = []
 errors << "protocol_version must be 1" unless plan["protocol_version"].to_i == 1
-errors << "execution must be skill-routing-model-matrix-campaign-v1" unless plan["execution"] == "skill-routing-model-matrix-campaign-v1"
+unless plan["execution"] == "skill-routing-model-matrix-campaign-v1"
+  errors << "execution must be skill-routing-model-matrix-campaign-v1"
+end
 errors << "matrix plan must be execute mode" unless plan["mode"] == "execute"
 
 models = Array(plan["models"])
 results = Array(plan["results"])
 errors << "matrix model set is empty" if models.empty?
-errors << "all matrix models must be completed_and_archived" unless models.all? { |entry| entry["status"] == "completed_and_archived" }
-errors << "all matrix results must be completed_and_archived" unless results.all? { |entry| entry["status"] == "completed_and_archived" }
+unless models.all? { |entry| entry["status"] == "completed_and_archived" }
+  errors << "all matrix models must be completed_and_archived"
+end
+unless results.all? { |entry| entry["status"] == "completed_and_archived" }
+  errors << "all matrix results must be completed_and_archived"
+end
 errors << "matrix results must contain one result per model" unless results.length == models.length
 
 model_names = models.map { |entry| entry.fetch("name") }
 result_names = results.map { |entry| entry.fetch("model") }
 errors << "matrix model result names do not match plan" unless result_names.sort == model_names.sort
-errors << "duplicate matrix model results are not allowed" unless result_names.uniq.length == result_names.length
+unless result_names.uniq.length == result_names.length
+  errors << "duplicate matrix model results are not allowed"
+end
 
 abort(errors.join("; ")) unless errors.empty?
 

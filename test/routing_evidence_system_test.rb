@@ -40,7 +40,7 @@ class RoutingEvidenceSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       evidence = JSON.parse(File.read(output, encoding: "UTF-8"))
 
       assert_equal true, evidence.fetch("compatibility").fetch("same_agent_configuration")
@@ -86,7 +86,7 @@ class RoutingEvidenceSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, stderr
+      assert_predicate status, :success?, stderr
 
       stdout, verifier_stderr, verifier_status = Open3.capture3(
         RbConfig.ruby,
@@ -96,7 +96,7 @@ class RoutingEvidenceSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert verifier_status.success?, "#{stdout}\\n#{verifier_stderr}"
+      assert_predicate verifier_status, :success?, "#{stdout}\\n#{verifier_stderr}"
 
       File.write(router, "# Tampered routing contract\\n")
       _stdout, mismatch_stderr, mismatch_status = Open3.capture3(
@@ -107,7 +107,7 @@ class RoutingEvidenceSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute mismatch_status.success?
+      refute_predicate mismatch_status, :success?
       assert_includes mismatch_stderr, "SHA-256 mismatch"
     end
   end

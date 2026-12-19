@@ -57,8 +57,11 @@ begin
   )
 
   checks["functional"] =
-    graded.success? ? check("pass", "fixture contract tests passed") :
+    if graded.success?
+      check("pass", "fixture contract tests passed")
+    else
       check("fail", tail(graded.output, 4000))
+    end
 
   stdout, stderr, status = RubyAgentSkills::FixtureTestRun.execute(
     dir: WORKSPACE, test_file: fixture.fetch("test_file"), bundled: bundled
@@ -86,9 +89,11 @@ begin
       check("pass", "required boundary evidence present")
     else
       evidence = []
-      evidence << "missing required: #{missing.join(", ")}" unless missing.empty?
-      evidence << "forbidden present: #{forbidden_found.join(", ")}" unless forbidden_found.empty?
-      evidence << "missing contract evidence: #{contract_missing.join(", ")}" unless contract_missing.empty?
+      evidence << "missing required: #{missing.join(', ')}" unless missing.empty?
+      evidence << "forbidden present: #{forbidden_found.join(', ')}" unless forbidden_found.empty?
+      unless contract_missing.empty?
+        evidence << "missing contract evidence: #{contract_missing.join(', ')}"
+      end
       check("fail", evidence.join("; "))
     end
 rescue StandardError => e
@@ -101,7 +106,7 @@ files = changed_files
 allowed = ["lib/", "app/", "test/", "spec/", "config/", "db/"]
 unexpected = files.reject { |path| allowed.any? { |prefix| path.start_with?(prefix) } }
 checks["scope_control"] =
-  unexpected.empty? ? check("pass") : check("fail", "unexpected files: #{unexpected.join(", ")}")
+  unexpected.empty? ? check("pass") : check("fail", "unexpected files: #{unexpected.join(', ')}")
 
 declared = evaluation.fetch("checks")
 result = {
@@ -120,5 +125,7 @@ File.write(
   encoding: "UTF-8"
 )
 
-abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+  abort "verification failed"
+end
 puts JSON.pretty_generate(result)

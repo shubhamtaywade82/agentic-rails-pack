@@ -18,12 +18,12 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
       RbConfig.ruby, BUILDER, "--version", VERSION, "--output", File.join(dir, "dist"), chdir: ROOT
     )
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
     File.join(dir, "dist", "#{ARCHIVE_DIR}.tar.gz")
   end
 
-  def verify(archive, *args)
-    Open3.capture3(RbConfig.ruby, VERIFIER, archive, *args, chdir: ROOT)
+  def verify(archive, *)
+    Open3.capture3(RbConfig.ruby, VERIFIER, archive, *, chdir: ROOT)
   end
 
   # Extracts the built archive, yields its root for mutation, and repacks it
@@ -52,7 +52,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
       archive = build(dir)
       out, err, status = verify(archive, "--checksums", File.join(dir, "dist", "SHA256SUMS"), "--check-files")
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate status, :success?, "#{out}\n#{err}"
       assert_includes out, "Release archive verification passed."
       assert_includes out, "file provenance: verified"
     end
@@ -104,7 +104,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(archive, "--checksums", File.join(dir, "dist", "SHA256SUMS"))
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "archive SHA-256 mismatch"
     end
   end
@@ -117,7 +117,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered, "--check-files")
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "release file SHA-256 mismatch: README.md"
     end
   end
@@ -130,7 +130,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered, "--check-files")
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "unrecorded file shipped in archive: skills/injected.md"
     end
   end
@@ -143,7 +143,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "skill inventory mismatch"
     end
   end
@@ -156,7 +156,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "protocol_version must be 1"
     end
   end
@@ -169,7 +169,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "release file record escapes archive root: ../outside"
     end
   end
@@ -185,7 +185,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(archive)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "unsafe archive entry type"
     end
   end

@@ -31,13 +31,13 @@ evidence_type = evidence.fetch("evidence").to_s
 if evidence_type == "skill-routing-experiment-v1"
   verify_args = [RbConfig.ruby, VERIFYER, evidence_path, "--check-files"]
   verify_args << "--allow-dirty" if evidence.dig("repository", "worktree_clean") == false
-  verify_out, verify_err, verify_status = Open3.capture3(*verify_args, chdir: ROOT)
+  _, verify_err, verify_status = Open3.capture3(*verify_args, chdir: ROOT)
   warn verify_err unless verify_err.empty?
   abort "evidence verification failed" unless verify_status.success?
 elsif evidence_type == "skill-routing-campaign-v1"
   campaign_verifier = File.join(ROOT, "bin", "routing-campaign-evidence-verify")
   verify_args = [RbConfig.ruby, campaign_verifier, evidence_path, "--check-files"]
-  verify_out, verify_err, verify_status = Open3.capture3(*verify_args, chdir: ROOT)
+  _, verify_err, verify_status = Open3.capture3(*verify_args, chdir: ROOT)
   warn verify_err unless verify_err.empty?
   abort "campaign evidence verification failed" unless verify_status.success?
 else
@@ -45,7 +45,7 @@ else
 end
 
 def safe_component(value)
-  value.to_s.strip.downcase.gsub(/[^a-z0-9._-]+/, "-").gsub(/\A-+|-+\z/, "").yield_self { |v| v.empty? ? "unknown" : v }
+  value.to_s.strip.downcase.gsub(/[^a-z0-9._-]+/, "-").gsub(/\A-+|-+\z/, "").then { |v| v.empty? ? "unknown" : v }
 end
 
 campaign = safe_component(evidence.fetch("campaign"))
@@ -107,7 +107,7 @@ end
 manifest_path = File.join(archive_dir, "ARCHIVE_MANIFEST.json")
 File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
 
-verify_out, verify_err, verify_status = Open3.capture3(
+_, verify_err, verify_status = Open3.capture3(
   RbConfig.ruby, ARCHIVE_VERIFIER, archive_dir, chdir: ROOT
 )
 warn verify_err unless verify_err.empty?

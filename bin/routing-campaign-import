@@ -33,7 +33,7 @@ preflight = JSON.parse(File.read(preflight_path, encoding: "UTF-8"))
 def run!(command)
   stdout, stderr, status = Open3.capture3(*command, chdir: ROOT)
   warn stderr unless stderr.empty?
-  abort "command failed: #{command.join(" ")}" unless status.success?
+  abort "command failed: #{command.join(' ')}" unless status.success?
   stdout
 end
 
@@ -44,16 +44,28 @@ run!([RbConfig.ruby, CAMPAIGN_PROVENANCE_VERIFIER, campaign_dir])
 pc = preflight.fetch("campaign")
 errors = []
 errors << "campaign id does not match preflight" unless campaign["campaign"] == pc["id"]
-errors << "campaign version does not match preflight" unless campaign["campaign_version"].to_i == pc["version"].to_i
-errors << "case count does not match preflight" unless campaign["routing_case_count"].to_i == pc["case_count"].to_i
-errors << "repetition count does not match preflight" unless campaign["requested_repetitions"].to_i == pc["repetitions"].to_i
-errors << "requested runs do not match preflight" unless campaign["requested_runs"].to_i == pc["expected_runs"].to_i
-errors << "completed runs do not match preflight" unless campaign["completed_runs"].to_i == pc["expected_runs"].to_i
-errors << "campaign model does not match preflight" unless campaign.dig("agent", "model") == preflight.dig("runtime", "model", "name")
+unless campaign["campaign_version"].to_i == pc["version"].to_i
+  errors << "campaign version does not match preflight"
+end
+unless campaign["routing_case_count"].to_i == pc["case_count"].to_i
+  errors << "case count does not match preflight"
+end
+unless campaign["requested_repetitions"].to_i == pc["repetitions"].to_i
+  errors << "repetition count does not match preflight"
+end
+unless campaign["requested_runs"].to_i == pc["expected_runs"].to_i
+  errors << "requested runs do not match preflight"
+end
+unless campaign["completed_runs"].to_i == pc["expected_runs"].to_i
+  errors << "completed runs do not match preflight"
+end
+unless campaign.dig("agent", "model") == preflight.dig("runtime", "model", "name")
+  errors << "campaign model does not match preflight"
+end
 abort(errors.join("; ")) unless errors.empty?
 
 report_path = File.join(campaign_dir, "routing-report.json")
-analysis_stdout, analysis_stderr, analysis_status = Open3.capture3(
+_, analysis_stderr, analysis_status = Open3.capture3(
   RbConfig.ruby, ANALYZER, campaign_path, "--output", report_path, chdir: ROOT
 )
 warn analysis_stderr unless analysis_stderr.empty?
@@ -65,12 +77,10 @@ run!([RbConfig.ruby, EVIDENCE_PACKAGER, campaign_dir, "--output", output])
 EVIDENCE_VERIFIER = File.join(ROOT, "bin", "routing-campaign-evidence-verify")
 run!([RbConfig.ruby, EVIDENCE_VERIFIER, output, "--check-files"])
 
-if options[:archive]
-  run!([RbConfig.ruby, ARCHIVER, output, "--destination", options[:archive]])
-end
+run!([RbConfig.ruby, ARCHIVER, output, "--destination", options[:archive]]) if options[:archive]
 
 puts "Routing campaign import complete"
-puts "  campaign: #{campaign["campaign"]}"
-puts "  runs: #{campaign["completed_runs"]}/#{campaign["requested_runs"]}"
+puts "  campaign: #{campaign['campaign']}"
+puts "  runs: #{campaign['completed_runs']}/#{campaign['requested_runs']}"
 puts "  evidence: #{output}"
-puts "  archive: #{options[:archive] || "not requested"}"
+puts "  archive: #{options[:archive] || 'not requested'}"

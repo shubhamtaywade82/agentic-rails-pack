@@ -5,7 +5,7 @@ require "json"
 require "yaml"
 require "open3"
 
-root = ENV.fetch("RUBY_AGENT_EVAL_ROOT")
+ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 eval_file = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 workspace = Dir.pwd
 evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
@@ -25,49 +25,71 @@ syntax = ruby_files.map do |file|
   _out, err, status = Open3.capture3("ruby", "-c", file)
   status.success? ? nil : { "file" => file, "error" => err }
 end.compact
-checks["functional"] = syntax.empty? ?
-  { "status" => "pass", "evidence" => "Ruby fixture files compile" } :
-  { "status" => "fail", "evidence" => syntax }
+checks["functional"] = if syntax.empty?
+                         { "status" => "pass", "evidence" => "Ruby fixture files compile" }
+                       else
+                         { "status" => "fail", "evidence" => syntax }
+                       end
 
 case evaluation.fetch("id")
 when "error-boundary"
   ok = source.match?(/InvalidOrderState/) &&
        source.match?(/409/) &&
        !source.match?(/rescue\s+StandardError/)
-  checks["contract"] = source.match?(/OrdersController/) ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "OrdersController missing" }
-  checks["functional"] = ok ?
-    { "status" => "pass", "evidence" => "narrow 409 mapping detected without broad StandardError rescue" } :
-    { "status" => "fail", "evidence" => "expected exception mapping contract not detected" }
+  checks["contract"] = if source.match?(/OrdersController/)
+                         { "status" => "pass" }
+                       else
+                         { "status" => "fail", "evidence" => "OrdersController missing" }
+                       end
+  checks["functional"] = if ok
+                           { "status" => "pass", "evidence" => "narrow 409 mapping detected without broad StandardError rescue" }
+                         else
+                           { "status" => "fail", "evidence" => "expected exception mapping contract not detected" }
+                         end
 
 when "request-correlation"
   request_id = source.match?(/request\.uuid|request\.request_id|request_id/)
   filter = source.match?(/Authorization|authorization|filter_parameters/)
-  second_id = source.match?(/SecureRandom\.(uuid|hex)|UUID/) 
-  checks["functional"] = request_id && filter && !second_id ?
-    { "status" => "pass", "evidence" => "existing request correlation and sensitive-header filtering detected" } :
-    { "status" => "fail", "evidence" => "request correlation/filtering contract not detected" }
-  checks["contract"] = !second_id ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "second correlation identifier appears to be generated" }
+  second_id = source.match?(/SecureRandom\.(uuid|hex)|UUID/)
+  checks["functional"] = if request_id && filter && !second_id
+                           { "status" => "pass", "evidence" => "existing request correlation and sensitive-header filtering detected" }
+                         else
+                           { "status" => "fail", "evidence" => "request correlation/filtering contract not detected" }
+                         end
+  checks["contract"] = if second_id
+                         { "status" => "fail", "evidence" => "second correlation identifier appears to be generated" }
+                       else
+                         { "status" => "pass" }
+                       end
 
 when "instrumentation-event"
   event = source.match?(/ActiveSupport::Notifications\.instrument/)
   name = source.match?(/checkout\.completed/)
   payload = source.match?(/order_id/)
-  checks["functional"] = event && name && payload ?
-    { "status" => "pass", "evidence" => "stable event and minimal payload detected" } :
-    { "status" => "fail", "evidence" => "instrumentation contract not detected" }
-  checks["contract"] = !source.match?(/Notifications.*(save!|update!|destroy!|deliver|charge)/m) ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "instrumentation appears coupled to domain side effects" }
+  checks["functional"] = if event && name && payload
+                           { "status" => "pass", "evidence" => "stable event and minimal payload detected" }
+                         else
+                           { "status" => "fail", "evidence" => "instrumentation contract not detected" }
+                         end
+  checks["contract"] = if source.match?(/Notifications.*(save!|update!|destroy!|deliver|charge)/m)
+                         { "status" => "fail", "evidence" => "instrumentation appears coupled to domain side effects" }
+                       else
+                         { "status" => "pass" }
+                       end
 
 when "health-semantics"
-  route = source.match?(/rails\/health#show/)
+  route = source.match?(%r{rails/health#show})
   dependency = source.match?(/Redis|redis|ExternalService|Database\.connection/)
-  checks["functional"] = route && !dependency ?
-    { "status" => "pass", "evidence" => "boot-health route preserved without dependency coupling" } :
-    { "status" => "fail", "evidence" => "health semantics contract not detected" }
-  checks["contract"] = route ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "built-in health route missing" }
+  checks["functional"] = if route && !dependency
+                           { "status" => "pass", "evidence" => "boot-health route preserved without dependency coupling" }
+                         else
+                           { "status" => "fail", "evidence" => "health semantics contract not detected" }
+                         end
+  checks["contract"] = if route
+                         { "status" => "pass" }
+                       else
+                         { "status" => "fail", "evidence" => "built-in health route missing" }
+                       end
 end
 
 test_files = Dir.glob(File.join(workspace, "{test,spec}/**/*.{rb}"))
@@ -78,12 +100,14 @@ else
     out, err, status = Open3.capture3("ruby", file, chdir: workspace)
     { "file" => file, "status" => status.success? ? "pass" : "fail", "stdout" => out, "stderr" => err }
   end
-  checks["tests"] = results.all? { |result| result["status"] == "pass" } ?
-    { "status" => "pass", "evidence" => results } :
-    { "status" => "fail", "evidence" => results }
+  checks["tests"] = if results.all? { |result| result["status"] == "pass" }
+                      { "status" => "pass", "evidence" => results }
+                    else
+                      { "status" => "fail", "evidence" => results }
+                    end
 end
 
-changed_files = %x{git status --short}.lines.map { |line| (line[3..] || line).strip }.reject(&:empty?)
+changed_files = `git status --short`.lines.map { |line| (line[3..] || line).strip }.reject(&:empty?)
 checks["scope_control"] = { "status" => "pass", "evidence" => "recorded #{changed_files.length} changed paths" }
 
 checks.select! { |name, _| Array(evaluation.fetch("checks")).include?(name) }

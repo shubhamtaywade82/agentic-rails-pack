@@ -46,13 +46,13 @@ end
 evidence = JSON.parse(File.read(path, encoding: "UTF-8"))
 errors = []
 errors << "protocol_version must be 1" unless evidence["protocol_version"].to_i == 1
-errors << "execution must be skill-routing-model-matrix-evidence-v1" unless evidence["execution"] == "skill-routing-model-matrix-evidence-v1"
+unless evidence["execution"] == "skill-routing-model-matrix-evidence-v1"
+  errors << "execution must be skill-routing-model-matrix-evidence-v1"
+end
 errors << "complete must be true" unless evidence["complete"] == true
 
 source_plan = evidence["source_plan"]
-unless source_plan.is_a?(Hash)
-  errors << "source_plan must be a mapping"
-else
+if source_plan.is_a?(Hash)
   plan_path = source_plan["path"].to_s
   errors << "source plan path is empty" if plan_path.empty?
   if options[:check_files] && File.file?(plan_path)
@@ -64,16 +64,26 @@ else
   if File.file?(plan_path)
     begin
       plan = JSON.parse(File.read(plan_path, encoding: "UTF-8"))
-      errors << "matrix evidence campaign does not match plan" unless evidence["campaign"] == plan["campaign"]
-      errors << "matrix evidence runtime does not match plan" unless evidence["runtime"] == plan["runtime"]
-      errors << "matrix evidence provenance does not match plan" unless evidence["provenance"] == plan["provenance"]
+      unless evidence["campaign"] == plan["campaign"]
+        errors << "matrix evidence campaign does not match plan"
+      end
+      unless evidence["runtime"] == plan["runtime"]
+        errors << "matrix evidence runtime does not match plan"
+      end
+      unless evidence["provenance"] == plan["provenance"]
+        errors << "matrix evidence provenance does not match plan"
+      end
       expected_models = Array(plan["models"]).map { |entry| entry.fetch("name") }.sort
       actual_models = Array(evidence["models"]).map { |entry| entry.fetch("model") }.sort
-      errors << "matrix evidence model set does not match plan" unless actual_models == expected_models
+      unless actual_models == expected_models
+        errors << "matrix evidence model set does not match plan"
+      end
     rescue JSON::ParserError, KeyError => e
       errors << "matrix plan is invalid: #{e.message}"
     end
   end
+else
+  errors << "source_plan must be a mapping"
 end
 
 models = Array(evidence["models"])
@@ -82,16 +92,16 @@ errors << "matrix evidence must contain at least one model" if models.empty?
 models.each do |model|
   model_name = model["model"].to_s
   errors << "matrix evidence model name is empty" if model_name.empty?
-  errors << "model #{model_name} status is not completed_and_archived" unless model["status"] == "completed_and_archived"
+  unless model["status"] == "completed_and_archived"
+    errors << "model #{model_name} status is not completed_and_archived"
+  end
 
   evidence_meta = model["evidence"]
   archive_meta = model["archive"]
   unless evidence_meta.is_a?(Hash)
     errors << "model #{model_name} evidence metadata must be a mapping"
   end
-  unless archive_meta.is_a?(Hash)
-    errors << "model #{model_name} archive metadata must be a mapping"
-  end
+  errors << "model #{model_name} archive metadata must be a mapping" unless archive_meta.is_a?(Hash)
   next unless evidence_meta.is_a?(Hash) && archive_meta.is_a?(Hash)
 
   evidence_path = evidence_meta["path"].to_s
@@ -99,8 +109,12 @@ models.each do |model|
     if evidence_path.empty? || !File.file?(evidence_path)
       errors << "model #{model_name} evidence unavailable at #{evidence_path}"
     else
-      errors << "model #{model_name} evidence SHA-256 mismatch" unless sha256(evidence_path) == evidence_meta["sha256"].to_s
-      errors << "model #{model_name} evidence byte size mismatch" unless File.size(evidence_path) == evidence_meta["bytes"].to_i
+      unless sha256(evidence_path) == evidence_meta["sha256"].to_s
+        errors << "model #{model_name} evidence SHA-256 mismatch"
+      end
+      unless File.size(evidence_path) == evidence_meta["bytes"].to_i
+        errors << "model #{model_name} evidence byte size mismatch"
+      end
     end
   end
 
@@ -108,8 +122,12 @@ models.each do |model|
   if options[:check_files]
     begin
       files, tree_sha = archive_tree(archive_path)
-      errors << "model #{model_name} archive tree SHA-256 mismatch" unless tree_sha == archive_meta["tree_sha256"].to_s
-      errors << "model #{model_name} archive artifact map mismatch" unless files == archive_meta["files"]
+      unless tree_sha == archive_meta["tree_sha256"].to_s
+        errors << "model #{model_name} archive tree SHA-256 mismatch"
+      end
+      unless files == archive_meta["files"]
+        errors << "model #{model_name} archive artifact map mismatch"
+      end
     rescue SystemCallError => e
       errors << "model #{model_name} archive unavailable: #{e.message}"
     end
@@ -127,16 +145,16 @@ models.each do |model|
     errors << "model #{model_name} campaign evidence verification failed" unless status.success?
   end
 
-  if options[:check_files] && Dir.exist?(archive_path)
-    _stdout, stderr, status = Open3.capture3(
-      RbConfig.ruby,
-      ARCHIVE_VERIFIER,
-      archive_path,
-      chdir: ROOT
-    )
-    warn stderr unless stderr.empty?
-    errors << "model #{model_name} archive verification failed" unless status.success?
-  end
+  next unless options[:check_files] && Dir.exist?(archive_path)
+
+  _stdout, stderr, status = Open3.capture3(
+    RbConfig.ruby,
+    ARCHIVE_VERIFIER,
+    archive_path,
+    chdir: ROOT
+  )
+  warn stderr unless stderr.empty?
+  errors << "model #{model_name} archive verification failed" unless status.success?
 end
 
 if errors.any?
@@ -147,5 +165,5 @@ end
 puts "Routing model matrix evidence verification"
 puts "  evidence: #{path}"
 puts "  models: #{models.length}"
-puts "  integrity: #{options[:check_files] ? "checked" : "schema-only"}"
+puts "  integrity: #{options[:check_files] ? 'checked' : 'schema-only'}"
 puts "Routing model matrix evidence verification passed."

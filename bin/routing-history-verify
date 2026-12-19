@@ -22,23 +22,27 @@ history = JSON.parse(File.read(path, encoding: "UTF-8"))
 errors = []
 
 errors << "protocol_version must be 1" unless history["protocol_version"].to_i == 1
-errors << "history type must be skill-routing-history-v1" unless history["history"] == "skill-routing-history-v1"
+unless history["history"] == "skill-routing-history-v1"
+  errors << "history type must be skill-routing-history-v1"
+end
 
 entries = history["entries"]
 errors << "entries must be an array" unless entries.is_a?(Array)
 
 archive_root = history["archive_root"].to_s
-if options[:check_files]
-  if archive_root.empty? || !Dir.exist?(archive_root)
-    errors << "archive root unavailable at #{archive_root}"
-  end
+if options[:check_files] && (archive_root.empty? || !Dir.exist?(archive_root))
+  errors << "archive root unavailable at #{archive_root}"
 end
 
 if entries.is_a?(Array)
-  errors << "campaign_count does not match entries" unless history["campaign_count"].to_i == entries.length
+  unless history["campaign_count"].to_i == entries.length
+    errors << "campaign_count does not match entries"
+  end
 
   archive_ids = entries.map { |entry| entry["archive_id"].to_s }
-  errors << "duplicate archive ids are not allowed" unless archive_ids.uniq.length == archive_ids.length
+  unless archive_ids.uniq.length == archive_ids.length
+    errors << "duplicate archive ids are not allowed"
+  end
 
   entries.each do |entry|
     unless entry.is_a?(Hash)
@@ -65,10 +69,12 @@ if entries.is_a?(Array)
 
         if entry["archive_path_relative"]
           expected_relative = archive_real.delete_prefix(root_real + File::SEPARATOR)
-          errors << "archive relative path mismatch" unless entry["archive_path_relative"] == expected_relative
+          unless entry["archive_path_relative"] == expected_relative
+            errors << "archive relative path mismatch"
+          end
         end
       rescue SystemCallError => e
-        errors << "archive path cannot be resolved for #{entry["archive_id"]}: #{e.message}"
+        errors << "archive path cannot be resolved for #{entry['archive_id']}: #{e.message}"
       end
     end
 
@@ -78,24 +84,32 @@ if entries.is_a?(Array)
       RbConfig.ruby, ARCHIVE_VERIFIER, archive_path, chdir: ROOT
     )
     warn stderr unless stderr.empty?
-    errors << "archive verification failed for #{entry["archive_id"]}: #{stdout.strip}" unless status.success?
+    unless status.success?
+      errors << "archive verification failed for #{entry['archive_id']}: #{stdout.strip}"
+    end
 
     begin
       manifest_path = File.join(archive_path, "ARCHIVE_MANIFEST.json")
       manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
       if entry["archive_manifest_sha256"]
         actual_manifest_sha = Digest::SHA256.file(manifest_path).hexdigest
-        errors << "archive manifest SHA-256 mismatch for #{entry["archive_id"]}" unless
+        errors << "archive manifest SHA-256 mismatch for #{entry['archive_id']}" unless
           entry["archive_manifest_sha256"] == actual_manifest_sha
       end
       %w[archive_id captured_at evidence_type repository agent campaign_metrics requested_runs completed_runs analysis].each do |key|
-        errors << "#{key} does not match archive manifest for #{entry["archive_id"]}" unless entry[key] == manifest[key]
+        unless entry[key] == manifest[key]
+          errors << "#{key} does not match archive manifest for #{entry['archive_id']}"
+        end
       end
       expected_campaign = manifest.fetch("archive_id").to_s.split("/").first
-      errors << "campaign does not match archive identity for #{entry["archive_id"]}" unless entry["campaign"] == expected_campaign
-      errors << "artifact_count does not match archive manifest for #{entry["archive_id"]}" unless entry["artifact_count"].to_i == manifest.fetch("artifacts").length
+      unless entry["campaign"] == expected_campaign
+        errors << "campaign does not match archive identity for #{entry['archive_id']}"
+      end
+      unless entry["artifact_count"].to_i == manifest.fetch("artifacts").length
+        errors << "artifact_count does not match archive manifest for #{entry['archive_id']}"
+      end
     rescue Errno::ENOENT, JSON::ParserError, KeyError => e
-      errors << "archive manifest invalid for #{entry["archive_id"]}: #{e.message}"
+      errors << "archive manifest invalid for #{entry['archive_id']}: #{e.message}"
     end
   end
 
@@ -120,5 +134,5 @@ end
 puts "Routing history verification"
 puts "  history: #{path}"
 puts "  entries: #{entries.length}"
-puts "  archives: #{options[:check_files] ? "verified" : "not verified"}"
+puts "  archives: #{options[:check_files] ? 'verified' : 'not verified'}"
 puts "Routing history verification passed."

@@ -14,7 +14,7 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
   def test_verifier_enforces_raw_run_cardinality_and_preflight
     source = File.read(File.join(ROOT, "bin", "routing-campaign-evidence-verify"), encoding: "UTF-8")
 
-    assert_includes source, 'raw_artifact_keys.length'
+    assert_includes source, "raw_artifact_keys.length"
     assert_includes source, 'artifacts.key?("preflight")'
   end
 
@@ -33,7 +33,7 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
 
       artifact_paths = {
@@ -101,7 +101,7 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       assert_includes stdout, "#{expected_runs}/#{expected_runs}"
     end
   end
@@ -136,7 +136,7 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
 
       report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
       report.fetch("summary")["primary_accuracy"] = 0.0
@@ -149,7 +149,7 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "routing analysis report does not match recomputed campaign analysis"
     end
   end

@@ -15,8 +15,6 @@
 #   ruby scripts/audit_provenance_hygiene.rb             # audit the repository
 #   ruby scripts/audit_provenance_hygiene.rb PATH ...    # audit explicit paths
 
-require "set"
-
 TEXT_SUFFIXES = Set.new(%w[.md .json .yaml .yml .txt .rb .sh .js .html .css])
 # Escapes like \n and \` are legitimate inside source code; they are corruption
 # only in prose-oriented formats.
@@ -45,7 +43,7 @@ def skipped_directory?(parent, child)
     (child == "tmp" && parent == ROOT)
 end
 
-def each_text_file(targets, &block)
+def each_text_file(targets, &)
   targets.each do |root|
     stack = [root]
     until stack.empty?

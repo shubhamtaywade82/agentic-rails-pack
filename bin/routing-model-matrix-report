@@ -56,5 +56,7 @@ report = {
   "rows" => rows
 }
 
-File.write(options[:output], JSON.pretty_generate(report) + "\n", encoding: "UTF-8") if options[:output]
+if options[:output]
+  File.write(options[:output], JSON.pretty_generate(report) + "\n", encoding: "UTF-8")
+end
 puts JSON.pretty_generate(report)

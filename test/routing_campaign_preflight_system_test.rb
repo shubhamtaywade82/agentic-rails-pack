@@ -18,7 +18,7 @@ class RoutingCampaignPreflightSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "Ollama unavailable"
     end
   end

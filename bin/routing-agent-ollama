@@ -45,7 +45,7 @@ system_prompt = <<~SYSTEM
   The routing corpus's expected answer is intentionally not provided to you. Make the routing decision from the task and the routing contract.
 
   Registered skills:
-  #{skills.join(", ")}
+  #{skills.join(', ')}
 
   Routing contract:
   #{router}
@@ -72,7 +72,9 @@ http = Net::HTTP.new(uri.host, uri.port)
 http.use_ssl = uri.scheme == "https"
 response = http.request(request)
 
-abort "Ollama request failed: #{response.code} #{response.message}: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
+unless response.is_a?(Net::HTTPSuccess)
+  abort "Ollama request failed: #{response.code} #{response.message}: #{response.body}"
+end
 
 body = JSON.parse(response.body)
 content = body.fetch("message").fetch("content")

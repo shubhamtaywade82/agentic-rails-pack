@@ -37,7 +37,9 @@ errors << "expected_runs mismatch" unless pc["expected_runs"].to_i == expected_r
 runtime = preflight.fetch("runtime", {})
 errors << "runtime provider must be ollama" unless runtime["provider"] == "ollama"
 errors << "runtime URL missing" if runtime["url"].to_s.strip.empty?
-errors << "runtime version missing" unless runtime["version"].is_a?(Hash) && !runtime["version"].empty?
+unless runtime["version"].is_a?(Hash) && !runtime["version"].empty?
+  errors << "runtime version missing"
+end
 model = runtime.fetch("model", {})
 errors << "model name missing" if model["name"].to_s.strip.empty?
 errors << "model digest missing" if model["digest"].to_s.strip.empty?
@@ -60,9 +62,9 @@ if errors.any?
 end
 
 puts "Routing campaign preflight verification"
-puts "  campaign: #{pc.fetch("id")}"
-puts "  cases: #{pc.fetch("case_count")}"
-puts "  repetitions: #{pc.fetch("repetitions")}"
-puts "  expected runs: #{pc.fetch("expected_runs")}"
-puts "  model: #{model.fetch("name")}"
+puts "  campaign: #{pc.fetch('id')}"
+puts "  cases: #{pc.fetch('case_count')}"
+puts "  repetitions: #{pc.fetch('repetitions')}"
+puts "  expected runs: #{pc.fetch('expected_runs')}"
+puts "  model: #{model.fetch('name')}"
 puts "Routing campaign preflight verification passed."

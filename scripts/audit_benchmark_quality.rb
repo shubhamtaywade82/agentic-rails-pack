@@ -1,7 +1,6 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require "set"
 require "yaml"
 require_relative "../lib/ruby_agent_skills/fixture_registry"
 
@@ -46,21 +45,27 @@ campaign_files.each do |campaign_path|
     errors << "#{relative_campaign}: duplicate campaign id #{id}"
   end
 
-  errors << "#{relative_campaign}: evaluation_set #{campaign["evaluation_set"].inspect} != #{family.inspect}" unless campaign["evaluation_set"].to_s == family
+  unless campaign["evaluation_set"].to_s == family
+    errors << "#{relative_campaign}: evaluation_set #{campaign['evaluation_set'].inspect} != #{family.inspect}"
+  end
 
   execution = campaign["execution"].is_a?(Hash) ? campaign["execution"] : {}
   controls = campaign["controls"].is_a?(Hash) ? campaign["controls"] : {}
-  errors << "#{relative_campaign}: repetitions must be >= 3" unless execution.fetch("repetitions", 0).to_i >= 3
+  unless execution.fetch("repetitions", 0).to_i >= 3
+    errors << "#{relative_campaign}: repetitions must be >= 3"
+  end
   %w[paired fresh_workspace_per_run same_fixture_for_pair require_same_agent_command_when_using_agent_command].each do |key|
     errors << "#{relative_campaign}: execution.#{key} must be true" unless execution[key] == true
   end
-  errors << "#{relative_campaign}: controls.hidden_cases must be external-only" unless controls["hidden_cases"].to_s == "external-only"
+  unless controls["hidden_cases"].to_s == "external-only"
+    errors << "#{relative_campaign}: controls.hidden_cases must be external-only"
+  end
 
   fixture_registry = File.join(ROOT, "benchmarks", family, "fixtures.yml")
-  errors << "#{relative_campaign}: missing fixture registry #{fixture_registry.delete_prefix(ROOT + "/")}" unless File.file?(fixture_registry)
   unless File.file?(fixture_registry)
-    next
+    errors << "#{relative_campaign}: missing fixture registry #{fixture_registry.delete_prefix(ROOT + '/')}"
   end
+  next unless File.file?(fixture_registry)
 
   registry = YAML.safe_load(
     File.read(fixture_registry, encoding: "UTF-8"),
@@ -69,11 +74,17 @@ campaign_files.each do |campaign_path|
   )
   fixtures = registry.fetch("fixtures", {})
   campaign_evals = Array(campaign["evaluations"]).map(&:to_s)
-  errors << "#{relative_campaign}: campaign evaluations must be unique" unless campaign_evals.uniq.length == campaign_evals.length
-  errors << "#{relative_campaign}: fixture ids do not match campaign evaluations" unless fixtures.keys.map(&:to_s).to_set == campaign_evals.to_set
+  unless campaign_evals.uniq.length == campaign_evals.length
+    errors << "#{relative_campaign}: campaign evaluations must be unique"
+  end
+  unless fixtures.keys.map(&:to_s).to_set == campaign_evals.to_set
+    errors << "#{relative_campaign}: fixture ids do not match campaign evaluations"
+  end
 
   verifier = File.join(ROOT, campaign["verifier"].to_s)
-  errors << "#{relative_campaign}: missing verifier #{campaign["verifier"]}" unless File.file?(verifier)
+  unless File.file?(verifier)
+    errors << "#{relative_campaign}: missing verifier #{campaign['verifier']}"
+  end
 
   fixtures.each do |eval_id, fixture|
     unless fixture.is_a?(Hash)
@@ -89,7 +100,7 @@ campaign_files.each do |campaign_path|
     if EXECUTION_MODEL_REQUIRED_FAMILIES.include?(family)
       declared_model = fixture.fetch("execution_model", registry["execution_model"]).to_s
       unless EXECUTION_MODELS.include?(declared_model)
-        errors << "#{relative_campaign}: fixture #{eval_id} execution_model #{declared_model.inspect} must be one of #{EXECUTION_MODELS.join(", ")}"
+        errors << "#{relative_campaign}: fixture #{eval_id} execution_model #{declared_model.inspect} must be one of #{EXECUTION_MODELS.join(', ')}"
       end
 
       gemfile = File.join(fixture_root, "Gemfile")
@@ -172,15 +183,23 @@ campaign_files.each do |campaign_path|
     end
 
     implementation_files = Array(fixture["implementation_files"])
-    implementation_files = [fixture["implementation_file"]] if implementation_files.empty? && fixture["implementation_file"]
-    errors << "#{relative_campaign}: fixture #{eval_id} has no implementation seam" if implementation_files.empty?
+    if implementation_files.empty? && fixture["implementation_file"]
+      implementation_files = [fixture["implementation_file"]]
+    end
+    if implementation_files.empty?
+      errors << "#{relative_campaign}: fixture #{eval_id} has no implementation seam"
+    end
 
     implementation_files.each do |relative|
-      errors << "#{relative_campaign}: fixture #{eval_id} missing implementation file #{relative}" unless File.file?(File.join(fixture_root, relative.to_s))
+      unless File.file?(File.join(fixture_root, relative.to_s))
+        errors << "#{relative_campaign}: fixture #{eval_id} missing implementation file #{relative}"
+      end
     end
 
     Array(fixture["test_files"]).concat(Array(fixture["test_file"])).each do |relative|
-      errors << "#{relative_campaign}: fixture #{eval_id} missing test file #{relative}" unless File.file?(File.join(fixture_root, relative.to_s))
+      unless File.file?(File.join(fixture_root, relative.to_s))
+        errors << "#{relative_campaign}: fixture #{eval_id} missing test file #{relative}"
+      end
     end
 
     all_eval_paths = Dir[File.join(EVAL_ROOT, "**", "*.yml")].sort
@@ -188,22 +207,26 @@ campaign_files.each do |campaign_path|
       YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("id").to_s == eval_id.to_s
     end
 
-    errors << "#{relative_campaign}: fixture #{eval_id} has no matching public evaluation" unless eval_path
+    unless eval_path
+      errors << "#{relative_campaign}: fixture #{eval_id} has no matching public evaluation"
+    end
 
-    if eval_path
-      evaluation = YAML.safe_load(File.read(eval_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-      errors << "#{relative_campaign}: evaluation #{eval_id} source is empty" if evaluation["source"].to_s.empty?
+    next unless eval_path
+
+    evaluation = YAML.safe_load(File.read(eval_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    if evaluation["source"].to_s.empty?
+      errors << "#{relative_campaign}: evaluation #{eval_id} source is empty"
     end
   end
 end
 
 Dir[File.join(BENCHMARK_ROOT, "*", "references", "*")].sort.each do |reference_dir|
-  family = File.basename(File.dirname(File.dirname(reference_dir)))
+  family = File.basename(File.dirname(reference_dir, 2))
   registry_path = File.join(BENCHMARK_ROOT, family, "fixtures.yml")
   registry = File.file?(registry_path) ? YAML.safe_load(File.read(registry_path, encoding: "UTF-8"), permitted_classes: [], aliases: false) : {}
   next if registry.fetch("fixtures", {}).key?(File.basename(reference_dir))
 
-  errors << "#{reference_dir.delete_prefix(ROOT + "/")}: reference has no registered fixture"
+  errors << "#{reference_dir.delete_prefix(ROOT + '/')}: reference has no registered fixture"
 end
 
 all_public_eval_paths = Dir[File.join(EVAL_ROOT, "**", "*.yml")].sort
@@ -241,12 +264,12 @@ rails_benchmarked_ids = Set.new(Array(rails_campaign_data["evaluations"]).map(&:
 rails_unbenchmarked_ids = rails_eval_ids - rails_benchmarked_ids
 
 if rails_campaign_data.dig("controls", "require_all_public_evaluations") == true && !rails_unbenchmarked_ids.empty?
-  errors << "rails campaign does not cover all public Rails evaluations: #{rails_unbenchmarked_ids.to_a.sort.join(", ")}"
+  errors << "rails campaign does not cover all public Rails evaluations: #{rails_unbenchmarked_ids.to_a.sort.join(', ')}"
 end
 
 puts "Benchmark quality audit"
 puts "  campaigns: #{campaign_files.length}"
-puts "  campaign evaluations: #{campaign_files.sum { |path| YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("evaluations").length }}"
+puts "  campaign evaluations: #{campaign_files.sum { |path| YAML.safe_load(File.read(path, encoding: 'UTF-8'), permitted_classes: [], aliases: false).fetch('evaluations').length }}"
 puts "  campaign-covered evaluations: #{benchmarked_eval_ids.length}"
 puts "  static-only evaluations: #{static_only_paths.length}"
 puts "  unclassified evaluations: #{unclassified_paths.length}"

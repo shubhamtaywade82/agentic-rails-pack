@@ -61,7 +61,7 @@ class RoutingCampaignHandoffBindingSystemTest < Minitest::Test
       File.write(input, JSON.pretty_generate(valid_handoff(ROOT)))
       out, err, status = Open3.capture3(RbConfig.ruby, RUNNER, input, chdir: ROOT)
 
-      assert status.success?, "#{out}
+      assert_predicate status, :success?, "#{out}
 #{err}"
       assert_includes out, "repository content hashes: matched"
     end
@@ -75,7 +75,7 @@ class RoutingCampaignHandoffBindingSystemTest < Minitest::Test
       File.write(input, JSON.pretty_generate(handoff))
       _out, err, status = Open3.capture3(RbConfig.ruby, RUNNER, input, chdir: ROOT)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "routing_cases_sha256 mismatch"
     end
   end

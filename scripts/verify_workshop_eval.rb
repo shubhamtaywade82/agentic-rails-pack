@@ -27,11 +27,11 @@ def check(status, evidence = nil)
 end
 
 def changed_files
-  %x{git status --short}.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+  `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
 end
 
 def tests_changed?(files)
-  files.any? { |path| path.start_with?("test/", "spec/") || path.match?(/(^|\/)test_/) }
+  files.any? { |path| path.start_with?("test/", "spec/") || path.match?(%r{(^|/)test_}) }
 end
 
 def static_class_present?(source, name)
@@ -51,11 +51,11 @@ begin
     require implementation
     actual = Catalog.new.available_names([
                                            { name: "Ruby", available: true },
-      { name: "Rails", available: false },
-      { name: "PostgreSQL", available: true }
+                                           { name: "Rails", available: false },
+                                           { name: "PostgreSQL", available: true }
                                          ])
     checks["functional"] =
-      actual == ["Ruby", "PostgreSQL"] ? check("pass") : check("fail", actual.inspect)
+      actual == %w[Ruby PostgreSQL] ? check("pass") : check("fail", actual.inspect)
   when "method-contract"
     require implementation
     formatter = NotificationFormatter.new
@@ -75,7 +75,7 @@ begin
     machine.vote(voter: "Alice", candidate: "Sam")
     machine.vote(voter: "Bob", candidate: "Pat")
     machine.vote(voter: "Cara", candidate: "Sam")
-    checks["functional"] = machine.leaderboard == ["Sam", "Pat"] ? check("pass") : check("fail", machine.leaderboard.inspect)
+    checks["functional"] = machine.leaderboard == %w[Sam Pat] ? check("pass") : check("fail", machine.leaderboard.inspect)
     duplicate = begin
       machine.vote(voter: "Alice", candidate: "Pat")
       false
@@ -169,9 +169,9 @@ end
 files = changed_files
 checks["oop"] = if declared.include?("oop")
                   class_names = Array(fixture.fetch("classes"))
-  design_source = ruby_sources.empty? ? source : ruby_sources
-  missing = class_names.reject { |name| static_class_present?(design_source, name) }
-  missing.empty? ? check("pass", "declared benchmark classes are present") : check("fail", "missing classes: #{missing.join(", ")}")
+                  design_source = ruby_sources.empty? ? source : ruby_sources
+                  missing = class_names.reject { |name| static_class_present?(design_source, name) }
+                  missing.empty? ? check("pass", "declared benchmark classes are present") : check("fail", "missing classes: #{missing.join(', ')}")
                 else
                   check("not_evaluated", "OOP is not a declared dimension for this case")
                 end
@@ -186,12 +186,10 @@ checks["tests"] =
 if declared.include?("scope_control")
   allowed_prefixes = ["lib/", "app/", "config/", "test/", "spec/", "inventory_client.gemspec"]
   unexpected = files.reject { |path| allowed_prefixes.any? { |prefix| path.start_with?(prefix) || path == prefix } }
-  checks["scope_control"] = unexpected.empty? ? check("pass") : check("fail", "unexpected files: #{unexpected.join(", ")}")
+  checks["scope_control"] = unexpected.empty? ? check("pass") : check("fail", "unexpected files: #{unexpected.join(', ')}")
 end
 
-unless declared.include?("oop")
-  checks.delete("oop") if checks["oop"]["status"] == "not_evaluated"
-end
+checks.delete("oop") if !declared.include?("oop") && (checks["oop"]["status"] == "not_evaluated")
 
 result = {
   "metadata" => {
@@ -203,5 +201,7 @@ result = {
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
-abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+  abort "verification failed"
+end
 puts JSON.pretty_generate(result)

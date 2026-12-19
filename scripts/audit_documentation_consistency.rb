@@ -51,13 +51,23 @@ iteration_numbers = iterations.scan(/^## Iteration (\d+) /).flatten.map(&:to_i)
 handoff_milestones = handoff.scan(/complete through Iteration (\d+)/).flatten.map(&:to_i).uniq
 
 errors = []
-errors << "docs/ITERATIONS.md current milestone #{milestone} != latest changelog #{latest_changelog}" unless milestone == latest_changelog
-errors << "docs/ITERATIONS.md has no section for Iteration #{latest_changelog}" unless iteration_numbers.include?(latest_changelog)
-errors << "docs/ITERATIONS.md sections are not in ascending order" unless iteration_numbers == iteration_numbers.sort
+unless milestone == latest_changelog
+  errors << "docs/ITERATIONS.md current milestone #{milestone} != latest changelog #{latest_changelog}"
+end
+unless iteration_numbers.include?(latest_changelog)
+  errors << "docs/ITERATIONS.md has no section for Iteration #{latest_changelog}"
+end
+unless iteration_numbers == iteration_numbers.sort
+  errors << "docs/ITERATIONS.md sections are not in ascending order"
+end
 # The README describes the current system; iteration history lives in docs/ITERATIONS.md.
 readme_iteration_lines = readme.lines.each_with_index.select { |line, _| line.match?(/\bIteration \d+/) }.map { |_, index| index + 1 }
-errors << "README.md mentions iterations on lines #{readme_iteration_lines.join(", ")}; move history to docs/ITERATIONS.md" unless readme_iteration_lines.empty?
-errors << "IMPLEMENTATION_HANDOFF.md status #{handoff_milestones.inspect} != latest changelog #{latest_changelog}" unless handoff_milestones == [latest_changelog]
+unless readme_iteration_lines.empty?
+  errors << "README.md mentions iterations on lines #{readme_iteration_lines.join(', ')}; move history to docs/ITERATIONS.md"
+end
+unless handoff_milestones == [latest_changelog]
+  errors << "IMPLEMENTATION_HANDOFF.md status #{handoff_milestones.inspect} != latest changelog #{latest_changelog}"
+end
 
 # AGENTS.md is loaded on every task, so it holds only the repository-wide
 # operating contract. Domain rules live in the owning skill's
@@ -75,7 +85,9 @@ if File.file?(agents_path)
     errors << "AGENTS.md has #{agents.lines.length} lines (budget #{AGENTS_LINE_BUDGET}); move domain rules into the owning skill"
   end
   domain_sections = agents.scan(/^## (.+ changes)\s*$/).flatten - REPOSITORY_CHANGE_SECTIONS
-  errors << "AGENTS.md contains domain change sections that belong in skills: #{domain_sections.join(", ")}" unless domain_sections.empty?
+  unless domain_sections.empty?
+    errors << "AGENTS.md contains domain change sections that belong in skills: #{domain_sections.join(', ')}"
+  end
 end
 
 expected_inventory = {
@@ -88,16 +100,20 @@ expected_inventory.each do |label, count|
   pattern = /\| #{Regexp.escape(label)} \| \*\*(\d+)\*\* \|/
   matches = readme.scan(pattern).flatten.map(&:to_i)
   errors << "README #{label} documentation is missing" if matches.empty?
-  errors << "README #{label} count drift: #{matches.inspect} != #{count}" unless matches.all? { |value| value == count }
+  unless matches.all? { |value| value == count }
+    errors << "README #{label} count drift: #{matches.inspect} != #{count}"
+  end
 
   handoff_pattern = case label
                     when "Skills" then /- (\d+) skills/
                     when "Implementation patterns" then /- (\d+) implementation patterns/
                     when "Evaluation cases" then /- (\d+) evaluation cases/
-                    when "Dedicated system/contract tests" then /- (\d+) system\/contract tests/
+                    when "Dedicated system/contract tests" then %r{- (\d+) system/contract tests}
                     end
   handoff_matches = handoff.scan(handoff_pattern).flatten.map(&:to_i)
-  errors << "IMPLEMENTATION_HANDOFF.md #{label} count drift: #{handoff_matches.inspect} != #{count}" unless handoff_matches.all? { |value| value == count } && !handoff_matches.empty?
+  unless handoff_matches.all? { |value| value == count } && !handoff_matches.empty?
+    errors << "IMPLEMENTATION_HANDOFF.md #{label} count drift: #{handoff_matches.inspect} != #{count}"
+  end
 end
 
 # RELEASE.md documents the shipped archive contents.
@@ -107,7 +123,9 @@ if File.file?(release_path)
   { "skills" => [/(\d+) agent-executable skills/, skill_count],
     "patterns" => [/(\d+) implementation patterns/, pattern_count] }.each do |label, (pattern, count)|
     documented = release.scan(pattern).flatten.map(&:to_i)
-    errors << "RELEASE.md #{label} count drift: #{documented.inspect} != #{count}" unless !documented.empty? && documented.all?(count)
+    unless !documented.empty? && documented.all?(count)
+      errors << "RELEASE.md #{label} count drift: #{documented.inspect} != #{count}"
+    end
   end
 end
 
@@ -116,7 +134,9 @@ end
 # class where the quick start kept naming v1.1.0 while v1.3.0 was canonical.
 release_note_paths = Dir[File.join(root, "docs", "releases", "v*.md")]
 release_note_versions = release_note_paths.map { |path| File.basename(path, ".md") }.grep(/\Av\d+\.\d+\.\d+\z/)
-errors << "docs/releases/ has no vX.Y.Z.md notes; the canonical release cannot be derived" if release_note_versions.empty?
+if release_note_versions.empty?
+  errors << "docs/releases/ has no vX.Y.Z.md notes; the canonical release cannot be derived"
+end
 
 canonical_release = release_note_versions.max_by { |name| name.delete_prefix("v").split(".").map(&:to_i) }
 
@@ -128,9 +148,13 @@ unless canonical_release.nil?
   }
   install_entry_points.each do |label, (text, patterns)|
     referenced = patterns.flat_map { |pattern| text.scan(pattern) }.flatten.uniq
-    errors << "#{label} names no release version; the install entry point must reference #{canonical_release}" if referenced.empty?
+    if referenced.empty?
+      errors << "#{label} names no release version; the install entry point must reference #{canonical_release}"
+    end
     stale = referenced - [canonical_release]
-    errors << "#{label} references stale release #{stale.join(", ")}; the canonical release is #{canonical_release}" unless stale.empty?
+    unless stale.empty?
+      errors << "#{label} references stale release #{stale.join(', ')}; the canonical release is #{canonical_release}"
+    end
   end
 end
 
@@ -181,7 +205,9 @@ rails_campaign = if File.file?(rails_campaign_path)
                  end
 rails_eval_ids = Array(rails_campaign["evaluations"]).map(&:to_s)
 unresolved_rails_ids = rails_eval_ids - cases_by_eval_id.keys
-errors << "benchmarks/rails/campaign.yml references unknown evaluations: #{unresolved_rails_ids.join(", ")}" unless unresolved_rails_ids.empty?
+unless unresolved_rails_ids.empty?
+  errors << "benchmarks/rails/campaign.yml references unknown evaluations: #{unresolved_rails_ids.join(', ')}"
+end
 rails_evaluation_count = rails_eval_ids.length
 rails_case_count = rails_eval_ids.sum { |id| cases_by_eval_id.fetch(id, 0) }
 rails_registry_path = File.join(root, "benchmarks", "rails", "fixtures.yml")
@@ -205,7 +231,7 @@ claim_rules = [
   { label: "evaluation inventory", files: %w[README.md],
     pattern: /evaluation inventory: \*\*(\d+) cases\*\*/, expected: [evaluation_count] },
   { label: "system/contract tests", files: %w[README.md CLAUDE.md],
-    pattern: /(\d+) (?:dedicated )?system(?:\/contract)? tests/, expected: [system_test_count] },
+    pattern: %r{(\d+) (?:dedicated )?system(?:/contract)? tests}, expected: [system_test_count] },
   { label: "Rails public evaluations", files: %w[docs/RAILS_BENCHMARK_COVERAGE.md],
     pattern: /(\d+)\*{0,2} (?:public )?evaluation (?:files|evaluations)\b/, expected: [rails_evaluation_count] },
   { label: "Rails cases", files: %w[docs/RAILS_BENCHMARK_COVERAGE.md],
@@ -226,7 +252,7 @@ claim_rules.each do |rule|
 
     File.read(path, encoding: "UTF-8").scan(rule[:pattern]).map { |captures| [relative, captures.map(&:to_i)] }
   end
-  errors << "#{rule[:label]} count is not stated in #{rule[:files].join(", ")}" if observed.empty?
+  errors << "#{rule[:label]} count is not stated in #{rule[:files].join(', ')}" if observed.empty?
   observed.each do |relative, values|
     next if values == rule[:expected]
 
@@ -235,12 +261,14 @@ claim_rules.each do |rule|
 end
 
 manifest_skill_count = manifest.fetch("skills").length
-errors << "manifest skill count #{manifest_skill_count} != filesystem #{skill_count}" unless manifest_skill_count == skill_count
+unless manifest_skill_count == skill_count
+  errors << "manifest skill count #{manifest_skill_count} != filesystem #{skill_count}"
+end
 
 puts "Documentation consistency audit"
 puts "  latest changelog iteration: #{latest_changelog}"
 puts "  current milestone (docs/ITERATIONS.md): #{milestone}"
-puts "  handoff milestone: #{handoff_milestones.join(", ")}"
+puts "  handoff milestone: #{handoff_milestones.join(', ')}"
 puts "  skills: #{skill_count}"
 puts "  implementation patterns: #{pattern_count}"
 puts "  evaluation cases: #{evaluation_count}"

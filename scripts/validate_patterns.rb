@@ -17,31 +17,31 @@ pattern_files.each do |path|
   text = File.read(path, encoding: "UTF-8")
 
   unless text.start_with?("---\n")
-    errors << relative + ": missing YAML frontmatter"
+    errors << (relative + ": missing YAML frontmatter")
     next
   end
 
   closing = text.index("\n---\n", 4)
   unless closing
-    errors << relative + ": unterminated YAML frontmatter"
+    errors << (relative + ": unterminated YAML frontmatter")
     next
   end
 
   begin
     metadata = YAML.safe_load(text[4...closing], permitted_classes: [], aliases: false)
   rescue Psych::Exception => e
-    errors << relative + ": invalid frontmatter: " + e.message
+    errors << (relative + ": invalid frontmatter: " + e.message)
     next
   end
 
   unless metadata.is_a?(Hash)
-    errors << relative + ": frontmatter must be a mapping"
+    errors << (relative + ": frontmatter must be a mapping")
     next
   end
 
-  errors << relative + ": missing name" if metadata["name"].to_s.empty?
-  errors << relative + ": missing description" if metadata["description"].to_s.empty?
-  errors << relative + ": missing family" if metadata["family"].to_s.empty?
+  errors << (relative + ": missing name") if metadata["name"].to_s.empty?
+  errors << (relative + ": missing description") if metadata["description"].to_s.empty?
+  errors << (relative + ": missing family") if metadata["family"].to_s.empty?
   if metadata.key?("compatibility")
     compatibility = metadata["compatibility"]
     valid_compatibility = compatibility.is_a?(Hash)
@@ -55,7 +55,7 @@ pattern_files.each do |path|
       compatibility.each do |runtime, requirement|
         RubyAgentSkills::VersionConstraint.validate(requirement)
       rescue RubyAgentSkills::VersionConstraint::InvalidRequirement => e
-        errors << relative + ": invalid #{runtime} compatibility requirement: #{e.message}"
+        errors << (relative + ": invalid #{runtime} compatibility requirement: #{e.message}")
       end
     else
       errors << format(
@@ -78,12 +78,12 @@ pattern_files.each do |path|
     "Review checklist",
     "Related skills"
   ].each do |section|
-    errors << relative + ": missing " + section unless body.include?("## " + section)
+    errors << (relative + ": missing " + section) unless body.include?("## " + section)
   end
 end
 
 if errors.any?
-  warn errors.map { |error| "ERROR: " + error }
+  warn(errors.map { |error| "ERROR: " + error })
   abort errors.length.to_s + " pattern validation error(s)"
 end
 

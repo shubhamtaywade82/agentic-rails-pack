@@ -43,13 +43,13 @@ class RoutingRemediationSystemTest < Minitest::Test
 
       stdout, stderr, status = run_compare(baseline, candidate, "--output", report)
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       result = JSON.parse(File.read(report, encoding: "UTF-8"))
 
       assert_equal true, result.fetch("gate").fetch("passed")
-      assert_includes result.fetch("confusions").fetch("resolved"), ["rails-authorization", "rails-active-record"]
+      assert_includes result.fetch("confusions").fetch("resolved"), %w[rails-authorization rails-active-record]
       assert_empty result.fetch("confusions").fetch("new")
-      assert_equal 1.0, result.fetch("deltas").fetch("primary_accuracy")
+      assert_in_delta(1.0, result.fetch("deltas").fetch("primary_accuracy"))
     end
   end
 
@@ -63,7 +63,7 @@ class RoutingRemediationSystemTest < Minitest::Test
 
       _stdout, _stderr, status = run_compare(baseline, candidate)
 
-      refute status.success?
+      refute_predicate status, :success?
     end
   end
 
@@ -77,7 +77,7 @@ class RoutingRemediationSystemTest < Minitest::Test
 
       stdout, _stderr, status = run_compare(baseline, candidate)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stdout, "metrics do not match recomputed run data"
     end
   end
@@ -85,19 +85,19 @@ class RoutingRemediationSystemTest < Minitest::Test
   def test_comparison_requires_baseline_and_candidate_arguments
     _stdout, stderr, status = run_compare
 
-    refute status.success?
+    refute_predicate status, :success?
     assert_includes stderr, "baseline campaign JSON is required"
 
     _stdout, stderr, status = run_compare("baseline.json")
 
-    refute status.success?
+    refute_predicate status, :success?
     assert_includes stderr, "candidate campaign JSON is required"
   end
 
   def test_comparison_requires_existing_files
     _stdout, stderr, status = run_compare("nonexistent-baseline.json", "nonexistent-candidate.json")
 
-    refute status.success?
+    refute_predicate status, :success?
     assert_includes stderr, "baseline campaign JSON not found: nonexistent-baseline.json"
   end
 

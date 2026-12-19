@@ -33,7 +33,9 @@ manifest = YAML.safe_load(
 errors = []
 agent = metadata.dig("target", "agent").to_s
 scope = metadata.dig("target", "scope").to_s
-errors << "unsupported agent layout: #{agent}" unless %w[agents codex claude copilot].include?(agent)
+unless %w[agents codex claude copilot].include?(agent)
+  errors << "unsupported agent layout: #{agent}"
+end
 errors << "unsupported install scope: #{scope}" unless %w[user project].include?(scope)
 
 expected_skills = manifest.fetch("skills")
@@ -42,12 +44,12 @@ manifest_names = expected_skills.keys.map(&:to_s).sort
 errors << "recorded skill names do not match manifest" unless installed_names == manifest_names
 
 missing_skills = manifest_names.reject { |name| File.file?(File.join(root, name, "SKILL.md")) }
-errors << "missing installed skills: #{missing_skills.join(", ")}" unless missing_skills.empty?
+errors << "missing installed skills: #{missing_skills.join(', ')}" unless missing_skills.empty?
 
 errors << "embedded verifier is not executable" unless File.executable?(verifier_path)
 
 unless errors.any?
-  stdout, stderr, status = Open3.capture3(
+  _, stderr, status = Open3.capture3(
     RbConfig.ruby,
     verifier_path,
     "--root", root
@@ -63,9 +65,9 @@ end
 puts "Ruby Agent Skills doctor passed"
 puts "  agent layout: #{agent}"
 puts "  scope: #{scope}"
-puts "  source: #{metadata.dig("source", "repository")}"
-puts "  requested ref: #{metadata.dig("source", "requested_ref")}"
-puts "  resolved Git SHA: #{metadata.dig("source", "resolved_git_sha")}"
+puts "  source: #{metadata.dig('source', 'repository')}"
+puts "  requested ref: #{metadata.dig('source', 'requested_ref')}"
+puts "  resolved Git SHA: #{metadata.dig('source', 'resolved_git_sha')}"
 puts "  skills: #{manifest_names.length}"
-puts "  patterns: #{metadata.dig("inventory", "patterns")}"
+puts "  patterns: #{metadata.dig('inventory', 'patterns')}"
 puts "  content verification: passed"

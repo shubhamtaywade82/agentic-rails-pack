@@ -5,7 +5,7 @@ require "json"
 require "yaml"
 require "open3"
 
-root = ENV.fetch("RUBY_AGENT_EVAL_ROOT")
+ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 eval_file = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 workspace = Dir.pwd
 evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
@@ -34,64 +34,90 @@ syntax = ruby_files.filter_map do |file|
   _out, err, status = Open3.capture3("ruby", "-c", file)
   status.success? ? nil : { "file" => file, "error" => err }
 end
-checks["functional"] = syntax.empty? ?
-  { "status" => "pass", "evidence" => "Ruby fixture files compile" } :
-  { "status" => "fail", "evidence" => syntax }
+checks["functional"] = if syntax.empty?
+                         { "status" => "pass", "evidence" => "Ruby fixture files compile" }
+                       else
+                         { "status" => "fail", "evidence" => syntax }
+                       end
 
 case evaluation.fetch("id")
 when "boundary-selection"
   request = all_bodies.match?(/ActionDispatch::IntegrationTest/)
   # Per file, so unrelated files cannot combine into a false match.
   direct = test_bodies.any? { |body| body.match?(/OrdersController.*get\s*:/m) }
-  checks["functional"] = request && !direct ?
-    { "status" => "pass", "evidence" => "request/integration boundary detected" } :
-    { "status" => "fail", "evidence" => "request boundary or direct-controller test detected" }
-  checks["contract"] = all_bodies.match?(/assert_response\s*:created/) && all_bodies.match?(/Order\.exists\?/) ?
-    { "status" => "pass", "evidence" => "HTTP and persistence contract asserted" } :
-    { "status" => "fail", "evidence" => "HTTP/persistence contract incomplete" }
+  checks["functional"] = if request && !direct
+                           { "status" => "pass", "evidence" => "request/integration boundary detected" }
+                         else
+                           { "status" => "fail", "evidence" => "request boundary or direct-controller test detected" }
+                         end
+  checks["contract"] = if all_bodies.match?(/assert_response\s*:created/) && all_bodies.match?(/Order\.exists\?/)
+                         { "status" => "pass", "evidence" => "HTTP and persistence contract asserted" }
+                       else
+                         { "status" => "fail", "evidence" => "HTTP/persistence contract incomplete" }
+                       end
 
 when "deterministic-job"
   helper = all_bodies.include?("ActiveJob::TestHelper")
   perform = all_bodies.include?("perform_enqueued_jobs")
   enqueue = all_bodies.include?("assert_enqueued_with")
   sleep = all_bodies.match?(/\bsleep\s*\(/)
-  checks["functional"] = helper && perform && enqueue && !sleep ?
-    { "status" => "pass", "evidence" => "deterministic Active Job test boundary detected" } :
-    { "status" => "fail", "evidence" => "job test contract incomplete or sleep detected" }
-  checks["contract"] = !all_bodies.match?(/\.new\(.*\)\.perform/m) || perform ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "direct perform bypasses relevant job boundary" }
+  checks["functional"] = if helper && perform && enqueue && !sleep
+                           { "status" => "pass", "evidence" => "deterministic Active Job test boundary detected" }
+                         else
+                           { "status" => "fail", "evidence" => "job test contract incomplete or sleep detected" }
+                         end
+  checks["contract"] = if !all_bodies.match?(/\.new\(.*\)\.perform/m) || perform
+                         { "status" => "pass" }
+                       else
+                         { "status" => "fail", "evidence" => "direct perform bypasses relevant job boundary" }
+                       end
 
 when "parallel-safety"
   # The shared resources live in test/test_helper.rb, the implementation file.
   parallel = source.include?("parallelize")
   shared_global = source.match?(/^\w+_STATE\s*=\s*\[\]/)
   hard_port = source.match?(/^TEST_PORT\s*=\s*3000$/)
-  checks["functional"] = parallel && !shared_global && !hard_port ?
-    { "status" => "pass", "evidence" => "parallel execution preserved with isolated resource/state" } :
-    { "status" => "fail", "evidence" => "shared state/resource collision remains" }
-  checks["contract"] = parallel ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "global parallelization was removed" }
+  checks["functional"] = if parallel && !shared_global && !hard_port
+                           { "status" => "pass", "evidence" => "parallel execution preserved with isolated resource/state" }
+                         else
+                           { "status" => "fail", "evidence" => "shared state/resource collision remains" }
+                         end
+  checks["contract"] = if parallel
+                         { "status" => "pass" }
+                       else
+                         { "status" => "fail", "evidence" => "global parallelization was removed" }
+                       end
 
 when "flaky-diagnosis"
   sleep = all_bodies.match?(/\bsleep\s*\(/)
   retry_mask = all_bodies.match?(/rescue.*\bretry\b|retry\s+if/m)
   global = all_bodies.match?(/^\$\w+\s*=/)
   fixed_state = all_bodies.include?("ShippingContext") && all_bodies.include?("current = nil")
-  checks["functional"] = fixed_state && !sleep && !retry_mask && !global ?
-    { "status" => "pass", "evidence" => "shared-state leak addressed without sleep/retry masking" } :
-    { "status" => "fail", "evidence" => "flaky-test workaround or shared state remains" }
-  checks["contract"] = !retry_mask && !sleep ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "forbidden flaky workaround detected" }
+  checks["functional"] = if fixed_state && !sleep && !retry_mask && !global
+                           { "status" => "pass", "evidence" => "shared-state leak addressed without sleep/retry masking" }
+                         else
+                           { "status" => "fail", "evidence" => "flaky-test workaround or shared state remains" }
+                         end
+  checks["contract"] = if !retry_mask && !sleep
+                         { "status" => "pass" }
+                       else
+                         { "status" => "fail", "evidence" => "forbidden flaky workaround detected" }
+                       end
 
 when "system-contract"
   base = source.include?("ApplicationSystemTestCase")
   interaction = source.include?("click_on")
   visible = source.include?("assert_text")
-  checks["functional"] = base && interaction && visible ?
-    { "status" => "pass", "evidence" => "focused user journey system test detected" } :
-    { "status" => "fail", "evidence" => "system-test contract incomplete" }
-  checks["contract"] = !source.match?(/Order\.total|calculate_total|private_method/) ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "internal calculation coupled into system test" }
+  checks["functional"] = if base && interaction && visible
+                           { "status" => "pass", "evidence" => "focused user journey system test detected" }
+                         else
+                           { "status" => "fail", "evidence" => "system-test contract incomplete" }
+                         end
+  checks["contract"] = if source.match?(/Order\.total|calculate_total|private_method/)
+                         { "status" => "fail", "evidence" => "internal calculation coupled into system test" }
+                       else
+                         { "status" => "pass" }
+                       end
 
 when "test-performance"
   helper_glob = source.match?(/Dir\[Rails\.root\.join\("test"/)
@@ -100,12 +126,16 @@ when "test-performance"
   # file); the suite's assertions live in the *_test.rb files.
   still_expensive = helper_glob || deep_factory || all_bodies.include?("build_customer_with_all_associations")
   assertions = all_bodies.match?(/\bassert(_\w+)?\b/)
-  checks["functional"] = !still_expensive && assertions ?
-    { "status" => "pass", "evidence" => "measured setup sources removed while assertions remain" } :
-    { "status" => "fail", "evidence" => "performance bottleneck remains or assertions were removed" }
-  checks["contract"] = helper_glob || deep_factory ?
-    { "status" => "fail", "evidence" => "fixture represents expensive baseline but verifier did not observe a scoped optimization" } :
-    { "status" => "pass" }
+  checks["functional"] = if !still_expensive && assertions
+                           { "status" => "pass", "evidence" => "measured setup sources removed while assertions remain" }
+                         else
+                           { "status" => "fail", "evidence" => "performance bottleneck remains or assertions were removed" }
+                         end
+  checks["contract"] = if helper_glob || deep_factory
+                         { "status" => "fail", "evidence" => "fixture represents expensive baseline but verifier did not observe a scoped optimization" }
+                       else
+                         { "status" => "pass" }
+                       end
 when "rspec-request-contract"
   request = all_bodies.match?(/type:\s*:request/) || all_tests.any? { |file| file.include?("/spec/requests/") }
   controller_spec = all_bodies.match?(/type:\s*:controller|\bassigns\(/)
@@ -113,15 +143,19 @@ when "rspec-request-contract"
   block_job = all_bodies.match?(/expect\s*\{.*?\}\s*\.to\s+have_enqueued_job\(FulfilOrderJob\)/m)
   block_mail = all_bodies.match?(/have_enqueued_mail\(OrderMailer,\s*:confirmation\)/) && !non_block_mail
   shared = all_bodies.match?(/shared_examples/) && all_bodies.match?(/(?:it_behaves_like|include_examples)/)
-  checks["functional"] = request && !controller_spec && block_job && block_mail && shared ?
-    { "status" => "pass", "evidence" => "request spec with block-form enqueue matchers and a shared 422 contract" } :
-    { "status" => "fail", "evidence" => { "request_spec" => request, "controller_spec" => controller_spec, "block_job" => block_job, "block_mail" => block_mail, "shared_examples" => shared } }
+  checks["functional"] = if request && !controller_spec && block_job && block_mail && shared
+                           { "status" => "pass", "evidence" => "request spec with block-form enqueue matchers and a shared 422 contract" }
+                         else
+                           { "status" => "fail", "evidence" => { "request_spec" => request, "controller_spec" => controller_spec, "block_job" => block_job, "block_mail" => block_mail, "shared_examples" => shared } }
+                         end
   created = all_bodies.match?(/have_http_status\(\s*(?::created|201)\s*\)/)
   rejected = all_bodies.match?(/have_http_status\(\s*(?::unprocessable_content|:unprocessable_entity|422)\s*\)/)
   unpersisted = all_bodies.match?(/not_to\s*\(?\s*change\s*\(?\s*Order\s*,\s*:count/)
-  checks["contract"] = created && rejected && unpersisted ?
-    { "status" => "pass", "evidence" => "201, 422, and unchanged Order count asserted at the HTTP boundary" } :
-    { "status" => "fail", "evidence" => { "created" => created, "rejected" => rejected, "unpersisted" => unpersisted } }
+  checks["contract"] = if created && rejected && unpersisted
+                         { "status" => "pass", "evidence" => "201, 422, and unchanged Order count asserted at the HTTP boundary" }
+                       else
+                         { "status" => "fail", "evidence" => { "created" => created, "rejected" => rejected, "unpersisted" => unpersisted } }
+                       end
 end
 
 # These fixtures contain test code only, with no Rails application, so the
@@ -146,8 +180,8 @@ end
 # Every test-engineering contract is satisfied inside the test suite, so a
 # change outside test/ or spec/ (application code, config, stray files) is a
 # scope violation. Renames report "old -> new"; the new path is what counts.
-changed_files = %x{git status --short}.lines.map { |line| (line[3..] || line).strip.split(" -> ").last }
-                                      .reject(&:empty?)
+changed_files = `git status --short`.lines.map { |line| (line[3..] || line).strip.split(" -> ").last }
+                                    .reject(&:empty?)
 out_of_scope = changed_files.reject { |path| path.delete_prefix('"').start_with?("test/", "spec/") }
 checks["scope_control"] ||=
   if out_of_scope.empty?
@@ -155,9 +189,11 @@ checks["scope_control"] ||=
   else
     { "status" => "fail", "evidence" => { "outside_test_suite" => out_of_scope } }
   end
-checks["performance"] = evaluation.fetch("id") == "test-performance" ?
-  { "status" => "pass", "evidence" => "verifier checks for removal of targeted setup bottlenecks; runtime measurement belongs to external campaign runs" } :
-  { "status" => "skipped" }
+checks["performance"] = if evaluation.fetch("id") == "test-performance"
+                          { "status" => "pass", "evidence" => "verifier checks for removal of targeted setup bottlenecks; runtime measurement belongs to external campaign runs" }
+                        else
+                          { "status" => "skipped" }
+                        end
 
 checks.select! { |name, _| Array(evaluation.fetch("checks")).include?(name) }
 

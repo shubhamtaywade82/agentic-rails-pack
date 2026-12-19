@@ -3,7 +3,6 @@
 
 require "json"
 require "optparse"
-require "set"
 require "yaml"
 
 ROOT = File.expand_path("..", __dir__)
@@ -48,7 +47,9 @@ invalid_runs = 0
 cases.each do |case_id, case_data|
   runs = Array(case_data["runs"])
   expected_primary = case_data.fetch("expected_primary_skill").to_s
-  errors << "case #{case_id} expected primary #{expected_primary} is not registered" unless skills.include?(expected_primary)
+  unless skills.include?(expected_primary)
+    errors << "case #{case_id} expected primary #{expected_primary} is not registered"
+  end
 
   observed_counts = Hash.new(0)
   case_completed = 0
@@ -73,11 +74,19 @@ cases.each do |case_id, case_data|
 
       run_errors = []
       run_number = run["run_number"] || "unknown"
-      run_errors << "expected primary disagrees with case contract" unless expected_run_primary == expected_primary
-      run_errors << "observed primary #{observed_primary} is not registered" unless skills.include?(observed_primary)
-      run_errors << "observed secondary skills contain primary #{observed_primary}" if observed_secondary.include?(observed_primary)
+      unless expected_run_primary == expected_primary
+        run_errors << "expected primary disagrees with case contract"
+      end
+      unless skills.include?(observed_primary)
+        run_errors << "observed primary #{observed_primary} is not registered"
+      end
+      if observed_secondary.include?(observed_primary)
+        run_errors << "observed secondary skills contain primary #{observed_primary}"
+      end
       unknown_secondary = observed_secondary.reject { |skill| skills.include?(skill) }
-      run_errors << "observed unknown secondary skills: #{unknown_secondary.join(", ")}" unless unknown_secondary.empty?
+      unless unknown_secondary.empty?
+        run_errors << "observed unknown secondary skills: #{unknown_secondary.join(', ')}"
+      end
 
       unless run_errors.empty?
         run_errors.each { |message| errors << "case #{case_id} run #{run_number} #{message}" }
@@ -156,8 +165,12 @@ confusions.sort_by! { |entry| [-entry["count"], entry["expected_primary_skill"],
 unstable_cases = case_reports.select { |entry| entry["unstable"] }
 
 reported_completed_runs = campaign.fetch("completed_runs").to_i
-errors << "campaign completed_runs #{reported_completed_runs} does not match observed completed runs #{completed_runs}" unless reported_completed_runs == completed_runs
-errors << "campaign completion flag is true but observed run count is incomplete" if campaign.fetch("complete") && completed_runs != requested_runs
+unless reported_completed_runs == completed_runs
+  errors << "campaign completed_runs #{reported_completed_runs} does not match observed completed runs #{completed_runs}"
+end
+if campaign.fetch("complete") && completed_runs != requested_runs
+  errors << "campaign completion flag is true but observed run count is incomplete"
+end
 
 primary_accuracy = completed_runs.zero? ? 0.0 : primary_matches.fdiv(completed_runs)
 secondary_recall = secondary_expected.zero? ? 1.0 : secondary_matched.fdiv(secondary_expected)

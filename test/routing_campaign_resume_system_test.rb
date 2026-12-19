@@ -52,7 +52,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
       interrupt_agent = write_agent(dir, exit_on_run_two: true)
       stdout, stderr, status = run_eval(interrupt_agent, dir)
 
-      refute status.success?, "#{stdout}\n#{stderr}"
+      refute_predicate status, :success?, "#{stdout}\n#{stderr}"
       checkpoint = JSON.parse(File.read(File.join(dir, "campaign.json"), encoding: "UTF-8"))
 
       assert_equal 1, checkpoint.fetch("completed_runs")
@@ -62,7 +62,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
       success_agent = write_agent(dir, exit_on_run_two: false)
       stdout, stderr, status = run_eval(success_agent, dir, resume: true)
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       final_campaign = JSON.parse(File.read(File.join(dir, "campaign.json"), encoding: "UTF-8"))
 
       assert_equal 2, final_campaign.fetch("completed_runs")
@@ -82,7 +82,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
       success_agent = write_agent(dir, exit_on_run_two: false)
       _stdout, _stderr, status = run_eval(success_agent, dir)
 
-      assert status.success?
+      assert_predicate status, :success?
 
       _stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -99,7 +99,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "repetition count mismatch"
     end
   end
@@ -109,7 +109,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
       success_agent = write_agent(dir, exit_on_run_two: false)
       _stdout, _stderr, status = run_eval(success_agent, dir)
 
-      assert status.success?
+      assert_predicate status, :success?
 
       _stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -126,7 +126,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "model version mismatch"
     end
   end

@@ -13,7 +13,7 @@ class SkillPackVerificationSystemTest < Minitest::Test
       chdir: ROOT
     )
 
-    refute status.success?
+    refute_predicate status, :success?
     assert_empty stdout
     assert_includes stderr, "--root is required"
   end

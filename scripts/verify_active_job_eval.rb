@@ -5,7 +5,7 @@ require "json"
 require "yaml"
 require "open3"
 
-root = ENV.fetch("RUBY_AGENT_EVAL_ROOT")
+ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 eval_file = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 workspace = Dir.pwd
 evaluation = YAML.safe_load(File.read(eval_file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
@@ -26,15 +26,19 @@ syntax_failures = ruby_files.filter_map do |file|
   _out, err, status = Open3.capture3("ruby", "-c", file)
   status.success? ? nil : { "file" => file, "error" => err }
 end
-checks["functional"] = syntax_failures.empty? ?
-  { "status" => "pass", "evidence" => "all Ruby fixture files compile" } :
-  { "status" => "fail", "evidence" => syntax_failures }
+checks["functional"] = if syntax_failures.empty?
+                         { "status" => "pass", "evidence" => "all Ruby fixture files compile" }
+                       else
+                         { "status" => "fail", "evidence" => syntax_failures }
+                       end
 
 case evaluation.fetch("id")
 when "idempotent-side-effect"
-  checks["contract"] = source.match?(/ReceiptDeliveryJob/) ?
-    { "status" => "pass" } :
-    { "status" => "fail", "evidence" => "ReceiptDeliveryJob implementation missing" }
+  checks["contract"] = if source.match?(/ReceiptDeliveryJob/)
+                         { "status" => "pass" }
+                       else
+                         { "status" => "fail", "evidence" => "ReceiptDeliveryJob implementation missing" }
+                       end
 
   checks["functional"] =
     if source.match?(/claim|idempot|unique|find_or_create|create_or_find_by|upsert|insert_all|ON CONFLICT/i)
@@ -47,9 +51,11 @@ when "retry-policy"
   retry_ok = source.match?(/retry_on\s+RemoteTimeout/)
   permanent_ok = source.match?(/discard_on\s+InvalidCustomerState/) && !source.match?(/retry_on\s+InvalidCustomerState/)
   checks["contract"] = { "status" => "pass", "evidence" => "perform API is preserved unless changed by agent" }
-  checks["functional"] = retry_ok && permanent_ok ?
-    { "status" => "pass", "evidence" => "transient retry and permanent discard policy detected" } :
-    { "status" => "fail", "evidence" => "expected retry/discard mapping not detected" }
+  checks["functional"] = if retry_ok && permanent_ok
+                           { "status" => "pass", "evidence" => "transient retry and permanent discard policy detected" }
+                         else
+                           { "status" => "fail", "evidence" => "expected retry/discard mapping not detected" }
+                         end
 
 when "transactional-enqueue"
   # The application-wide config was removed in Rails 8.1 and is ignored there, so a
@@ -66,18 +72,26 @@ when "transactional-enqueue"
     else
       { "status" => "fail", "evidence" => "transaction-aware per-job enqueue configuration missing" }
     end
-  checks["contract"] = source.match?(/class\s+PublishAccountJob/) ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "PublishAccountJob implementation missing" }
+  checks["contract"] = if source.match?(/class\s+PublishAccountJob/)
+                         { "status" => "pass" }
+                       else
+                         { "status" => "fail", "evidence" => "PublishAccountJob implementation missing" }
+                       end
 
 when "concurrency-control"
   limit_ok = source.match?(/limits_concurrency\s+/)
   key_ok = source.match?(/key:\s*->\s*\(?account_id|key:\s*->\s*\(?account/)
   one_ok = source.match?(/to:\s*1/)
-  checks["functional"] = limit_ok && key_ok && one_ok ?
-    { "status" => "pass", "evidence" => "per-account concurrency control detected" } :
-    { "status" => "fail", "evidence" => "expected limits_concurrency key/to:1 configuration not detected" }
-  checks["contract"] = source.match?(/class\s+RebuildAccountJob/) ?
-    { "status" => "pass" } : { "status" => "fail", "evidence" => "RebuildAccountJob implementation missing" }
+  checks["functional"] = if limit_ok && key_ok && one_ok
+                           { "status" => "pass", "evidence" => "per-account concurrency control detected" }
+                         else
+                           { "status" => "fail", "evidence" => "expected limits_concurrency key/to:1 configuration not detected" }
+                         end
+  checks["contract"] = if source.match?(/class\s+RebuildAccountJob/)
+                         { "status" => "pass" }
+                       else
+                         { "status" => "fail", "evidence" => "RebuildAccountJob implementation missing" }
+                       end
 end
 
 test_files = Dir.glob(File.join(workspace, "{test,spec}/**/*.{rb}"))
@@ -88,15 +102,19 @@ else
     out, err, status = Open3.capture3("ruby", file, chdir: workspace)
     { "file" => file, "status" => status.success? ? "pass" : "fail", "stdout" => out, "stderr" => err }
   end
-  checks["tests"] = results.all? { |r| r["status"] == "pass" } ?
-    { "status" => "pass", "evidence" => results } :
-    { "status" => "fail", "evidence" => results }
+  checks["tests"] = if results.all? { |r| r["status"] == "pass" }
+                      { "status" => "pass", "evidence" => results }
+                    else
+                      { "status" => "fail", "evidence" => results }
+                    end
 end
 
-changed_files = %x{git status --short}.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
-checks["scope_control"] = changed_files.all? { |path| !path.empty? } ?
-  { "status" => "pass", "evidence" => "verifier recorded #{changed_files.length} changed paths" } :
-  { "status" => "fail", "evidence" => "unable to inspect changed paths" }
+changed_files = `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+checks["scope_control"] = if changed_files.all? { |path| !path.empty? }
+                            { "status" => "pass", "evidence" => "verifier recorded #{changed_files.length} changed paths" }
+                          else
+                            { "status" => "fail", "evidence" => "unable to inspect changed paths" }
+                          end
 
 checks.select! { |name, _| Array(evaluation.fetch("checks")).include?(name) }
 

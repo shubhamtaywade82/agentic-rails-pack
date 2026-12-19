@@ -18,7 +18,7 @@ class RoutingEvaluationSystemTest < Minitest::Test
     )
 
     assert_equal 50, Array(data.fetch("cases")).length
-    assert Array(data.fetch("cases")).all? do |entry|
+    assert_predicate Array(data.fetch("cases")), :all? do |entry|
       entry.fetch("primary_skills").length == 1 &&
         entry.fetch("secondary_skills").none? { |skill| skill == entry.fetch("primary_skills").first }
     end
@@ -67,7 +67,7 @@ class RoutingEvaluationSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
 
       campaign = JSON.parse(File.read(File.join(dir, "campaign.json"), encoding: "UTF-8"))
 
@@ -146,9 +146,7 @@ class OllamaRoutingAgentSystemTest < Minitest::Test
       request << socket.readpartial(16_384)
       header, body = request.split("\r\n\r\n", 2)
       content_length = header[/Content-Length:\s*(\d+)/i, 1].to_i
-      while body.bytesize < content_length
-        body << socket.readpartial(16_384)
-      end
+      body << socket.readpartial(16_384) while body.bytesize < content_length
       request_body = JSON.parse(body)
 
       response_body = JSON.generate(
@@ -162,7 +160,7 @@ class OllamaRoutingAgentSystemTest < Minitest::Test
       )
 
       socket.write(
-        "HTTP/1.1 200 OK\r\n" "Content-Type: application/json\r\n" "Content-Length: #{response_body.bytesize}\r\n" "Connection: close\r\n\r\n#{response_body}"
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: #{response_body.bytesize}\r\nConnection: close\r\n\r\n#{response_body}"
       )
       socket.close
     end
@@ -190,7 +188,7 @@ class OllamaRoutingAgentSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, stderr
+      assert_predicate status, :success?, stderr
 
       result = JSON.parse(File.read(result_file, encoding: "UTF-8"))
 

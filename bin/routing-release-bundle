@@ -37,8 +37,12 @@ abort "--public-evidence is required" unless options[:public_evidence]
 abort "--public-archive is required" unless options[:public_archive]
 abort "--output is required" unless options[:output]
 
-abort "public evidence not found: #{options[:public_evidence]}" unless File.file?(options[:public_evidence])
-abort "public archive not found: #{options[:public_archive]}" unless Dir.exist?(options[:public_archive])
+unless File.file?(options[:public_evidence])
+  abort "public evidence not found: #{options[:public_evidence]}"
+end
+unless Dir.exist?(options[:public_archive])
+  abort "public archive not found: #{options[:public_archive]}"
+end
 abort "release bundle output already exists: #{options[:output]}" if File.exist?(options[:output])
 
 git_sha, git_status = Open3.capture2("git", "-C", ROOT, "rev-parse", "HEAD")
@@ -46,7 +50,9 @@ abort "unable to resolve repository HEAD" unless git_status.success?
 
 worktree, worktree_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all")
 abort "unable to inspect repository worktree" unless worktree_status.success?
-abort "repository worktree must be clean before creating a release bundle" unless worktree.strip.empty?
+unless worktree.strip.empty?
+  abort "repository worktree must be clean before creating a release bundle"
+end
 
 def run!(command, message)
   stdout, stderr, status = Open3.capture3(*command, chdir: ROOT)
@@ -58,8 +64,12 @@ end
 run!([RbConfig.ruby, RELEASE_CHECK, "--evidence", options[:public_evidence], "--archive", options[:public_archive]], "public release gates failed")
 run!([RbConfig.ruby, CAMPAIGN_EVIDENCE_VERIFIER, options[:public_evidence], "--check-files"], "public campaign evidence verification failed")
 
-run!([RbConfig.ruby, MATRIX_EVIDENCE_VERIFIER, options[:matrix_evidence], "--check-files"], "matrix evidence verification failed") if options[:matrix_evidence]
-run!([RbConfig.ruby, HIDDEN_RECEIPT_VERIFIER, options[:hidden_receipt], "--check-files"], "hidden benchmark receipt verification failed") if options[:hidden_receipt]
+if options[:matrix_evidence]
+  run!([RbConfig.ruby, MATRIX_EVIDENCE_VERIFIER, options[:matrix_evidence], "--check-files"], "matrix evidence verification failed")
+end
+if options[:hidden_receipt]
+  run!([RbConfig.ruby, HIDDEN_RECEIPT_VERIFIER, options[:hidden_receipt], "--check-files"], "hidden benchmark receipt verification failed")
+end
 
 FileUtils.mkdir_p(options[:output])
 FileUtils.cp(RELEASE_CONFIG, File.join(options[:output], "release-policy.yml"))

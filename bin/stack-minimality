@@ -13,8 +13,8 @@ USAGE = <<~TEXT
     evidence   Report observable Git diff size for a repository.
 TEXT
 
-def run_git(root, *args)
-  stdout, stderr, status = Open3.capture3("git", *args, chdir: root)
+def run_git(root, *)
+  stdout, stderr, status = Open3.capture3("git", *, chdir: root)
   abort stderr unless status.success?
   stdout
 rescue Errno::ENOENT

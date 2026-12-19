@@ -6,35 +6,6 @@
 # Note that changes in the inspected code, or installation of new
 # versions of RuboCop, may require this file to be generated again.
 
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, IndentationWidth.
-# SupportedStyles: with_first_element, with_fixed_indentation
-Layout/ArrayAlignment:
-  Exclude:
-    - 'scripts/verify_workshop_eval.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-Layout/ClosingHeredocIndentation:
-  Exclude:
-    - 'test/skill_pack_doctor_system_test.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Layout/HeredocIndentation:
-  Exclude:
-    - 'scripts/smoke_workshop_benchmark.rb'
-
-# Offense count: 5
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: normal, indented_internal_methods
-Layout/IndentationConsistency:
-  Exclude:
-    - 'scripts/verify_workshop_eval.rb'
-    - 'test/routing_evidence_archive_system_test.rb'
-
 # Offense count: 995
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: Max, AllowHeredoc, AllowURI, AllowQualifiedName, URISchemes, AllowRBSInlineAnnotation, AllowCopDirectives, AllowedPatterns, SplitStrings.
@@ -178,48 +149,9 @@ Layout/LineLength:
     - 'test/stack_minimality_tools_system_test.rb'
 
 # Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Layout/RescueEnsureAlignment:
-  Exclude:
-    - 'scripts/verify_training_eval.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowInHeredoc.
-Layout/TrailingWhitespace:
-  Exclude:
-    - 'scripts/verify_observability_eval.rb'
-    - 'test/documentation_consistency_system_test.rb'
-
-# Offense count: 4
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowedMethods, AllowedPatterns.
-Lint/AmbiguousBlockAssociation:
-  Exclude:
-    - 'scripts/validate_evals.rb'
-    - 'scripts/validate_patterns.rb'
-    - 'scripts/validate_skills.rb'
-    - 'test/routing_model_matrix_campaign_system_test.rb'
-
-# Offense count: 24
-# This cop supports safe autocorrection (--autocorrect).
-Lint/AmbiguousOperatorPrecedence:
-  Exclude:
-    - 'bin/routing-campaign-verify'
-    - 'bin/routing-eval'
-    - 'scripts/validate_patterns.rb'
-    - 'scripts/validate_skills.rb'
-
-# Offense count: 1
 Lint/FloatComparison:
   Exclude:
     - 'test/routing_experiment_system_test.rb'
-
-# Offense count: 3
-# This cop supports safe autocorrection (--autocorrect).
-Lint/ImplicitStringConcatenation:
-  Exclude:
-    - 'test/routing_evaluation_system_test.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -248,54 +180,6 @@ Lint/RedundantDirGlobSort:
     - 'scripts/verify_rails_eval.rb'
     - 'scripts/verify_test_engineering_eval.rb'
     - 'test/benchmark_fixture_controls_system_test.rb'
-
-# Offense count: 9
-# This cop supports safe autocorrection (--autocorrect).
-Lint/RedundantRequireStatement:
-  Exclude:
-    - 'bin/routing-analyze'
-    - 'bin/routing-eval'
-    - 'scripts/audit_benchmark_quality.rb'
-    - 'scripts/audit_corpus_quality.rb'
-    - 'scripts/audit_provenance_hygiene.rb'
-    - 'scripts/audit_repository_completeness.rb'
-    - 'scripts/audit_skill_routing.rb'
-    - 'scripts/validate_evals.rb'
-    - 'scripts/validate_skills.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: IgnoreEmptyBlocks, AllowUnusedKeywordArguments.
-Lint/UnusedBlockArgument:
-  Exclude:
-    - 'bin/skill-pack-verify'
-    - 'scripts/audit_corpus_quality.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowUnusedKeywordArguments, IgnoreEmptyMethods, IgnoreNotImplementedMethods, NotImplementedExceptions.
-# NotImplementedExceptions: NotImplementedError
-Lint/UnusedMethodArgument:
-  Exclude:
-    - 'bin/routing-experiment'
-
-# Offense count: 17
-# This cop supports safe autocorrection (--autocorrect).
-Lint/UselessAssignment:
-  Exclude:
-    - 'bin/routing-archive'
-    - 'bin/routing-archive-verify'
-    - 'bin/routing-campaign-evidence'
-    - 'bin/routing-campaign-import'
-    - 'bin/routing-release-check'
-    - 'bin/skill-pack-doctor'
-    - 'scripts/audit_corpus_quality.rb'
-    - 'scripts/validate_evals.rb'
-    - 'scripts/verify_active_job_eval.rb'
-    - 'scripts/verify_database_engineering_eval.rb'
-    - 'scripts/verify_observability_eval.rb'
-    - 'scripts/verify_production_runtime_eval.rb'
-    - 'scripts/verify_test_engineering_eval.rb'
 
 # Offense count: 120
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
@@ -571,63 +455,6 @@ Metrics/PerceivedComplexity:
     - 'lib/ruby_agent_skills/runtime_profile.rb'
     - 'scripts/audit_provenance_hygiene.rb'
 
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Minitest/AssertEmpty:
-  Exclude:
-    - 'test/rails_benchmark_campaign_system_test.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Minitest/AssertInDelta:
-  Exclude:
-    - 'test/routing_remediation_system_test.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-Minitest/AssertMatch:
-  Exclude:
-    - 'test/security_audit_test.rb'
-
-# Offense count: 67
-# This cop supports safe autocorrection (--autocorrect).
-Minitest/AssertPredicate:
-  Exclude:
-    - 'test/benchmark_quality_system_test.rb'
-    - 'test/ci_toolchain_system_test.rb'
-    - 'test/corpus_quality_system_test.rb'
-    - 'test/documentation_consistency_system_test.rb'
-    - 'test/provenance_hygiene_system_test.rb'
-    - 'test/rails_benchmark_campaign_system_test.rb'
-    - 'test/release_archive_system_test.rb'
-    - 'test/release_archive_verification_system_test.rb'
-    - 'test/release_readiness_system_test.rb'
-    - 'test/repository_completeness_system_test.rb'
-    - 'test/routing_archive_integrity_system_test.rb'
-    - 'test/routing_benchmark_history_system_test.rb'
-    - 'test/routing_campaign_evidence_integrity_system_test.rb'
-    - 'test/routing_campaign_handoff_binding_system_test.rb'
-    - 'test/routing_campaign_provenance_binding_system_test.rb'
-    - 'test/routing_campaign_resume_system_test.rb'
-    - 'test/routing_campaign_system_test.rb'
-    - 'test/routing_comparison_provenance_system_test.rb'
-    - 'test/routing_evaluation_system_test.rb'
-    - 'test/routing_evidence_archive_system_test.rb'
-    - 'test/routing_evidence_system_test.rb'
-    - 'test/routing_experiment_system_test.rb'
-    - 'test/routing_hidden_benchmark_intake_system_test.rb'
-    - 'test/routing_history_integrity_system_test.rb'
-    - 'test/routing_model_matrix_campaign_system_test.rb'
-    - 'test/routing_model_matrix_evidence_system_test.rb'
-    - 'test/routing_release_bundle_system_test.rb'
-    - 'test/routing_remediation_system_test.rb'
-    - 'test/security_audit_test.rb'
-    - 'test/skill_pack_doctor_system_test.rb'
-    - 'test/skill_pack_installer_system_test.rb'
-    - 'test/skill_routing_system_test.rb'
-    - 'test/stack_minimality_tools_system_test.rb'
-    - 'test/zeitwerk_check_test.rb'
-
 # Offense count: 25
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Minitest/AssertTruthy:
@@ -745,44 +572,6 @@ Minitest/RefuteFalse:
     - 'test/routing_hidden_benchmark_intake_system_test.rb'
     - 'test/skill_pack_system_test.rb'
 
-# Offense count: 48
-# This cop supports safe autocorrection (--autocorrect).
-Minitest/RefutePredicate:
-  Exclude:
-    - 'test/documentation_consistency_system_test.rb'
-    - 'test/provenance_hygiene_system_test.rb'
-    - 'test/release_archive_verification_system_test.rb'
-    - 'test/routing_archive_integrity_system_test.rb'
-    - 'test/routing_campaign_evidence_integrity_system_test.rb'
-    - 'test/routing_campaign_evidence_system_test.rb'
-    - 'test/routing_campaign_handoff_binding_system_test.rb'
-    - 'test/routing_campaign_preflight_system_test.rb'
-    - 'test/routing_campaign_provenance_binding_system_test.rb'
-    - 'test/routing_campaign_resume_system_test.rb'
-    - 'test/routing_campaign_system_test.rb'
-    - 'test/routing_campaign_verifier_system_test.rb'
-    - 'test/routing_comparison_provenance_system_test.rb'
-    - 'test/routing_evidence_archive_system_test.rb'
-    - 'test/routing_evidence_system_test.rb'
-    - 'test/routing_evidence_verifier_system_test.rb'
-    - 'test/routing_hidden_benchmark_intake_system_test.rb'
-    - 'test/routing_history_integrity_system_test.rb'
-    - 'test/routing_model_matrix_campaign_system_test.rb'
-    - 'test/routing_model_matrix_evidence_system_test.rb'
-    - 'test/routing_release_bundle_system_test.rb'
-    - 'test/routing_remediation_system_test.rb'
-    - 'test/skill_pack_doctor_system_test.rb'
-    - 'test/skill_pack_installer_system_test.rb'
-    - 'test/skill_pack_verification_system_test.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, BlockForwardingName.
-# SupportedStyles: anonymous, explicit
-Naming/BlockForwarding:
-  Exclude:
-    - 'scripts/audit_provenance_hygiene.rb'
-
 # Offense count: 15
 # Configuration parameters: MinSize.
 Performance/CollectionLiteralInLoop:
@@ -833,12 +622,6 @@ Performance/RedundantEqualityComparisonBlock:
     - 'lib/ruby_agent_skills/eval_runner.rb'
     - 'scripts/audit_documentation_consistency.rb'
     - 'test/routing_evaluation_system_test.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Performance/RegexpMatch:
-  Exclude:
-    - 'scripts/build_release_archive.rb'
 
 # Offense count: 35
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -993,31 +776,6 @@ RSpec/MultipleExpectations:
     - 'spec/version_constraint_spec.rb'
     - 'spec/zeitwerk_check_spec.rb'
 
-# Offense count: 8
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowOnlyRestArgument, UseAnonymousForwarding, RedundantRestArgumentNames, RedundantKeywordRestArgumentNames, RedundantBlockArgumentNames.
-# RedundantRestArgumentNames: args, arguments
-# RedundantKeywordRestArgumentNames: kwargs, options, opts
-# RedundantBlockArgumentNames: blk, block, proc
-Style/ArgumentsForwarding:
-  Exclude:
-    - 'bin/stack-minimality'
-    - 'test/release_archive_verification_system_test.rb'
-    - 'test/routing_model_matrix_campaign_system_test.rb'
-    - 'test/skill_pack_installer_system_test.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, ProceduralMethods, FunctionalMethods, AllowedMethods, AllowedPatterns, AllowBracesOnProceduralOneLiners, BracesRequiredMethods.
-# SupportedStyles: line_count_based, semantic, braces_for_chaining, always_braces
-# ProceduralMethods: benchmark, bm, bmbm, create, each_with_object, measure, new, realtime, tap, with_object
-# FunctionalMethods: let, let!, subject, watch
-# AllowedMethods: lambda, proc, it
-Style/BlockDelimiters:
-  Exclude:
-    - 'bin/benchmark'
-    - 'test/routing_remediation_system_test.rb'
-
 # Offense count: 2
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Style/CombinableLoops:
@@ -1025,50 +783,11 @@ Style/CombinableLoops:
     - 'scripts/validate_evals.rb'
     - 'scripts/validate_skills.rb'
 
-# Offense count: 11
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, AllowInnerBackticks.
-# SupportedStyles: backticks, percent_x, mixed
-Style/CommandLiteral:
-  Exclude:
-    - 'scripts/verify_active_job_eval.rb'
-    - 'scripts/verify_concurrency_eval.rb'
-    - 'scripts/verify_database_engineering_eval.rb'
-    - 'scripts/verify_observability_eval.rb'
-    - 'scripts/verify_performance_eval.rb'
-    - 'scripts/verify_production_runtime_eval.rb'
-    - 'scripts/verify_security_eval.rb'
-    - 'scripts/verify_test_engineering_eval.rb'
-    - 'scripts/verify_training_eval.rb'
-    - 'scripts/verify_workshop_eval.rb'
-    - 'scripts/verify_zeitwerk_eval.rb'
-
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Style/ConcatArrayLiterals:
   Exclude:
     - 'scripts/verify_training_eval.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: trailing_conditional, ternary
-Style/EmptyStringInsideInterpolation:
-  Exclude:
-    - 'test/skill_pack_installer_system_test.rb'
-
-# Offense count: 13
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowedVariables, DefaultToNil.
-Style/FetchEnvVar:
-  Exclude:
-    - 'bin/routing-campaign'
-    - 'bin/routing-campaign-preflight'
-    - 'bin/routing-eval'
-    - 'bin/routing-experiment'
-    - 'lib/ruby_agent_skills/agent_adapter.rb'
-    - 'test/benchmark_fixture_controls_system_test.rb'
-    - 'test/skill_pack_doctor_system_test.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -1115,73 +834,6 @@ Style/IdenticalConditionalBranches:
   Exclude:
     - 'bin/routing-eval'
 
-# Offense count: 338
-# This cop supports safe autocorrection (--autocorrect).
-Style/IfUnlessModifier:
-  Exclude:
-    - 'bin/benchmark'
-    - 'bin/routing-agent-ollama'
-    - 'bin/routing-analyze'
-    - 'bin/routing-archive-verify'
-    - 'bin/routing-campaign'
-    - 'bin/routing-campaign-evidence'
-    - 'bin/routing-campaign-evidence-verify'
-    - 'bin/routing-campaign-handoff-verify'
-    - 'bin/routing-campaign-import'
-    - 'bin/routing-campaign-preflight'
-    - 'bin/routing-campaign-preflight-verify'
-    - 'bin/routing-campaign-verify'
-    - 'bin/routing-compare'
-    - 'bin/routing-compare-verify'
-    - 'bin/routing-eval'
-    - 'bin/routing-evidence'
-    - 'bin/routing-evidence-verify'
-    - 'bin/routing-hidden-benchmark-intake'
-    - 'bin/routing-hidden-benchmark-receipt-verify'
-    - 'bin/routing-history-verify'
-    - 'bin/routing-model-matrix-campaign'
-    - 'bin/routing-model-matrix-evidence'
-    - 'bin/routing-model-matrix-evidence-verify'
-    - 'bin/routing-model-matrix-report'
-    - 'bin/routing-release-bundle'
-    - 'bin/routing-release-bundle-verify'
-    - 'bin/routing-release-check'
-    - 'bin/skill-pack-doctor'
-    - 'bin/skill-pack-verify'
-    - 'lib/ruby_agent_skills/eval_runner.rb'
-    - 'lib/ruby_agent_skills/fixture_registry.rb'
-    - 'lib/ruby_agent_skills/runtime_profile.rb'
-    - 'lib/ruby_agent_skills/skill_pack.rb'
-    - 'scripts/audit_benchmark_quality.rb'
-    - 'scripts/audit_ci_toolchain.rb'
-    - 'scripts/audit_corpus_quality.rb'
-    - 'scripts/audit_documentation_consistency.rb'
-    - 'scripts/audit_release_readiness.rb'
-    - 'scripts/audit_repository_completeness.rb'
-    - 'scripts/audit_skill_routing.rb'
-    - 'scripts/build_release_archive.rb'
-    - 'scripts/smoke_benchmark.rb'
-    - 'scripts/validate_evals.rb'
-    - 'scripts/validate_skills.rb'
-    - 'scripts/verify_concurrency_eval.rb'
-    - 'scripts/verify_design_pattern_eval.rb'
-    - 'scripts/verify_performance_eval.rb'
-    - 'scripts/verify_rails_eval.rb'
-    - 'scripts/verify_release_archive.rb'
-    - 'scripts/verify_security_eval.rb'
-    - 'scripts/verify_training_eval.rb'
-    - 'scripts/verify_workshop_eval.rb'
-    - 'scripts/verify_zeitwerk_eval.rb'
-    - 'test/benchmark_fixture_controls_system_test.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: line_count_dependent, lambda, literal
-Style/Lambda:
-  Exclude:
-    - 'scripts/audit_corpus_quality.rb'
-
 # Offense count: 7
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Style/MapToSet:
@@ -1198,74 +850,12 @@ Style/MultilineBlockChain:
     - 'scripts/verify_training_eval.rb'
 
 # Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Style/MultilineIfModifier:
-  Exclude:
-    - 'test/skill_pack_doctor_system_test.rb'
-
-# Offense count: 71
-# This cop supports safe autocorrection (--autocorrect).
-Style/MultilineTernaryOperator:
-  Exclude:
-    - 'scripts/verify_active_job_eval.rb'
-    - 'scripts/verify_database_engineering_eval.rb'
-    - 'scripts/verify_design_pattern_eval.rb'
-    - 'scripts/verify_observability_eval.rb'
-    - 'scripts/verify_performance_eval.rb'
-    - 'scripts/verify_production_runtime_eval.rb'
-    - 'scripts/verify_rails_eval.rb'
-    - 'scripts/verify_security_eval.rb'
-    - 'scripts/verify_test_engineering_eval.rb'
-    - 'scripts/verify_zeitwerk_eval.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowMethodComparison, ComparisonsThreshold.
-Style/MultipleComparison:
-  Exclude:
-    - 'scripts/audit_provenance_hygiene.rb'
-
-# Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
 # Configuration parameters: EnforcedStyle, Recursive.
 # SupportedStyles: literals, strict
 Style/MutableConstant:
   Exclude:
     - 'test/release_archive_verification_system_test.rb'
-
-# Offense count: 7
-# This cop supports safe autocorrection (--autocorrect).
-Style/NegatedIfElseCondition:
-  Exclude:
-    - 'scripts/verify_database_engineering_eval.rb'
-    - 'scripts/verify_observability_eval.rb'
-    - 'scripts/verify_performance_eval.rb'
-    - 'scripts/verify_production_runtime_eval.rb'
-    - 'scripts/verify_test_engineering_eval.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Style/NestedFileDirname:
-  Exclude:
-    - 'scripts/audit_benchmark_quality.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Style/NestedTernaryOperator:
-  Exclude:
-    - 'bin/routing-compare'
-
-# Offense count: 5
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, MinBodyLength, AllowConsecutiveConditionals.
-# SupportedStyles: skip_modifier_ifs, always
-Style/Next:
-  Exclude:
-    - 'bin/routing-campaign-evidence-verify'
-    - 'bin/routing-compare-verify'
-    - 'bin/routing-evidence-verify'
-    - 'bin/routing-model-matrix-evidence-verify'
-    - 'scripts/audit_corpus_quality.rb'
 
 # Offense count: 2
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -1277,62 +867,6 @@ Style/NumericPredicate:
     - 'bin/routing-compare'
     - 'bin/routing-eval'
 
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: then, yield_self
-Style/ObjectThen:
-  Exclude:
-    - 'bin/routing-archive'
-    - 'bin/routing-archive-verify'
-
-# Offense count: 11
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: PreferredDelimiters.
-Style/PercentLiteralDelimiters:
-  Exclude:
-    - 'scripts/verify_active_job_eval.rb'
-    - 'scripts/verify_concurrency_eval.rb'
-    - 'scripts/verify_database_engineering_eval.rb'
-    - 'scripts/verify_observability_eval.rb'
-    - 'scripts/verify_performance_eval.rb'
-    - 'scripts/verify_production_runtime_eval.rb'
-    - 'scripts/verify_security_eval.rb'
-    - 'scripts/verify_test_engineering_eval.rb'
-    - 'scripts/verify_training_eval.rb'
-    - 'scripts/verify_workshop_eval.rb'
-    - 'scripts/verify_zeitwerk_eval.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-Style/RedundantStringEscape:
-  Exclude:
-    - 'test/provenance_hygiene_system_test.rb'
-
-# Offense count: 12
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, AllowInnerSlashes.
-# SupportedStyles: slashes, percent_r, mixed
-Style/RegexpLiteral:
-  Exclude:
-    - 'lib/ruby_agent_skills/skill_pack.rb'
-    - 'scripts/audit_ci_toolchain.rb'
-    - 'scripts/audit_corpus_quality.rb'
-    - 'scripts/audit_documentation_consistency.rb'
-    - 'scripts/audit_release_readiness.rb'
-    - 'scripts/validate_evals.rb'
-    - 'scripts/verify_observability_eval.rb'
-    - 'scripts/verify_training_eval.rb'
-    - 'scripts/verify_workshop_eval.rb'
-    - 'test/corpus_quality_system_test.rb'
-
-# Offense count: 3
-# This cop supports safe autocorrection (--autocorrect).
-Style/RescueModifier:
-  Exclude:
-    - 'lib/ruby_agent_skills/eval_runner.rb'
-    - 'scripts/audit_release_readiness.rb'
-
 # Offense count: 4
 # This cop supports unsafe autocorrection (--autocorrect-all).
 # Configuration parameters: ConvertCodeThatCanStartToReturnNil, AllowedMethods, MaxChainLength.
@@ -1341,16 +875,6 @@ Style/SafeNavigation:
   Exclude:
     - 'lib/ruby_agent_skills/runtime_profile.rb'
     - 'test/routing_evaluation_system_test.rb'
-
-# Offense count: 5
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowModifier.
-Style/SoleNestedConditional:
-  Exclude:
-    - 'bin/routing-archive-verify'
-    - 'bin/routing-history-verify'
-    - 'scripts/validate_evals.rb'
-    - 'scripts/verify_workshop_eval.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -1418,100 +942,6 @@ Style/StringConcatenation:
     - 'test/routing_evidence_archive_system_test.rb'
     - 'test/routing_model_matrix_evidence_system_test.rb'
     - 'test/skill_pack_installer_system_test.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, ConsistentQuotesInMultiline.
-# SupportedStyles: single_quotes, double_quotes
-Style/StringLiterals:
-  Exclude:
-    - 'test/routing_campaign_evidence_integrity_system_test.rb'
-
-# Offense count: 150
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: single_quotes, double_quotes
-Style/StringLiteralsInInterpolation:
-  Exclude:
-    - 'bin/eval'
-    - 'bin/routing-agent-ollama'
-    - 'bin/routing-analyze'
-    - 'bin/routing-archive-verify'
-    - 'bin/routing-campaign-evidence'
-    - 'bin/routing-campaign-evidence-verify'
-    - 'bin/routing-campaign-handoff-verify'
-    - 'bin/routing-campaign-import'
-    - 'bin/routing-campaign-preflight-verify'
-    - 'bin/routing-campaign-provenance-verify'
-    - 'bin/routing-campaign-verify'
-    - 'bin/routing-eval'
-    - 'bin/routing-evidence-verify'
-    - 'bin/routing-hidden-benchmark-intake'
-    - 'bin/routing-hidden-benchmark-receipt-verify'
-    - 'bin/routing-history-verify'
-    - 'bin/routing-model-matrix-campaign'
-    - 'bin/routing-model-matrix-evidence-verify'
-    - 'bin/routing-release-bundle-verify'
-    - 'bin/routing-release-check'
-    - 'bin/skill-pack-doctor'
-    - 'bin/skill-pack-verify'
-    - 'lib/ruby_agent_skills/fixture_registry.rb'
-    - 'lib/ruby_agent_skills/skill_pack.rb'
-    - 'scripts/audit_benchmark_quality.rb'
-    - 'scripts/audit_corpus_quality.rb'
-    - 'scripts/audit_documentation_consistency.rb'
-    - 'scripts/audit_release_readiness.rb'
-    - 'scripts/audit_repository_completeness.rb'
-    - 'scripts/audit_skill_routing.rb'
-    - 'scripts/smoke_benchmark.rb'
-    - 'scripts/validate_evals.rb'
-    - 'scripts/verify_design_pattern_eval.rb'
-    - 'scripts/verify_rails_eval.rb'
-    - 'scripts/verify_release_archive.rb'
-    - 'scripts/verify_training_eval.rb'
-    - 'scripts/verify_workshop_eval.rb'
-    - 'test/benchmark_fixture_controls_system_test.rb'
-    - 'test/routing_comparison_provenance_system_test.rb'
-    - 'test/skill_pack_installer_system_test.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyleForMultiline.
-# SupportedStylesForMultiline: comma, consistent_comma, diff_comma, no_comma
-Style/TrailingCommaInArguments:
-  Exclude:
-    - 'test/skill_pack_installer_system_test.rb'
-
-# Offense count: 4
-# This cop supports safe autocorrection (--autocorrect).
-Style/UnlessElse:
-  Exclude:
-    - 'bin/routing-archive-verify'
-    - 'bin/routing-compare-verify'
-    - 'bin/routing-model-matrix-evidence-verify'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Style/WhileUntilModifier:
-  Exclude:
-    - 'test/routing_evaluation_system_test.rb'
-
-# Offense count: 4
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: WordRegex.
-# SupportedStyles: percent, brackets
-Style/WordArray:
-  EnforcedStyle: percent
-  MinSize: 3
-
-# Offense count: 8
-# This cop supports safe autocorrection (--autocorrect).
-Style/YAMLFileRead:
-  Exclude:
-    - 'test/database_engineering_system_test.rb'
-    - 'test/observability_system_test.rb'
-    - 'test/production_runtime_system_test.rb'
-    - 'test/test_engineering_system_test.rb'
 
 # Offense count: 1
 # Configuration parameters: AllowCallWithBlock.

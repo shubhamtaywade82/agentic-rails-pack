@@ -29,11 +29,11 @@ class ObservabilitySystemTest < Minitest::Test
   end
 
   def test_evaluation_files_reference_registered_skill
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml")))
+    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
     registered = manifest.fetch("skills").keys
 
     Dir[File.join(ROOT, "evals/observability/*.yml")].each do |file|
-      evaluation = YAML.safe_load(File.read(file))
+      evaluation = YAML.safe_load_file(file)
 
       assert_includes registered, "rails-observability"
       evaluation.fetch("skills").each { |skill| assert_includes registered, skill }

@@ -52,7 +52,7 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
         RbConfig.ruby, PACKAGER, plan, "--output", output, chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
 
       aggregate = JSON.parse(File.read(output, encoding: "UTF-8"))
 
@@ -78,7 +78,7 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
         RbConfig.ruby, PACKAGER, plan, chdir: ROOT
       )
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes stderr, "all matrix results must be completed_and_archived"
     end
   end
@@ -89,7 +89,7 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
       output = File.join(dir, "matrix-evidence.json")
       _stdout, stderr, status = Open3.capture3(RbConfig.ruby, PACKAGER, plan, "--output", output, chdir: ROOT)
 
-      assert status.success?, stderr
+      assert_predicate status, :success?, stderr
 
       data = JSON.parse(File.read(plan, encoding: "UTF-8"))
       data["runtime"]["timeout_seconds"] = 301
@@ -99,7 +99,7 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
         RbConfig.ruby, VERIFIER, output, "--check-files", chdir: ROOT
       )
 
-      refute mismatch_status.success?
+      refute_predicate mismatch_status, :success?
       assert_includes mismatch_stderr, "matrix plan SHA-256 mismatch"
     end
   end

@@ -21,7 +21,7 @@ class RoutingReleaseBundleSystemTest < Minitest::Test
     ].each do |path|
       _stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-c", File.join(ROOT, path), chdir: ROOT)
 
-      assert status.success?, "#{path}: #{stderr}"
+      assert_predicate status, :success?, "#{path}: #{stderr}"
     end
   end
 
@@ -69,14 +69,14 @@ class RoutingReleaseBundleSystemTest < Minitest::Test
         RbConfig.ruby, verifier, receipt_path, "--check-files", chdir: ROOT
       )
 
-      assert status.success?, stderr
+      assert_predicate status, :success?, stderr
 
       File.write(artifact, '{"runs":2}', encoding: "UTF-8")
       _stdout, mismatch_stderr, mismatch_status = Open3.capture3(
         RbConfig.ruby, verifier, receipt_path, "--check-files", chdir: ROOT
       )
 
-      refute mismatch_status.success?
+      refute_predicate mismatch_status, :success?
       assert_includes mismatch_stderr, "artifact SHA-256 mismatch"
     end
   end

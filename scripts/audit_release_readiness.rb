@@ -28,16 +28,30 @@ iterations = File.file?(iterations_path) ? File.read(iterations_path, encoding: 
 current_milestone = iterations[/Current milestone:\*\* Iteration (\d+)/, 1].to_i
 latest_changelog_iteration = changelog[/^## Iteration (\d+)/, 1].to_i
 errors << "docs/ITERATIONS.md is not at a post-release milestone" unless current_milestone >= 51
-errors << "docs/ITERATIONS.md has no final release section" unless iterations.include?("Final Release and Public-Readiness Hardening")
-errors << "docs/ITERATIONS.md current milestone does not match latest changelog iteration" unless current_milestone == latest_changelog_iteration
-errors << "docs/ITERATIONS.md still claims Iteration 47 is current" if iterations.include?("Current milestone:** Iteration 47")
+unless iterations.include?("Final Release and Public-Readiness Hardening")
+  errors << "docs/ITERATIONS.md has no final release section"
+end
+unless current_milestone == latest_changelog_iteration
+  errors << "docs/ITERATIONS.md current milestone does not match latest changelog iteration"
+end
+if iterations.include?("Current milestone:** Iteration 47")
+  errors << "docs/ITERATIONS.md still claims Iteration 47 is current"
+end
 errors << "README contains stale evaluation count 206" if readme.include?("206 evaluation cases")
 errors << "README contains stale evaluation count 193" if readme.include?("193 evaluation cases")
-errors << "README contains stale pattern count 394" if readme.include?("394 implementation patterns")
+if readme.include?("394 implementation patterns")
+  errors << "README contains stale pattern count 394"
+end
 errors << "README inventory is missing skills" unless readme.match?(/\| Skills \| \*\*\d+\*\* \|/)
-errors << "README inventory is missing implementation patterns" unless readme.match?(/\| Implementation patterns \| \*\*\d+\*\* \|/)
-errors << "README inventory is missing evaluation cases" unless readme.match?(/\| Evaluation cases \| \*\*\d+\*\* \|/)
-errors << "README inventory is missing dedicated system/contract tests" unless readme.match?(/\| Dedicated system\/contract tests \| \*\*\d+\*\* \|/)
+unless readme.match?(/\| Implementation patterns \| \*\*\d+\*\* \|/)
+  errors << "README inventory is missing implementation patterns"
+end
+unless readme.match?(/\| Evaluation cases \| \*\*\d+\*\* \|/)
+  errors << "README inventory is missing evaluation cases"
+end
+unless readme.match?(%r{\| Dedicated system/contract tests \| \*\*\d+\*\* \|})
+  errors << "README inventory is missing dedicated system/contract tests"
+end
 
 def evaluation_case_count(root)
   Dir[File.join(root, "evals", "**", "*.yml")].sum do |path|
@@ -54,7 +68,9 @@ actual_inventory = {
 }
 actual_inventory.each do |label, expected|
   documented = readme[/\| #{Regexp.escape(label)} \| \*\*(\d+)\*\* \|/, 1]&.to_i
-  errors << "README #{label} count #{documented.inspect} != #{expected}" unless documented == expected
+  unless documented == expected
+    errors << "README #{label} count #{documented.inspect} != #{expected}"
+  end
 end
 
 tracked_generated = `git -C #{Shellwords.escape(ROOT)} ls-files benchmark-results 2>/dev/null`.lines
@@ -86,7 +102,7 @@ end
 
 puts "Release readiness audit"
 puts "  required release files: #{required_files.length}"
-puts "  skills: #{manifest.fetch("skills").length}"
+puts "  skills: #{manifest.fetch('skills').length}"
 puts "  current milestone: #{current_milestone}"
 puts "  latest changelog iteration: #{latest_changelog_iteration}"
 puts "  generated benchmark-results tracked: #{tracked_generated.length}"

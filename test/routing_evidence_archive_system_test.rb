@@ -24,11 +24,11 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
       evidence_path = File.join(dir, "evidence.json")
       _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-evidence"), dir, "--output", evidence_path, chdir: ROOT)
 
-      assert status.success?, err
+      assert_predicate status, :success?, err
       archive_root = File.join(dir, "archive")
       out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-archive"), evidence_path, "--destination", archive_root, chdir: ROOT)
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate status, :success?, "#{out}\n#{err}"
       manifests = Dir[File.join(archive_root, "**", "ARCHIVE_MANIFEST.json")]
 
       assert_equal 1, manifests.length
@@ -40,7 +40,7 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
       assert File.file?(File.join(File.dirname(manifests.first), "evidence.json"))
       _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-archive"), evidence_path, "--destination", archive_root, chdir: ROOT)
 
-      refute status.success?
+      refute_predicate status, :success?
       assert_includes err, "archive already exists"
     end
   end
@@ -63,7 +63,7 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate status, :success?, "#{out}\n#{err}"
 
       campaign_config = YAML.safe_load(
         File.read(File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml"), encoding: "UTF-8"),
@@ -88,8 +88,8 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
                when "routing_report" then report_path
                else
                  path = File.join(dir, "#{name}.txt")
-          File.write(path, name)
-          path
+                 File.write(path, name)
+                 path
                end
         artifacts[name] = {
           "path" => path,
@@ -137,7 +137,7 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate status, :success?, "#{out}\n#{err}"
       manifest_path = Dir[File.join(archive_root, "**", "ARCHIVE_MANIFEST.json")].first
       manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
 

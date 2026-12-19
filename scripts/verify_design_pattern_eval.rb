@@ -58,8 +58,11 @@ begin
   )
 
   checks["functional"] =
-    graded.success? ? check("pass", "fixture test suite passed") :
+    if graded.success?
+      check("pass", "fixture test suite passed")
+    else
       check("fail", tail(graded.output, 4000))
+    end
 
   stdout, stderr, status = Open3.capture3(
     "ruby", "-Ilib", fixture.fetch("test_file"),
@@ -91,14 +94,17 @@ begin
       check("pass", "required design evidence present; forbidden competing abstractions absent")
     else
       evidence = []
-      evidence << "missing required: #{missing.join(", ")}" unless missing.empty?
-      evidence << "forbidden present: #{forbidden_found.join(", ")}" unless forbidden_found.empty?
+      evidence << "missing required: #{missing.join(', ')}" unless missing.empty?
+      evidence << "forbidden present: #{forbidden_found.join(', ')}" unless forbidden_found.empty?
       check("fail", evidence.join("; "))
     end
 
   checks["contract"] =
-    contract_missing.empty? ? check("pass") :
-      check("fail", "missing contract evidence: #{contract_missing.join(", ")}")
+    if contract_missing.empty?
+      check("pass")
+    else
+      check("fail", "missing contract evidence: #{contract_missing.join(', ')}")
+    end
 rescue StandardError => e
   checks["functional"] ||= check("fail", "verification raised #{e.class}: #{e.message}")
   checks["tests"] ||= check("fail", "verification raised #{e.class}: #{e.message}")
@@ -108,7 +114,7 @@ files = changed_files
 allowed = ["lib/", "app/", "test/", "spec/"]
 unexpected = files.reject { |path| allowed.any? { |prefix| path.start_with?(prefix) } }
 checks["scope_control"] =
-  unexpected.empty? ? check("pass") : check("fail", "unexpected files: #{unexpected.join(", ")}")
+  unexpected.empty? ? check("pass") : check("fail", "unexpected files: #{unexpected.join(', ')}")
 
 declared = evaluation.fetch("checks")
 result = {
@@ -127,5 +133,7 @@ File.write(
   encoding: "UTF-8"
 )
 
-abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+  abort "verification failed"
+end
 puts JSON.pretty_generate(result)

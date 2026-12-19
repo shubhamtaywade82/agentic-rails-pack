@@ -34,22 +34,29 @@ when "path-constant-contract"
     functional == true ? { "status" => "pass" } : { "status" => "fail", "evidence" => functional.inspect }
 
   checks["contract"] =
-    expected ? { "status" => "pass", "evidence" => "payments/processor.rb defines Payments::Processor" } :
+    if expected
+      { "status" => "pass", "evidence" => "payments/processor.rb defines Payments::Processor" }
+    else
       { "status" => "fail", "evidence" => "expected namespace/constant mapping not detected" }
+    end
 
 when "initializer-reload-boundary"
   checks["functional"] =
-    source.match?(/config\.to_prepare|reloader\.to_prepare/) && !source.match?(/ApiGateway\.endpoint\s*=.*\n?\s*\z/) ?
-      { "status" => "pass" } :
+    if source.match?(/config\.to_prepare|reloader\.to_prepare/) && !source.match?(/ApiGateway\.endpoint\s*=.*\n?\s*\z/)
+      { "status" => "pass" }
+    else
       { "status" => "fail", "evidence" => "reload-aware initializer boundary not detected" }
+    end
 
   checks["contract"] =
-    source.match?(/to_prepare/) && !source.match?(/require\s+["'].*api_gateway/) ?
-      { "status" => "pass" } :
+    if source.match?(/to_prepare/) && !source.match?(/require\s+["'].*api_gateway/)
+      { "status" => "pass" }
+    else
       { "status" => "fail", "evidence" => "initializer appears to eagerly require reloadable code or lacks to_prepare" }
+    end
 end
 
-changed_files = %x{git status --short}.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+changed_files = `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
 checks["tests"] =
   if changed_files.any? { |path| path.start_with?("test/", "spec/") }
     { "status" => "pass", "evidence" => "agent changed a test/spec file" }
@@ -67,5 +74,7 @@ result = {
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
-abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
+  abort "verification failed"
+end
 puts JSON.pretty_generate(result)

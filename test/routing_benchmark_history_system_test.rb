@@ -32,7 +32,7 @@ class RoutingBenchmarkHistorySystemTest < Minitest::Test
         RbConfig.ruby, File.join(ROOT, "bin", "routing-history"), dir, chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
       history = JSON.parse(stdout)
 
       assert_equal 1, history.fetch("campaign_count")

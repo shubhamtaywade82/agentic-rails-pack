@@ -10,7 +10,7 @@ require_relative "../lib/ruby_agent_skills/eval_runner"
 root = File.expand_path("..", __dir__)
 runner = RubyAgentSkills::EvalRunner.new(root: root)
 fixture = File.join(root, "benchmarks/ruby-training/fixtures/selection-sort")
-verifier = "ruby #{Shellwords.escape(File.join(root, "scripts/verify_training_eval.rb"))}"
+verifier = "ruby #{Shellwords.escape(File.join(root, 'scripts/verify_training_eval.rb'))}"
 
 agent_script = <<~RUBY
   require "fileutils"
@@ -78,11 +78,13 @@ skills = run_case.call(true)
   next if result.fetch("overall") == "passed"
 
   warn JSON.pretty_generate(result)
-  abort "benchmark smoke failed: #{result.fetch("overall")}"
+  abort "benchmark smoke failed: #{result.fetch('overall')}"
 end
 
 abort "baseline did not disable skills" if baseline.fetch("configuration").fetch("skills_enabled")
-abort "skills run did not enable skills" unless skills.fetch("configuration").fetch("skills_enabled")
+unless skills.fetch("configuration").fetch("skills_enabled")
+  abort "skills run did not enable skills"
+end
 abort "skills were not materialized" if skills.fetch("agent").fetch("exit_code") != 0
 
 Dir.mktmpdir("ruby-agent-campaign-smoke-") do |dir|
@@ -98,12 +100,20 @@ Dir.mktmpdir("ruby-agent-campaign-smoke-") do |dir|
   abort "campaign result missing" unless File.file?(campaign_path)
   campaign = JSON.parse(File.read(campaign_path, encoding: "UTF-8"))
   abort "campaign version missing" unless campaign.fetch("campaign_version") == 2
-  abort "evaluation set provenance missing" unless campaign.fetch("evaluation_set") == "ruby-training"
+  unless campaign.fetch("evaluation_set") == "ruby-training"
+    abort "evaluation set provenance missing"
+  end
   abort "source provenance missing" unless campaign.fetch("source") == "allerin-ruby-set-2"
-  abort "fixture root provenance missing" unless campaign.fetch("fixture_root").include?("benchmarks/ruby-training/fixtures")
-  abort "verifier provenance missing" unless campaign.fetch("verifier").include?("scripts/verify_training_eval.rb")
+  unless campaign.fetch("fixture_root").include?("benchmarks/ruby-training/fixtures")
+    abort "fixture root provenance missing"
+  end
+  unless campaign.fetch("verifier").include?("scripts/verify_training_eval.rb")
+    abort "verifier provenance missing"
+  end
   abort "execution provenance missing" unless campaign.fetch("execution").fetch("paired")
-  abort "controls provenance missing" unless campaign.fetch("controls").fetch("hidden_cases") == "external-only"
+  unless campaign.fetch("controls").fetch("hidden_cases") == "external-only"
+    abort "controls provenance missing"
+  end
 
   evaluation = campaign.fetch("evaluations").fetch("selection-sort")
   abort "campaign baseline result missing" if evaluation.fetch("baseline_results").empty?

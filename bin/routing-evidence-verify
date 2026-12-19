@@ -22,7 +22,9 @@ evidence = JSON.parse(File.read(path, encoding: "UTF-8"))
 errors = []
 
 errors << "protocol_version must be 1" unless evidence["protocol_version"].to_i == 1
-errors << "evidence type must be skill-routing-experiment-v1" unless evidence["evidence"] == "skill-routing-experiment-v1"
+unless evidence["evidence"] == "skill-routing-experiment-v1"
+  errors << "evidence type must be skill-routing-experiment-v1"
+end
 %w[campaign campaign_version routing_case_count requested_repetitions repository agent compatibility artifacts metrics gate replay].each do |key|
   errors << "missing top-level field #{key}" unless evidence.key?(key)
 end
@@ -47,7 +49,9 @@ if evidence["comparison_provenance"]
 end
 
 compatibility = evidence.fetch("compatibility", {})
-compatibility.each { |key, value| errors << "compatibility #{key} must be true" unless value == true }
+compatibility.each do |key, value|
+  errors << "compatibility #{key} must be true" unless value == true
+end
 
 gate = evidence.fetch("gate", {})
 errors << "comparison gate did not pass" unless gate["passed"] == true
@@ -72,17 +76,19 @@ artifact_keys.each do |key|
   end
 
   digest = artifact["sha256"].to_s
-  errors << "artifact #{key} sha256 must be 64 hex characters" unless digest.match?(/\A[0-9a-f]{64}\z/)
+  unless digest.match?(/\A[0-9a-f]{64}\z/)
+    errors << "artifact #{key} sha256 must be 64 hex characters"
+  end
 
-  if options[:check_files]
-    artifact_path = artifact["path"].to_s
-    if artifact_path.empty?
-      errors << "artifact #{key} path is empty"
-    elsif !File.file?(artifact_path)
-      errors << "artifact #{key} is unavailable at #{artifact_path}"
-    elsif Digest::SHA256.file(artifact_path).hexdigest != digest
-      errors << "artifact #{key} SHA-256 mismatch"
-    end
+  next unless options[:check_files]
+
+  artifact_path = artifact["path"].to_s
+  if artifact_path.empty?
+    errors << "artifact #{key} path is empty"
+  elsif !File.file?(artifact_path)
+    errors << "artifact #{key} is unavailable at #{artifact_path}"
+  elsif Digest::SHA256.file(artifact_path).hexdigest != digest
+    errors << "artifact #{key} SHA-256 mismatch"
   end
 end
 
@@ -93,8 +99,8 @@ end
 
 puts "Routing evidence verification"
 puts "  evidence: #{path}"
-puts "  repository SHA: #{repository.fetch("git_sha")}"
-puts "  worktree clean: #{repository.fetch("worktree_clean")}"
+puts "  repository SHA: #{repository.fetch('git_sha')}"
+puts "  worktree clean: #{repository.fetch('worktree_clean')}"
 puts "  compatibility: all true"
 puts "  gate: passed"
 puts "Routing evidence verification passed."

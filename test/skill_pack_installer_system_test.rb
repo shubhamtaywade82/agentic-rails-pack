@@ -11,8 +11,8 @@ class SkillPackInstallerSystemTest < Minitest::Test
   INSTALLER = File.join(ROOT, "bin", "install")
   VERIFIER = File.join(ROOT, "bin", "skill-pack-verify")
 
-  def git(repo, *args)
-    _out, err, status = Open3.capture3("git", "-C", repo, *args)
+  def git(repo, *)
+    _out, err, status = Open3.capture3("git", "-C", repo, *)
     abort "git failed: #{err}" unless status.success?
   end
 
@@ -45,11 +45,11 @@ class SkillPackInstallerSystemTest < Minitest::Test
     end
     File.write(
       File.join(dir, "skill-manifest.yml"),
-      <<~YAML,
+      <<~YAML
         version: 2
         name: test-pack
-        #{retired.empty? ? "" : "retired_skills:\n" + retired.map { |old, new_name| "  #{old}: #{new_name}" }.join("\n")}
-        #{relocated.empty? ? "" : "relocated_skills:\n" + relocated.map { |old, target| "  #{old}: #{target}" }.join("\n")}
+        #{"retired_skills:\n" + retired.map { |old, new_name| "  #{old}: #{new_name}" }.join("\n") unless retired.empty?}
+        #{"relocated_skills:\n" + relocated.map { |old, target| "  #{old}: #{target}" }.join("\n") unless relocated.empty?}
         patterns:
           testing:
             paths: []
@@ -93,7 +93,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
     project = Dir.mktmpdir("ruby-agent-skills-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
     target = File.join(project, ".agents", "skills")
 
     assert File.file?(File.join(target, "demo-skill", "SKILL.md"))
@@ -106,7 +106,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
       RbConfig.ruby, VERIFIER, "--root", target, chdir: ROOT
     )
 
-    assert verify_status.success?, "#{verify_out}\n#{verify_err}"
+    assert_predicate verify_status, :success?, "#{verify_out}\n#{verify_err}"
 
     metadata = JSON.parse(File.read(File.join(target, ".ruby-agent-skills", "INSTALLATION.json"), encoding: "UTF-8"))
 
@@ -123,7 +123,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
 
     out, err, status = install(source, project, ref: source_sha)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
     target = File.join(project, ".agents", "skills")
     metadata = JSON.parse(File.read(File.join(target, ".ruby-agent-skills", "INSTALLATION.json"), encoding: "UTF-8"))
 
@@ -135,7 +135,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
     project = Dir.mktmpdir("ruby-agent-skills-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     target = File.join(project, ".agents", "skills")
     skill_path = File.join(target, "demo-skill", "SKILL.md")
@@ -145,7 +145,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
       RbConfig.ruby, VERIFIER, "--root", target, chdir: ROOT
     )
 
-    refute verify_status.success?
+    refute_predicate verify_status, :success?
     assert_includes verify_err, "skill"
   end
 
@@ -154,7 +154,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
     project = Dir.mktmpdir("ruby-agent-skills-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
     target = File.join(project, ".agents", "skills")
 
     assert File.file?(File.join(target, "demo-skill", "references", "detail.md"))
@@ -170,7 +170,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
     project = Dir.mktmpdir("ruby-agent-skills-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     target = File.join(project, ".agents", "skills")
     File.open(File.join(target, "demo-skill", "references", "detail.md"), "a", encoding: "UTF-8") { |file| file.write("tampered\n") }
@@ -179,7 +179,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
       RbConfig.ruby, VERIFIER, "--root", target, chdir: ROOT
     )
 
-    refute verify_status.success?
+    refute_predicate verify_status, :success?
     assert_includes verify_err, "skill file SHA-256 mismatch: demo-skill/references/detail.md"
   end
 
@@ -188,7 +188,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
     project = Dir.mktmpdir("ruby-agent-skills-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     target = File.join(project, ".agents", "skills")
     File.write(File.join(target, "demo-skill", "references", "injected.md"), "# Injected\n", encoding: "UTF-8")
@@ -197,7 +197,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
       RbConfig.ruby, VERIFIER, "--root", target, chdir: ROOT
     )
 
-    refute verify_status.success?
+    refute_predicate verify_status, :success?
     assert_includes verify_err, "unrecorded skill file: demo-skill/references/injected.md"
   end
 
@@ -206,7 +206,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
     project = Dir.mktmpdir("ruby-agent-skills-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     target = File.join(project, ".agents", "skills")
     tool_path = File.join(target, ".ruby-agent-skills", "bin", "stack-minimality")
@@ -216,7 +216,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
       RbConfig.ruby, VERIFIER, "--root", target, chdir: ROOT
     )
 
-    refute verify_status.success?
+    refute_predicate verify_status, :success?
     assert_includes verify_err, "tool SHA-256 mismatch"
   end
 
@@ -225,20 +225,20 @@ class SkillPackInstallerSystemTest < Minitest::Test
     project = Dir.mktmpdir("ruby-agent-skills-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     pack = File.join(project, ".agents", "skills", ".ruby-agent-skills")
     listed, list_status = Open3.capture2(RbConfig.ruby, File.join(pack, "bin", "verify-change"), "--list-checks")
     metadata = JSON.parse(File.read(File.join(pack, "INSTALLATION.json"), encoding: "UTF-8"))
     hashed = metadata.dig("integrity", "tools").map { |tool| tool.fetch("path") }
 
-    assert list_status.success?
+    assert_predicate list_status, :success?
     assert_includes listed.split, "rubocop"
     assert_includes hashed, "lib/ruby_agent_skills/change_verifier.rb"
     File.open(File.join(pack, "lib", "ruby_agent_skills", "change_verifier.rb"), "a") { |file| file.write("#\n") }
     _out, verify_err, verify_status = Open3.capture3(RbConfig.ruby, VERIFIER, "--root", File.dirname(pack), chdir: ROOT)
 
-    refute verify_status.success?
+    refute_predicate verify_status, :success?
     assert_includes verify_err, "tool SHA-256 mismatch"
   end
 
@@ -247,7 +247,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
     project = Dir.mktmpdir("ruby-agent-skills-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     target = File.join(project, ".agents", "skills")
     pattern_path = File.join(target, ".ruby-agent-skills", "patterns", "ruby", "demo.md")
@@ -257,7 +257,7 @@ class SkillPackInstallerSystemTest < Minitest::Test
       RbConfig.ruby, VERIFIER, "--root", target, chdir: ROOT
     )
 
-    refute verify_status.success?
+    refute_predicate verify_status, :success?
     assert_includes verify_err, "pattern file SHA-256 mismatch"
   end
 
@@ -268,10 +268,10 @@ class SkillPackInstallerSystemTest < Minitest::Test
 
     out, err, status = install(old_source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
     out, err, status = install(new_source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     target = File.join(project, ".agents", "skills")
 
@@ -286,10 +286,10 @@ class SkillPackInstallerSystemTest < Minitest::Test
 
     out, err, status = install(old_source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
     out, err, status = install(new_source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     refute Dir.exist?(File.join(project, ".agents", "skills", "old-skill"))
     assert_includes out, "Removed retired skill old-skill (merged into new-skill)."
@@ -303,10 +303,10 @@ class SkillPackInstallerSystemTest < Minitest::Test
 
     out, err, status = install(old_source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
     out, err, status = install(new_source, project)
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate status, :success?, "#{out}\n#{err}"
 
     refute Dir.exist?(File.join(project, ".agents", "skills", "old-skill"))
     assert_includes out, "Removed relocated skill old-skill (moved to other-pack / old-skill;"

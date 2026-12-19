@@ -42,7 +42,9 @@ end.parse!
 
 abort "--version is required (e.g. v1.0.0)" if options[:version].to_s.empty?
 version = options[:version]
-abort "version must look like vX.Y.Z (optionally with a -rc.1 style pre-release): #{version}" unless version =~ /\Av\d+(\.\d+){0,3}(-[0-9A-Za-z][0-9A-Za-z.-]*)?\z/
+unless /\Av\d+(\.\d+){0,3}(-[0-9A-Za-z][0-9A-Za-z.-]*)?\z/.match?(version)
+  abort "version must look like vX.Y.Z (optionally with a -rc.1 style pre-release): #{version}"
+end
 
 # Public agent-facing surface shipped in the archive.
 SHIPPED_PATHS = %w[
@@ -245,7 +247,9 @@ if options[:self_test]
     abort "offline installation doctor failed:\n#{out}\n#{err}" unless status.success?
 
     release = JSON.parse(File.read(File.join(archive_root, "RELEASE.json"), encoding: "UTF-8"))
-    abort "archive provenance mismatch" unless release["version"] == version && release["git_sha"] == git_sha
+    unless release["version"] == version && release["git_sha"] == git_sha
+      abort "archive provenance mismatch"
+    end
 
     puts "Offline archive self-test passed (install + verify + doctor from extracted archive)"
   end

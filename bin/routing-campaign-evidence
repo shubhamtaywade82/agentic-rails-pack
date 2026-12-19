@@ -34,7 +34,7 @@ warn stderr unless stderr.empty?
 abort "campaign intake verification failed" unless status.success?
 
 Tempfile.create(["routing-analysis-verified-", ".json"]) do |temp|
-  analysis_stdout, analysis_stderr, analysis_status = Open3.capture3(
+  _, analysis_stderr, analysis_status = Open3.capture3(
     RbConfig.ruby,
     ANALYZER,
     campaign_path,
@@ -45,7 +45,9 @@ Tempfile.create(["routing-analysis-verified-", ".json"]) do |temp|
   abort "routing analysis verification failed" unless analysis_status.success?
 
   recomputed_report = JSON.parse(File.read(temp.path, encoding: "UTF-8"))
-  abort "routing analysis report does not match recomputed campaign analysis" unless report == recomputed_report
+  unless report == recomputed_report
+    abort "routing analysis report does not match recomputed campaign analysis"
+  end
 end
 
 def sha256(path)
@@ -63,7 +65,9 @@ status_out, status_status = Open3.capture2("git", "-C", ROOT, "status", "--porce
 abort "unable to inspect repository worktree" unless status_status.success?
 status_entries = status_out.lines.map(&:strip).reject(&:empty?)
 worktree_clean = status_entries.empty?
-abort "repository worktree is dirty; use --allow-dirty to capture it explicitly" unless worktree_clean || options[:allow_dirty]
+unless worktree_clean || options[:allow_dirty]
+  abort "repository worktree is dirty; use --allow-dirty to capture it explicitly"
+end
 
 routing_contract = campaign.fetch("routing_contract")
 artifact_paths = {
@@ -85,7 +89,7 @@ campaign.fetch("cases").each do |case_id, case_data|
     raw_path = run["raw_result_file"].to_s
     next if raw_path.empty?
 
-    artifact_paths["raw_#{case_id}_run_#{run.fetch("run_number")}"] = raw_path
+    artifact_paths["raw_#{case_id}_run_#{run.fetch('run_number')}"] = raw_path
   end
 end
 

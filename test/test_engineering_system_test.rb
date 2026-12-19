@@ -52,11 +52,11 @@ class TestEngineeringSystemTest < Minitest::Test
   end
 
   def test_evaluations_reference_registered_skills
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml")))
+    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
     registered = manifest.fetch("skills").keys
 
     Dir[File.join(ROOT, "evals/test-engineering/*.yml")].each do |file|
-      evaluation = YAML.safe_load(File.read(file))
+      evaluation = YAML.safe_load_file(file)
 
       evaluation.fetch("skills").each { |skill| assert_includes registered, skill }
     end

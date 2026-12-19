@@ -16,7 +16,7 @@ class BenchmarkQualitySystemTest < Minitest::Test
       chdir: ROOT
     )
 
-    assert status.success?, "#{stdout}\n#{stderr}"
+    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
     assert_includes stdout, "Benchmark quality audit passed."
   end
 

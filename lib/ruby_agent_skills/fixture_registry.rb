@@ -71,7 +71,9 @@ module RubyAgentSkills
 
     def path(eval_id)
       resolved = declared_root(eval_id)
-      raise Error, "fixture not found: #{eval_id} (#{resolved.delete_prefix("#{root}/")})" unless Dir.exist?(resolved)
+      unless Dir.exist?(resolved)
+        raise Error, "fixture not found: #{eval_id} (#{resolved.delete_prefix("#{root}/")})"
+      end
 
       resolved
     end
@@ -97,7 +99,9 @@ module RubyAgentSkills
 
     def noop_expected(eval_id)
       value = entry(eval_id).fetch("noop_expected", "fail").to_s
-      raise Error, "fixture #{eval_id}: noop_expected must be one of #{NOOP_EXPECTATIONS.join(", ")}" unless NOOP_EXPECTATIONS.include?(value)
+      unless NOOP_EXPECTATIONS.include?(value)
+        raise Error, "fixture #{eval_id}: noop_expected must be one of #{NOOP_EXPECTATIONS.join(', ')}"
+      end
       if value == "pass" && entry(eval_id)["noop_rationale"].to_s.strip.empty?
         raise Error, "fixture #{eval_id}: noop_expected: pass requires a noop_rationale"
       end

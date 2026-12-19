@@ -513,7 +513,7 @@ module RubyAgentSkills
       return Shellwords.split(@test_command) if @test_command
 
       if Dir.exist?(File.join(root, "spec")) && gem_locked?("rspec-core")
-        return bundled + ["exec", "rspec"] if bundled?
+        return bundled + %w[exec rspec] if bundled?
         return ["rspec"] if @path_lookup.call("rspec")
       end
       rails_command + ["test"] if rails_app? && Dir.exist?(File.join(root, "test"))

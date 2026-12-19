@@ -33,7 +33,7 @@ class RoutingExperimentSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
 
       baseline = JSON.parse(File.read(File.join(output, "baseline.json"), encoding: "UTF-8"))
       candidate = JSON.parse(File.read(File.join(output, "candidate.json"), encoding: "UTF-8"))

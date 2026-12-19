@@ -16,7 +16,7 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
       "routing_case_count" => 1,
       "requested_repetitions" => 1,
       "complete" => true,
-      "routing_contract" => File.join(File.dirname(path), "#{File.basename(path, ".json")}-router.md"),
+      "routing_contract" => File.join(File.dirname(path), "#{File.basename(path, '.json')}-router.md"),
       "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil, "tool_mode" => "test" },
       "metrics" => {
         "primary_accuracy" => observed_skill == primary_skill ? 1.0 : 0.0,
@@ -54,7 +54,7 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
       chdir: ROOT
     )
 
-    assert status.success?, "#{stdout}\n#{stderr}"
+    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
     report
   end
 
@@ -82,7 +82,7 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
         RbConfig.ruby, verifier, report_path, "--check-files", chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
 
       report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
       report["deltas"]["primary_accuracy"] = 123.0
@@ -92,7 +92,7 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
         RbConfig.ruby, verifier, report_path, "--check-files", chdir: ROOT
       )
 
-      refute mismatch_status.success?
+      refute_predicate mismatch_status, :success?
       assert_includes mismatch_stderr, "does not match recomputed comparison"
     end
   end
