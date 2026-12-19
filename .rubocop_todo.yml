@@ -216,16 +216,6 @@ Metrics/BlockLength:
     - 'test/routing_model_matrix_campaign_system_test.rb'
     - 'test/routing_release_bundle_system_test.rb'
 
-# Offense count: 10
-# Configuration parameters: CountBlocks, CountModifierForms, Max.
-Metrics/BlockNesting:
-  Exclude:
-    - 'bin/routing-hidden-benchmark-receipt-verify'
-    - 'bin/routing-history-verify'
-    - 'bin/routing-release-bundle-verify'
-    - 'scripts/verify_release_archive.rb'
-    - 'scripts/verify_training_eval.rb'
-
 # Offense count: 21
 # Configuration parameters: CountComments, Max, CountAsOne.
 Metrics/ClassLength:
