@@ -13,7 +13,7 @@ evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_c
 fixture_registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/ruby-training/fixtures.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 fixture = fixture_registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 implementation = File.join(WORKSPACE, fixture.fetch("implementation_file"))
@@ -51,7 +51,7 @@ def auxiliary_space_check(extra_collections, source, checks)
 end
 
 begin
-  require implementation
+  require(implementation)
 rescue StandardError => e
   checks["functional"] = check("fail", "implementation failed to load: #{e.class}: #{e.message}")
   failures << "functional"
@@ -60,9 +60,7 @@ end
 # A valid triplet per the evaluation's grading definition: ascending, drawn
 # from the input multiset, summing to the target. Any valid triplet passes.
 def valid_triplet?(values, target, actual)
-  unless actual.is_a?(Array) && actual.length == 3 && actual == actual.sort && actual.sum == target
-    return false
-  end
+  return false unless actual.is_a?(Array) && actual.length == 3 && actual == actual.sort && actual.sum == target
 
   actual.tally.all? { |value, count| values.count(value) >= count }
 end
@@ -80,9 +78,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass", "both implementations matched all deterministic cases")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "recursive-selection-sort"
       object = RecursiveSelectionSorter.new
@@ -92,9 +90,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "smallest-missing"
       object = SmallestMissing.new
@@ -104,9 +102,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "triplet-sum"
       object = TripletSum.new
@@ -123,9 +121,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "majority-element"
       object = MajorityElement.new
@@ -135,9 +133,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "distinct-elements"
       object = DistinctElements.new
@@ -147,9 +145,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "power-of-two"
       object = PowerOfTwo.new
@@ -159,9 +157,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "chocolate-feast"
       object = ChocolateFeast.new
@@ -173,9 +171,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "bubble-sort"
       sorter = BubbleSorter.new
@@ -185,9 +183,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "equilibrium-index"
       object = EquilibriumIndex.new
@@ -197,9 +195,9 @@ unless checks.key?("functional")
       checks["functional"] = if bad.empty?
                                check("pass")
                              else
-                               check("fail", bad.map do |c|
+                               check("fail", bad.map { |c|
                                  c.fetch("name")
-                               end.join(", "))
+                               }.join(", "))
                              end
     when "shopping-cart"
       begin
@@ -208,18 +206,18 @@ unless checks.key?("functional")
         mall.add_product("Fruity", 12, 2)
         cart.add_product("Fruity", 2)
         expected = [{ "name" => "Fruity", "quantity" => 2, "price" => 12, "line_total" => 24 }]
-        raise "details mismatch" unless normalize_details(cart.details) == expected
-        raise "total mismatch" unless cart.total.to_i == 24
+        raise("details mismatch") unless normalize_details(cart.details) == expected
+        raise("total mismatch") unless cart.total.to_i == 24
 
         cart.remove_product("Fruity", 1)
         expected_after_remove = [{ "name" => "Fruity", "quantity" => 1, "price" => 12,
                                    "line_total" => 12 }]
-        raise "remove mismatch" unless normalize_details(cart.details) == expected_after_remove
-        raise "remove total mismatch" unless cart.total.to_i == 12
+        raise("remove mismatch") unless normalize_details(cart.details) == expected_after_remove
+        raise("remove total mismatch") unless cart.total.to_i == 12
 
         begin
           cart.add_product("Slice", 1)
-          raise "unavailable product was accepted"
+          raise("unavailable product was accepted")
         rescue StandardError => e
           unless e.message.downcase.include?("product_not_available") || e.message.downcase.include?("not available")
             raise
@@ -228,20 +226,16 @@ unless checks.key?("functional")
 
         begin
           cart.add_product("Fruity", 2)
-          raise "inventory limit was accepted"
+          raise("inventory limit was accepted")
         rescue StandardError => e
-          unless e.message.downcase.include?("insufficient_inventory") || e.message.downcase.include?("available")
-            raise
-          end
+          raise unless e.message.downcase.include?("insufficient_inventory") || e.message.downcase.include?("available")
         end
 
         begin
           cart.remove_product("Fruity", 2)
-          raise "cart quantity limit was accepted"
+          raise("cart quantity limit was accepted")
         rescue StandardError => e
-          unless e.message.downcase.include?("insufficient_cart_quantity") || e.message.downcase.include?("cart")
-            raise
-          end
+          raise unless e.message.downcase.include?("insufficient_cart_quantity") || e.message.downcase.include?("cart")
         end
 
         checks["functional"] = check("pass")
@@ -347,9 +341,7 @@ if evaluation.fetch("checks").include?("complexity")
         check("pass",
               "no obvious sort/counting structure detected")
       end
-    if evaluation.fetch("checks").include?("auxiliary_space")
-      checks["auxiliary_space"] = checks["complexity"].dup
-    end
+    checks["auxiliary_space"] = checks["complexity"].dup if evaluation.fetch("checks").include?("auxiliary_space")
   when "power-of-two"
     checks["complexity"] =
       if source.include?("&")
@@ -373,15 +365,13 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_training_eval.rb",
     "fixture" => fixture,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks.slice(*declared)
+  "checks" => checks.slice(*declared),
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
            encoding: "UTF-8")
-if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
-  abort "verification failed"
-end
+abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 
 puts JSON.pretty_generate(result)

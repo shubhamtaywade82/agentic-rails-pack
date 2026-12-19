@@ -19,7 +19,7 @@ module RubyAgentSkills
       @manifest = YAML.safe_load(
         File.read(@manifest_path, encoding: "UTF-8"),
         permitted_classes: [],
-        aliases: false
+        aliases: false,
       )
     end
 
@@ -31,7 +31,7 @@ module RubyAgentSkills
       FileUtils.mkdir_p(patterns_dir)
 
       selected_skills = Array(evaluation.fetch("skills", [])).map(&:to_s)
-      compatibility = compatibility_report(evaluation: evaluation,
+      compatibility = compatibility_report(evaluation:,
                                            runtime_profile: runtime_profile || {})
       enforce_compatibility!(compatibility, strict: strict_compatibility)
 
@@ -71,7 +71,7 @@ module RubyAgentSkills
         "skills" => skill_files,
         "patterns" => pattern_files,
         "context_metrics" => context_metrics,
-        "compatibility" => compatibility
+        "compatibility" => compatibility,
       }
 
       manifest_path = File.join(target, "manifest.json")
@@ -86,7 +86,7 @@ module RubyAgentSkills
         "skills" => selected_skills,
         "patterns" => selected_patterns,
         "context_metrics" => context_metrics,
-        "compatibility" => compatibility
+        "compatibility" => compatibility,
       }
     end
 
@@ -101,7 +101,7 @@ module RubyAgentSkills
       File.write(
         context_path,
         "# Benchmark task\n\n#{evaluation.fetch('prompt').strip}\n",
-        encoding: "UTF-8"
+        encoding: "UTF-8",
       )
       context_metrics = build_context_metrics(context_path, [], [], [])
 
@@ -111,7 +111,7 @@ module RubyAgentSkills
         "skill_manifest_sha256" => Digest::SHA256.file(@manifest_path).hexdigest,
         "skills" => [],
         "patterns" => [],
-        "context_metrics" => context_metrics
+        "context_metrics" => context_metrics,
       }
       manifest_path = File.join(target, "manifest.json")
       File.write(manifest_path, "#{JSON.pretty_generate(manifest)}\n", encoding: "UTF-8")
@@ -124,7 +124,7 @@ module RubyAgentSkills
         "context" => context_path,
         "skills" => [],
         "patterns" => [],
-        "context_metrics" => context_metrics
+        "context_metrics" => context_metrics,
       }
     end
 
@@ -150,7 +150,7 @@ module RubyAgentSkills
       statuses = requirements.values.map { |value| value.fetch("status") }
       {
         "status" => aggregate_compatibility_status(statuses),
-        "requirements" => requirements
+        "requirements" => requirements,
       }
     end
 
@@ -161,8 +161,8 @@ module RubyAgentSkills
       return if %w[supported unspecified].include?(status)
       return if status == "unknown" && !strict
 
-      raise IncompatibleError,
-            "incompatible skill/pattern compatibility: #{report.fetch('requirements').inspect}"
+      raise(IncompatibleError,
+            "incompatible skill/pattern compatibility: #{report.fetch('requirements').inspect}")
     end
 
     def aggregate_compatibility_status(statuses)
@@ -200,11 +200,9 @@ module RubyAgentSkills
       candidates = paths.select { |path| File.basename(path, ".md") == File.basename(relative) }
       return candidates.first if candidates.length == 1
 
-      if candidates.length > 1
-        raise Error, "ambiguous pattern: #{pattern} (#{candidates.join(', ')})"
-      end
+      raise(Error, "ambiguous pattern: #{pattern} (#{candidates.join(', ')})") if candidates.length > 1
 
-      raise Error, "unknown pattern: #{pattern}"
+      raise(Error, "unknown pattern: #{pattern}")
     end
 
     # Skill-local references load on demand from SKILL.md links, so they ship
@@ -216,7 +214,7 @@ module RubyAgentSkills
 
     def copy_file(source_relative, destination)
       source = File.join(@root, source_relative)
-      raise Error, "missing source file: #{source_relative}" unless File.file?(source)
+      raise(Error, "missing source file: #{source_relative}") unless File.file?(source)
 
       FileUtils.mkdir_p(File.dirname(destination))
       FileUtils.cp(source, destination)
@@ -241,7 +239,7 @@ module RubyAgentSkills
         "references_loaded" => reference_paths.length,
         "reference_paths" => reference_paths,
         "patterns_loaded" => pattern_files.length,
-        "tokens_loaded" => (File.size(context_path) / 4.0).ceil
+        "tokens_loaded" => (File.size(context_path) / 4.0).ceil,
       }
     end
 

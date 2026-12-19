@@ -52,28 +52,28 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
       interrupt_agent = write_agent(dir, exit_on_run_two: true)
       stdout, stderr, status = run_eval(interrupt_agent, dir)
 
-      refute_predicate status, :success?, "#{stdout}\n#{stderr}"
+      refute_predicate(status, :success?, "#{stdout}\n#{stderr}")
       checkpoint = JSON.parse(File.read(File.join(dir, "campaign.json"), encoding: "UTF-8"))
 
-      assert_equal 1, checkpoint.fetch("completed_runs")
-      refute checkpoint.fetch("complete")
-      assert File.file?(File.join(dir, CASE_ID, "run-1", "run.json"))
+      assert_equal(1, checkpoint.fetch("completed_runs"))
+      refute(checkpoint.fetch("complete"))
+      assert(File.file?(File.join(dir, CASE_ID, "run-1", "run.json")))
 
       success_agent = write_agent(dir, exit_on_run_two: false)
       stdout, stderr, status = run_eval(success_agent, dir, resume: true)
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
       final_campaign = JSON.parse(File.read(File.join(dir, "campaign.json"), encoding: "UTF-8"))
 
-      assert_equal 2, final_campaign.fetch("completed_runs")
-      assert final_campaign.fetch("complete")
+      assert_equal(2, final_campaign.fetch("completed_runs"))
+      assert(final_campaign.fetch("complete"))
 
       first_run = final_campaign.fetch("cases").fetch(CASE_ID).fetch("runs").first
       second_run = final_campaign.fetch("cases").fetch(CASE_ID).fetch("runs").last
 
-      assert first_run.fetch("resumed")
-      refute second_run.key?("resumed")
-      assert_includes stdout, "Resumed #{CASE_ID} run 1"
+      assert(first_run.fetch("resumed"))
+      refute(second_run.key?("resumed"))
+      assert_includes(stdout, "Resumed #{CASE_ID} run 1")
     end
   end
 
@@ -82,7 +82,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
       success_agent = write_agent(dir, exit_on_run_two: false)
       _stdout, _stderr, status = run_eval(success_agent, dir)
 
-      assert_predicate status, :success?
+      assert_predicate(status, :success?)
 
       _stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -99,8 +99,8 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute_predicate status, :success?
-      assert_includes stderr, "repetition count mismatch"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "repetition count mismatch")
     end
   end
 
@@ -109,7 +109,7 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
       success_agent = write_agent(dir, exit_on_run_two: false)
       _stdout, _stderr, status = run_eval(success_agent, dir)
 
-      assert_predicate status, :success?
+      assert_predicate(status, :success?)
 
       _stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -126,14 +126,14 @@ class RoutingCampaignResumeSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute_predicate status, :success?
-      assert_includes stderr, "model version mismatch"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "model version mismatch")
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_campaign_resume_system_test.rb"
+    assert_includes(validator, "test/routing_campaign_resume_system_test.rb")
   end
 end

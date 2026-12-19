@@ -15,11 +15,11 @@ end
 
 options = { policy: DEFAULT_POLICY, output: nil }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-compare BASELINE_JSON CANDIDATE_JSON [options]"
   opts.on("--policy PATH", "Remediation policy YAML") { |value| options[:policy] = value }
   opts.on("--output PATH", "Write comparison JSON to PATH") { |value| options[:output] = value }
-end.parse!
+}.parse!
 
 def recomputed_metrics(campaign)
   completed = campaign.fetch("cases").values.flat_map { |case_data| case_data.fetch("runs") }
@@ -48,7 +48,7 @@ def recomputed_metrics(campaign)
   {
     "primary_accuracy" => completed.empty? ? 0.0 : primary_matches.fdiv(completed.length),
     "secondary_recall" => expected_secondary.zero? ? 1.0 : matched_secondary.fdiv(expected_secondary),
-    "average_unexpected_secondary_count" => completed.empty? ? 0.0 : unexpected_secondary.fdiv(completed.length)
+    "average_unexpected_secondary_count" => completed.empty? ? 0.0 : unexpected_secondary.fdiv(completed.length),
   }
 end
 
@@ -58,8 +58,8 @@ def metrics_match?(recorded, recomputed)
   end
 end
 
-baseline_path = ARGV.fetch(0) { abort "baseline campaign JSON is required" }
-candidate_path = ARGV.fetch(1) { abort "candidate campaign JSON is required" }
+baseline_path = ARGV.fetch(0) { abort("baseline campaign JSON is required") }
+candidate_path = ARGV.fetch(1) { abort("candidate campaign JSON is required") }
 
 abort "baseline campaign JSON not found: #{baseline_path}" unless File.file?(baseline_path)
 abort "candidate campaign JSON not found: #{candidate_path}" unless File.file?(candidate_path)
@@ -68,20 +68,20 @@ abort "remediation policy not found: #{options[:policy]}" unless File.file?(opti
 begin
   baseline = JSON.parse(File.read(baseline_path, encoding: "UTF-8"))
 rescue JSON::ParserError => e
-  abort "baseline campaign JSON is invalid: #{e.message}"
+  abort("baseline campaign JSON is invalid: #{e.message}")
 end
 
 begin
   candidate = JSON.parse(File.read(candidate_path, encoding: "UTF-8"))
 rescue JSON::ParserError => e
-  abort "candidate campaign JSON is invalid: #{e.message}"
+  abort("candidate campaign JSON is invalid: #{e.message}")
 end
 
 begin
   policy = YAML.safe_load(File.read(options[:policy], encoding: "UTF-8"), permitted_classes: [],
                                                                           aliases: false)
 rescue Psych::SyntaxError => e
-  abort "remediation policy YAML is invalid: #{e.message}"
+  abort("remediation policy YAML is invalid: #{e.message}")
 end
 
 abort "remediation policy must be a mapping" unless policy.is_a?(Hash)
@@ -93,9 +93,7 @@ unless baseline.fetch("complete") && candidate.fetch("complete")
   errors << "both baseline and candidate campaigns must be complete"
 end
 
-unless baseline.fetch("campaign") == candidate.fetch("campaign")
-  errors << "baseline and candidate campaign ids differ"
-end
+errors << "baseline and candidate campaign ids differ" unless baseline.fetch("campaign") == candidate.fetch("campaign")
 unless baseline.fetch("campaign_version") == candidate.fetch("campaign_version")
   errors << "baseline and candidate campaign versions differ"
 end
@@ -171,16 +169,16 @@ case_deltas = []
   before_accuracy = if before_runs.empty?
                       0.0
                     else
-                      before_runs.count do |run|
+                      before_runs.count { |run|
                         run.fetch("observed").fetch("primary_skill") == expected
-                      end.fdiv(before_runs.length)
+                      }.fdiv(before_runs.length)
                     end
   after_accuracy = if after_runs.empty?
                      0.0
                    else
-                     after_runs.count do |run|
+                     after_runs.count { |run|
                        run.fetch("observed").fetch("primary_skill") == expected
-                     end.fdiv(after_runs.length)
+                     }.fdiv(after_runs.length)
                    end
   delta = after_accuracy - before_accuracy
   if gate.fetch("reject_case_accuracy_regression") && delta.negative?
@@ -195,7 +193,7 @@ case_deltas = []
                   "improved"
                 else
                   delta.negative? ? "regressed" : "unchanged"
-                end
+                end,
   }
 end
 
@@ -210,25 +208,23 @@ report = {
                      "sha256" => sha256(candidate_path) },
     "remediation_policy" => { "path" => File.expand_path(options[:policy]),
                               "sha256" => sha256(options[:policy]) },
-    "comparator" => { "path" => File.expand_path(__FILE__), "sha256" => sha256(__FILE__) }
+    "comparator" => { "path" => File.expand_path(__FILE__), "sha256" => sha256(__FILE__) },
   },
   "deltas" => {
     "primary_accuracy" => primary_delta,
     "secondary_recall" => secondary_delta,
-    "average_unexpected_secondary_count" => unexpected_delta
+    "average_unexpected_secondary_count" => unexpected_delta,
   },
   "confusions" => {
     "resolved" => resolved_confusions,
     "new" => new_confusions,
     "baseline" => baseline_confusions,
-    "candidate" => candidate_confusions
+    "candidate" => candidate_confusions,
   },
   "case_deltas" => case_deltas,
-  "gate" => { "passed" => errors.empty?, "errors" => errors }
+  "gate" => { "passed" => errors.empty?, "errors" => errors },
 }
 
-if options[:output]
-  File.write(options[:output], "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8")
-end
+File.write(options[:output], "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8") if options[:output]
 puts JSON.pretty_generate(report)
 exit(1) unless errors.empty?

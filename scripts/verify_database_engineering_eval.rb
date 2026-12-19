@@ -17,7 +17,7 @@ implementation = {
   "database-constraint" => "db/migrate/20260921000003_add_order_reference_constraint.rb",
   "batched-backfill" => "lib/backfill_normalized_email.rb",
   "transaction-lock" => "app/services/inventory_reservation.rb",
-  "isolation-level" => "app/services/ledger_transfer.rb"
+  "isolation-level" => "app/services/ledger_transfer.rb",
 }.fetch(evaluation.fetch("id"))
 
 source_path = File.join(workspace, implementation)
@@ -114,16 +114,16 @@ when "isolation-level"
     File.read(File.join(root, "benchmarks", "database-engineering", "fixtures.yml"),
               encoding: "UTF-8"),
     permitted_classes: [],
-    aliases: false
+    aliases: false,
   )
   fixture = registry.fetch("fixtures").fetch("isolation-level")
   begin
-    require File.join(root, "lib", "ruby_agent_skills", "fixture_test_run")
+    require(File.join(root, "lib", "ruby_agent_skills", "fixture_test_run"))
     graded = RubyAgentSkills::FixtureTestRun.call(
-      workspace: workspace,
+      workspace:,
       fixture_root: File.join(root, "benchmarks", "database-engineering", "fixtures",
                               "isolation-level"),
-      test_file: fixture.fetch("test_file")
+      test_file: fixture.fetch("test_file"),
     )
     weakened_fixture_test = graded.test_weakened
     checks["functional"] =
@@ -144,7 +144,7 @@ when "isolation-level"
   evidence = [
     ("missing required: #{missing.join(', ')}" unless missing.empty?),
     ("forbidden present: #{forbidden_found.join(', ')}" unless forbidden_found.empty?),
-    ("missing contract evidence: #{contract_missing.join(', ')}" unless contract_missing.empty?)
+    ("missing contract evidence: #{contract_missing.join(', ')}" unless contract_missing.empty?),
   ].compact.join("; ")
   checks["contract"] =
     if evidence.empty?
@@ -159,7 +159,7 @@ test_files = Dir.glob(File.join(workspace, "{test,spec}/**/*.rb"))
 if weakened_fixture_test
   checks["tests"] = {
     "status" => "fail",
-    "evidence" => "workspace test removes or alters original fixture assertions; the fixture test may only be extended"
+    "evidence" => "workspace test removes or alters original fixture assertions; the fixture test may only be extended",
   }
 elsif test_files.empty?
   checks["tests"] = { "status" => "fail", "evidence" => "no test/spec files found" }
@@ -186,9 +186,9 @@ result = {
     "verifier" => "scripts/verify_database_engineering_eval.rb",
     "evaluation" => evaluation.fetch("id"),
     "implementation_file" => implementation,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks
+  "checks" => checks,
 }
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
            encoding: "UTF-8")

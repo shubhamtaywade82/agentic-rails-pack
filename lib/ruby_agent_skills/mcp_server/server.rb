@@ -22,7 +22,7 @@ module RubyAgentSkills
         when "route_prompt" then route_prompt(args)
         when "list_companions" then list_companions
         when "route_cross_pack" then route_cross_pack(args)
-        else raise ToolError, "unknown tool: #{name}"
+        else raise(ToolError, "unknown tool: #{name}")
         end
       end
 
@@ -39,13 +39,13 @@ module RubyAgentSkills
           pack: pack_info,
           schema_version: @manifest["schema_version"],
           skills: @manifest.fetch("skills").map { |name, entry| skill_summary(name, entry) },
-          skills_root: File.join(@root, "skills")
+          skills_root: File.join(@root, "skills"),
         }
       end
 
       def skill_summary(name, entry)
         {
-          name: name, family: entry["family"], path: entry["path"],
+          name:, family: entry["family"], path: entry["path"],
           language: entry.fetch("language", "ruby"), version: entry["version"],
           category: entry["category"], schema_version: entry["schema_version"],
           companion_owners: entry["companion_owners"],
@@ -56,12 +56,12 @@ module RubyAgentSkills
       def get_skill(args)
         name = args.fetch("name").to_s
         entry = @manifest.fetch("skills")[name]
-        raise ToolError, "skill not found: #{name}" unless entry
+        raise(ToolError, "skill not found: #{name}") unless entry
 
         path = File.join(@root, entry.fetch("path"))
-        raise ToolError, "skill file missing: #{entry.fetch('path')}" unless File.file?(path)
+        raise(ToolError, "skill file missing: #{entry.fetch('path')}") unless File.file?(path)
 
-        { name: name, path: entry.fetch("path"), family: entry["family"],
+        { name:, path: entry.fetch("path"), family: entry["family"],
           text: File.read(path, encoding: "UTF-8") }
       end
 
@@ -70,10 +70,10 @@ module RubyAgentSkills
         active = Languages.for_file(args["file"])
         routed = Routing.route(@manifest, prompt, active)
         routed.merge(
-          prompt: prompt,
+          prompt:,
           active_language: active,
           secondaries: Routing.secondaries_for(@root, routed[:primary]),
-          skills_root: File.join(@root, "skills")
+          skills_root: File.join(@root, "skills"),
         )
       end
 
@@ -83,7 +83,7 @@ module RubyAgentSkills
           companions: cross_pack["companions"] || [],
           name_collisions: cross_pack["name_collisions"] || [],
           seam_contracts: cross_pack["seam_contracts"] || [],
-          snapshots_root: File.join(@root, "data", "cross-pack")
+          snapshots_root: File.join(@root, "data", "cross-pack"),
         }
       end
 

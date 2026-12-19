@@ -13,7 +13,7 @@ VERIFYER = File.join(ROOT, "bin", "routing-evidence-verify")
 ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 
 options = { destination: nil, label: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-archive EVIDENCE_JSON --destination DIR"
   opts.on("--destination DIR", "Archive root directory") do |value|
     options[:destination] = File.expand_path(value)
@@ -21,9 +21,9 @@ OptionParser.new do |opts|
   opts.on("--label NAME", "Optional human-readable archive label") do |value|
     options[:label] = value
   end
-end.parse!
+}.parse!
 
-evidence_path = File.expand_path(ARGV.fetch(0) { abort "evidence JSON is required" })
+evidence_path = File.expand_path(ARGV.fetch(0) { abort("evidence JSON is required") })
 abort "evidence JSON not found: #{evidence_path}" unless File.file?(evidence_path)
 abort "--destination is required" unless options[:destination]
 
@@ -78,7 +78,7 @@ evidence.fetch("artifacts").each do |key, metadata|
     "source_path" => source,
     "archive_path" => File.join("artifacts", destination_name),
     "sha256" => digest,
-    "bytes" => File.size(target)
+    "bytes" => File.size(target),
   }
 end
 
@@ -92,7 +92,7 @@ manifest = {
   "source_evidence" => {
     "path" => evidence_path,
     "sha256" => evidence_sha,
-    "archive_path" => "evidence.json"
+    "archive_path" => "evidence.json",
   },
   "repository" => evidence.fetch("repository"),
   "agent" => evidence.fetch("agent"),
@@ -104,11 +104,9 @@ manifest = {
   "requested_runs" => evidence["requested_runs"],
   "completed_runs" => evidence["completed_runs"],
   "analysis" => evidence["analysis"],
-  "artifacts" => archive_artifacts
+  "artifacts" => archive_artifacts,
 }
-if evidence.key?("analysis_provenance")
-  manifest["analysis_provenance"] = evidence["analysis_provenance"]
-end
+manifest["analysis_provenance"] = evidence["analysis_provenance"] if evidence.key?("analysis_provenance")
 
 manifest_path = File.join(archive_dir, "ARCHIVE_MANIFEST.json")
 File.write(manifest_path, "#{JSON.pretty_generate(manifest)}\n", encoding: "UTF-8")

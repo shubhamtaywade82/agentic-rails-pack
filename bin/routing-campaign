@@ -23,10 +23,10 @@ options = {
   output: File.join(Dir.tmpdir, "ruby-agent-routing-campaign"),
   runs: nil,
   timeout: 300,
-  resume: false
+  resume: false,
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign --model MODEL [options]"
   opts.on("--model NAME", "Local Ollama model name") { |value| options[:model] = value }
   opts.on("--url URL", "Ollama base URL (default: OLLAMA_URL or http://127.0.0.1:11434)") { |value| options[:url] = value }
@@ -40,7 +40,7 @@ OptionParser.new do |opts|
   opts.on("--resume", "Resume verified completed runs in the existing campaign output") do
     options[:resume] = true
   end
-end.parse!
+}.parse!
 
 abort "--model is required" if options[:model].to_s.empty?
 
@@ -64,9 +64,7 @@ preflight_args.insert(4, "--runs", options[:runs].to_s) if options[:runs]
 preflight_stdout, preflight_stderr, preflight_status = Open3.capture3(*preflight_args, chdir: ROOT)
 warn preflight_stderr unless preflight_stderr.empty?
 puts preflight_stdout
-unless preflight_status.success?
-  abort "routing campaign preflight failed with exit code #{preflight_status.exitstatus}"
-end
+abort "routing campaign preflight failed with exit code #{preflight_status.exitstatus}" unless preflight_status.success?
 preflight = JSON.parse(File.read(preflight_json, encoding: "UTF-8"))
 model_digest = preflight.dig("runtime", "model", "digest")
 command = [
@@ -76,7 +74,7 @@ command = [
   "OLLAMA_URL=#{base_url}",
   "OLLAMA_MODEL=#{options[:model]}",
   RbConfig.ruby,
-  ADAPTER
+  ADAPTER,
 ].map { |part| Shellwords.escape(part) }.join(" ")
 
 evaluator_args = [
@@ -90,9 +88,7 @@ evaluator_args = [
   "--timeout", options[:timeout].to_s,
   "--output", campaign_json
 ]
-if options[:runs]
-  evaluator_args.insert(evaluator_args.index("--output"), "--runs", options[:runs].to_s)
-end
+evaluator_args.insert(evaluator_args.index("--output"), "--runs", options[:runs].to_s) if options[:runs]
 evaluator_args.insert(evaluator_args.index("--output"), "--resume") if options[:resume]
 
 stdout, stderr, status = Open3.capture3(*evaluator_args, chdir: ROOT)
@@ -105,7 +101,7 @@ verify_stdout, verify_stderr, verify_status = Open3.capture3(
   VERIFIER,
   campaign_json,
   *(options[:runs] ? ["--expected-repetitions", options[:runs].to_s] : []),
-  chdir: ROOT
+  chdir: ROOT,
 )
 warn verify_stderr unless verify_stderr.empty?
 puts verify_stdout
@@ -119,13 +115,11 @@ analysis_stdout, analysis_stderr, analysis_status = Open3.capture3(
   campaign_json,
   "--output",
   report_json,
-  chdir: ROOT
+  chdir: ROOT,
 )
 warn analysis_stderr unless analysis_stderr.empty?
 puts analysis_stdout
-unless analysis_status.success?
-  abort "routing analysis failed with exit code #{analysis_status.exitstatus}"
-end
+abort "routing analysis failed with exit code #{analysis_status.exitstatus}" unless analysis_status.success?
 
 puts "Routing campaign complete: #{campaign_json}"
 puts "Routing analysis: #{report_json}"

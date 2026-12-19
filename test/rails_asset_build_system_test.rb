@@ -22,7 +22,7 @@ class RailsAssetBuildSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -30,7 +30,7 @@ class RailsAssetBuildSystemTest < Minitest::Test
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-asset-build-engineering")
 
-    assert_equal "skills/rails-asset-build-engineering/SKILL.md", skill.fetch("path")
+    assert_equal("skills/rails-asset-build-engineering/SKILL.md", skill.fetch("path"))
     %w[
       asset
       assets
@@ -49,7 +49,7 @@ class RailsAssetBuildSystemTest < Minitest::Test
       precompile
       JavaScript build
       CSS build
-    ].each { |trigger| assert_includes skill.fetch("triggers"), trigger }
+    ].each { |trigger| assert_includes(skill.fetch("triggers"), trigger) }
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
@@ -62,12 +62,12 @@ class RailsAssetBuildSystemTest < Minitest::Test
       asset-build-reproducibility
       asset-build-production-parity
       asset-dependency-boundary
-    ].each { |name| assert_includes rails_patterns, "patterns/rails/#{name}.md" }
+    ].each { |name| assert_includes(rails_patterns, "patterns/rails/#{name}.md") }
 
-    assert_includes manifest.fetch("patterns").fetch("testing").fetch("paths"),
-                    "patterns/testing/asset-build-testing.md"
-    assert_includes manifest.fetch("evaluations").fetch("rails-asset-build-engineering").fetch("paths"),
-                    "evals/rails/asset-build-contract.yml"
+    assert_includes(manifest.fetch("patterns").fetch("testing").fetch("paths"),
+                    "patterns/testing/asset-build-testing.md")
+    assert_includes(manifest.fetch("evaluations").fetch("rails-asset-build-engineering").fetch("paths"),
+                    "evals/rails/asset-build-contract.yml")
   end
 
   def test_router_and_agent_contract_include_asset_building
@@ -75,23 +75,23 @@ class RailsAssetBuildSystemTest < Minitest::Test
     change_contract = File.read(File.join(ROOT, "skills/rails-asset-build-engineering/SKILL.md"),
                                 encoding: "UTF-8")
 
-    assert_includes routing, "Rails Asset and Build Infrastructure engineering"
-    assert_includes routing, "rails-asset-build-engineering"
+    assert_includes(routing, "Rails Asset and Build Infrastructure engineering")
+    assert_includes(routing, "rails-asset-build-engineering")
 
-    assert_includes change_contract, "Rails asset/build changes"
-    assert_includes change_contract, "production-like"
-    assert_includes change_contract, "lockfile"
+    assert_includes(change_contract, "Rails asset/build changes")
+    assert_includes(change_contract, "production-like")
+    assert_includes(change_contract, "lockfile")
   end
 
   def test_evaluation_contract_is_registered
     evaluation = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/asset-build-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "evals/rails/asset-build-contract.yml"), encoding: "UTF-8"),
     )
 
-    assert_includes evaluation.fetch("skills"), "rails-asset-build-engineering"
-    assert_includes evaluation.fetch("patterns"), "asset-build-reproducibility"
-    assert_includes evaluation.fetch("patterns"), "asset-build-testing"
-    assert_equal "scope_control", evaluation.fetch("checks").last
+    assert_includes(evaluation.fetch("skills"), "rails-asset-build-engineering")
+    assert_includes(evaluation.fetch("patterns"), "asset-build-reproducibility")
+    assert_includes(evaluation.fetch("patterns"), "asset-build-testing")
+    assert_equal("scope_control", evaluation.fetch("checks").last)
   end
 
   def test_skill_covers_build_boundary
@@ -107,11 +107,11 @@ class RailsAssetBuildSystemTest < Minitest::Test
       "CI and deployment",
       "Security",
       "Caching and artifacts",
-      "Testing strategy"
-    ].each { |section| assert_includes skill, section }
+      "Testing strategy",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill, "Do not claim reproducibility merely because one local build succeeded."
-    assert_includes skill, "Never expose secrets through frontend environment variables"
-    assert_includes skill, "Do not claim asset/build correctness without build evidence."
+    assert_includes(skill, "Do not claim reproducibility merely because one local build succeeded.")
+    assert_includes(skill, "Never expose secrets through frontend environment variables")
+    assert_includes(skill, "Do not claim asset/build correctness without build evidence.")
   end
 end

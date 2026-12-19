@@ -5,7 +5,7 @@ require "open3"
 require "tmpdir"
 require "fileutils"
 
-# rubocop:disable Metrics/ClassLength, Metrics/MethodLength
+# rubocop:disable Metrics/ClassLength
 class FrameworkDriftSystemTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   REGISTRY = <<~YAML
@@ -33,7 +33,7 @@ class FrameworkDriftSystemTest < Minitest::Test
     Dir.mktmpdir("ruby-agent-framework-drift-") do |root|
       FileUtils.mkdir_p(File.join(root, "skills/example"))
       write_fixture_files(root, markdown)
-      yield root, File.join(root, "framework-drift.yml")
+      yield(root, File.join(root, "framework-drift.yml"))
     end
   end
 
@@ -50,14 +50,14 @@ class FrameworkDriftSystemTest < Minitest::Test
       root,
       "--registry",
       registry,
-      chdir: ROOT
+      chdir: ROOT,
     )
   end
 
   def test_rejects_control_character_match_from_yaml
     registry = REGISTRY.sub(
       "match: '\\bupdate_attributes!?\\b'",
-      "match: \"\\bupdate_attributes!?\\b\""
+      "match: \"\\bupdate_attributes!?\\b\"",
     )
 
     with_fixture(<<~MARKDOWN) do |root, path|
@@ -70,8 +70,8 @@ class FrameworkDriftSystemTest < Minitest::Test
       File.write(path, registry, encoding: "UTF-8")
       stdout, stderr, status = run_audit(root, path)
 
-      refute_predicate status, :success?, stdout
-      assert_includes stderr, "contains control characters"
+      refute_predicate(status, :success?, stdout)
+      assert_includes(stderr, "contains control characters")
     end
   end
 
@@ -85,9 +85,9 @@ class FrameworkDriftSystemTest < Minitest::Test
     MARKDOWN
       stdout, stderr, status = run_audit(root, registry)
 
-      refute_predicate status, :success?, stdout
-      assert_includes stderr, "rails-update-attributes"
-      assert_includes stderr, "skills/example/SKILL.md:4"
+      refute_predicate(status, :success?, stdout)
+      assert_includes(stderr, "rails-update-attributes")
+      assert_includes(stderr, "skills/example/SKILL.md:4")
     end
   end
 
@@ -101,9 +101,9 @@ class FrameworkDriftSystemTest < Minitest::Test
     MARKDOWN
       stdout, stderr, status = run_audit(root, registry)
 
-      refute_predicate status, :success?, stdout
-      assert_includes stderr, "rails-update-attributes"
-      assert_includes stderr, "skills/example/SKILL.md:4"
+      refute_predicate(status, :success?, stdout)
+      assert_includes(stderr, "rails-update-attributes")
+      assert_includes(stderr, "skills/example/SKILL.md:4")
     end
   end
 
@@ -115,7 +115,7 @@ class FrameworkDriftSystemTest < Minitest::Test
     MARKDOWN
       stdout, stderr, status = run_audit(root, registry)
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
     end
   end
 
@@ -123,9 +123,9 @@ class FrameworkDriftSystemTest < Minitest::Test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
     manifest = File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8")
 
-    assert_includes validator, "scripts/audit_framework_drift.rb"
-    assert_includes manifest, "framework-drift.yml"
-    assert_includes manifest, "scripts/audit_framework_drift.rb"
+    assert_includes(validator, "scripts/audit_framework_drift.rb")
+    assert_includes(manifest, "framework-drift.yml")
+    assert_includes(manifest, "scripts/audit_framework_drift.rb")
   end
 
   def test_allows_explicit_in_block_suppression
@@ -139,7 +139,7 @@ class FrameworkDriftSystemTest < Minitest::Test
     MARKDOWN
       stdout, stderr, status = run_audit(root, registry)
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
     end
   end
 
@@ -147,15 +147,15 @@ class FrameworkDriftSystemTest < Minitest::Test
   # Ruby fence. A YAML-escaping mistake (e.g. '\\b' in single quotes) once
   # made every entry match nothing while the audit still passed.
   def test_committed_registry_detects_every_entry_example
-    require "yaml"
+    require("yaml")
     entries = YAML.safe_load_file(File.join(ROOT, "framework-drift.yml")).fetch("entries")
     fences = entries.values.map { |entry| "```ruby\n#{entry.fetch('example')}\n```\n" }.join("\n")
 
     with_fixture(fences) do |root, _fixture_registry|
       stdout, stderr, status = run_audit(root, File.join(ROOT, "framework-drift.yml"))
 
-      refute_predicate status, :success?, stdout
-      entries.each_key { |id| assert_includes stderr, "framework drift #{id} " }
+      refute_predicate(status, :success?, stdout)
+      entries.each_key { |id| assert_includes(stderr, "framework drift #{id} ") }
     end
   end
 
@@ -169,8 +169,8 @@ class FrameworkDriftSystemTest < Minitest::Test
       File.write(path, registry, encoding: "UTF-8")
       stdout, stderr, status = run_audit(root, path)
 
-      refute_predicate status, :success?, stdout
-      assert_includes stderr, "does not match its example"
+      refute_predicate(status, :success?, stdout)
+      assert_includes(stderr, "does not match its example")
     end
   end
 
@@ -185,7 +185,7 @@ class FrameworkDriftSystemTest < Minitest::Test
     MARKDOWN
       stdout, stderr, status = run_audit(root, File.join(ROOT, "framework-drift.yml"))
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
     end
 
     with_fixture(<<~MARKDOWN) do |root, _|
@@ -197,10 +197,10 @@ class FrameworkDriftSystemTest < Minitest::Test
     MARKDOWN
       stdout, stderr, status = run_audit(root, File.join(ROOT, "framework-drift.yml"))
 
-      refute_predicate status, :success?, stdout
-      assert_includes stderr, "ruby-cgi-full-library"
+      refute_predicate(status, :success?, stdout)
+      assert_includes(stderr, "ruby-cgi-full-library")
     end
   end
 end
 
-# rubocop:enable Metrics/ClassLength, Metrics/MethodLength
+# rubocop:enable Metrics/ClassLength

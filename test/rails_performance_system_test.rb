@@ -18,7 +18,7 @@ class RailsPerformanceSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -27,17 +27,17 @@ class RailsPerformanceSystemTest < Minitest::Test
 
     entry = manifest.fetch("skills").fetch("rails-performance")
 
-    assert_equal "skills/rails-performance/SKILL.md", entry.fetch("path")
-    assert_includes entry.fetch("triggers"), "Rails performance"
-    assert_includes entry.fetch("triggers"), "N+1"
-    assert_includes entry.fetch("triggers"), "connection pool"
+    assert_equal("skills/rails-performance/SKILL.md", entry.fetch("path"))
+    assert_includes(entry.fetch("triggers"), "Rails performance")
+    assert_includes(entry.fetch("triggers"), "N+1")
+    assert_includes(entry.fetch("triggers"), "connection pool")
   end
 
   def test_existing_performance_evals_cover_the_rails_skill
     Dir[File.join(ROOT, "evals/performance/*.yml")].each do |file|
       evaluation = YAML.safe_load(File.read(file, encoding: "UTF-8"))
 
-      assert_includes evaluation.fetch("skills"), "rails-performance"
+      assert_includes(evaluation.fetch("skills"), "rails-performance")
     end
   end
 
@@ -46,7 +46,7 @@ class RailsPerformanceSystemTest < Minitest::Test
                    .fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{\Apatterns/}).each do |relative|
-      assert_includes patterns, relative
+      assert_includes(patterns, relative)
     end
   end
 end

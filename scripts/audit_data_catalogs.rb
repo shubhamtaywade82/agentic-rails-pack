@@ -27,12 +27,12 @@ require "optparse"
 require "yaml"
 
 options = { root: File.expand_path("..", __dir__) }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby scripts/audit_data_catalogs.rb [--root PATH]"
   opts.on("--root PATH", "Repository root to audit") do |value|
     options[:root] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
 ROOT = options[:root]
 REQUIRED_TOP_LEVEL = %w[version source owner tools selection].freeze

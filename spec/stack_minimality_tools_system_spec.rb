@@ -5,16 +5,16 @@ require "open3"
 require "tmpdir"
 require "fileutils"
 
-RSpec.describe "StackMinimalityToolSystem" do
+RSpec.describe("StackMinimalityToolSystem") do
   let(:command) { File.join(ROOT_DIR, "bin", "stack-minimality") }
 
   it "help lists supported commands" do
     stdout, stderr, status = Open3.capture3(command, "help", chdir: ROOT_DIR)
 
-    expect(status).to be_success, "#{stdout}\n#{stderr}"
-    expect(stdout).to include("stack-minimality")
-    expect(stdout).to include("debt")
-    expect(stdout).to include("evidence")
+    expect(status).to(be_success, "#{stdout}\n#{stderr}")
+    expect(stdout).to(include("stack-minimality"))
+    expect(stdout).to(include("debt"))
+    expect(stdout).to(include("evidence"))
   end
 
   it "debt reports markers without scanning build output" do
@@ -27,16 +27,16 @@ RSpec.describe "StackMinimalityToolSystem" do
 
       stdout, stderr, status = Open3.capture3(command, "debt", dir, chdir: ROOT_DIR)
 
-      expect(status).to be_success, "#{stdout}\n#{stderr}"
+      expect(status).to(be_success, "#{stdout}\n#{stderr}")
       data = JSON.parse(stdout)
 
-      expect(data.fetch("marker_count")).to eq(1)
-      expect(data.fetch("no_trigger_count")).to eq(0)
+      expect(data.fetch("marker_count")).to(eq(1))
+      expect(data.fetch("no_trigger_count")).to(eq(0))
       marker = data.fetch("markers").first
 
-      expect(marker.fetch("file")).to eq("app.rb")
-      expect(marker.fetch("line")).to eq(1)
-      expect(stdout).not_to include("ignored.js")
+      expect(marker.fetch("file")).to(eq("app.rb"))
+      expect(marker.fetch("line")).to(eq(1))
+      expect(stdout).not_to(include("ignored.js"))
     end
   end
 
@@ -51,13 +51,13 @@ RSpec.describe "StackMinimalityToolSystem" do
 
       stdout, stderr, status = Open3.capture3(command, "evidence", dir, chdir: ROOT_DIR)
 
-      expect(status).to be_success, "#{stdout}\n#{stderr}"
+      expect(status).to(be_success, "#{stdout}\n#{stderr}")
       data = JSON.parse(stdout)
 
-      expect(data.fetch("changed_files")).to eq(1)
-      expect(data.fetch("added_lines")).to eq(1)
-      expect(data.fetch("deleted_lines")).to eq(0)
-      expect(data.fetch("file_delta")).to eq(1)
+      expect(data.fetch("changed_files")).to(eq(1))
+      expect(data.fetch("added_lines")).to(eq(1))
+      expect(data.fetch("deleted_lines")).to(eq(0))
+      expect(data.fetch("file_delta")).to(eq(1))
     end
   end
 end

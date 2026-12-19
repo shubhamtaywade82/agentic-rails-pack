@@ -57,7 +57,7 @@ def each_text_file(targets, &)
           stack.push(File.join(current, child))
         end
       elsif TEXT_SUFFIXES.include?(File.extname(current))
-        yield current
+        yield(current)
       end
     end
   end

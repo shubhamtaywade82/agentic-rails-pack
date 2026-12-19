@@ -40,16 +40,12 @@ if iterations.include?("Current milestone:** Iteration 47")
 end
 errors << "README contains stale evaluation count 206" if readme.include?("206 evaluation cases")
 errors << "README contains stale evaluation count 193" if readme.include?("193 evaluation cases")
-if readme.include?("394 implementation patterns")
-  errors << "README contains stale pattern count 394"
-end
+errors << "README contains stale pattern count 394" if readme.include?("394 implementation patterns")
 errors << "README inventory is missing skills" unless readme.match?(/\| Skills \| \*\*\d+\*\* \|/)
 unless readme.match?(/\| Implementation patterns \| \*\*\d+\*\* \|/)
   errors << "README inventory is missing implementation patterns"
 end
-unless readme.match?(/\| Evaluation cases \| \*\*\d+\*\* \|/)
-  errors << "README inventory is missing evaluation cases"
-end
+errors << "README inventory is missing evaluation cases" unless readme.match?(/\| Evaluation cases \| \*\*\d+\*\* \|/)
 unless readme.match?(%r{\| Dedicated system/contract tests \| \*\*\d+\*\* \|})
   errors << "README inventory is missing dedicated system/contract tests"
 end
@@ -67,13 +63,11 @@ actual_inventory = {
     !p.end_with?("/README.md")
   end,
   "Evaluation cases" => evaluation_case_count(ROOT),
-  "Dedicated system/contract tests" => Dir[File.join(ROOT, "test", "*_system_test.rb")].length
+  "Dedicated system/contract tests" => Dir[File.join(ROOT, "test", "*_system_test.rb")].length,
 }
 actual_inventory.each do |label, expected|
   documented = readme[/\| #{Regexp.escape(label)} \| \*\*(\d+)\*\* \|/, 1]&.to_i
-  unless documented == expected
-    errors << "README #{label} count #{documented.inspect} != #{expected}"
-  end
+  errors << "README #{label} count #{documented.inspect} != #{expected}" unless documented == expected
 end
 
 tracked_generated = `git -C #{Shellwords.escape(ROOT)} ls-files benchmark-results 2>/dev/null`.lines
@@ -90,18 +84,20 @@ text_files = Dir[File.join(ROOT,
 # Unreadable or non-UTF-8 docs are reported and excluded from the stale-marker
 # scan, never silently dropped: scrubbing keeps valid bytes, and a report line
 # makes the exclusion reviewable.
-joined = text_files.filter_map do |path|
-  File.read(path, encoding: "UTF-8").scrub
-rescue Errno::ENOENT, Errno::EACCES, Errno::EISDIR => e
-  warnings << "unreadable doc skipped from the stale-marker scan: #{path} (#{e.class}: #{e.message})"
-  nil
-end.join("\n")
+joined = text_files.filter_map { |path|
+  begin
+    File.read(path, encoding: "UTF-8").scrub
+  rescue Errno::ENOENT, Errno::EACCES, Errno::EISDIR => e
+    warnings << "unreadable doc skipped from the stale-marker scan: #{path} (#{e.class}: #{e.message})"
+    nil
+  end
+}.join("\n")
 [
   "Current milestone:** Iteration 47",
   "Current validated evaluation inventory: **206",
   "Current validated evaluation inventory: **80",
   "339 implementation patterns",
-  "139 evaluation cases"
+  "139 evaluation cases",
 ].each do |marker|
   errors << "stale release marker #{marker.inspect}" if joined.include?(marker)
 end

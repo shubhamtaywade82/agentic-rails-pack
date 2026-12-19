@@ -21,7 +21,7 @@ class RailsActionViewSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -29,11 +29,11 @@ class RailsActionViewSystemTest < Minitest::Test
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-action-view")
 
-    assert_equal "skills/rails-action-view/SKILL.md", skill.fetch("path")
-    assert_includes skill.fetch("triggers"), "Action View"
-    assert_includes skill.fetch("triggers"), "strict locals"
-    assert_includes skill.fetch("triggers"), "output safety"
-    assert_includes skill.fetch("triggers"), "localized views"
+    assert_equal("skills/rails-action-view/SKILL.md", skill.fetch("path"))
+    assert_includes(skill.fetch("triggers"), "Action View")
+    assert_includes(skill.fetch("triggers"), "strict locals")
+    assert_includes(skill.fetch("triggers"), "output safety")
+    assert_includes(skill.fetch("triggers"), "localized views")
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
@@ -46,16 +46,16 @@ class RailsActionViewSystemTest < Minitest::Test
       action-view-render-performance
       action-view-localized-template
     ].each do |name|
-      assert_includes rails_patterns, "patterns/rails/#{name}.md"
+      assert_includes(rails_patterns, "patterns/rails/#{name}.md")
     end
 
     testing_patterns = manifest.fetch("patterns").fetch("testing").fetch("paths")
 
-    assert_includes testing_patterns, "patterns/rails/action-view-testing.md"
+    assert_includes(testing_patterns, "patterns/rails/action-view-testing.md")
 
     evaluation_paths = manifest.fetch("evaluations").fetch("rails-action-view").fetch("paths")
 
-    assert_includes evaluation_paths, "evals/rails/action-view-contract.yml"
+    assert_includes(evaluation_paths, "evals/rails/action-view-contract.yml")
   end
 
   def test_router_and_agent_contract_include_action_view
@@ -63,26 +63,26 @@ class RailsActionViewSystemTest < Minitest::Test
     change_contract = File.read(File.join(ROOT, "skills/rails-action-view/SKILL.md"),
                                 encoding: "UTF-8")
 
-    assert_includes routing, "Rails Action View"
-    assert_includes routing, "rails-action-view"
-    assert_includes routing, "action-view-output-safety"
-    assert_includes change_contract, "Rails Action View changes"
-    assert_includes change_contract, "strict locals"
-    assert_includes change_contract, "output safety"
-    assert_includes change_contract, "localized template"
+    assert_includes(routing, "Rails Action View")
+    assert_includes(routing, "rails-action-view")
+    assert_includes(routing, "action-view-output-safety")
+    assert_includes(change_contract, "Rails Action View changes")
+    assert_includes(change_contract, "strict locals")
+    assert_includes(change_contract, "output safety")
+    assert_includes(change_contract, "localized template")
   end
 
   def test_evaluation_activates_expected_skills_and_patterns
     evaluation = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/action-view-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "evals/rails/action-view-contract.yml"), encoding: "UTF-8"),
     )
 
-    assert_includes evaluation.fetch("skills"), "rails-action-view"
-    assert_includes evaluation.fetch("skills"), "rails-security"
-    assert_includes evaluation.fetch("skills"), "rails-i18n"
-    assert_includes evaluation.fetch("patterns"), "action-view-output-safety"
-    assert_includes evaluation.fetch("patterns"), "action-view-render-performance"
-    assert_includes evaluation.fetch("patterns"), "action-view-testing"
+    assert_includes(evaluation.fetch("skills"), "rails-action-view")
+    assert_includes(evaluation.fetch("skills"), "rails-security")
+    assert_includes(evaluation.fetch("skills"), "rails-i18n")
+    assert_includes(evaluation.fetch("patterns"), "action-view-output-safety")
+    assert_includes(evaluation.fetch("patterns"), "action-view-render-performance")
+    assert_includes(evaluation.fetch("patterns"), "action-view-testing")
   end
 
   def test_skill_covers_action_view_lifecycle
@@ -101,14 +101,14 @@ class RailsActionViewSystemTest < Minitest::Test
       "Rendering performance",
       "Caching interaction",
       "Security and privacy",
-      "Testing"
-    ].each { |section| assert_includes skill, section }
+      "Testing",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill, "Never mark user input HTML-safe"
-    assert_includes skill, "Do not use locale-specific templates as an authorization mechanism."
-    assert_includes skill,
-                    "Never cache a private fragment under a key shared across tenants or authorization scopes."
-    assert_includes skill,
-                    "Do not make ordinary rendering tests depend on external network services."
+    assert_includes(skill, "Never mark user input HTML-safe")
+    assert_includes(skill, "Do not use locale-specific templates as an authorization mechanism.")
+    assert_includes(skill,
+                    "Never cache a private fragment under a key shared across tenants or authorization scopes.")
+    assert_includes(skill,
+                    "Do not make ordinary rendering tests depend on external network services.")
   end
 end

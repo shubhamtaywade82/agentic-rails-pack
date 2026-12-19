@@ -20,10 +20,10 @@ options = {
   model: ENV.fetch("OLLAMA_MODEL", nil),
   runs: nil,
   timeout: 300,
-  output: nil
+  output: nil,
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign-preflight --model MODEL [options]"
   opts.on("--model NAME", "Ollama model name") { |value| options[:model] = value }
   opts.on("--url URL", "Ollama base URL") { |value| options[:url] = value }
@@ -36,7 +36,7 @@ OptionParser.new do |opts|
   opts.on("--output PATH", "Write preflight JSON to PATH") do |value|
     options[:output] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
 abort "--model is required" if options[:model].to_s.empty?
 abort "--runs must be >= 1" if options[:runs] && options[:runs] < 1
@@ -58,12 +58,10 @@ def get_json(url)
   http = Net::HTTP.new(uri.host, uri.port)
   http.use_ssl = uri.scheme == "https"
   response = http.request(Net::HTTP::Get.new(uri))
-  unless response.is_a?(Net::HTTPSuccess)
-    abort "Ollama unavailable at #{url}: #{response.code} #{response.message}"
-  end
+  abort("Ollama unavailable at #{url}: #{response.code} #{response.message}") unless response.is_a?(Net::HTTPSuccess)
   JSON.parse(response.body)
 rescue SocketError, Errno::ECONNREFUSED, Errno::ETIMEDOUT, Net::OpenTimeout, Net::ReadTimeout => e
-  abort "Ollama unavailable at #{url}: #{e.message}"
+  abort("Ollama unavailable at #{url}: #{e.message}")
 end
 
 base_url = options[:url].sub(%r{/+$}, "")
@@ -85,7 +83,7 @@ preflight = {
     "evaluation_set" => campaign.fetch("evaluation_set"),
     "case_count" => cases.length,
     "repetitions" => repetitions,
-    "expected_runs" => expected_runs
+    "expected_runs" => expected_runs,
   },
   "runtime" => {
     "provider" => "ollama",
@@ -95,25 +93,23 @@ preflight = {
       "name" => model["name"],
       "digest" => model["digest"],
       "size" => model["size"],
-      "modified_at" => model["modified_at"]
-    }
+      "modified_at" => model["modified_at"],
+    },
   },
   "execution" => {
     "timeout_seconds" => options[:timeout],
     "fresh_workspace_per_run" => campaign.fetch("execution").fetch("fresh_workspace_per_run"),
-    "same_command_for_all_runs" => campaign.fetch("execution").fetch("same_command_for_all_runs")
+    "same_command_for_all_runs" => campaign.fetch("execution").fetch("same_command_for_all_runs"),
   },
   "repository" => {
     "git_sha" => git_sha.strip,
     "manifest_sha256" => Digest::SHA256.file(MANIFEST_PATH).hexdigest,
     "campaign_manifest_sha256" => Digest::SHA256.file(CAMPAIGN_PATH).hexdigest,
     "routing_cases_sha256" => Digest::SHA256.file(CASES_PATH).hexdigest,
-    "routing_contract_sha256" => Digest::SHA256.file(ROUTING_PATH).hexdigest
-  }
+    "routing_contract_sha256" => Digest::SHA256.file(ROUTING_PATH).hexdigest,
+  },
 }
 
-if options[:output]
-  File.write(options[:output], "#{JSON.pretty_generate(preflight)}\n", encoding: "UTF-8")
-end
+File.write(options[:output], "#{JSON.pretty_generate(preflight)}\n", encoding: "UTF-8") if options[:output]
 
 puts JSON.pretty_generate(preflight)

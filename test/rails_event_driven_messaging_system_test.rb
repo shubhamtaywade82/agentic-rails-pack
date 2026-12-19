@@ -19,7 +19,7 @@ class RailsEventDrivenMessagingSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -28,16 +28,16 @@ class RailsEventDrivenMessagingSystemTest < Minitest::Test
 
     skill = manifest.fetch("skills").fetch("rails-event-driven-messaging")
 
-    assert_equal "skills/rails-event-driven-messaging/SKILL.md", skill.fetch("path")
-    assert_includes skill.fetch("triggers"), "event-driven architecture"
-    assert_includes skill.fetch("triggers"), "consumer group"
-    assert_includes skill.fetch("triggers"), "dead-letter queue"
-    assert_includes skill.fetch("triggers"), "replay"
+    assert_equal("skills/rails-event-driven-messaging/SKILL.md", skill.fetch("path"))
+    assert_includes(skill.fetch("triggers"), "event-driven architecture")
+    assert_includes(skill.fetch("triggers"), "consumer group")
+    assert_includes(skill.fetch("triggers"), "dead-letter queue")
+    assert_includes(skill.fetch("triggers"), "replay")
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.drop(1).each do |relative|
-      assert_includes rails_patterns, relative
+      assert_includes(rails_patterns, relative)
     end
   end
 
@@ -46,11 +46,11 @@ class RailsEventDrivenMessagingSystemTest < Minitest::Test
     change_contract = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"),
                                 encoding: "UTF-8")
 
-    assert_includes routing, "Event-driven messaging architecture"
-    assert_includes routing, "rails-event-driven-messaging"
-    assert_includes change_contract, "Event-driven messaging changes"
-    assert_includes change_contract, "message identity"
-    assert_includes change_contract, "dead-letter"
+    assert_includes(routing, "Event-driven messaging architecture")
+    assert_includes(routing, "rails-event-driven-messaging")
+    assert_includes(change_contract, "Event-driven messaging changes")
+    assert_includes(change_contract, "message identity")
+    assert_includes(change_contract, "dead-letter")
   end
 
   def test_skill_covers_operational_message_contract
@@ -68,11 +68,11 @@ class RailsEventDrivenMessagingSystemTest < Minitest::Test
       "Replay and backfill",
       "Message observability",
       "Capacity and backpressure",
-      "Rolling deployments"
-    ].each { |section| assert_includes skill, section }
+      "Rolling deployments",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill, "Do not assume Kafka-style semantics"
-    assert_includes skill, "Do not retry a poison message forever"
-    assert_includes skill, "A replay should not accidentally trigger user-visible effects twice."
+    assert_includes(skill, "Do not assume Kafka-style semantics")
+    assert_includes(skill, "Do not retry a poison message forever")
+    assert_includes(skill, "A replay should not accidentally trigger user-visible effects twice.")
   end
 end

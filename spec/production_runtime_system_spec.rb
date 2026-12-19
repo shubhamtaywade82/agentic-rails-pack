@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "ProductionRuntimeSystem" do
+RSpec.describe("ProductionRuntimeSystem") do
   let(:required_paths) do
     %w[
       skills/rails-production-runtime/SKILL.md
@@ -29,12 +29,12 @@ RSpec.describe "ProductionRuntimeSystem" do
 
   def assert_tokens(text, tokens)
     missing = tokens.reject { |tok| text.include?(tok) }
-    expect(missing).to be_empty, "missing tokens: #{missing.join(', ')}"
+    expect(missing).to(be_empty, "missing tokens: #{missing.join(', ')}")
   end
 
   it "all runtime artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -45,7 +45,7 @@ RSpec.describe "ProductionRuntimeSystem" do
     Dir[File.join(ROOT_DIR, "evals/runtime/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
-      evaluation.fetch("skills").each { |skill| expect(registered_skills).to include(skill) }
+      evaluation.fetch("skills").each { |skill| expect(registered_skills).to(include(skill)) }
     end
   end
 

@@ -37,10 +37,10 @@ options = {
   output: File.join(Dir.tmpdir, "ruby-agent-routing-model-matrix"),
   archive: nil,
   execute: false,
-  resume: false
+  resume: false,
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-campaign [options]"
   opts.on("--model NAME", "Add an Ollama model to the matrix; repeatable") do |value|
     options[:models] << value
@@ -64,7 +64,7 @@ OptionParser.new do |opts|
           "Resume completed/incomplete model campaigns from an existing matrix checkpoint") do
     options[:resume] = true
   end
-end.parse!
+}.parse!
 
 abort "--runs must be >= 1" if options[:runs] && options[:runs] < 1
 abort "--timeout must be >= 1" if options[:timeout].to_i < 1
@@ -77,18 +77,16 @@ campaign = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"), permitted
                                                                        aliases: false)
 
 configured_models = Array(matrix.fetch("models")).map do |entry|
-  abort "configured model entries must be mappings" unless entry.is_a?(Hash)
+  abort("configured model entries must be mappings") unless entry.is_a?(Hash)
   provider = entry["provider"].to_s
   name = entry["name"].to_s.strip
-  abort "configured model provider must be ollama" unless provider == "ollama"
-  abort "configured model name must not be empty" if name.empty?
+  abort("configured model provider must be ollama") unless provider == "ollama"
+  abort("configured model name must not be empty") if name.empty?
   name
 end
 
 models = (configured_models + options[:models].map(&:strip)).reject(&:empty?).uniq
-if models.empty?
-  abort "no models supplied; use --model NAME or configure router/ROUTING_MODEL_MATRIX.yml"
-end
+abort "no models supplied; use --model NAME or configure router/ROUTING_MODEL_MATRIX.yml" if models.empty?
 
 abort "duplicate model names after normalization" unless models.uniq.length == models.length
 
@@ -110,7 +108,7 @@ existing_provenance = {
   "git_sha" => git_sha.strip,
   "matrix_sha256" => Digest::SHA256.file(MATRIX_PATH).hexdigest,
   "campaign_sha256" => Digest::SHA256.file(CAMPAIGN_PATH).hexdigest,
-  "routing_cases_sha256" => Digest::SHA256.file(cases_path).hexdigest
+  "routing_cases_sha256" => Digest::SHA256.file(cases_path).hexdigest,
 }
 
 FileUtils.mkdir_p(options[:output])
@@ -122,19 +120,19 @@ matrix_plan = {
     "id" => campaign.fetch("id"),
     "version" => campaign.fetch("version"),
     "repetitions" => repetitions,
-    "expected_runs_per_model" => expected_runs
+    "expected_runs_per_model" => expected_runs,
   },
   "provenance" => existing_provenance,
   "runtime" => {
     "provider" => "ollama",
     "url" => base_url,
-    "timeout_seconds" => options[:timeout]
+    "timeout_seconds" => options[:timeout],
   },
   "models" => models.map do |model|
     {
       "provider" => "ollama",
       "name" => model,
-      "status" => "planned"
+      "status" => "planned",
     }
   end,
   "controls" => {
@@ -144,22 +142,18 @@ matrix_plan = {
     "fresh_workspace_per_run" => matrix.fetch("execution").fetch("fresh_workspace_per_run"),
     "independent_archive_per_model" => matrix.fetch("execution").fetch("independent_archive_per_model"),
     "descriptive_comparison_only" => matrix.fetch("controls").fetch("descriptive_comparison_only"),
-    "no_synthetic_results" => matrix.fetch("controls").fetch("no_synthetic_results")
+    "no_synthetic_results" => matrix.fetch("controls").fetch("no_synthetic_results"),
   },
-  "results" => []
+  "results" => [],
 }
 
 plan_path = File.join(options[:output], "matrix-plan.json")
 
 if options[:resume]
-  unless File.file?(plan_path)
-    abort "cannot resume without an existing matrix checkpoint: #{plan_path}"
-  end
+  abort "cannot resume without an existing matrix checkpoint: #{plan_path}" unless File.file?(plan_path)
   existing = JSON.parse(File.read(plan_path, encoding: "UTF-8"))
   errors = []
-  unless existing.dig("campaign", "id") == matrix_plan.dig("campaign", "id")
-    errors << "campaign identity mismatch"
-  end
+  errors << "campaign identity mismatch" unless existing.dig("campaign", "id") == matrix_plan.dig("campaign", "id")
   unless existing.dig("campaign", "version").to_i == matrix_plan.dig("campaign", "version").to_i
     errors << "campaign version mismatch"
   end
@@ -168,12 +162,8 @@ if options[:resume]
     errors << "expected run count mismatch"
   end
   errors << "runtime URL mismatch" unless existing.dig("runtime", "url").to_s == base_url
-  unless existing.dig("runtime", "timeout_seconds").to_i == options[:timeout].to_i
-    errors << "timeout mismatch"
-  end
-  unless Array(existing["models"]).map { |entry| entry["name"] }.sort == models.sort
-    errors << "model set mismatch"
-  end
+  errors << "timeout mismatch" unless existing.dig("runtime", "timeout_seconds").to_i == options[:timeout].to_i
+  errors << "model set mismatch" unless Array(existing["models"]).map { |entry| entry["name"] }.sort == models.sort
   existing_provenance.each do |key, value|
     errors << "provenance #{key} mismatch" unless existing.dig("provenance", key).to_s == value.to_s
   end
@@ -201,28 +191,20 @@ models.each do |model|
   if options[:resume] && existing_result && existing_result["status"] == "completed_and_archived"
     evidence_path = existing_result.fetch("evidence")
     archive_dir = existing_result.fetch("archive")
-    unless File.file?(evidence_path)
-      abort "cannot resume #{model}: recorded evidence is missing: #{evidence_path}"
-    end
-    unless Dir.exist?(archive_dir)
-      abort "cannot resume #{model}: recorded archive is missing: #{archive_dir}"
-    end
+    abort "cannot resume #{model}: recorded evidence is missing: #{evidence_path}" unless File.file?(evidence_path)
+    abort "cannot resume #{model}: recorded archive is missing: #{archive_dir}" unless Dir.exist?(archive_dir)
 
     _evidence_out, evidence_err, evidence_status = Open3.capture3(
       RbConfig.ruby, CAMPAIGN_EVIDENCE_VERIFY, evidence_path, "--check-files", chdir: ROOT
     )
     warn evidence_err unless evidence_err.empty?
-    unless evidence_status.success?
-      abort "cannot resume #{model}: campaign evidence verification failed"
-    end
+    abort "cannot resume #{model}: campaign evidence verification failed" unless evidence_status.success?
 
     _archive_out, archive_err, archive_status = Open3.capture3(
       RbConfig.ruby, ARCHIVE_VERIFIER, archive_dir, chdir: ROOT
     )
     warn archive_err unless archive_err.empty?
-    unless archive_status.success?
-      abort "cannot resume #{model}: archive integrity verification failed"
-    end
+    abort "cannot resume #{model}: archive integrity verification failed" unless archive_status.success?
 
     puts "Resumed matrix model #{model}: verified completed and archived evidence"
     next
@@ -233,7 +215,7 @@ models.each do |model|
     "model" => model,
     "status" => "started",
     "started_at" => started_at,
-    "campaign_output" => campaign_output
+    "campaign_output" => campaign_output,
   }
 
   command = [
@@ -245,9 +227,7 @@ models.each do |model|
     "--timeout", options[:timeout].to_s,
     "--output", campaign_output
   ]
-  if options[:resume] && File.file?(File.join(campaign_output, "campaign.json"))
-    command << "--resume"
-  end
+  command << "--resume" if options[:resume] && File.file?(File.join(campaign_output, "campaign.json"))
 
   stdout, stderr, status = Open3.capture3(*command, chdir: ROOT)
   File.write(File.join(model_root, "campaign.stdout.log"), stdout, encoding: "UTF-8")
@@ -317,7 +297,7 @@ unless failed
       MATRIX_EVIDENCE_VERIFIER,
       matrix_evidence,
       "--check-files",
-      chdir: ROOT
+      chdir: ROOT,
     )
     warn verify_stderr unless verify_stderr.empty?
     puts verify_stdout

@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "CrossPackContractSystem" do
+RSpec.describe("CrossPackContractSystem") do
   let(:snapshot_path) do
     File.join(ROOT_DIR, "data", "cross-pack", "react-agent-skills.snapshot.yml")
   end
@@ -12,7 +12,7 @@ RSpec.describe "CrossPackContractSystem" do
     YAML.safe_load(
       File.read(snapshot_path, encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     )
   end
 
@@ -20,23 +20,23 @@ RSpec.describe "CrossPackContractSystem" do
     YAML.safe_load(
       File.read(manifest_path, encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     )
   end
 
   it "snapshot metadata is well formed" do
-    expect(snapshot.fetch("companion_repository")).to eq("shubhamtaywade82/react-agent-skills")
-    expect(snapshot.fetch("companion_commit")).to match(/\A[0-9a-f]{40}\z/)
-    expect(snapshot.fetch("captured_at").to_s).to match(/\A\d{4}-\d{2}-\d{2}\z/)
+    expect(snapshot.fetch("companion_repository")).to(eq("shubhamtaywade82/react-agent-skills"))
+    expect(snapshot.fetch("companion_commit")).to(match(/\A[0-9a-f]{40}\z/))
+    expect(snapshot.fetch("captured_at").to_s).to(match(/\A\d{4}-\d{2}-\d{2}\z/))
   end
 
   it "snapshot skill names are unique and kebab case" do
     skills = Array(snapshot.fetch("skills"))
     malformed = skills.grep_v(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/)
 
-    expect(skills).not_to be_empty
-    expect(malformed).to be_empty
-    expect(skills).to eq(skills.uniq)
+    expect(skills).not_to(be_empty)
+    expect(malformed).to(be_empty)
+    expect(skills).to(eq(skills.uniq))
   end
 
   it "documented name collisions match the companion snapshot" do
@@ -45,12 +45,12 @@ RSpec.describe "CrossPackContractSystem" do
     computed = (local_skills & companion_skills).sort
     documented = Array(snapshot.fetch("documented_name_collisions")).sort
 
-    expect(computed).to eq(documented)
+    expect(computed).to(eq(documented))
   end
 
   it "validator invokes this system test" do
     validate = File.read(File.join(ROOT_DIR, "bin", "validate"))
 
-    expect(validate).to include("test/cross_pack_contract_system_test.rb")
+    expect(validate).to(include("test/cross_pack_contract_system_test.rb"))
   end
 end

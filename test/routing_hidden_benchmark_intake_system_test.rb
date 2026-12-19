@@ -25,8 +25,8 @@ class RoutingHiddenBenchmarkIntakeSystemTest < Minitest::Test
         "artifact" => {
           "path" => artifact,
           "sha256" => Digest::SHA256.file(artifact).hexdigest,
-          "bytes" => File.size(artifact)
-        }
+          "bytes" => File.size(artifact),
+        },
       }
       input = File.join(dir, "external.json")
       output = File.join(dir, "receipt.json")
@@ -41,16 +41,16 @@ class RoutingHiddenBenchmarkIntakeSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert_predicate status, :success?, "#{stdout}
-#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}
+#{stderr}")
       receipt = JSON.parse(File.read(output, encoding: "UTF-8"))
 
-      assert receipt.fetch("verification").fetch("passed")
-      refute receipt.fetch("verification").fetch("gold_labels_in_repository")
-      assert_equal 102, receipt.fetch("external_execution").fetch("completed_runs")
-      refute receipt.key?("cases")
-      refute receipt.key?("gold_labels")
-      refute receipt.key?("prompts")
+      assert(receipt.fetch("verification").fetch("passed"))
+      refute(receipt.fetch("verification").fetch("gold_labels_in_repository"))
+      assert_equal(102, receipt.fetch("external_execution").fetch("completed_runs"))
+      refute(receipt.key?("cases"))
+      refute(receipt.key?("gold_labels"))
+      refute(receipt.key?("prompts"))
     end
   end
 
@@ -70,8 +70,8 @@ class RoutingHiddenBenchmarkIntakeSystemTest < Minitest::Test
         "artifact" => {
           "path" => artifact,
           "sha256" => Digest::SHA256.file(artifact).hexdigest,
-          "bytes" => File.size(artifact)
-        }
+          "bytes" => File.size(artifact),
+        },
       }
       input = File.join(dir, "external.json")
       File.write(input, JSON.pretty_generate(evidence))
@@ -84,21 +84,21 @@ class RoutingHiddenBenchmarkIntakeSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute_predicate status, :success?
-      assert_includes stderr, "forbidden hidden payload fields"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "forbidden hidden payload fields")
     end
   end
 
   def test_private_expected_run_count_is_not_derived_from_public_corpus
     source = File.read(RUNNER, encoding: "UTF-8")
 
-    assert_includes source, "--expected-runs"
-    refute_includes source, "ROUTING_CASES.yml"
+    assert_includes(source, "--expected-runs")
+    refute_includes(source, "ROUTING_CASES.yml")
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_hidden_benchmark_intake_system_test.rb"
+    assert_includes(validator, "test/routing_hidden_benchmark_intake_system_test.rb")
   end
 end

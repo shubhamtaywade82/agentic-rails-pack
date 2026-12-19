@@ -23,7 +23,7 @@ class RailsActionControllerSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -31,13 +31,13 @@ class RailsActionControllerSystemTest < Minitest::Test
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-action-controller")
 
-    assert_equal "skills/rails-action-controller/SKILL.md", skill.fetch("path")
-    assert_includes skill.fetch("triggers"), "Action Controller"
-    assert_includes skill.fetch("triggers"), "strong parameters"
-    assert_includes skill.fetch("triggers"), "content negotiation"
-    assert_includes skill.fetch("triggers"), "rescue_from"
-    assert_includes skill.fetch("triggers"), "ETag"
-    assert_includes skill.fetch("triggers"), "streaming"
+    assert_equal("skills/rails-action-controller/SKILL.md", skill.fetch("path"))
+    assert_includes(skill.fetch("triggers"), "Action Controller")
+    assert_includes(skill.fetch("triggers"), "strong parameters")
+    assert_includes(skill.fetch("triggers"), "content negotiation")
+    assert_includes(skill.fetch("triggers"), "rescue_from")
+    assert_includes(skill.fetch("triggers"), "ETag")
+    assert_includes(skill.fetch("triggers"), "streaming")
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
@@ -52,16 +52,16 @@ class RailsActionControllerSystemTest < Minitest::Test
       controller-streaming-download
       controller-exception-boundary
     ].each do |name|
-      assert_includes rails_patterns, "patterns/rails/#{name}.md"
+      assert_includes(rails_patterns, "patterns/rails/#{name}.md")
     end
 
     testing_patterns = manifest.fetch("patterns").fetch("testing").fetch("paths")
 
-    assert_includes testing_patterns, "patterns/rails/action-controller-testing.md"
+    assert_includes(testing_patterns, "patterns/rails/action-controller-testing.md")
 
     evaluation_paths = manifest.fetch("evaluations").fetch("rails-action-controller").fetch("paths")
 
-    assert_includes evaluation_paths, "evals/rails/action-controller-contract.yml"
+    assert_includes(evaluation_paths, "evals/rails/action-controller-contract.yml")
   end
 
   def test_router_and_agent_contract_include_action_controller
@@ -69,37 +69,37 @@ class RailsActionControllerSystemTest < Minitest::Test
     change_contract = File.read(File.join(ROOT, "skills/rails-action-controller/SKILL.md"),
                                 encoding: "UTF-8")
 
-    assert_includes routing, "Rails Action Controller"
-    assert_includes routing, "rails-action-controller"
-    assert_includes routing, "strong-parameters-contract"
-    assert_includes change_contract, "Rails Action Controller changes"
-    assert_includes change_contract, "params.expect"
-    assert_includes change_contract, "controller callback"
-    assert_includes change_contract, "conditional response"
-    assert_includes change_contract, "streaming"
-    assert_includes change_contract, "rescue_from"
-    assert_includes change_contract, "resource-loading placement"
-    assert_includes change_contract, "memoized reader"
-    assert_includes change_contract, "never claim memoization is faster"
+    assert_includes(routing, "Rails Action Controller")
+    assert_includes(routing, "rails-action-controller")
+    assert_includes(routing, "strong-parameters-contract")
+    assert_includes(change_contract, "Rails Action Controller changes")
+    assert_includes(change_contract, "params.expect")
+    assert_includes(change_contract, "controller callback")
+    assert_includes(change_contract, "conditional response")
+    assert_includes(change_contract, "streaming")
+    assert_includes(change_contract, "rescue_from")
+    assert_includes(change_contract, "resource-loading placement")
+    assert_includes(change_contract, "memoized reader")
+    assert_includes(change_contract, "never claim memoization is faster")
   end
 
   def test_evaluation_activates_expected_skills_and_patterns
     evaluation = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/action-controller-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "evals/rails/action-controller-contract.yml"), encoding: "UTF-8"),
     )
 
-    assert_includes evaluation.fetch("skills"), "rails-action-controller"
-    assert_includes evaluation.fetch("skills"), "rails-security"
-    assert_includes evaluation.fetch("patterns"), "strong-parameters-contract"
-    assert_includes evaluation.fetch("patterns"), "conditional-response-cache"
-    assert_includes evaluation.fetch("patterns"), "controller-streaming-download"
-    assert_includes evaluation.fetch("patterns"), "action-controller-testing"
+    assert_includes(evaluation.fetch("skills"), "rails-action-controller")
+    assert_includes(evaluation.fetch("skills"), "rails-security")
+    assert_includes(evaluation.fetch("patterns"), "strong-parameters-contract")
+    assert_includes(evaluation.fetch("patterns"), "conditional-response-cache")
+    assert_includes(evaluation.fetch("patterns"), "controller-streaming-download")
+    assert_includes(evaluation.fetch("patterns"), "action-controller-testing")
 
     evaluation_case_names = evaluation.fetch("cases").map { |case_data| case_data.fetch("name") }
 
-    assert_includes evaluation_case_names, "resource-loading-placement"
+    assert_includes(evaluation_case_names, "resource-loading-placement")
 
-    assert_includes evaluation_case_names, "memoization-performance-claim"
+    assert_includes(evaluation_case_names, "memoization-performance-claim")
   end
 end
 
@@ -123,16 +123,16 @@ class RailsActionControllerLifecycleSystemTest < Minitest::Test
       "Exception handling",
       "Security and privacy",
       "Performance and capacity",
-      "Testing"
-    ].each { |section| assert_includes skill, section }
+      "Testing",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill, "Do not use permit! merely to make an integration work"
-    assert_includes skill, "Do not stream an unbounded database query"
-    assert_includes skill, "Do not catch StandardError broadly"
-    assert_includes skill, "Do not enable cross-host redirects for untrusted input"
-    assert_includes skill, "validation success as authorization"
-    assert_includes skill, "Resource loading is a boundary-placement decision"
-    assert_includes skill, "Do not treat `||=` memoization as inherently faster"
+    assert_includes(skill, "Do not use permit! merely to make an integration work")
+    assert_includes(skill, "Do not stream an unbounded database query")
+    assert_includes(skill, "Do not catch StandardError broadly")
+    assert_includes(skill, "Do not enable cross-host redirects for untrusted input")
+    assert_includes(skill, "validation success as authorization")
+    assert_includes(skill, "Resource loading is a boundary-placement decision")
+    assert_includes(skill, "Do not treat `||=` memoization as inherently faster")
   end
 end
 
@@ -145,6 +145,6 @@ class RailsActionControllerRails8ContractTest < Minitest::Test
               "Rails 7.1"]
     missing = tokens.reject { |tok| skill.include?(tok) }
 
-    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+    assert_empty(missing, "missing tokens: #{missing.join(', ')}")
   end
 end

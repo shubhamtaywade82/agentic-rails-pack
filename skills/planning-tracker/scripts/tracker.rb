@@ -43,21 +43,21 @@ module PlanningTracker
 
   # Reads an item file's YAML front matter; raises ArgumentError when it is malformed.
   module FrontMatter
-    module_function
+    extend self
 
     def read(path)
       text = File.read(path, encoding: "UTF-8")
-      raise ArgumentError, "missing front matter" unless text.start_with?("---\n")
+      raise(ArgumentError, "missing front matter") unless text.start_with?("---\n")
 
       closing = text.index("\n---\n", 4) || text.index("\n---", 4)
-      raise ArgumentError, "unterminated front matter" unless closing
+      raise(ArgumentError, "unterminated front matter") unless closing
 
       data = YAML.safe_load(text[4...closing], permitted_classes: [], aliases: false)
-      raise ArgumentError, "front matter must be a mapping" unless data.is_a?(Hash)
+      raise(ArgumentError, "front matter must be a mapping") unless data.is_a?(Hash)
 
       data
     rescue Psych::Exception => e
-      raise ArgumentError, "invalid front matter: #{e.message}"
+      raise(ArgumentError, "invalid front matter: #{e.message}")
     end
   end
 
@@ -75,10 +75,10 @@ module PlanningTracker
       ["blocked_by must be a list of item ids", ->(item) { item.blocked_by.all?(Integer) }],
       ["parent must be an item id", ->(item) { OPTIONAL_ID.call(item.parent) }],
       ["assignee must be text", ->(item) { OPTIONAL_TEXT.call(item.assignee) }],
-      ["an item cannot block itself", ->(item) { !item.blocked_by.include?(item.id) }]
+      ["an item cannot block itself", ->(item) { !item.blocked_by.include?(item.id) }],
     ].freeze
 
-    module_function
+    extend self
 
     def errors_for(item, file_number)
       errors = RULES.reject { |_message, rule| rule.call(item) }.map(&:first)
@@ -113,13 +113,13 @@ module PlanningTracker
     def frontier(parent: nil, kind: nil, include_claimed: false)
       items.select do |item|
         item.open? && item.kind != "map" && (include_claimed || item.assignee.nil?) &&
-          matches?(item, parent: parent, kind: kind) && unblocked?(item)
+          matches?(item, parent:, kind:) && unblocked?(item)
       end
     end
 
     def list(status: nil, parent: nil, kind: nil)
       items.select do |item|
-        (status.nil? || item.status == status) && matches?(item, parent: parent, kind: kind)
+        (status.nil? || item.status == status) && matches?(item, parent:, kind:)
       end
     end
 
@@ -138,7 +138,7 @@ module PlanningTracker
     end
 
     def load_items
-      raise ArgumentError, "tracker root not found: #{root}" unless File.directory?(root)
+      raise(ArgumentError, "tracker root not found: #{root}") unless File.directory?(root)
 
       Dir.children(root).sort.filter_map do |name|
         match = ITEM_FILE.match(name)
@@ -225,7 +225,7 @@ module PlanningTracker
       ["--root DIR", :root, String],
       ["--status STATUS", :status, STATUSES],
       ["--parent ID", :parent, Integer],
-      ["--kind KIND", :kind, KINDS]
+      ["--kind KIND", :kind, KINDS],
     ].freeze
     FLAG_OPTIONS = { "--include-claimed" => :include_claimed, "--json" => :json }.freeze
 
@@ -261,9 +261,7 @@ module PlanningTracker
     def validate(store)
       errors = store.errors
       errors.each { |error| @err.puts("ERROR: #{error}") }
-      if errors.empty?
-        @out.puts("Tracker valid: #{store.items.compact.length} items under #{store.root}")
-      end
+      @out.puts("Tracker valid: #{store.items.compact.length} items under #{store.root}") if errors.empty?
       errors.empty? ? 0 : 1
     end
 
@@ -295,14 +293,14 @@ module PlanningTracker
     end
 
     def parse_options
-      OptionParser.new do |opts|
+      OptionParser.new { |opts|
         VALUE_OPTIONS.each do |switch, key, type|
           opts.on(switch, type) do |value|
             @options[key] = value
           end
         end
         FLAG_OPTIONS.each { |switch, key| opts.on(switch) { @options[key] = true } }
-      end.parse!(@argv)
+      }.parse!(@argv)
     end
 
     def usage

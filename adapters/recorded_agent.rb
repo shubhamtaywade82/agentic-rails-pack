@@ -40,7 +40,7 @@ def materialized_selection(skill_manifest_path)
   manifest = JSON.parse(File.read(skill_manifest_path, encoding: "UTF-8"))
   [
     manifest.fetch("skills", []).map { |entry| entry.fetch("id") }.sort,
-    manifest.fetch("patterns", []).map { |entry| entry.fetch("id") }.sort
+    manifest.fetch("patterns", []).map { |entry| entry.fetch("id") }.sort,
   ]
 end
 
@@ -66,17 +66,15 @@ def manifest_differences(actual, recorded)
   {
     missing: (recorded.keys - actual.keys).sort.join(", "),
     extra: (actual.keys - recorded.keys).sort.join(", "),
-    changed: changed.keys.sort.join(", ")
+    changed: changed.keys.sort.join(", "),
   }
 end
 
 def safe_destination(workspace, relative)
-  if relative.start_with?("/", "\\")
-    abort "recorded file path must be relative: #{relative.inspect}"
-  end
+  abort("recorded file path must be relative: #{relative.inspect}") if relative.start_with?("/", "\\")
   segments = relative.split(File::SEPARATOR)
   if segments.include?("..") || segments.first.to_s.empty?
-    abort "recorded file path escapes the workspace: #{relative.inspect}"
+    abort("recorded file path escapes the workspace: #{relative.inspect}")
   end
   return nil if RESERVED_WORKSPACE_ENTRIES.include?(segments.first)
 
@@ -85,18 +83,16 @@ end
 
 recordings_root = File.expand_path("../agent-recordings", __dir__)
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby adapters/recorded_agent.rb RECORDING_SET_ID [--recordings-dir DIR]"
 
   opts.on("--recordings-dir DIR", "Directory holding recording sets") do |value|
     recordings_root = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
 recording_set = ARGV.shift
-if recording_set.to_s.empty?
-  abort "usage: ruby adapters/recorded_agent.rb RECORDING_SET_ID [--recordings-dir DIR]"
-end
+abort "usage: ruby adapters/recorded_agent.rb RECORDING_SET_ID [--recordings-dir DIR]" if recording_set.to_s.empty?
 abort "recordings directory not found: #{recordings_root}" unless Dir.exist?(recordings_root)
 
 evaluation_id = ENV.fetch("RUBY_AGENT_EVAL_ID", nil)
@@ -115,14 +111,12 @@ workspace = File.expand_path(workspace)
 configuration = skills_enabled ? "skills" : "baseline"
 recording_name = File.join(evaluation_id, configuration, "recording.json")
 recording_path = File.join(recordings_root, recording_set, recording_name)
-unless File.file?(recording_path)
-  abort "no #{configuration} recording for #{evaluation_id} in set #{recording_set}"
-end
+abort "no #{configuration} recording for #{evaluation_id} in set #{recording_set}" unless File.file?(recording_path)
 
 begin
   recording = JSON.parse(File.read(recording_path, encoding: "UTF-8"))
 rescue JSON::ParserError => e
-  abort "invalid recording JSON #{recording_path}: #{e.message}"
+  abort("invalid recording JSON #{recording_path}: #{e.message}")
 end
 
 unless recording["recording_schema_version"] == RECORDING_SCHEMA_VERSION
@@ -168,10 +162,10 @@ if metadata_file && !metadata_file.empty?
       "integrity" => {
         "prompt_digest_verified" => true,
         "workspace_manifest_verified" => true,
-        "skill_selection_verified" => skills_enabled
+        "skill_selection_verified" => skills_enabled,
       },
-      "files_written" => files.keys.sort
-    }
+      "files_written" => files.keys.sort,
+    },
   )
 end
 

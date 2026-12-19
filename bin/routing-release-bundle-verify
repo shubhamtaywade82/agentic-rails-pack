@@ -13,15 +13,15 @@ HIDDEN_RECEIPT_VERIFIER = File.join(ROOT, "bin", "routing-hidden-benchmark-recei
 ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 
 options = { check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-release-bundle-verify BUNDLE_DIR [options]"
   opts.on("--check-files",
           "Recalculate bundle component hashes and replay every supplied verifier") do
     options[:check_files] = true
   end
-end.parse!
+}.parse!
 
-root = File.expand_path(ARGV.fetch(0) { abort "release bundle directory is required" })
+root = File.expand_path(ARGV.fetch(0) { abort("release bundle directory is required") })
 manifest_path = File.join(root, "RELEASE_MANIFEST.json")
 abort "release manifest not found: #{manifest_path}" unless File.file?(manifest_path)
 
@@ -37,9 +37,7 @@ errors << "release policy provenance is missing" unless manifest.dig("release_po
 
 components = manifest["components"]
 errors << "components must be a mapping" unless components.is_a?(Hash)
-unless components.is_a?(Hash) && components["public"].is_a?(Hash)
-  errors << "public release component is required"
-end
+errors << "public release component is required" unless components.is_a?(Hash) && components["public"].is_a?(Hash)
 
 def verify_file(metadata, errors, check_files:)
   unless metadata.is_a?(Hash)
@@ -163,9 +161,9 @@ def verify_matrix_binding(matrix, public_component, errors, options)
          matrix_evidence.dig("campaign", "version").to_i == public_evidence["campaign_version"].to_i
     errors << "matrix campaign does not match public campaign"
   end
-  unless matrix_evidence.dig("provenance", "git_sha") == public_evidence.dig("repository", "git_sha")
-    errors << "matrix repository SHA does not match public evidence"
-  end
+  return if matrix_evidence.dig("provenance", "git_sha") == public_evidence.dig("repository", "git_sha")
+
+  errors << "matrix repository SHA does not match public evidence"
 end
 
 if manifest["release_policy"].is_a?(Hash)

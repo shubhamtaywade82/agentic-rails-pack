@@ -11,14 +11,14 @@ ROOT = File.expand_path("..", __dir__)
 COMPARATOR = File.join(ROOT, "bin", "routing-compare")
 
 options = { check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-compare-verify COMPARISON_JSON [options]"
   opts.on("--check-files", "Recalculate SHA-256 for every provenance artifact") do
     options[:check_files] = true
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "comparison JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("comparison JSON is required") })
 abort "comparison JSON not found: #{path}" unless File.file?(path)
 
 comparison = JSON.parse(File.read(path, encoding: "UTF-8"))
@@ -33,9 +33,7 @@ errors = []
   end
 
   digest = metadata["sha256"].to_s
-  unless digest.match?(/\A[0-9a-f]{64}\z/)
-    errors << "provenance #{key} sha256 must be 64 hex characters"
-  end
+  errors << "provenance #{key} sha256 must be 64 hex characters" unless digest.match?(/\A[0-9a-f]{64}\z/)
 
   next unless options[:check_files]
 
@@ -45,9 +43,7 @@ errors = []
   elsif !File.file?(artifact_path)
     errors << "provenance #{key} unavailable at #{artifact_path}"
   else
-    unless Digest::SHA256.file(artifact_path).hexdigest == digest
-      errors << "provenance #{key} SHA-256 mismatch"
-    end
+    errors << "provenance #{key} SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
   end
 end
 
@@ -72,9 +68,7 @@ if errors.empty?
     if File.file?(temp.path)
       begin
         recomputed = JSON.parse(File.read(temp.path, encoding: "UTF-8"))
-        unless recomputed == comparison
-          errors << "comparison report does not match recomputed comparison"
-        end
+        errors << "comparison report does not match recomputed comparison" unless recomputed == comparison
       rescue JSON::ParserError => e
         errors << "recomputed comparison report is invalid: #{e.message}"
       end

@@ -12,7 +12,7 @@ module RubyAgentSkills
 
       def response_for(id, timeout:)
         loop do
-          message = next_message(timeout: timeout)
+          message = next_message(timeout:)
           next unless message["id"] == id
 
           return { error: message["error"] } if message["error"]
@@ -30,9 +30,7 @@ module RubyAgentSkills
           return parse_message(line) if line
 
           remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
-          unless remaining.positive?
-            raise Error.new("timeout", "timed out waiting for an MCP response")
-          end
+          raise(Error.new("timeout", "timed out waiting for an MCP response")) unless remaining.positive?
 
           read_chunk(remaining)
         end
@@ -52,29 +50,25 @@ module RubyAgentSkills
 
       def parse_message(line)
         message = JSON.parse(line)
-        unless message.is_a?(Hash)
-          raise Error.new("invalid_protocol_output", "server response must be a JSON object")
-        end
+        raise(Error.new("invalid_protocol_output", "server response must be a JSON object")) unless message.is_a?(Hash)
 
         message
       rescue JSON::ParserError
-        raise Error.new("invalid_protocol_output", "server wrote non-JSON data to STDOUT")
+        raise(Error.new("invalid_protocol_output", "server wrote non-JSON data to STDOUT"))
       end
 
       def read_chunk(timeout)
-        unless @io.wait_readable(timeout)
-          raise Error.new("timeout", "timed out waiting for an MCP response")
-        end
+        raise(Error.new("timeout", "timed out waiting for an MCP response")) unless @io.wait_readable(timeout)
 
         chunk = @io.read_nonblock(16_384, exception: false)
-        raise Error.new("server_exited", "MCP server exited before responding") if chunk.nil?
+        raise(Error.new("server_exited", "MCP server exited before responding")) if chunk.nil?
 
         return if chunk == :wait_readable
 
         @buffer << chunk
         return unless @buffer.bytesize > MAX_STDOUT_BUFFER
 
-        raise Error.new("response_too_large", "MCP server response exceeded the 1 MiB limit")
+        raise(Error.new("response_too_large", "MCP server response exceeded the 1 MiB limit"))
       end
     end
   end

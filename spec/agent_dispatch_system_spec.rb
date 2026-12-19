@@ -33,7 +33,7 @@ module AgentDispatchHarness
   end
 
   def run_dispatcher(env, *, chdir: Dir.pwd)
-    Open3.capture3(env, RbConfig.ruby, DISPATCHER, *, chdir: chdir)
+    Open3.capture3(env, RbConfig.ruby, DISPATCHER, *, chdir:)
   end
 
   def read_audit(path)
@@ -64,7 +64,7 @@ module AgentDispatchHarness
   end
 end
 
-RSpec.describe "AgentDispatch" do
+RSpec.describe("AgentDispatch") do
   include AgentDispatchHarness
 
   describe "AgentDispatchSystemTest" do
@@ -75,11 +75,11 @@ RSpec.describe "AgentDispatch" do
         stdout, _stderr, status = run_dispatcher(env, "--role", "issue-triage",
                                                  "--payload", payload)
 
-        expect(status).to be_success,
+        expect(status).to(be_success,
                           "unset AGENT_COMMAND must exit 0 (fail-safe), " \
-                          "got exit #{status.exitstatus}"
-        expect(stdout).to include("skipped")
-        expect(stdout).to include("fail-safe")
+                          "got exit #{status.exitstatus}")
+        expect(stdout).to(include("skipped"))
+        expect(stdout).to(include("fail-safe"))
       end
     end
 
@@ -88,9 +88,9 @@ RSpec.describe "AgentDispatch" do
         secret = "ghp_#{'a' * 36}"
         status, captured = capture_prompt(dir, "token was #{secret}")
 
-        expect(status).to be_success
-        expect(captured).not_to include(secret, "the PAT-shaped string must never reach the prompt")
-        expect(captured).to include("[REDACTED]")
+        expect(status).to(be_success)
+        expect(captured).not_to(include(secret, "the PAT-shaped string must never reach the prompt"))
+        expect(captured).to(include("[REDACTED]"))
       end
     end
 
@@ -100,8 +100,8 @@ RSpec.describe "AgentDispatch" do
         env = base_env.merge("AGENT_COMMAND" => "echo agent-ok")
         stdout, _stderr, status = run_dispatcher(env, "--role", "pr-reviewer", "--payload", payload)
 
-        expect(status).to be_success
-        expect(stdout).to include("agent-ok")
+        expect(status).to(be_success)
+        expect(stdout).to(include("agent-ok"))
       end
     end
 
@@ -115,9 +115,9 @@ RSpec.describe "AgentDispatch" do
         _out, stderr, status = run_dispatcher(env, "--role", "issue-triage",
                                               "--payload", bad_payload)
 
-        expect(status).not_to be_success, "malformed payload is an escalation, not a retry"
-        expect(stderr).to include("not valid JSON")
-        expect(File.exist?(ran_file)).to be false
+        expect(status).not_to(be_success, "malformed payload is an escalation, not a retry")
+        expect(stderr).to(include("not valid JSON"))
+        expect(File.exist?(ran_file)).to(be(false))
       end
     end
 
@@ -127,8 +127,8 @@ RSpec.describe "AgentDispatch" do
         env = base_env.merge("AGENT_COMMAND" => "echo should-not-run")
         _out, stderr, status = run_dispatcher(env, "--role", "not-a-role", "--payload", payload)
 
-        expect(status).not_to be_success
-        expect(stderr).to match(/role|usage/i)
+        expect(status).not_to(be_success)
+        expect(stderr).to(match(/role|usage/i))
       end
     end
   end
@@ -138,9 +138,9 @@ RSpec.describe "AgentDispatch" do
       Dir.mktmpdir("agent-dispatch-") do |dir|
         stderr, status, _entries = run_failing_agent(dir)
 
-        expect(status).not_to be_success,
-                              "a persistently failing agent must escalate (non-zero exit)"
-        expect(stderr).to include("exhausted 2 attempts")
+        expect(status).not_to(be_success,
+                              "a persistently failing agent must escalate (non-zero exit)")
+        expect(stderr).to(include("exhausted 2 attempts"))
       end
     end
 
@@ -149,8 +149,8 @@ RSpec.describe "AgentDispatch" do
         _stderr, _status, entries = run_failing_agent(dir)
         attempts = entries.select { |e| e["event"] == "attempt" }
 
-        expect(attempts.length).to eq(2)
-        expect(entries.find { |e| e["event"] == "escalated" }).not_to be_nil
+        expect(attempts.length).to(eq(2))
+        expect(entries.find { |e| e["event"] == "escalated" }).not_to(be_nil)
       end
     end
 
@@ -158,9 +158,9 @@ RSpec.describe "AgentDispatch" do
       Dir.mktmpdir("agent-dispatch-") do |dir|
         status, entries = run_passing_agent(dir)
 
-        expect(status).to be_success
-        expect(entries.length).to be >= 1
-        expect(entries.last.values_at("event", "role")).to eq(%w[attempt pr-reviewer])
+        expect(status).to(be_success)
+        expect(entries.length).to(be >= 1)
+        expect(entries.last.values_at("event", "role")).to(eq(%w[attempt pr-reviewer]))
       end
     end
 
@@ -168,9 +168,9 @@ RSpec.describe "AgentDispatch" do
       Dir.mktmpdir("agent-dispatch-") do |dir|
         _status, entries = run_passing_agent(dir)
 
-        expect(entries.length).to be >= 1
-        expect(entries.last).to include("exit_code")
-        expect(entries.last).to include("duration_seconds")
+        expect(entries.length).to(be >= 1)
+        expect(entries.last).to(include("exit_code"))
+        expect(entries.last).to(include("duration_seconds"))
       end
     end
 

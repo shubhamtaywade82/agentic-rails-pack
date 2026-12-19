@@ -20,7 +20,7 @@ module RubyAgentSkills
         write_message(message)
         @reader.response_for(id, timeout: @timeout)
       rescue IOError, Errno::EPIPE
-        raise Error.new("server_exited", "MCP server closed STDIN before responding")
+        raise(Error.new("server_exited", "MCP server closed STDIN before responding"))
       end
 
       private

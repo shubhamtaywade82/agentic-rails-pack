@@ -9,15 +9,15 @@ require "tempfile"
 
 options = { output: nil, verify: false }
 VERIFYER = File.join(File.expand_path("..", __dir__), "bin", "routing-history-verify")
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-history ARCHIVE_ROOT [options]"
   opts.on("--output PATH", "Write history JSON") { |v| options[:output] = File.expand_path(v) }
   opts.on("--verify", "Replay archive verification before reporting history") do
     options[:verify] = true
   end
-end.parse!
+}.parse!
 
-root = File.expand_path(ARGV.fetch(0) { abort "archive root is required" })
+root = File.expand_path(ARGV.fetch(0) { abort("archive root is required") })
 abort "archive root not found: #{root}" unless Dir.exist?(root)
 
 entries = Dir[File.join(root, "**", "ARCHIVE_MANIFEST.json")].filter_map do |path|
@@ -36,7 +36,7 @@ entries = Dir[File.join(root, "**", "ARCHIVE_MANIFEST.json")].filter_map do |pat
     "artifact_count" => manifest.fetch("artifacts").length,
     "archive_path" => File.dirname(path),
     "archive_path_relative" => File.dirname(path).delete_prefix("#{root}/"),
-    "archive_manifest_sha256" => Digest::SHA256.file(path).hexdigest
+    "archive_manifest_sha256" => Digest::SHA256.file(path).hexdigest,
   }
 end
 
@@ -48,7 +48,7 @@ archive_set = entries.map do |entry|
   {
     "archive_id" => entry["archive_id"],
     "archive_path_relative" => entry["archive_path_relative"],
-    "archive_manifest_sha256" => entry["archive_manifest_sha256"]
+    "archive_manifest_sha256" => entry["archive_manifest_sha256"],
   }
 end
 archive_set = archive_set.sort_by do |entry|
@@ -61,7 +61,7 @@ history = {
   "archive_root" => root,
   "campaign_count" => entries.length,
   "archive_set_sha256" => Digest::SHA256.hexdigest(JSON.generate(archive_set)),
-  "entries" => entries
+  "entries" => entries,
 }
 
 json = "#{JSON.pretty_generate(history)}\n"

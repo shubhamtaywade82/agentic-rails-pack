@@ -9,7 +9,7 @@ require "open3"
 options = { check_files: false, allow_dirty: false }
 COMPARISON_VERIFIER = File.expand_path("routing-compare-verify", __dir__)
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-evidence-verify EVIDENCE_JSON [options]"
   opts.on("--check-files", "Verify SHA-256 hashes for recorded artifact paths") do
     options[:check_files] = true
@@ -17,9 +17,9 @@ OptionParser.new do |opts|
   opts.on("--allow-dirty", "Accept evidence captured from an explicitly allowed dirty worktree") do
     options[:allow_dirty] = true
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "evidence JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("evidence JSON is required") })
 abort "evidence file not found: #{path}" unless File.file?(path)
 
 evidence = JSON.parse(File.read(path, encoding: "UTF-8"))
@@ -81,9 +81,7 @@ artifact_keys.each do |key|
   end
 
   digest = artifact["sha256"].to_s
-  unless digest.match?(/\A[0-9a-f]{64}\z/)
-    errors << "artifact #{key} sha256 must be 64 hex characters"
-  end
+  errors << "artifact #{key} sha256 must be 64 hex characters" unless digest.match?(/\A[0-9a-f]{64}\z/)
 
   next unless options[:check_files]
 

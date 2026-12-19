@@ -40,8 +40,8 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
         "model" => "model-a",
         "status" => "completed_and_archived",
         "evidence" => evidence,
-        "archive" => archive
-      }]
+        "archive" => archive,
+      }],
     }
     File.write(plan_path, "#{JSON.pretty_generate(plan)}\n", encoding: "UTF-8")
     [plan_path, evidence, archive]
@@ -56,18 +56,18 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
         RbConfig.ruby, PACKAGER, plan, "--output", output, chdir: ROOT
       )
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
 
       aggregate = JSON.parse(File.read(output, encoding: "UTF-8"))
 
-      assert_equal "skill-routing-model-matrix-evidence-v1", aggregate.fetch("execution")
-      assert_equal 1, aggregate.fetch("model_count")
+      assert_equal("skill-routing-model-matrix-evidence-v1", aggregate.fetch("execution"))
+      assert_equal(1, aggregate.fetch("model_count"))
       entry = aggregate.fetch("models").fetch(0)
 
-      assert_equal "model-a", entry.fetch("model")
-      assert_equal Digest::SHA256.file(evidence).hexdigest, entry.fetch("evidence").fetch("sha256")
-      assert_equal Digest::SHA256.file(File.join(archive, "ARCHIVE.json")).hexdigest,
-                   entry.fetch("archive").fetch("files").fetch("ARCHIVE.json").fetch("sha256")
+      assert_equal("model-a", entry.fetch("model"))
+      assert_equal(Digest::SHA256.file(evidence).hexdigest, entry.fetch("evidence").fetch("sha256"))
+      assert_equal(Digest::SHA256.file(File.join(archive, "ARCHIVE.json")).hexdigest,
+                   entry.fetch("archive").fetch("files").fetch("ARCHIVE.json").fetch("sha256"))
     end
   end
 
@@ -82,8 +82,8 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
         RbConfig.ruby, PACKAGER, plan, chdir: ROOT
       )
 
-      refute_predicate status, :success?
-      assert_includes stderr, "all matrix results must be completed_and_archived"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "all matrix results must be completed_and_archived")
     end
   end
 
@@ -94,7 +94,7 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
       _stdout, stderr, status = Open3.capture3(RbConfig.ruby, PACKAGER, plan, "--output", output,
                                                chdir: ROOT)
 
-      assert_predicate status, :success?, stderr
+      assert_predicate(status, :success?, stderr)
 
       data = JSON.parse(File.read(plan, encoding: "UTF-8"))
       data["runtime"]["timeout_seconds"] = 301
@@ -104,22 +104,22 @@ class RoutingModelMatrixEvidenceSystemTest < Minitest::Test
         RbConfig.ruby, VERIFIER, output, "--check-files", chdir: ROOT
       )
 
-      refute_predicate mismatch_status, :success?
-      assert_includes mismatch_stderr, "matrix plan SHA-256 mismatch"
+      refute_predicate(mismatch_status, :success?)
+      assert_includes(mismatch_stderr, "matrix plan SHA-256 mismatch")
     end
   end
 
   def test_matrix_runner_finalizes_aggregate_evidence
     source = File.read(RUNNER, encoding: "UTF-8")
 
-    assert_includes source, "routing-model-matrix-evidence"
-    assert_includes source, "matrix-evidence.json"
-    assert_includes source, "routing-model-matrix-evidence-verify"
+    assert_includes(source, "routing-model-matrix-evidence")
+    assert_includes(source, "matrix-evidence.json")
+    assert_includes(source, "routing-model-matrix-evidence-verify")
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_model_matrix_evidence_system_test.rb"
+    assert_includes(validator, "test/routing_model_matrix_evidence_system_test.rb")
   end
 end

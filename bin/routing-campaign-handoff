@@ -20,10 +20,10 @@ options = {
   runs: nil,
   timeout: 300,
   output: File.join(ROOT, "routing-handoff"),
-  archive: File.join(ROOT, "routing-archives")
+  archive: File.join(ROOT, "routing-archives"),
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign-handoff --model MODEL [options]"
   opts.on("--model NAME", "Ollama model name to execute on the target runtime") do |v|
     options[:model] = v
@@ -35,7 +35,7 @@ OptionParser.new do |opts|
   opts.on("--archive DIR", "Archive root for finalized campaign evidence") do |v|
     options[:archive] = File.expand_path(v)
   end
-end.parse!
+}.parse!
 
 abort "--model is required" if options[:model].to_s.empty?
 abort "--runs must be >= 1" if options[:runs] && options[:runs] < 1
@@ -72,33 +72,33 @@ handoff = {
     "version" => campaign.fetch("version"),
     "case_count" => cases.length,
     "repetitions" => repetitions,
-    "expected_runs" => expected_runs
+    "expected_runs" => expected_runs,
   },
   "runtime" => {
     "provider" => "ollama",
     "url" => options[:url].sub(%r{/+$}, ""),
-    "model" => options[:model]
+    "model" => options[:model],
   },
   "execution" => {
     "timeout_seconds" => options[:timeout],
-    "command" => "ruby bin/routing-campaign --model #{options[:model].shellescape} --url #{options[:url].shellescape} --runs #{repetitions} --timeout #{options[:timeout]} --output ./routing-campaign-output"
+    "command" => "ruby bin/routing-campaign --model #{options[:model].shellescape} --url #{options[:url].shellescape} --runs #{repetitions} --timeout #{options[:timeout]} --output ./routing-campaign-output",
   },
   "repository" => {
     "git_sha" => git_sha.strip,
-    "worktree_clean" => true
+    "worktree_clean" => true,
   },
   "artifacts" => {
     "skill_manifest_sha256" => hash.call(MANIFEST_PATH),
     "campaign_manifest_sha256" => hash.call(CAMPAIGN_PATH),
     "routing_cases_sha256" => hash.call(CASES_PATH),
-    "result_schema_sha256" => hash.call(SCHEMA_PATH)
+    "result_schema_sha256" => hash.call(SCHEMA_PATH),
   },
   "instructions" => {
     "preflight_required" => true,
     "expected_runs" => expected_runs,
     "do_not_edit_public_routing_cases" => true,
-    "do_not_publish_gold_labels_to_agent_workspace" => true
-  }
+    "do_not_publish_gold_labels_to_agent_workspace" => true,
+  },
 }
 
 json_path = File.join(options[:output], "HANDOFF.json")

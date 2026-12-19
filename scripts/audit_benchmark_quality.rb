@@ -28,7 +28,7 @@ campaign_files.each do |campaign_path|
     campaign = YAML.safe_load(
       File.read(campaign_path, encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     )
   rescue Psych::Exception => e
     errors << "#{relative_campaign}: invalid YAML: #{e.message}"
@@ -52,9 +52,7 @@ campaign_files.each do |campaign_path|
 
   execution = campaign["execution"].is_a?(Hash) ? campaign["execution"] : {}
   controls = campaign["controls"].is_a?(Hash) ? campaign["controls"] : {}
-  unless execution.fetch("repetitions", 0).to_i >= 3
-    errors << "#{relative_campaign}: repetitions must be >= 3"
-  end
+  errors << "#{relative_campaign}: repetitions must be >= 3" unless execution.fetch("repetitions", 0).to_i >= 3
   required_execution_keys = %w[paired fresh_workspace_per_run same_fixture_for_pair
                                require_same_agent_command_when_using_agent_command]
   required_execution_keys.each do |key|
@@ -73,7 +71,7 @@ campaign_files.each do |campaign_path|
   registry = YAML.safe_load(
     File.read(fixture_registry, encoding: "UTF-8"),
     permitted_classes: [],
-    aliases: false
+    aliases: false,
   )
   fixtures = registry.fetch("fixtures", {})
   campaign_evals = Array(campaign["evaluations"]).map(&:to_s)
@@ -85,9 +83,7 @@ campaign_files.each do |campaign_path|
   end
 
   verifier = File.join(ROOT, campaign["verifier"].to_s)
-  unless File.file?(verifier)
-    errors << "#{relative_campaign}: missing verifier #{campaign['verifier']}"
-  end
+  errors << "#{relative_campaign}: missing verifier #{campaign['verifier']}" unless File.file?(verifier)
 
   fixtures.each do |eval_id, fixture|
     unless fixture.is_a?(Hash)
@@ -97,7 +93,7 @@ campaign_files.each do |campaign_path|
 
     # Resolve exactly as bin/benchmark does, so a green audit means the
     # campaign runner can execute every fixture.
-    resolver = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+    resolver = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign:)
     fixture_root = resolver.declared_root(eval_id)
 
     if EXECUTION_MODEL_REQUIRED_FAMILIES.include?(family)
@@ -195,9 +191,7 @@ campaign_files.each do |campaign_path|
     if implementation_files.empty? && fixture["implementation_file"]
       implementation_files = [fixture["implementation_file"]]
     end
-    if implementation_files.empty?
-      errors << "#{relative_campaign}: fixture #{eval_id} has no implementation seam"
-    end
+    errors << "#{relative_campaign}: fixture #{eval_id} has no implementation seam" if implementation_files.empty?
 
     implementation_files.each do |relative|
       unless File.file?(File.join(fixture_root, relative.to_s))
@@ -217,17 +211,13 @@ campaign_files.each do |campaign_path|
                                                          aliases: false).fetch("id").to_s == eval_id.to_s
     end
 
-    unless eval_path
-      errors << "#{relative_campaign}: fixture #{eval_id} has no matching public evaluation"
-    end
+    errors << "#{relative_campaign}: fixture #{eval_id} has no matching public evaluation" unless eval_path
 
     next unless eval_path
 
     evaluation = YAML.safe_load(File.read(eval_path, encoding: "UTF-8"), permitted_classes: [],
                                                                          aliases: false)
-    if evaluation["source"].to_s.empty?
-      errors << "#{relative_campaign}: evaluation #{eval_id} source is empty"
-    end
+    errors << "#{relative_campaign}: evaluation #{eval_id} source is empty" if evaluation["source"].to_s.empty?
   end
 end
 
@@ -247,11 +237,11 @@ Dir[File.join(BENCHMARK_ROOT, "*", "references", "*")].each do |reference_dir|
 end
 
 all_public_eval_paths = Dir[File.join(EVAL_ROOT, "**", "*.yml")]
-benchmarked_eval_ids = campaign_files.flat_map do |campaign_path|
+benchmarked_eval_ids = campaign_files.flat_map { |campaign_path|
   data = YAML.safe_load(File.read(campaign_path, encoding: "UTF-8"), permitted_classes: [],
                                                                      aliases: false)
   Array(data["evaluations"]).map(&:to_s)
-end.to_set
+}.to_set
 
 unbenchmarked_paths = all_public_eval_paths.reject do |path|
   id = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],

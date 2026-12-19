@@ -5,7 +5,7 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-RSpec.describe "RubyPlatformCampaignRunnerSystem" do
+RSpec.describe("RubyPlatformCampaignRunnerSystem") do
   let(:families) { %w[ruby-toolchain ruby-gem-development] }
 
   def campaign_command(family, output)
@@ -44,6 +44,6 @@ RSpec.describe "RubyPlatformCampaignRunnerSystem" do
   it "foundation campaigns complete three paired repetitions" do
     failures = families.reject { |family| complete_campaign?(family) }
 
-    expect(failures).to be_empty, "foundation benchmark campaign smoke run did not complete"
+    expect(failures).to(be_empty, "foundation benchmark campaign smoke run did not complete")
   end
 end

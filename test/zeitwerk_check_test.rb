@@ -12,11 +12,11 @@ class ZeitwerkCheckCliTest < Minitest::Test
     Dir.mktmpdir do |root|
       stdout, status = Open3.capture2("ruby", File.join(ROOT, "bin/zeitwerk-check"), root)
 
-      assert_predicate status, :success?
+      assert_predicate(status, :success?)
       result = JSON.parse(stdout)
 
-      assert_equal "generic", result.fetch("mode")
-      assert_equal "skipped", result.fetch("checks").fetch("rails_zeitwerk_check").fetch("status")
+      assert_equal("generic", result.fetch("mode"))
+      assert_equal("skipped", result.fetch("checks").fetch("rails_zeitwerk_check").fetch("status"))
     end
   end
 end

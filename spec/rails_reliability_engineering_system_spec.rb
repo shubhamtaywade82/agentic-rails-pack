@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "RailsReliabilityEngineeringSystem" do
+RSpec.describe("RailsReliabilityEngineeringSystem") do
   let(:required_paths) do
     %w[
       skills/rails-reliability-engineering/SKILL.md
@@ -19,7 +19,7 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
 
   it "required artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -29,18 +29,18 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
 
     skill = manifest.fetch("skills").fetch("rails-reliability-engineering")
 
-    expect(skill.fetch("path")).to eq("skills/rails-reliability-engineering/SKILL.md")
-    expect(skill.fetch("triggers")).to include("SLO")
-    expect(skill.fetch("triggers")).to include("error budget")
-    expect(skill.fetch("triggers")).to include("circuit breaker")
-    expect(skill.fetch("triggers")).to include("load shedding")
-    expect(skill.fetch("triggers")).to include("RTO")
-    expect(skill.fetch("triggers")).to include("resilience testing")
+    expect(skill.fetch("path")).to(eq("skills/rails-reliability-engineering/SKILL.md"))
+    expect(skill.fetch("triggers")).to(include("SLO"))
+    expect(skill.fetch("triggers")).to(include("error budget"))
+    expect(skill.fetch("triggers")).to(include("circuit breaker"))
+    expect(skill.fetch("triggers")).to(include("load shedding"))
+    expect(skill.fetch("triggers")).to(include("RTO"))
+    expect(skill.fetch("triggers")).to(include("resilience testing"))
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.drop(1).each do |relative|
-      expect(rails_patterns).to include(relative)
+      expect(rails_patterns).to(include(relative))
     end
   end
 
@@ -48,14 +48,14 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
     routing = File.read(File.join(ROOT_DIR, "router", "ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(
       File.join(ROOT_DIR, "skills/rails-reliability-engineering/SKILL.md"),
-      encoding: "UTF-8"
+      encoding: "UTF-8",
     )
 
-    expect(routing).to include("Reliability engineering and resilience")
-    expect(routing).to include("rails-reliability-engineering")
-    expect(change_contract).to include("Reliability engineering changes")
-    expect(change_contract).to include("critical user journey")
-    expect(change_contract).to include("RTO/RPO")
+    expect(routing).to(include("Reliability engineering and resilience"))
+    expect(routing).to(include("rails-reliability-engineering"))
+    expect(change_contract).to(include("Reliability engineering changes"))
+    expect(change_contract).to(include("critical user journey"))
+    expect(change_contract).to(include("RTO/RPO"))
   end
 
   it "skill covers reliability control plane" do
@@ -76,11 +76,11 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
       "Disaster recovery and reconciliation",
       "Resilience testing",
       "Observability",
-      "Change and rollout safety"
-    ].each { |section| expect(skill).to include(section) }
+      "Change and rollout safety",
+    ].each { |section| expect(skill).to(include(section)) }
 
-    expect(skill).to include("Do not treat every technical metric as an SLO.")
-    expect(skill).to include("Retries can amplify an incident.")
-    expect(skill).to include("Backups are only useful when restore is tested.")
+    expect(skill).to(include("Do not treat every technical metric as an SLO."))
+    expect(skill).to(include("Retries can amplify an incident."))
+    expect(skill).to(include("Backups are only useful when restore is tested."))
   end
 end

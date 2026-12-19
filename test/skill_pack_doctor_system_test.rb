@@ -86,8 +86,8 @@ class SkillPackDoctorSystemTest < Minitest::Test
     Open3.capture3("git", "-C", dir, "add", ".")
     stdout, stderr, status = Open3.capture3("git", "-C", dir, "commit", "-m", "test source")
     unless status.success?
-      abort "git commit failed: #{stdout}
-#{stderr}"
+      abort("git commit failed: #{stdout}
+#{stderr}")
     end
     dir
   end
@@ -110,18 +110,18 @@ class SkillPackDoctorSystemTest < Minitest::Test
     project = Dir.mktmpdir("agentic-rails-pack-project")
     out, err, status = install(source, project)
 
-    assert_predicate status, :success?, "#{out}
-#{err}"
+    assert_predicate(status, :success?, "#{out}
+#{err}")
 
     target = File.join(project, ".agents", "skills")
     stdout, stderr, doctor_status = Open3.capture3(
       RbConfig.ruby, DOCTOR, "--root", target, chdir: ROOT
     )
 
-    assert_predicate doctor_status, :success?, "#{stdout}
-#{stderr}"
-    assert_includes stdout, "Ruby Agent Skills doctor passed"
-    assert_includes stdout, "content verification: passed"
+    assert_predicate(doctor_status, :success?, "#{stdout}
+#{stderr}")
+    assert_includes(stdout, "Ruby Agent Skills doctor passed")
+    assert_includes(stdout, "content verification: passed")
   end
 
   def test_doctor_fails_for_a_tampered_installation
@@ -129,8 +129,8 @@ class SkillPackDoctorSystemTest < Minitest::Test
     project = Dir.mktmpdir("agentic-rails-pack-project")
     out, err, status = install(source, project)
 
-    assert_predicate status, :success?, "#{out}
-#{err}"
+    assert_predicate(status, :success?, "#{out}
+#{err}")
 
     target = File.join(project, ".agents", "skills")
     File.open(File.join(target, "demo", "SKILL.md"), "a", encoding: "UTF-8") do |file|
@@ -142,13 +142,13 @@ class SkillPackDoctorSystemTest < Minitest::Test
       RbConfig.ruby, DOCTOR, "--root", target, chdir: ROOT
     )
 
-    refute_predicate doctor_status, :success?
-    assert_includes stderr, "skill"
+    refute_predicate(doctor_status, :success?)
+    assert_includes(stderr, "skill")
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/skill_pack_doctor_system_test.rb"
+    assert_includes(validator, "test/skill_pack_doctor_system_test.rb")
   end
 end

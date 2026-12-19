@@ -23,7 +23,7 @@ class RailsRoutingSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -31,10 +31,10 @@ class RailsRoutingSystemTest < Minitest::Test
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-routing")
 
-    assert_equal "skills/rails-routing/SKILL.md", skill.fetch("path")
+    assert_equal("skills/rails-routing/SKILL.md", skill.fetch("path"))
     %w[routes route resources nested namespace scope constraints subdomain host format polymorphic
        direct resolve concern catch-all mounted localized precedence].each do |trigger|
-      assert_includes skill.fetch("triggers").join(" "), trigger
+      assert_includes(skill.fetch("triggers").join(" "), trigger)
     end
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
@@ -50,29 +50,29 @@ class RailsRoutingSystemTest < Minitest::Test
       mounted-endpoint-boundary
       catch-all-route-boundary
     ].each do |name|
-      assert_includes rails_patterns, "patterns/rails/#{name}.md"
+      assert_includes(rails_patterns, "patterns/rails/#{name}.md")
     end
 
-    assert_includes manifest.fetch("patterns").fetch("testing").fetch("paths"),
-                    "patterns/testing/route-testing.md"
-    assert_includes manifest.fetch("evaluations").fetch("rails-routing").fetch("paths"),
-                    "evals/rails/routing-contract.yml"
+    assert_includes(manifest.fetch("patterns").fetch("testing").fetch("paths"),
+                    "patterns/testing/route-testing.md")
+    assert_includes(manifest.fetch("evaluations").fetch("rails-routing").fetch("paths"),
+                    "evals/rails/routing-contract.yml")
   end
 
   def test_router_and_agent_contract_include_routing
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(File.join(ROOT, "skills/rails-routing/SKILL.md"), encoding: "UTF-8")
 
-    assert_includes routing, "Rails Routing deep engineering"
-    assert_includes routing, "rails-routing"
-    assert_includes routing, "route-precedence-contract"
-    assert_includes routing, "nested-route-boundary"
+    assert_includes(routing, "Rails Routing deep engineering")
+    assert_includes(routing, "rails-routing")
+    assert_includes(routing, "route-precedence-contract")
+    assert_includes(routing, "nested-route-boundary")
 
-    assert_includes change_contract, "Rails Routing changes"
-    assert_includes change_contract, "route precedence"
-    assert_includes change_contract, "routing constraints"
-    assert_includes change_contract, "URL helper contracts"
-    assert_includes change_contract, "mounted boundaries"
+    assert_includes(change_contract, "Rails Routing changes")
+    assert_includes(change_contract, "route precedence")
+    assert_includes(change_contract, "routing constraints")
+    assert_includes(change_contract, "URL helper contracts")
+    assert_includes(change_contract, "mounted boundaries")
   end
 
   def test_skill_covers_deep_routing_contract
@@ -90,26 +90,26 @@ class RailsRoutingSystemTest < Minitest::Test
       "API and format routing",
       "Localization and host-aware routing",
       "Route-file organization",
-      "Testing and verification"
-    ].each { |section| assert_includes skill, section }
+      "Testing and verification",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill,
-                    "Routing answers which endpoint receives a request, not whether the actor may perform the operation."
-    assert_includes skill, "first matching route wins"
-    assert_includes skill,
-                    "Do not perform database writes, network calls, authorization workflows, or business transactions inside constraints."
-    assert_includes skill, "assert_generates"
+    assert_includes(skill,
+                    "Routing answers which endpoint receives a request, not whether the actor may perform the operation.")
+    assert_includes(skill, "first matching route wins")
+    assert_includes(skill,
+                    "Do not perform database writes, network calls, authorization workflows, or business transactions inside constraints.")
+    assert_includes(skill, "assert_generates")
   end
 
   def test_evaluation_activates_expected_skills_and_patterns
     evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/routing-contract.yml"),
                                           encoding: "UTF-8"))
 
-    assert_includes evaluation.fetch("skills"), "rails-routing"
-    assert_includes evaluation.fetch("skills"), "rails-action-controller"
-    assert_includes evaluation.fetch("skills"), "rails-security"
-    assert_includes evaluation.fetch("patterns"), "route-precedence-contract"
-    assert_includes evaluation.fetch("patterns"), "route-helper-contract"
-    assert_includes evaluation.fetch("patterns"), "route-testing"
+    assert_includes(evaluation.fetch("skills"), "rails-routing")
+    assert_includes(evaluation.fetch("skills"), "rails-action-controller")
+    assert_includes(evaluation.fetch("skills"), "rails-security")
+    assert_includes(evaluation.fetch("patterns"), "route-precedence-contract")
+    assert_includes(evaluation.fetch("patterns"), "route-helper-contract")
+    assert_includes(evaluation.fetch("patterns"), "route-testing")
   end
 end

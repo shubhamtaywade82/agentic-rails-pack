@@ -24,8 +24,8 @@ class DeprecationGovernanceSystemTest < Minitest::Test
     deprecations = manifest.fetch("deprecations")
     relocated = manifest.fetch("relocated_skills")
 
-    assert_empty deprecations
-    assert_equal EXPECTED_SKILLS.sort, relocated.keys.sort
+    assert_empty(deprecations)
+    assert_equal(EXPECTED_SKILLS.sort, relocated.keys.sort)
     relocated.each { |skill, target| assert_valid_relocation(skill, target, manifest) }
   end
 
@@ -33,18 +33,18 @@ class DeprecationGovernanceSystemTest < Minitest::Test
     stdout, stderr, status = Open3.capture3(
       RbConfig.ruby,
       File.join(ROOT, "scripts", "validate_deprecations.rb"),
-      chdir: ROOT
+      chdir: ROOT,
     )
 
-    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
-    assert_includes stdout, "Validated 0 deprecation entries (9 relocated)."
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    assert_includes(stdout, "Validated 0 deprecation entries (9 relocated).")
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "scripts/validate_deprecations.rb"
-    assert_includes validator, "test/deprecation_governance_system_test.rb"
+    assert_includes(validator, "scripts/validate_deprecations.rb")
+    assert_includes(validator, "test/deprecation_governance_system_test.rb")
   end
 
   private
@@ -54,8 +54,8 @@ class DeprecationGovernanceSystemTest < Minitest::Test
   end
 
   def assert_valid_relocation(skill, target, manifest)
-    assert_match %r{\Areact-agent-skills / .+}, target, skill
-    refute manifest.fetch("skills").key?(skill), "#{skill} still in active skills"
-    refute_path_exists File.join(ROOT, "skills", skill)
+    assert_match(%r{\Areact-agent-skills / .+}, target, skill)
+    refute(manifest.fetch("skills").key?(skill), "#{skill} still in active skills")
+    refute_path_exists(File.join(ROOT, "skills", skill))
   end
 end

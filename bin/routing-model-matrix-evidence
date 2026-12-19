@@ -8,14 +8,14 @@ require "optparse"
 
 options = { output: nil }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-evidence MATRIX_PLAN_JSON [options]"
   opts.on("--output PATH", "Write matrix evidence JSON to PATH") do |value|
     options[:output] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
-plan_path = File.expand_path(ARGV.fetch(0) { abort "matrix plan JSON is required" })
+plan_path = File.expand_path(ARGV.fetch(0) { abort("matrix plan JSON is required") })
 abort "matrix plan JSON not found: #{plan_path}" unless File.file?(plan_path)
 
 def sha256(path)
@@ -26,24 +26,24 @@ def file_metadata(path)
   {
     "path" => File.expand_path(path),
     "sha256" => sha256(path),
-    "bytes" => File.size(path)
+    "bytes" => File.size(path),
   }
 end
 
 def archive_metadata(path)
-  abort "archive directory not found: #{path}" unless Dir.exist?(path)
+  abort("archive directory not found: #{path}") unless Dir.exist?(path)
   files = {}
   Dir.glob(File.join(path, "**", "*"), File::FNM_DOTMATCH).sort.each do |entry|
     parent_entries = [".", ".."]
     next if parent_entries.include?(File.basename(entry))
 
-    abort "archive contains a symlink: #{entry}" if File.symlink?(entry)
+    abort("archive contains a symlink: #{entry}") if File.symlink?(entry)
     next unless File.file?(entry)
 
     relative = entry.delete_prefix("#{File.expand_path(path)}/")
     files[relative] = {
       "sha256" => sha256(entry),
-      "bytes" => File.size(entry)
+      "bytes" => File.size(entry),
     }
   end
 
@@ -52,7 +52,7 @@ def archive_metadata(path)
   {
     "path" => File.expand_path(path),
     "tree_sha256" => digest,
-    "files" => canonical
+    "files" => canonical,
   }
 end
 
@@ -78,9 +78,7 @@ errors << "matrix results must contain one result per model" unless results.leng
 model_names = models.map { |entry| entry.fetch("name") }
 result_names = results.map { |entry| entry.fetch("model") }
 errors << "matrix model result names do not match plan" unless result_names.sort == model_names.sort
-unless result_names.uniq.length == result_names.length
-  errors << "duplicate matrix model results are not allowed"
-end
+errors << "duplicate matrix model results are not allowed" unless result_names.uniq.length == result_names.length
 
 abort(errors.join("; ")) unless errors.empty?
 
@@ -89,14 +87,14 @@ model_entries = model_names.sort.map do |model|
   result = index.fetch(model)
   evidence_path = File.expand_path(result.fetch("evidence"))
   archive_path = File.expand_path(result.fetch("archive"))
-  abort "evidence file not found for #{model}: #{evidence_path}" unless File.file?(evidence_path)
+  abort("evidence file not found for #{model}: #{evidence_path}") unless File.file?(evidence_path)
 
   {
     "provider" => result.fetch("provider"),
     "model" => model,
     "status" => result.fetch("status"),
     "evidence" => file_metadata(evidence_path),
-    "archive" => archive_metadata(archive_path)
+    "archive" => archive_metadata(archive_path),
   }
 end
 
@@ -110,14 +108,14 @@ evidence = {
   "provenance" => plan.fetch("provenance"),
   "controls" => {
     "descriptive_comparison_only" => plan.fetch("controls").fetch("descriptive_comparison_only"),
-    "no_synthetic_results" => plan.fetch("controls").fetch("no_synthetic_results")
+    "no_synthetic_results" => plan.fetch("controls").fetch("no_synthetic_results"),
   },
   "model_count" => model_entries.length,
   "models" => model_entries,
   "replay" => {
     "verifier" => "bin/routing-model-matrix-evidence-verify",
-    "model_campaign_runner" => "bin/routing-model-matrix-campaign"
-  }
+    "model_campaign_runner" => "bin/routing-model-matrix-campaign",
+  },
 }
 
 if options[:output]

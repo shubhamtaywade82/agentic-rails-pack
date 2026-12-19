@@ -22,7 +22,7 @@ router = File.read(router_file, encoding: "UTF-8")
 manifest = YAML.safe_load(
   File.read(manifest_file, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 skills = manifest.fetch("skills").keys
 
@@ -102,8 +102,8 @@ normalized = {
   "reason" => reason,
   "metadata" => {
     "provider" => "anthropic",
-    "model" => model
-  }
+    "model" => model,
+  },
 }
 
 File.write(result_file, "#{JSON.pretty_generate(normalized)}\n", encoding: "UTF-8")

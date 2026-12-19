@@ -21,7 +21,7 @@ module SkillSizePolicyFixture
     Dir.mktmpdir("skill-size-policy") do |dir|
       FileUtils.cp_r(File.join(ROOT, "skills"), dir)
       FileUtils.cp(File.join(ROOT, "skill-manifest.yml"), dir)
-      yield File.join(dir, "skills", SKILL)
+      yield(File.join(dir, "skills", SKILL))
       run_validator(dir)
     end
   end
@@ -37,17 +37,17 @@ class SkillSizePolicySystemTest < Minitest::Test
   def test_validator_passes_current_repository_and_reports_policy
     stdout, stderr, status = run_validator(ROOT)
 
-    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
-    assert_includes stdout, "Size policy: SKILL.md <= 500 lines and <= ~5000 estimated tokens"
-    assert_includes stdout, "one level deep"
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    assert_includes(stdout, "Size policy: SKILL.md <= 500 lines and <= ~5000 estimated tokens")
+    assert_includes(stdout, "one level deep")
   end
 
   def test_every_skill_is_within_the_hard_limits
     Dir[File.join(ROOT, "skills", "*", "SKILL.md")].each do |path|
       text = File.read(path, encoding: "UTF-8")
 
-      assert_operator text.lines.length, :<=, 500, path
-      assert_operator (text.bytesize / 4.0).ceil, :<=, 5_000, path
+      assert_operator(text.lines.length, :<=, 500, path)
+      assert_operator((text.bytesize / 4.0).ceil, :<=, 5_000, path)
     end
   end
 
@@ -56,8 +56,8 @@ class SkillSizePolicySystemTest < Minitest::Test
       append(File.join(dir, "SKILL.md"), "- line\n" * 400)
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "exceeds the 500-line SKILL.md limit"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "exceeds the 500-line SKILL.md limit")
   end
 
   def test_rejects_skill_over_token_limit
@@ -65,8 +65,8 @@ class SkillSizePolicySystemTest < Minitest::Test
       append(File.join(dir, "SKILL.md"), "#{'x' * 7_000}\n")
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "exceeds the 5000-token SKILL.md limit"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "exceeds the 5000-token SKILL.md limit")
   end
 
   def test_rejects_reference_not_linked_from_skill
@@ -74,8 +74,8 @@ class SkillSizePolicySystemTest < Minitest::Test
       File.write(File.join(dir, "references", "orphan.md"), "# Orphan\n", encoding: "UTF-8")
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "references/orphan.md is not linked from SKILL.md"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "references/orphan.md is not linked from SKILL.md")
   end
 
   def test_rejects_link_to_missing_reference
@@ -83,8 +83,8 @@ class SkillSizePolicySystemTest < Minitest::Test
       append(File.join(dir, "SKILL.md"), "\nSee [gone](references/gone.md).\n")
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "reference references/gone.md does not exist"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "reference references/gone.md does not exist")
   end
 
   def test_rejects_nested_reference_directory
@@ -93,8 +93,8 @@ class SkillSizePolicySystemTest < Minitest::Test
       File.write(File.join(dir, "references", "deeper", "detail.md"), "# Detail\n")
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "references/deeper must be a Markdown file directly under references/"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "references/deeper must be a Markdown file directly under references/")
   end
 
   def test_rejects_reference_chaining
@@ -103,8 +103,8 @@ class SkillSizePolicySystemTest < Minitest::Test
              "\nContinue in [callbacks](persistence-lifecycle-and-callbacks.md).\n")
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "reference files must stay one level deep"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "reference files must stay one level deep")
   end
 
   def test_rejects_oversized_reference
@@ -112,8 +112,8 @@ class SkillSizePolicySystemTest < Minitest::Test
       append(File.join(dir, "references", "testing.md"), "- item\n" * 500)
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "exceeds the 500-line reference limit"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "exceeds the 500-line reference limit")
   end
 
   def test_rejects_unregistered_pattern_in_reference_index
@@ -124,8 +124,8 @@ class SkillSizePolicySystemTest < Minitest::Test
       File.write(path, text, encoding: "UTF-8")
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "References names unregistered pattern active-record-imaginary"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "References names unregistered pattern active-record-imaginary")
   end
 
   def test_rejects_unexpected_skill_entry
@@ -133,14 +133,14 @@ class SkillSizePolicySystemTest < Minitest::Test
       File.write(File.join(dir, "NOTES.md"), "# Notes\n", encoding: "UTF-8")
     end
 
-    refute_predicate status, :success?
-    assert_includes stderr, "unexpected skill entry NOTES.md"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "unexpected skill entry NOTES.md")
   end
 
   def test_validator_is_registered
     validate = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validate, "scripts/validate_skills.rb"
-    assert_includes validate, "test/skill_size_policy_system_test.rb"
+    assert_includes(validate, "scripts/validate_skills.rb")
+    assert_includes(validate, "test/skill_size_policy_system_test.rb")
   end
 end

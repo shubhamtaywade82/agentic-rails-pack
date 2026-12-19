@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "RailsArchitectureSystem" do
+RSpec.describe("RailsArchitectureSystem") do
   let(:required_paths) do
     %w[
       skills/rails-architecture/SKILL.md
@@ -20,7 +20,7 @@ RSpec.describe "RailsArchitectureSystem" do
       "Assign responsibilities correctly",
       "Protect correctness and security",
       "Verify behavior",
-      "Deviate deliberately"
+      "Deviate deliberately",
     ]
   end
 
@@ -33,13 +33,13 @@ RSpec.describe "RailsArchitectureSystem" do
       "Using callbacks to orchestrate the entire business process",
       "Relying exclusively on Rails validations for data integrity",
       "Building large abstractions before understanding the requirements",
-      "Ignoring query performance because Active Record generates SQL"
+      "Ignoring query performance because Active Record generates SQL",
     ]
   end
 
   it "all rails architecture artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -48,7 +48,7 @@ RSpec.describe "RailsArchitectureSystem" do
                         encoding: "UTF-8")
 
     decision_steps.each do |step|
-      expect(pattern).to include(step)
+      expect(pattern).to(include(step))
     end
   end
 
@@ -57,7 +57,7 @@ RSpec.describe "RailsArchitectureSystem" do
                         encoding: "UTF-8")
 
     anti_pattern_anchors.each do |anchor|
-      expect(pattern).to include(anchor)
+      expect(pattern).to(include(anchor))
     end
   end
 
@@ -65,13 +65,13 @@ RSpec.describe "RailsArchitectureSystem" do
     manifest = YAML.safe_load_file(File.join(ROOT_DIR, "skill-manifest.yml"))
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    expect(rails_patterns).to include("patterns/rails/the-rails-way.md")
+    expect(rails_patterns).to(include("patterns/rails/the-rails-way.md"))
   end
 
   it "rails architecture skill references the rails way pattern" do
     skill = File.read(File.join(ROOT_DIR, "skills/rails-architecture/SKILL.md"),
                       encoding: "UTF-8")
 
-    expect(skill).to include("`the-rails-way`")
+    expect(skill).to(include("`the-rails-way`"))
   end
 end

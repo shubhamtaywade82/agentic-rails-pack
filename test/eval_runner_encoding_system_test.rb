@@ -47,7 +47,7 @@ class EvalRunnerEncodingSystemTest < Minitest::Test
         agent_command: AGENT_COMMAND,
         verify_command: "ruby -e 'puts({\"checks\" => {}}.to_json)'",
         output: output_path,
-        timeout: TIMEOUT
+        timeout: TIMEOUT,
       )
     end
   end
@@ -60,7 +60,7 @@ class EvalRunnerEncodingSystemTest < Minitest::Test
       verify_command: "ruby -e 'puts({\"checks\" => {}}.to_json)'",
       output: output_path,
       timeout: TIMEOUT,
-      skills_enabled: true
+      skills_enabled: true,
     )
   end
 
@@ -69,10 +69,10 @@ class EvalRunnerEncodingSystemTest < Minitest::Test
       output_path = File.join(output_dir, "result.json")
       result = run_skills_enabled_compatibility(output_path)
 
-      assert_kind_of Hash, result.fetch("runtime_profile")
-      assert_kind_of Hash, result.fetch("compatibility")
-      assert_includes %w[supported unspecified unknown conflict unsupported],
-                      result.dig("compatibility", "status")
+      assert_kind_of(Hash, result.fetch("runtime_profile"))
+      assert_kind_of(Hash, result.fetch("compatibility"))
+      assert_includes(%w[supported unspecified unknown conflict unsupported],
+                      result.dig("compatibility", "status"))
     end
   end
 
@@ -82,9 +82,9 @@ class EvalRunnerEncodingSystemTest < Minitest::Test
       result = run_with_non_ascii_diff(output_path)
       diff = result.fetch("patch").fetch("diff")
 
-      assert_includes diff, "—"
-      assert_equal Encoding::UTF_8, diff.encoding
-      assert_includes File.read(output_path, encoding: "UTF-8"), "—"
+      assert_includes(diff, "—")
+      assert_equal(Encoding::UTF_8, diff.encoding)
+      assert_includes(File.read(output_path, encoding: "UTF-8"), "—")
     end
   end
 
@@ -94,7 +94,7 @@ class EvalRunnerEncodingSystemTest < Minitest::Test
       workspace: FIXTURE,
       agent_command: "sleep 5",
       output: output_path,
-      timeout: 1
+      timeout: 1,
     )
   end
 
@@ -103,16 +103,16 @@ class EvalRunnerEncodingSystemTest < Minitest::Test
       output_path = File.join(output_dir, "result.json")
       agent = run_with_timeout(output_path).fetch("agent")
 
-      assert agent.fetch("timed_out")
-      assert_instance_of String, agent.fetch("stdout")
-      assert_instance_of String, agent.fetch("stderr")
+      assert(agent.fetch("timed_out"))
+      assert_instance_of(String, agent.fetch("stdout"))
+      assert_instance_of(String, agent.fetch("stderr"))
     end
   end
 
   def test_validator_registers_this_system_test
     validate = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validate, "test/eval_runner_encoding_system_test.rb"
+    assert_includes(validate, "test/eval_runner_encoding_system_test.rb")
   end
 end
 
@@ -128,9 +128,9 @@ class EvalRunnerContextMetricsTest < Minitest::Test
   def run_case(output_path, skills_enabled:, agent_command:)
     runner.run(
       id: "authorization-contract", workspace: FIXTURE,
-      agent_command: agent_command,
+      agent_command:,
       verify_command: %(ruby -e 'puts({"checks"=>{}}.to_json)'),
-      output: output_path, timeout: TIMEOUT, skills_enabled: skills_enabled
+      output: output_path, timeout: TIMEOUT, skills_enabled:
     )
   end
 
@@ -139,9 +139,9 @@ class EvalRunnerContextMetricsTest < Minitest::Test
       baseline = run_case(File.join(dir, "base.json"),
                           skills_enabled: false, agent_command: "ruby -e 'exit 0'")
 
-      assert_equal 0, baseline.dig("context_metrics", "skills_loaded")
-      assert_operator baseline.dig("context_metrics", "tokens_loaded"), :>, 0
-      refute baseline.dig("context_metrics", "unused_context", "observed")
+      assert_equal(0, baseline.dig("context_metrics", "skills_loaded"))
+      assert_operator(baseline.dig("context_metrics", "tokens_loaded"), :>, 0)
+      refute(baseline.dig("context_metrics", "unused_context", "observed"))
     end
   end
 
@@ -153,9 +153,9 @@ class EvalRunnerContextMetricsTest < Minitest::Test
       metrics = run_case(File.join(dir, "skills.json"),
                          skills_enabled: true, agent_command: agent).fetch("context_metrics")
 
-      assert_operator metrics.fetch("skills_loaded"), :>=, 1
-      assert metrics.dig("unused_context", "observed")
-      assert_operator metrics.dig("unused_context", "unused_references"), :>=, 1
+      assert_operator(metrics.fetch("skills_loaded"), :>=, 1)
+      assert(metrics.dig("unused_context", "observed"))
+      assert_operator(metrics.dig("unused_context", "unused_references"), :>=, 1)
     end
   end
 end

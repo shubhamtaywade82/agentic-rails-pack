@@ -13,7 +13,7 @@ class RuntimeProfileTest < Minitest::Test
         FileUtils.mkdir_p(File.dirname(full_path))
         File.write(full_path, content)
       end
-      yield root
+      yield(root)
     end
   end
 
@@ -25,7 +25,7 @@ class RuntimeProfileTest < Minitest::Test
         ruby ">= 3.2"
         gem "rails", "~> 8.1"
       RUBY
-      "Gemfile.lock" => <<~LOCK
+      "Gemfile.lock" => <<~LOCK,
         GEM
           specs:
             rails (8.1.3.1)
@@ -39,17 +39,17 @@ class RuntimeProfileTest < Minitest::Test
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      assert_equal "3.3.6p108", profile.fetch("ruby").fetch("resolved")
-      assert_equal "resolved", profile.fetch("ruby").fetch("status")
-      assert_equal "8.1.3.1", profile.fetch("rails").fetch("resolved")
-      assert_equal "2.6.9", profile.fetch("bundler").fetch("resolved")
+      assert_equal("3.3.6p108", profile.fetch("ruby").fetch("resolved"))
+      assert_equal("resolved", profile.fetch("ruby").fetch("status"))
+      assert_equal("8.1.3.1", profile.fetch("rails").fetch("resolved"))
+      assert_equal("2.6.9", profile.fetch("bundler").fetch("resolved"))
     end
   end
 
   def test_reports_conflicting_exact_ruby_evidence
     with_repo(
       ".ruby-version" => "3.3.6\n",
-      "Gemfile.lock" => <<~LOCK
+      "Gemfile.lock" => <<~LOCK,
         RUBY VERSION
            ruby 3.2.4p0
 
@@ -59,9 +59,9 @@ class RuntimeProfileTest < Minitest::Test
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      assert_nil profile.fetch("ruby").fetch("resolved")
-      assert profile.fetch("ruby").fetch("conflict")
-      assert_equal "conflict", profile.fetch("ruby").fetch("status")
+      assert_nil(profile.fetch("ruby").fetch("resolved"))
+      assert(profile.fetch("ruby").fetch("conflict"))
+      assert_equal("conflict", profile.fetch("ruby").fetch("status"))
     end
   end
 
@@ -72,7 +72,7 @@ class RuntimeProfileTest < Minitest::Test
         ruby "~> 3.3"
         gem "rails", "~> 8.1"
       RUBY
-      "app.gemspec" => <<~RUBY
+      "app.gemspec" => <<~RUBY,
         Gem::Specification.new do |spec|
           spec.required_ruby_version = ">= 3.2"
         end
@@ -80,10 +80,10 @@ class RuntimeProfileTest < Minitest::Test
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      assert_equal "constrained", profile.fetch("ruby").fetch("status")
-      assert_nil profile.fetch("ruby").fetch("resolved")
-      assert_equal "constrained", profile.fetch("rails").fetch("status")
-      assert_nil profile.fetch("rails").fetch("resolved")
+      assert_equal("constrained", profile.fetch("ruby").fetch("status"))
+      assert_nil(profile.fetch("ruby").fetch("resolved"))
+      assert_equal("constrained", profile.fetch("rails").fetch("status"))
+      assert_nil(profile.fetch("rails").fetch("resolved"))
     end
   end
 
@@ -107,6 +107,6 @@ class RuntimeProfileTest < Minitest::Test
   def assert_tokens(text, tokens)
     missing = tokens.reject { |tok| text.include?(tok) }
 
-    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+    assert_empty(missing, "missing tokens: #{missing.join(', ')}")
   end
 end

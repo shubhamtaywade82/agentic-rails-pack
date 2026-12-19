@@ -24,14 +24,14 @@ module RailsDataModelingContract
                                                                  "## Multi-tenant ownership"],
     "#{SKILL_DIR}/references/types-hierarchies-and-flexible-data.md" => [
       "JSON is not a substitute for relational modeling.",
-      "was removed in Rails 8.0"
+      "was removed in Rails 8.0",
     ],
     "#{SKILL_DIR}/references/history-and-denormalization.md" => [
       "## Snapshots", "where: \"deleted_at IS NULL\""
     ],
     "#{SKILL_DIR}/references/legacy-schemas-and-api-drift.md" => [
       "| `update_attributes`, `update_attributes!` | removed in Rails 6.1 |",
-      "`ActiveRecord::Observer`"
+      "`ActiveRecord::Observer`",
     ],
     "#{SKILL_DIR}/references/aggregates-access-and-evolution.md" => [
       "## Aggregate ownership", "## Query-driven index design",
@@ -47,10 +47,10 @@ module RailsDataModelingContract
     ],
     "skills/rails-active-record/SKILL.md" => ["rails-data-modeling  -> defines what is modeled"],
     "skills/rails-associations/SKILL.md" => [
-      "rails-data-modeling         -> decide the relationship"
+      "rails-data-modeling         -> decide the relationship",
     ],
     "skills/ruby-domain-modeling/SKILL.md" => ["use `rails-data-modeling`"],
-    "bin/validate" => ["test/rails_data_modeling_system_test.rb"]
+    "bin/validate" => ["test/rails_data_modeling_system_test.rb"],
   }.freeze
 end
 
@@ -99,25 +99,25 @@ class RailsDataModelingSystemTest < Minitest::Test
       manifest.fetch(key).fetch("rails-data-modeling")
     end
 
-    assert_equal "#{SKILL_DIR}/SKILL.md", registration.first.fetch("path")
-    assert_equal [EVALUATION], registration.last.fetch("paths")
-    assert_equal ["rails-data-modeling"],
-                 routing_case("schema-design-before-migration").fetch("primary_skills")
+    assert_equal("#{SKILL_DIR}/SKILL.md", registration.first.fetch("path"))
+    assert_equal([EVALUATION], registration.last.fetch("paths"))
+    assert_equal(["rails-data-modeling"],
+                 routing_case("schema-design-before-migration").fetch("primary_skills"))
   end
 
   def test_required_text_is_present
     REQUIRED_TEXT.each do |relative, snippets|
       text = read(relative)
 
-      snippets.each { |snippet| assert_includes text, snippet, relative }
+      snippets.each { |snippet| assert_includes(text, snippet, relative) }
     end
   end
 
   def test_ruby_examples_are_valid_syntax_and_avoid_removed_apis
     skill_files.each do |relative|
       ruby_blocks(relative).each_with_index do |code, index|
-        assert_nil syntax_error(code), "#{relative} example #{index}"
-        refute_match REMOVED_API, code, "#{relative} example #{index} uses a removed API"
+        assert_nil(syntax_error(code), "#{relative} example #{index}")
+        refute_match(REMOVED_API, code, "#{relative} example #{index} uses a removed API")
       end
     end
   end
@@ -125,7 +125,7 @@ class RailsDataModelingSystemTest < Minitest::Test
   def test_evaluation_covers_the_core_modeling_decisions
     evaluation = YAML.safe_load(read(EVALUATION), permitted_classes: [], aliases: false)
 
-    assert_equal "static-only", evaluation.fetch("coverage")
+    assert_equal("static-only", evaluation.fetch("coverage"))
     assert_equal(%w[snapshot tenant-uniqueness plan-history retirement json-boundary key-choice],
                  evaluation.fetch("cases").map { |entry| entry.fetch("name") })
   end

@@ -18,23 +18,23 @@ module RubyAgentSkills
         bin_env: "CURSOR_AGENT_BIN",
         default_bin: "agent",
         model_env: "CURSOR_AGENT_MODEL",
-        label: "Cursor agent"
+        label: "Cursor agent",
       },
       antigravity: {
         bin_env: "AGY_BIN",
         default_bin: "agy",
         model_env: "AGY_MODEL",
-        label: "Antigravity"
+        label: "Antigravity",
       },
       opencode: {
         bin_env: "OPENCODE_BIN",
         default_bin: "opencode",
         model_env: "OPENCODE_MODEL",
-        label: "OpenCode"
-      }
+        label: "OpenCode",
+      },
     }.freeze
 
-    module_function
+    extend self
 
     def coding(provider)
       spec = provider_spec(provider)
@@ -43,7 +43,7 @@ module RubyAgentSkills
       context = File.read(ENV.fetch("RUBY_AGENT_CONTEXT_FILE"), encoding: "UTF-8")
       command = HeadlessCommands.coding(provider, binary(spec), model, context)
       stdout, stderr, status = run(command, HeadlessCommands.stdin(provider, context))
-      warn stderr unless stderr.to_s.empty?
+      warn(stderr) unless stderr.to_s.empty?
       HeadlessCodingWarnings.warn_for(provider, stdout)
       exit(status.exitstatus || 1)
     end
@@ -61,20 +61,20 @@ module RubyAgentSkills
     end
 
     def provider_spec(provider)
-      PROVIDERS.fetch(provider) { raise ArgumentError, "unknown headless provider #{provider}" }
+      PROVIDERS.fetch(provider) { raise(ArgumentError, "unknown headless provider #{provider}") }
     end
 
     def require_unsandboxed_opt_in!(spec)
       return if ENV[UNSANDBOXED_CODING_ENV] == "1"
 
-      abort "#{spec[:label]} coding runs without OS-level isolation. " \
+      abort("#{spec[:label]} coding runs without OS-level isolation. " \
             "Set #{UNSANDBOXED_CODING_ENV}=1 only inside a disposable container or VM " \
-            "with no host credentials, sensitive mounts, or unneeded network access."
+            "with no host credentials, sensitive mounts, or unneeded network access.")
     end
 
     def required_model(spec)
       model = ENV[spec[:model_env]].to_s.strip
-      abort "#{spec[:model_env]} must be set to a #{spec[:label]} model id" if model.empty?
+      abort("#{spec[:model_env]} must be set to a #{spec[:label]} model id") if model.empty?
 
       model
     end
@@ -84,7 +84,7 @@ module RubyAgentSkills
     end
 
     def fail_routing(spec, status, stderr)
-      abort "#{spec[:label]} routing request failed: #{status.exitstatus}: #{stderr}"
+      abort("#{spec[:label]} routing request failed: #{status.exitstatus}: #{stderr}")
     end
 
     def run(command, stdin)

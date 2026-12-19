@@ -57,7 +57,7 @@ REQUIRED_DIRS = %w[skills patterns].freeze
 ARCHIVE_NAME = /\Aagentic-rails-pack-(v\d+(?:\.\d+){0,3}(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?)\.tar\.gz\z/
 
 options = { checksums: nil, check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby scripts/verify_release_archive.rb ARCHIVE [--checksums SHA256SUMS] [--check-files]"
   opts.on("--checksums PATH", "Verify the archive against a published SHA256SUMS file") do |v|
     options[:checksums] = File.expand_path(v)
@@ -66,9 +66,9 @@ OptionParser.new do |opts|
           "Verify every shipped file against RELEASE.json size/SHA-256 provenance") do
     options[:check_files] = true
   end
-end.parse!
+}.parse!
 
-archive = File.expand_path(ARGV.fetch(0) { abort "release archive is required" })
+archive = File.expand_path(ARGV.fetch(0) { abort("release archive is required") })
 abort "release archive not found: #{archive}" unless File.file?(archive)
 
 errors = []
@@ -81,9 +81,7 @@ if options[:checksums]
       line.end_with?("  #{File.basename(archive)}")
     end
     if expected
-      if expected.split.first != Digest::SHA256.file(archive).hexdigest
-        errors << "archive SHA-256 mismatch"
-      end
+      errors << "archive SHA-256 mismatch" if expected.split.first != Digest::SHA256.file(archive).hexdigest
     else
       errors << "published checksum entry missing"
     end
@@ -99,9 +97,7 @@ if list_status.success?
     # GNU tar verbose listing: MODE OWNER/GROUP SIZE DATE TIME NAME
     path = line.chomp.split(/\s+/, 6).last.to_s
     errors << "unsafe archive entry type: #{line.strip}" unless %w[- d].include?(line[0])
-    if path.start_with?("/") || path.split("/").include?("..")
-      errors << "unsafe archive entry: #{path}"
-    end
+    errors << "unsafe archive entry: #{path}" if path.start_with?("/") || path.split("/").include?("..")
   end
 else
   errors << "unable to inspect archive: #{list_err.strip}"
@@ -144,9 +140,7 @@ if errors.empty?
       errors << "missing release path: #{path}" unless File.file?(File.join(archive_root, path))
     end
     REQUIRED_DIRS.each do |dir|
-      unless File.directory?(File.join(archive_root, dir))
-        errors << "missing release directory: #{dir}"
-      end
+      errors << "missing release directory: #{dir}" unless File.directory?(File.join(archive_root, dir))
     end
 
     release_path = File.join(archive_root, "RELEASE.json")
@@ -154,7 +148,7 @@ if errors.empty?
 
     begin
       metadata = JSON.parse(File.read(release_path, encoding: "UTF-8"))
-      raise TypeError, "RELEASE.json must be an object" unless metadata.is_a?(Hash)
+      raise(TypeError, "RELEASE.json must be an object") unless metadata.is_a?(Hash)
 
       unless metadata["protocol_version"] == PROTOCOL_VERSION
         errors << "RELEASE.json protocol_version must be #{PROTOCOL_VERSION}"
@@ -163,29 +157,21 @@ if errors.empty?
       unless File.basename(archive_root) == "agentic-rails-pack-#{version}"
         errors << "archive version directory mismatch"
       end
-      if filename_version && version != filename_version
-        errors << "archive filename/version mismatch"
-      end
-      unless metadata.fetch("git_sha").to_s.match?(/\A[0-9a-f]{40}\z/)
-        errors << "invalid release git SHA"
-      end
+      errors << "archive filename/version mismatch" if filename_version && version != filename_version
+      errors << "invalid release git SHA" unless metadata.fetch("git_sha").to_s.match?(/\A[0-9a-f]{40}\z/)
 
       manifest = YAML.safe_load(
         File.read(File.join(archive_root, "skill-manifest.yml"),
                   encoding: "UTF-8"), permitted_classes: [], aliases: false
       )
-      unless metadata.fetch("skills") == manifest.fetch("skills").length
-        errors << "skill inventory mismatch"
-      end
+      errors << "skill inventory mismatch" unless metadata.fetch("skills") == manifest.fetch("skills").length
       pattern_count = Dir[File.join(archive_root, "patterns", "**", "*.md")].count do |p|
         !p.end_with?("/README.md")
       end
       errors << "pattern inventory mismatch" unless metadata.fetch("patterns") == pattern_count
 
       files = metadata.fetch("files")
-      unless files.is_a?(Hash) && !files.empty?
-        raise TypeError, "RELEASE.json files must be an object"
-      end
+      raise(TypeError, "RELEASE.json files must be an object") unless files.is_a?(Hash) && !files.empty?
 
       files.each do |relative, record|
         target = File.expand_path(relative.to_s, archive_root)
@@ -203,9 +189,7 @@ if errors.empty?
           errors << "malformed release file record: #{relative}"
           next
         end
-        unless File.size(target) == record["bytes"]
-          errors << "release file bytes mismatch: #{relative}"
-        end
+        errors << "release file bytes mismatch: #{relative}" unless File.size(target) == record["bytes"]
         unless Digest::SHA256.file(target).hexdigest == record["sha256"]
           errors << "release file SHA-256 mismatch: #{relative}"
         end

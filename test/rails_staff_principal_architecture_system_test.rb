@@ -27,7 +27,7 @@ class RailsStaffPrincipalArchitectureSystemTest < Minitest::Test
   ].freeze
 
   def test_required_artifacts_exist
-    REQUIRED_PATHS.each { |p| assert File.file?(File.join(ROOT, p)), "missing #{p}" }
+    REQUIRED_PATHS.each { |p| assert(File.file?(File.join(ROOT, p)), "missing #{p}") }
   end
 
   def test_manifest_registration_and_retirement
@@ -35,17 +35,17 @@ class RailsStaffPrincipalArchitectureSystemTest < Minitest::Test
     s = m.fetch("skills").fetch("rails-architecture")
     eval_paths = m.fetch("evaluations").fetch("rails-architecture").fetch("paths")
 
-    assert_equal "rails-architecture",
-                 m.fetch("retired_skills").fetch("rails-staff-principal-architecture")
-    assert_equal "skills/rails-architecture/SKILL.md", s.fetch("path")
-    assert_includes eval_paths, "evals/rails/staff-principal-architecture-contract.yml"
+    assert_equal("rails-architecture",
+                 m.fetch("retired_skills").fetch("rails-staff-principal-architecture"))
+    assert_equal("skills/rails-architecture/SKILL.md", s.fetch("path"))
+    assert_includes(eval_paths, "evals/rails/staff-principal-architecture-contract.yml")
   end
 
   def test_manifest_registers_architecture_patterns
     m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
-    REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes rails, p }
+    REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes(rails, p) }
   end
 
   def test_router_and_skill_boundaries
@@ -53,32 +53,32 @@ class RailsStaffPrincipalArchitectureSystemTest < Minitest::Test
     skill = File.read(File.join(ROOT, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
-    assert_includes routing, "Rails Staff and Principal Architecture"
-    assert_includes skill, "staff-principal-tradeoffs.md"
-    assert_includes validator, "rails_staff_principal_architecture_system_test.rb"
+    assert_includes(routing, "Rails Staff and Principal Architecture")
+    assert_includes(skill, "staff-principal-tradeoffs.md")
+    assert_includes(validator, "rails_staff_principal_architecture_system_test.rb")
   end
 
   def test_evaluation_contract
     e = YAML.safe_load(
       File.read(File.join(ROOT, "evals/rails/staff-principal-architecture-contract.yml"),
-                encoding: "UTF-8")
+                encoding: "UTF-8"),
     )
 
-    assert_includes e.fetch("skills"), "rails-architecture"
-    assert_includes e.fetch("patterns"), "data-ownership-contract"
-    assert_equal "scope_control", e.fetch("checks").last
+    assert_includes(e.fetch("skills"), "rails-architecture")
+    assert_includes(e.fetch("patterns"), "data-ownership-contract")
+    assert_equal("scope_control", e.fetch("checks").last)
   end
 
   def test_reference_and_sub_architecture_boundaries
     skill = File.read(File.join(ROOT, "skills/rails-architecture/SKILL.md"), encoding: "UTF-8")
     ref = File.read(
       File.join(ROOT, "skills/rails-architecture/references/staff-principal-tradeoffs.md"),
-      encoding: "UTF-8"
+      encoding: "UTF-8",
     )
     boundaries = %w[rails-executable-architecture rails-structural-analysis rails-design-decision]
 
     assert(boundaries.all? { |name| skill.include?(name) })
-    assert_includes ref, "Architecture decision sequence"
-    assert_includes ref, "Modular monolith first"
+    assert_includes(ref, "Architecture decision sequence")
+    assert_includes(ref, "Modular monolith first")
   end
 end

@@ -17,7 +17,7 @@ evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_c
 registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/rails/fixtures.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 fixture = registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 # A bootable application runs under its own Gemfile; plain fixtures run as before.
@@ -41,9 +41,9 @@ def changed_files
   stdout.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
 end
 
-source = Dir[File.join(WORKSPACE, "lib", "**", "*.rb")].map do |path|
+source = Dir[File.join(WORKSPACE, "lib", "**", "*.rb")].map { |path|
   File.read(path, encoding: "UTF-8")
-end.join("
+}.join("
 ")
 test_file = File.join(WORKSPACE, fixture.fetch("test_file"))
 checks = {}
@@ -52,11 +52,11 @@ begin
   # Grade behaviour with the fixture's original test file; the workspace copy
   # is agent-editable and only counts toward the separate "tests" check.
   fixture_root = RubyAgentSkills::FixtureRegistry.new(
-    root: ROOT, evaluation_set: "rails", fixture_root: "benchmarks/rails/fixtures"
+    root: ROOT, evaluation_set: "rails", fixture_root: "benchmarks/rails/fixtures",
   ).path(evaluation.fetch("id"))
   graded = RubyAgentSkills::FixtureTestRun.call(
-    workspace: WORKSPACE, fixture_root: fixture_root, test_file: fixture.fetch("test_file"),
-    support_paths: Array(fixture["support_paths"]), bundled: bundled
+    workspace: WORKSPACE, fixture_root:, test_file: fixture.fetch("test_file"),
+    support_paths: Array(fixture["support_paths"]), bundled:
   )
 
   checks["functional"] =
@@ -67,7 +67,7 @@ begin
     end
 
   stdout, stderr, status = RubyAgentSkills::FixtureTestRun.execute(
-    dir: WORKSPACE, test_file: fixture.fetch("test_file"), bundled: bundled
+    dir: WORKSPACE, test_file: fixture.fetch("test_file"), bundled:,
   )
   test_source = File.file?(test_file) ? File.read(test_file, encoding: "UTF-8") : ""
   checks["tests"] =
@@ -98,9 +98,7 @@ begin
       evidence = []
       evidence << "missing required: #{missing.join(', ')}" unless missing.empty?
       evidence << "forbidden present: #{forbidden_found.join(', ')}" unless forbidden_found.empty?
-      unless contract_missing.empty?
-        evidence << "missing contract evidence: #{contract_missing.join(', ')}"
-      end
+      evidence << "missing contract evidence: #{contract_missing.join(', ')}" unless contract_missing.empty?
       check("fail", evidence.join("; "))
     end
 rescue StandardError => e
@@ -120,18 +118,16 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_rails_eval.rb",
     "fixture" => fixture,
-    "changed_files" => files
+    "changed_files" => files,
   },
-  "checks" => checks.slice(*declared)
+  "checks" => checks.slice(*declared),
 }
 
 File.write(
   ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"),
   "#{JSON.pretty_generate(result)}\n",
-  encoding: "UTF-8"
+  encoding: "UTF-8",
 )
 
-if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
-  abort "verification failed"
-end
+abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

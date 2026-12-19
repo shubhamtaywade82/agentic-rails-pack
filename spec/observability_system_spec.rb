@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "ObservabilitySystem" do
+RSpec.describe("ObservabilitySystem") do
   let(:required_paths) do
     %w[
       skills/rails-observability/SKILL.md
@@ -23,7 +23,7 @@ RSpec.describe "ObservabilitySystem" do
 
   it "all observability artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -34,8 +34,8 @@ RSpec.describe "ObservabilitySystem" do
     Dir[File.join(ROOT_DIR, "evals/observability/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
-      expect(registered).to include("rails-observability")
-      evaluation.fetch("skills").each { |skill| expect(registered).to include(skill) }
+      expect(registered).to(include("rails-observability"))
+      evaluation.fetch("skills").each { |skill| expect(registered).to(include(skill)) }
     end
   end
 end

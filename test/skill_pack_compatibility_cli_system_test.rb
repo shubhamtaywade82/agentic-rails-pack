@@ -8,7 +8,6 @@ require "fileutils"
 
 class SkillPackCompatibilityCliSystemTest < Minitest::Test
   # The CLI tests exercise the complete external boundary.
-  # rubocop:disable Metrics/MethodLength
   ROOT = File.expand_path("..", __dir__)
 
   def build_project
@@ -23,7 +22,7 @@ class SkillPackCompatibilityCliSystemTest < Minitest::Test
       File.join(ROOT, "bin", "skill-pack-compatibility"),
       project,
       *,
-      chdir: ROOT
+      chdir: ROOT,
     )
   end
 
@@ -31,7 +30,7 @@ class SkillPackCompatibilityCliSystemTest < Minitest::Test
     project = build_project
     File.write(
       File.join(project, "Gemfile.lock"),
-      <<~LOCK
+      <<~LOCK,
         GEM
           specs:
             rails (8.1.4)
@@ -45,15 +44,15 @@ class SkillPackCompatibilityCliSystemTest < Minitest::Test
       project,
       "--pattern",
       "patterns/rails/active-job-continuation-contract",
-      "--json"
+      "--json",
     )
 
-    assert_predicate status, :success?, "#{stdout}
-#{stderr}"
+    assert_predicate(status, :success?, "#{stdout}
+#{stderr}")
 
     report = JSON.parse(stdout)
 
-    assert_equal "supported", report.fetch("status")
+    assert_equal("supported", report.fetch("status"))
 
     assert_equal(
       "supported",
@@ -62,8 +61,8 @@ class SkillPackCompatibilityCliSystemTest < Minitest::Test
         "patterns/rails/active-job-continuation-contract",
         "requirements",
         "rails",
-        "status"
-      )
+        "status",
+      ),
     )
   end
 
@@ -71,7 +70,7 @@ class SkillPackCompatibilityCliSystemTest < Minitest::Test
     project = build_project
     File.write(
       File.join(project, "Gemfile.lock"),
-      <<~LOCK
+      <<~LOCK,
         GEM
           specs:
             rails (8.0.4)
@@ -81,12 +80,12 @@ class SkillPackCompatibilityCliSystemTest < Minitest::Test
     stdout, stderr, status = run_cli(
       project,
       "--pattern",
-      "patterns/rails/active-job-continuation-contract"
+      "patterns/rails/active-job-continuation-contract",
     )
 
-    refute_predicate status, :success?
-    assert_equal "", stderr
-    assert_includes stdout, "status: unsupported"
+    refute_predicate(status, :success?)
+    assert_equal("", stderr)
+    assert_includes(stdout, "status: unsupported")
   end
 
   def test_cli_strict_mode_fails_when_runtime_is_unknown
@@ -98,15 +97,14 @@ class SkillPackCompatibilityCliSystemTest < Minitest::Test
       "--strict"
     )
 
-    refute_predicate status, :success?
+    refute_predicate(status, :success?)
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/skill_pack_compatibility_cli_system_test.rb"
+    assert_includes(validator, "test/skill_pack_compatibility_cli_system_test.rb")
   end
-  # rubocop:enable Metrics/MethodLength
 end
 
 class SkillVersionedCompatibilityCliSystemTest < Minitest::Test
@@ -117,7 +115,7 @@ class SkillVersionedCompatibilityCliSystemTest < Minitest::Test
     @temp_dirs = (@temp_dirs || []) << root
     File.write(
       File.join(root, "Gemfile.lock"),
-      "GEM\n  specs:\n    rails (#{rails_version})\n\nRUBY VERSION\n   ruby #{ruby_version}\n"
+      "GEM\n  specs:\n    rails (#{rails_version})\n\nRUBY VERSION\n   ruby #{ruby_version}\n",
     )
     root
   end
@@ -144,15 +142,15 @@ class SkillVersionedCompatibilityCliSystemTest < Minitest::Test
     project = lockfile_project(ruby_version: "3.3.12p0", rails_version: "8.1.4")
     stdout, stderr, status = run_skill_cli(project, "rails-active-job")
 
-    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
-    assert_equal "supported", JSON.parse(stdout).fetch("status")
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    assert_equal("supported", JSON.parse(stdout).fetch("status"))
   end
 
   def test_cli_reports_unsupported_for_legacy_runtime
     project = lockfile_project(ruby_version: "3.1.4p0", rails_version: "6.1.7")
     stdout, _stderr, status = run_skill_cli(project, "rails-active-job")
 
-    refute_predicate status, :success?
-    assert_equal "unsupported", JSON.parse(stdout).fetch("status")
+    refute_predicate(status, :success?)
+    assert_equal("unsupported", JSON.parse(stdout).fetch("status"))
   end
 end

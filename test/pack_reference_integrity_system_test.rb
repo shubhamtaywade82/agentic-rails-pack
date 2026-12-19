@@ -16,7 +16,7 @@ class PackReferenceIntegritySystemTest < Minitest::Test
 
   def run_audit(root)
     out, _err, status = Open3.capture3("ruby", AUDIT, "--root", root)
-    { out: out, status: status }
+    { out:, status: }
   end
 
   def write_skill(root, relative, text)
@@ -28,8 +28,8 @@ class PackReferenceIntegritySystemTest < Minitest::Test
   def test_shipped_skills_and_patterns_pass_the_audit
     result = run_audit(ROOT)
 
-    assert_predicate result[:status], :success?
-    assert_includes result[:out], "Pack reference integrity audit passed."
+    assert_predicate(result[:status], :success?)
+    assert_includes(result[:out], "Pack reference integrity audit passed.")
   end
 
   def test_flags_restated_pack_argv
@@ -37,9 +37,9 @@ class PackReferenceIntegritySystemTest < Minitest::Test
       write_skill(root, "skills/demo/SKILL.md", "Run `bundle exec rubocop` before commit.\n")
       result = run_audit(root)
 
-      refute_predicate result[:status], :success?
-      assert_includes result[:out], "skills/demo/SKILL.md:1"
-      assert_includes result[:out], "restates pack-owned command data"
+      refute_predicate(result[:status], :success?)
+      assert_includes(result[:out], "skills/demo/SKILL.md:1")
+      assert_includes(result[:out], "restates pack-owned command data")
     end
   end
 
@@ -49,7 +49,7 @@ class PackReferenceIntegritySystemTest < Minitest::Test
                   "Run the pack lint command (`agentic-rails-pack#commands.lint`).\n")
       result = run_audit(root)
 
-      assert_predicate result[:status], :success?
+      assert_predicate(result[:status], :success?)
     end
   end
 
@@ -59,8 +59,8 @@ class PackReferenceIntegritySystemTest < Minitest::Test
       write_skill(root, relative, "# Gate Script Template\n\nbundle exec rubocop\n")
       result = run_audit(root)
 
-      refute_predicate result[:status], :success?
-      assert_includes result[:out], "missing its cd04-exempt marker comment"
+      refute_predicate(result[:status], :success?)
+      assert_includes(result[:out], "missing its cd04-exempt marker comment")
     end
   end
 
@@ -70,7 +70,7 @@ class PackReferenceIntegritySystemTest < Minitest::Test
       write_skill(root, relative, "<!-- cd04-exempt: generated template -->\nbundle exec rubocop\n")
       result = run_audit(root)
 
-      assert_predicate result[:status], :success?
+      assert_predicate(result[:status], :success?)
     end
   end
 end

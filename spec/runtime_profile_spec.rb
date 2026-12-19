@@ -5,7 +5,7 @@ require "rspec"
 require "tmpdir"
 require_relative "../lib/ruby_agent_skills/runtime_profile"
 
-RSpec.describe "RuntimeProfileTest" do
+RSpec.describe("RuntimeProfileTest") do
   def with_repo(files)
     Dir.mktmpdir do |root|
       files.each do |path, content|
@@ -13,7 +13,7 @@ RSpec.describe "RuntimeProfileTest" do
         FileUtils.mkdir_p(File.dirname(full_path))
         File.write(full_path, content)
       end
-      yield root
+      yield(root)
     end
   end
 
@@ -25,7 +25,7 @@ RSpec.describe "RuntimeProfileTest" do
         ruby ">= 3.2"
         gem "rails", "~> 8.1"
       RUBY
-      "Gemfile.lock" => <<~LOCK
+      "Gemfile.lock" => <<~LOCK,
         GEM
           specs:
             rails (8.1.3.1)
@@ -39,17 +39,17 @@ RSpec.describe "RuntimeProfileTest" do
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      expect(profile.fetch("ruby").fetch("resolved")).to eq("3.3.6p108")
-      expect(profile.fetch("ruby").fetch("status")).to eq("resolved")
-      expect(profile.fetch("rails").fetch("resolved")).to eq("8.1.3.1")
-      expect(profile.fetch("bundler").fetch("resolved")).to eq("2.6.9")
+      expect(profile.fetch("ruby").fetch("resolved")).to(eq("3.3.6p108"))
+      expect(profile.fetch("ruby").fetch("status")).to(eq("resolved"))
+      expect(profile.fetch("rails").fetch("resolved")).to(eq("8.1.3.1"))
+      expect(profile.fetch("bundler").fetch("resolved")).to(eq("2.6.9"))
     end
   end
 
   it "test_reports_conflicting_exact_ruby_evidence" do
     with_repo(
       ".ruby-version" => "3.3.6\n",
-      "Gemfile.lock" => <<~LOCK
+      "Gemfile.lock" => <<~LOCK,
         RUBY VERSION
            ruby 3.2.4p0
 
@@ -59,9 +59,9 @@ RSpec.describe "RuntimeProfileTest" do
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      expect(profile.fetch("ruby").fetch("resolved")).to be_nil
-      expect(profile.fetch("ruby").fetch("conflict")).to be(true)
-      expect(profile.fetch("ruby").fetch("status")).to eq("conflict")
+      expect(profile.fetch("ruby").fetch("resolved")).to(be_nil)
+      expect(profile.fetch("ruby").fetch("conflict")).to(be(true))
+      expect(profile.fetch("ruby").fetch("status")).to(eq("conflict"))
     end
   end
 
@@ -72,7 +72,7 @@ RSpec.describe "RuntimeProfileTest" do
         ruby "~> 3.3"
         gem "rails", "~> 8.1"
       RUBY
-      "app.gemspec" => <<~RUBY
+      "app.gemspec" => <<~RUBY,
         Gem::Specification.new do |spec|
           spec.required_ruby_version = ">= 3.2"
         end
@@ -80,10 +80,10 @@ RSpec.describe "RuntimeProfileTest" do
     ) do |root|
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
-      expect(profile.fetch("ruby").fetch("status")).to eq("constrained")
-      expect(profile.fetch("ruby").fetch("resolved")).to be_nil
-      expect(profile.fetch("rails").fetch("status")).to eq("constrained")
-      expect(profile.fetch("rails").fetch("resolved")).to be_nil
+      expect(profile.fetch("ruby").fetch("status")).to(eq("constrained"))
+      expect(profile.fetch("ruby").fetch("resolved")).to(be_nil)
+      expect(profile.fetch("rails").fetch("status")).to(eq("constrained"))
+      expect(profile.fetch("rails").fetch("resolved")).to(be_nil)
     end
   end
 
@@ -107,6 +107,6 @@ RSpec.describe "RuntimeProfileTest" do
   def assert_tokens(text, tokens)
     missing = tokens.reject { |tok| text.include?(tok) }
 
-    expect(missing).to be_empty, "missing tokens: #{missing.join(', ')}"
+    expect(missing).to(be_empty, "missing tokens: #{missing.join(', ')}")
   end
 end

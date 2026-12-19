@@ -28,10 +28,10 @@ module RubyAgentSkills
       %<task>s
     TEXT
 
-    module_function
+    extend self
 
     def prompt(task, router, skills)
-      format(INSTRUCTIONS, skills: skills.join(", "), router: router, task: task)
+      format(INSTRUCTIONS, skills: skills.join(", "), router:, task:)
     end
 
     def payload
@@ -39,7 +39,7 @@ module RubyAgentSkills
       router = File.read(ENV.fetch("RUBY_AGENT_ROUTING_ROUTER_FILE"), encoding: "UTF-8")
       manifest = load_manifest
       skills = manifest.fetch("skills").keys
-      { prompt: prompt(task, router, skills), skills: skills }
+      { prompt: prompt(task, router, skills), skills: }
     end
 
     def write_result(payload, content, provider, model)
@@ -59,7 +59,7 @@ module RubyAgentSkills
 
     def cursor_text(stdout)
       envelope = JSON.parse(utf8(stdout))
-      abort "cursor routing request errored: #{envelope}" if envelope["is_error"]
+      abort("cursor routing request errored: #{envelope}") if envelope["is_error"]
 
       envelope.fetch("result").to_s
     end
@@ -67,9 +67,7 @@ module RubyAgentSkills
     def antigravity_text(stdout)
       envelope = JSON.parse(utf8(stdout))
       failed = envelope["status"] != "SUCCESS"
-      if failed
-        abort "antigravity routing request errored: #{envelope['error'] || envelope['status']}"
-      end
+      abort("antigravity routing request errored: #{envelope['error'] || envelope['status']}") if failed
       return JSON.generate(envelope.fetch("structured_output")) if envelope["structured_output"]
 
       envelope.fetch("response").to_s
@@ -78,16 +76,16 @@ module RubyAgentSkills
     def opencode_text(stdout)
       events = json_lines(stdout)
       errors = events.select { |event| event["type"] == "error" }
-      abort "opencode routing request errored: #{errors}" unless errors.empty?
+      abort("opencode routing request errored: #{errors}") unless errors.empty?
 
       events.filter_map { |event| event.dig("part", "text") if event["type"] == "text" }.join
     end
 
     def check_skills(registry, primary, secondary)
-      abort "primary_skill must be registered" unless registry.include?(primary)
+      abort("primary_skill must be registered") unless registry.include?(primary)
       unknown = (secondary - registry).empty?
-      abort "secondary_skills contains unknown skill" unless unknown
-      abort "secondary_skills contains primary_skill" if secondary.include?(primary)
+      abort("secondary_skills contains unknown skill") unless unknown
+      abort("secondary_skills contains primary_skill") if secondary.include?(primary)
     end
 
     def document(primary, secondary, reason, provider, model)
@@ -97,7 +95,7 @@ module RubyAgentSkills
         "primary_skill" => primary,
         "secondary_skills" => secondary,
         "reason" => reason,
-        "metadata" => { "provider" => provider.to_s, "model" => model }
+        "metadata" => { "provider" => provider.to_s, "model" => model },
       }
       "#{JSON.pretty_generate(body)}\n"
     end
@@ -106,7 +104,7 @@ module RubyAgentSkills
       YAML.safe_load(
         File.read(ENV.fetch("RUBY_AGENT_ROUTING_MANIFEST_FILE"), encoding: "UTF-8"),
         permitted_classes: [],
-        aliases: false
+        aliases: false,
       )
     end
 

@@ -7,7 +7,7 @@ require "rbconfig"
 require "tmpdir"
 require "yaml"
 
-RSpec.describe "ActiveJobTransactionalEnqueueVerifier" do
+RSpec.describe("ActiveJobTransactionalEnqueueVerifier") do
   let(:verifier) { File.join(ROOT_DIR, "scripts", "verify_active_job_eval.rb") }
   let(:removed_config) do
     "Rails.application.config.active_job.enqueue_after_transaction_commit = true"
@@ -39,15 +39,15 @@ RSpec.describe "ActiveJobTransactionalEnqueueVerifier" do
       end
     RUBY
 
-    expect(functional.fetch("status")).to eq("pass")
+    expect(functional.fetch("status")).to(eq("pass"))
   end
 
   it "removed config key fails even though its name matches" do
     functional = run_functional("#{removed_config}\n" \
                                 "class PublishAccountJob < ApplicationJob\nend\n")
 
-    expect(functional.fetch("status")).to eq("fail")
-    expect(functional.fetch("evidence")).to include("removed in Rails 8.1")
+    expect(functional.fetch("status")).to(eq("fail"))
+    expect(functional.fetch("evidence")).to(include("removed in Rails 8.1"))
   end
 
   it "removed config key still fails when a per job setting is present" do
@@ -58,13 +58,13 @@ RSpec.describe "ActiveJobTransactionalEnqueueVerifier" do
       end
     RUBY
 
-    expect(functional.fetch("status")).to eq("fail")
+    expect(functional.fetch("status")).to(eq("fail"))
   end
 
   it "missing setting fails the functional check" do
     functional = run_functional("class PublishAccountJob < ApplicationJob\nend\n")
 
-    expect(functional.fetch("status")).to eq("fail")
-    expect(functional.fetch("evidence")).to include("configuration missing")
+    expect(functional.fetch("status")).to(eq("fail"))
+    expect(functional.fetch("evidence")).to(include("configuration missing"))
   end
 end

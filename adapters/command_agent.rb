@@ -26,9 +26,9 @@ if metadata_file && !metadata_file.empty?
     "command_adapter" => {
       "command_fingerprint" => Digest::SHA256.hexdigest(command),
       "context_file_present" => File.file?(context_file),
-      "skills_enabled" => ENV.fetch("RUBY_AGENT_SKILLS_ENABLED", "false") == "true"
+      "skills_enabled" => ENV.fetch("RUBY_AGENT_SKILLS_ENABLED", "false") == "true",
     },
-    "duration_seconds" => (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(3)
+    "duration_seconds" => (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(3),
   )
 end
 

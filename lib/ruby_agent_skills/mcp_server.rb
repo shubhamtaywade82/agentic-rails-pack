@@ -23,7 +23,7 @@ module RubyAgentSkills
 
     class ToolError < StandardError; end
 
-    module_function
+    extend self
 
     def default_root
       env = ENV.fetch("RUBY_AGENT_SKILLS_ROOT", "")
@@ -46,7 +46,7 @@ module RubyAgentSkills
         "package.json" => "javascript"
       }.freeze
 
-      module_function
+      extend self
 
       def for_file(file)
         return nil if file.nil? || file.to_s.strip.empty?
@@ -79,7 +79,7 @@ module RubyAgentSkills
     # --------------------------------------------------------- scoring ----
 
     module Scoring
-      module_function
+      extend self
 
       def score(triggers, prompt)
         text = " #{normalize(prompt)} "
@@ -109,7 +109,7 @@ module RubyAgentSkills
       PACK_SECTIONS = %w[skills adapter_skills].freeze
       SCALAR_FIELDS = %w[family category language version].freeze
 
-      module_function
+      extend self
 
       def load(root)
         path = File.join(root, "skill-manifest.yml")
@@ -175,7 +175,7 @@ module RubyAgentSkills
         def consume_field(line)
           name = entry_name(line)
           if name
-            @current = { name: name, triggers: [] }
+            @current = { name:, triggers: [] }
             @skills << @current
             @in_owners = false
             @in_triggers = false
@@ -256,7 +256,7 @@ module RubyAgentSkills
     # ---------------------------------------------------- companions ------
 
     module CompanionRoots
-      module_function
+      extend self
 
       def discover(base_root, manifest, explicit)
         roots = Array(explicit).flat_map { |entry| split_roots(entry) }
@@ -284,7 +284,7 @@ module RubyAgentSkills
     # --------------------------------------------------------- routing ----
 
     module Routing
-      module_function
+      extend self
 
       def route(manifest, prompt, active_language)
         pack_language = manifest["pack"].to_h["language"] || "ruby"
@@ -331,11 +331,11 @@ module RubyAgentSkills
         base = Scoring.score(Array(entry["triggers"]), prompt)
         language = entry.fetch("language", pack_language)
         {
-          name: name,
+          name:,
           family: entry["family"],
-          language: language,
+          language:,
           score: Languages.adjusted_score(base, active_language, language).round(2),
-          base_score: base.round(2)
+          base_score: base.round(2),
         }
       end
 
@@ -343,9 +343,9 @@ module RubyAgentSkills
         manifest = Manifests.load(root)
         routed = route(manifest, prompt, active_language)
         routed.merge(
-          root: root,
+          root:,
           pack: { name: Manifests.name_for(root, manifest),
-                  language: Manifests.language_for(manifest) }
+                  language: Manifests.language_for(manifest) },
         )
       end
 

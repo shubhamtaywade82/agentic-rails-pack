@@ -4,7 +4,7 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-RSpec.describe "RoutingCampaignPreflightSystem" do
+RSpec.describe("RoutingCampaignPreflightSystem") do
   it "preflight fails cleanly when ollama is unavailable" do
     Dir.mktmpdir("routing-preflight") do |dir|
       _stdout, stderr, status = Open3.capture3(
@@ -16,8 +16,8 @@ RSpec.describe "RoutingCampaignPreflightSystem" do
         chdir: ROOT_DIR
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("Ollama unavailable")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("Ollama unavailable"))
     end
   end
 
@@ -26,14 +26,14 @@ RSpec.describe "RoutingCampaignPreflightSystem" do
     preflight_index = runner.index("preflight_args = [")
     evaluator_index = runner.index("evaluator_args = [")
 
-    expect(preflight_index).not_to be_nil
-    expect(evaluator_index).not_to be_nil
-    expect(preflight_index).to be < evaluator_index
+    expect(preflight_index).not_to(be_nil)
+    expect(evaluator_index).not_to(be_nil)
+    expect(preflight_index).to(be < evaluator_index)
   end
 
   it "validator executes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to include("test/routing_campaign_preflight_system_test.rb")
+    expect(validator).to(include("test/routing_campaign_preflight_system_test.rb"))
   end
 end

@@ -5,7 +5,7 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-RSpec.describe "RoutingCampaignVerifierSystem" do
+RSpec.describe("RoutingCampaignVerifierSystem") do
   it "rejects campaign with wrong case set" do
     Dir.mktmpdir("routing-campaign-intake") do |dir|
       path = File.join(dir, "campaign.json")
@@ -21,8 +21,8 @@ RSpec.describe "RoutingCampaignVerifierSystem" do
         path, chdir: ROOT_DIR
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("campaign cases must contain exactly the public routing case IDs")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("campaign cases must contain exactly the public routing case IDs"))
     end
   end
 
@@ -39,7 +39,7 @@ RSpec.describe "RoutingCampaignVerifierSystem" do
         "completed_runs" => 14,
         "complete" => true,
         "agent" => { "provider" => "ollama", "model" => "test-model" },
-        "cases" => {}
+        "cases" => {},
       }
       File.write(path, JSON.pretty_generate(campaign))
       _stdout, stderr, status = Open3.capture3(
@@ -51,8 +51,8 @@ RSpec.describe "RoutingCampaignVerifierSystem" do
         chdir: ROOT_DIR
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("campaign cases must contain exactly the public routing case IDs")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("campaign cases must contain exactly the public routing case IDs"))
     end
   end
 
@@ -71,14 +71,14 @@ RSpec.describe "RoutingCampaignVerifierSystem" do
         path, chdir: ROOT_DIR
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("completed_runs must equal requested_runs")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("completed_runs must equal requested_runs"))
     end
   end
 
   it "validator executes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to include("test/routing_campaign_verifier_system_test.rb")
+    expect(validator).to(include("test/routing_campaign_verifier_system_test.rb"))
   end
 end

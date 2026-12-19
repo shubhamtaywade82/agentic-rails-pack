@@ -30,7 +30,7 @@ ROOT = File.expand_path("..", __dir__)
 
 options = { version: nil, output: File.join(ROOT, "dist"), self_test: false,
             notes_dir: File.join(ROOT, "docs", "releases") }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby scripts/build_release_archive.rb --version vX.Y.Z [--output DIR] [--self-test]"
   opts.on("--version V", "Release version tag (e.g. v1.0.0)") { |v| options[:version] = v }
   opts.on("--output DIR", "Output directory (default: dist)") do |v|
@@ -42,7 +42,7 @@ OptionParser.new do |opts|
   opts.on("--notes-dir DIR", "Per-version notes directory (default: docs/releases)") do |v|
     options[:notes_dir] = File.expand_path(v)
   end
-end.parse!
+}.parse!
 
 abort "--version is required (e.g. v1.0.0)" if options[:version].to_s.empty?
 version = options[:version]
@@ -120,7 +120,7 @@ inventory = {
   "version" => version,
   "git_sha" => git_sha,
   "skills" => skill_count,
-  "patterns" => pattern_count
+  "patterns" => pattern_count,
 }
 
 output_dir = options[:output]
@@ -261,9 +261,7 @@ if options[:self_test]
     abort "offline installation doctor failed:\n#{out}\n#{err}" unless status.success?
 
     release = JSON.parse(File.read(File.join(archive_root, "RELEASE.json"), encoding: "UTF-8"))
-    unless release["version"] == version && release["git_sha"] == git_sha
-      abort "archive provenance mismatch"
-    end
+    abort "archive provenance mismatch" unless release["version"] == version && release["git_sha"] == git_sha
 
     puts "Offline archive self-test passed (install + verify + doctor from extracted archive)"
   end

@@ -38,13 +38,13 @@ class FixtureVerifierWeakeningTest < Minitest::Test
     "ruby-toolchain" => ["verify_ruby_toolchain_eval.rb", "ruby-toolchain-contract",
                          "evals/ruby-toolchain/contract.yml"],
     "rails" => ["verify_rails_eval.rb", "rails-node-backend-seam",
-                "evals/rails/node-backend-seam.yml"]
+                "evals/rails/node-backend-seam.yml"],
   }.freeze
   RAILS_APP_WEAKENED = {
     family: "rails",
     id: "authorization-contract",
     eval_file: "evals/rails/authorization-contract.yml",
-    script: "verify_rails_eval.rb"
+    script: "verify_rails_eval.rb",
   }.freeze
 
   def test_each_verifier_fails_the_tests_check_when_an_original_assertion_is_weakened
@@ -55,7 +55,7 @@ class FixtureVerifierWeakeningTest < Minitest::Test
       "#{family}/#{id}: tests check #{tests.inspect[0, 160]}"
     end
 
-    assert_empty failures, "a weakened fixture test must fail the tests check"
+    assert_empty(failures, "a weakened fixture test must fail the tests check")
   end
 
   def test_each_verifier_passes_the_tests_check_with_the_original_assertions
@@ -66,16 +66,16 @@ class FixtureVerifierWeakeningTest < Minitest::Test
       "#{family}/#{id}: tests check #{tests.inspect[0, 160]}"
     end
 
-    assert_empty failures, "the original fixture test must not trip the weakening rule"
+    assert_empty(failures, "the original fixture test must not trip the weakening rule")
   end
 
   def test_rails_application_verifier_fails_when_baseline_assertion_is_weakened
-    skip "runs only with RUBY_AGENT_RAILS_FIXTURES=1" unless ENV["RUBY_AGENT_RAILS_FIXTURES"] == "1"
+    skip("runs only with RUBY_AGENT_RAILS_FIXTURES=1") unless ENV["RUBY_AGENT_RAILS_FIXTURES"] == "1"
 
     tests = grade("rails", RAILS_APP_WEAKENED[:id], weaken: true).dig("checks", "tests")
 
-    assert_equal "fail", tests&.fetch("status")
-    assert_includes tests&.fetch("evidence").to_s, WEAKENED
+    assert_equal("fail", tests&.fetch("status"))
+    assert_includes(tests&.fetch("evidence").to_s, WEAKENED)
   end
 
   private
@@ -93,16 +93,14 @@ class FixtureVerifierWeakeningTest < Minitest::Test
   end
 
   def verifier_config(family, id)
-    if id == RAILS_APP_WEAKENED[:id]
-      return [RAILS_APP_WEAKENED[:script], id, RAILS_APP_WEAKENED[:eval_file]]
-    end
+    return [RAILS_APP_WEAKENED[:script], id, RAILS_APP_WEAKENED[:eval_file]] if id == RAILS_APP_WEAKENED[:id]
 
     VERIFIERS.fetch(family)
   end
 
   def fixture_test_file(family, id)
     registry = YAML.safe_load(
-      File.read(File.join(ROOT, "benchmarks", family, "fixtures.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "benchmarks", family, "fixtures.yml"), encoding: "UTF-8"),
     )
     registry.fetch("fixtures").fetch(id).fetch("test_file")
   end
@@ -119,7 +117,7 @@ class FixtureVerifierWeakeningTest < Minitest::Test
 
   def weaken_first_assertion(path)
     assertion = File.readlines(path, encoding: "UTF-8").find { |line| line.match?(/^\s*assert/) }
-    raise "#{path} has no assertion to weaken" unless assertion
+    raise("#{path} has no assertion to weaken") unless assertion
 
     File.write(path, File.read(path, encoding: "UTF-8").sub(assertion, "    assert true\n"))
   end
@@ -128,9 +126,9 @@ class FixtureVerifierWeakeningTest < Minitest::Test
     env = {
       "RUBY_AGENT_EVAL_ROOT" => ROOT,
       "RUBY_AGENT_EVAL_FILE" => File.join(ROOT, eval_file),
-      "RUBY_AGENT_EVAL_RESULT_FILE" => result_file
+      "RUBY_AGENT_EVAL_RESULT_FILE" => result_file,
     }
     _stdout, _stderr, _status = Open3.capture3(env, RbConfig.ruby, script, chdir: workspace)
-    raise "#{script} wrote no result for #{id}" unless File.file?(result_file)
+    raise("#{script} wrote no result for #{id}") unless File.file?(result_file)
   end
 end

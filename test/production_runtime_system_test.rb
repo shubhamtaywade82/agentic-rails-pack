@@ -26,7 +26,7 @@ class ProductionRuntimeSystemTest < Minitest::Test
 
   def test_all_runtime_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -37,7 +37,7 @@ class ProductionRuntimeSystemTest < Minitest::Test
     Dir[File.join(ROOT, "evals/runtime/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
-      evaluation.fetch("skills").each { |skill| assert_includes registered_skills, skill }
+      evaluation.fetch("skills").each { |skill| assert_includes(registered_skills, skill) }
     end
   end
 
@@ -67,6 +67,6 @@ class ProductionRuntimeSystemTest < Minitest::Test
   def assert_tokens(text, tokens)
     missing = tokens.reject { |tok| text.include?(tok) }
 
-    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+    assert_empty(missing, "missing tokens: #{missing.join(', ')}")
   end
 end

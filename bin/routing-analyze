@@ -10,17 +10,17 @@ MANIFEST_PATH = File.join(ROOT, "skill-manifest.yml")
 
 options = { output: nil }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-analyze CAMPAIGN_JSON [options]"
   opts.on("--output PATH", "Write report JSON to PATH") { |value| options[:output] = value }
-end.parse!
+}.parse!
 
-campaign_path = ARGV.fetch(0) { abort "campaign JSON path is required" }
+campaign_path = ARGV.fetch(0) { abort("campaign JSON path is required") }
 campaign = JSON.parse(File.read(campaign_path, encoding: "UTF-8"))
 manifest = YAML.safe_load(
   File.read(MANIFEST_PATH, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 skills = manifest.fetch("skills").keys.to_set
 errors = []
@@ -74,19 +74,13 @@ cases.each do |case_id, case_data|
 
       run_errors = []
       run_number = run["run_number"] || "unknown"
-      unless expected_run_primary == expected_primary
-        run_errors << "expected primary disagrees with case contract"
-      end
-      unless skills.include?(observed_primary)
-        run_errors << "observed primary #{observed_primary} is not registered"
-      end
+      run_errors << "expected primary disagrees with case contract" unless expected_run_primary == expected_primary
+      run_errors << "observed primary #{observed_primary} is not registered" unless skills.include?(observed_primary)
       if observed_secondary.include?(observed_primary)
         run_errors << "observed secondary skills contain primary #{observed_primary}"
       end
       unknown_secondary = observed_secondary.reject { |skill| skills.include?(skill) }
-      unless unknown_secondary.empty?
-        run_errors << "observed unknown secondary skills: #{unknown_secondary.join(', ')}"
-      end
+      run_errors << "observed unknown secondary skills: #{unknown_secondary.join(', ')}" unless unknown_secondary.empty?
 
       unless run_errors.empty?
         run_errors.each { |message| errors << "case #{case_id} run #{run_number} #{message}" }
@@ -121,7 +115,7 @@ cases.each do |case_id, case_data|
             "expected_primary_skill" => expected_primary,
             "observed_primary_skill" => observed_primary,
             "count" => 0,
-            "case_ids" => []
+            "case_ids" => [],
           }
           confusions << existing
         end
@@ -156,7 +150,7 @@ cases.each do |case_id, case_data|
     "repetition_stability" => case_completed.zero? ? 0.0 : modal_count.fdiv(case_completed),
     "expected_secondary_skills" => expected_secondary_union,
     "unstable" => observed_counts.length > 1,
-    "invalid_run_count" => runs.length - case_completed
+    "invalid_run_count" => runs.length - case_completed,
   }
 end
 
@@ -180,9 +174,9 @@ average_unexpected_secondary_count = completed_runs.zero? ? 0.0 : unexpected_sec
 average_repetition_stability = if case_reports.empty?
                                  0.0
                                else
-                                 case_reports.sum do |entry|
+                                 case_reports.sum { |entry|
                                    entry["repetition_stability"]
-                                 end.fdiv(case_reports.length)
+                                 }.fdiv(case_reports.length)
                                end
 
 report = {
@@ -195,12 +189,12 @@ report = {
     "routing_case_count" => requested_case_count,
     "requested_repetitions" => requested_repetitions,
     "requested_runs" => requested_runs,
-    "observed_completed_runs" => completed_runs
+    "observed_completed_runs" => completed_runs,
   },
   "agent" => campaign.fetch("agent"),
   "validation" => {
     "passed" => errors.empty?,
-    "errors" => errors
+    "errors" => errors,
   },
   "summary" => {
     "completed_runs" => completed_runs,
@@ -213,11 +207,11 @@ report = {
     "average_repetition_stability" => average_repetition_stability,
     "confusion_pair_count" => confusions.length,
     "unstable_case_count" => unstable_cases.length,
-    "complete_from_observed_data" => completed_runs == requested_runs && errors.empty?
+    "complete_from_observed_data" => completed_runs == requested_runs && errors.empty?,
   },
   "primary_confusions" => confusions,
   "unstable_cases" => unstable_cases,
-  "cases" => case_reports
+  "cases" => case_reports,
 }
 
 output = options[:output]

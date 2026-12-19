@@ -16,7 +16,7 @@ evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_c
                                                                      aliases: false)
 registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/design-patterns/fixtures.yml"), encoding: "UTF-8"),
-  permitted_classes: [], aliases: false
+  permitted_classes: [], aliases: false,
 )
 fixture = registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 
@@ -52,10 +52,10 @@ begin
   # Grade behaviour with the fixture's original test file; the workspace copy
   # is agent-editable and only counts toward the separate "tests" check.
   fixture_root = RubyAgentSkills::FixtureRegistry.new(
-    root: ROOT, evaluation_set: "design-patterns", fixture_root: "benchmarks/design-patterns/fixtures"
+    root: ROOT, evaluation_set: "design-patterns", fixture_root: "benchmarks/design-patterns/fixtures",
   ).path(evaluation.fetch("id"))
   graded = RubyAgentSkills::FixtureTestRun.call(
-    workspace: WORKSPACE, fixture_root: fixture_root, test_file: fixture.fetch("test_file")
+    workspace: WORKSPACE, fixture_root:, test_file: fixture.fetch("test_file"),
   )
 
   checks["functional"] =
@@ -74,7 +74,7 @@ begin
     if graded.test_weakened
       check(
         "fail",
-        "workspace test removes or alters original fixture assertions; the fixture test may only be extended"
+        "workspace test removes or alters original fixture assertions; the fixture test may only be extended",
       )
     elsif test_source.match?(/Minitest|assert|refute|test_/) && status.success?
       check("pass",
@@ -125,18 +125,16 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_design_pattern_eval.rb",
     "fixture" => fixture,
-    "changed_files" => files
+    "changed_files" => files,
   },
-  "checks" => checks.slice(*declared)
+  "checks" => checks.slice(*declared),
 }
 
 File.write(
   ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"),
   "#{JSON.pretty_generate(result)}\n",
-  encoding: "UTF-8"
+  encoding: "UTF-8",
 )
 
-if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
-  abort "verification failed"
-end
+abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

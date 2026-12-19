@@ -23,15 +23,15 @@ class ActiveJobTransactionalEnqueueVerifierTest < Minitest::Test
       end
     RUBY
 
-    assert_equal "pass", functional.fetch("status")
+    assert_equal("pass", functional.fetch("status"))
   end
 
   def test_removed_config_key_fails_even_though_its_name_matches
     functional = run_functional("#{REMOVED_CONFIG}\n" \
                                 "class PublishAccountJob < ApplicationJob\nend\n")
 
-    assert_equal "fail", functional.fetch("status")
-    assert_includes functional.fetch("evidence"), "removed in Rails 8.1"
+    assert_equal("fail", functional.fetch("status"))
+    assert_includes(functional.fetch("evidence"), "removed in Rails 8.1")
   end
 
   def test_removed_config_key_still_fails_when_a_per_job_setting_is_present
@@ -42,19 +42,19 @@ class ActiveJobTransactionalEnqueueVerifierTest < Minitest::Test
       end
     RUBY
 
-    assert_equal "fail", functional.fetch("status")
+    assert_equal("fail", functional.fetch("status"))
   end
 
   def test_missing_setting_fails_the_functional_check
     functional = run_functional("class PublishAccountJob < ApplicationJob\nend\n")
 
-    assert_equal "fail", functional.fetch("status")
-    assert_includes functional.fetch("evidence"), "configuration missing"
+    assert_equal("fail", functional.fetch("status"))
+    assert_includes(functional.fetch("evidence"), "configuration missing")
   end
 
   private
 
-  def run_functional(source) # rubocop:disable Metrics/MethodLength
+  def run_functional(source)
     Dir.mktmpdir do |workspace|
       FileUtils.mkdir_p(File.join(workspace, "app", "jobs"))
       File.write(File.join(workspace, "app", "jobs", "publish_account_job.rb"), source)
@@ -66,7 +66,7 @@ class ActiveJobTransactionalEnqueueVerifierTest < Minitest::Test
         {
           "RUBY_AGENT_EVAL_ROOT" => ROOT,
           "RUBY_AGENT_EVAL_FILE" => eval_file,
-          "RUBY_AGENT_EVAL_RESULT_FILE" => result_file
+          "RUBY_AGENT_EVAL_RESULT_FILE" => result_file,
         },
         RbConfig.ruby, VERIFIER,
         chdir: workspace

@@ -7,7 +7,7 @@ require "open3"
 
 options = { output: nil, campaign: "skill-routing-public-v1", verify: false }
 HISTORY_VERIFIER = File.join(File.expand_path("..", __dir__), "bin", "routing-history-verify")
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-report HISTORY_JSON [options]"
   opts.on("--campaign ID", "Campaign identifier to include") { |v| options[:campaign] = v }
   opts.on("--output PATH", "Write descriptive comparison JSON") do |v|
@@ -16,9 +16,9 @@ OptionParser.new do |opts|
   opts.on("--verify", "Require every referenced archive to pass integrity verification") do
     options[:verify] = true
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "history JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("history JSON is required") })
 abort "history JSON not found: #{path}" unless File.file?(path)
 
 if options[:verify]
@@ -53,7 +53,7 @@ rows = groups.map do |identity, group|
     "secondary_recall" => metrics.filter_map { |m| m["secondary_recall"] },
     "average_unexpected_secondary_count" => metrics.filter_map do |m|
       m["average_unexpected_secondary_count"]
-    end
+    end,
   }
 end
 
@@ -62,10 +62,8 @@ report = {
   "report" => "skill-routing-model-matrix-descriptive-v1",
   "campaign" => options[:campaign],
   "comparison" => "descriptive-only",
-  "rows" => rows
+  "rows" => rows,
 }
 
-if options[:output]
-  File.write(options[:output], "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8")
-end
+File.write(options[:output], "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8") if options[:output]
 puts JSON.pretty_generate(report)

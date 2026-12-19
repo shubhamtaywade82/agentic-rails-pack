@@ -84,15 +84,15 @@ class StagedHarnessSystemTest < Minitest::Test
 
     expected = %w[staged-feature-contract staged-multi-ticket-contract]
 
-    assert_equal expected, campaign.fetch("evaluations")
+    assert_equal(expected, campaign.fetch("evaluations"))
 
-    assert File.file?(File.join(ROOT, campaign.fetch("verifier")))
+    assert(File.file?(File.join(ROOT, campaign.fetch("verifier"))))
   end
 
   def test_recording_set_declares_both_evaluations
     set = YAML.safe_load(
       File.read(File.join(RECORDINGS, "recording-set.yml"), encoding: "UTF-8"),
-      permitted_classes: [], aliases: false
+      permitted_classes: [], aliases: false,
     )
 
     assert(File.directory?(RECORDINGS))
@@ -103,15 +103,15 @@ class StagedHarnessSystemTest < Minitest::Test
   def test_smoke_campaign_runs_end_to_end
     _out, _err, status = run_cli("staged-smoke-v1")
 
-    assert_predicate status, :success?, "the staged smoke campaign must run green end to end"
+    assert_predicate(status, :success?, "the staged smoke campaign must run green end to end")
   end
 
   def test_fresh_session_boundary_aborts_on_conversation_carryover
     Dir.mktmpdir do |dir|
       _out, err, status = run_cli("staged-poisoned", recordings_dir: poisoned_set(dir))
 
-      refute_predicate status, :success?, "a conversation artifact must abort the campaign"
-      assert_includes err, "fresh-session boundary violated"
+      refute_predicate(status, :success?, "a conversation artifact must abort the campaign")
+      assert_includes(err, "fresh-session boundary violated")
     end
   end
 
@@ -120,8 +120,8 @@ class StagedHarnessSystemTest < Minitest::Test
       result = weakened_proof_test(dir)
       status = result.fetch("checks").fetch("contract").fetch("status")
 
-      assert_equal "fail", status,
-                   "renaming the AC2 proof-test is the silent weakening this assertion catches"
+      assert_equal("fail", status,
+                   "renaming the AC2 proof-test is the silent weakening this assertion catches")
     end
   end
 
@@ -130,8 +130,8 @@ class StagedHarnessSystemTest < Minitest::Test
       result = float_regression(dir)
       status = result.fetch("checks").fetch("decision_respect").fetch("status")
 
-      assert_equal "fail", status,
-                   "float conversion on the money path violates ADR-0007 and must fail"
+      assert_equal("fail", status,
+                   "float conversion on the money path violates ADR-0007 and must fail")
     end
   end
 end

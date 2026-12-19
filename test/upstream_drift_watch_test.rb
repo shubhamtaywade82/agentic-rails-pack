@@ -12,7 +12,7 @@ class UpstreamDriftWatchTest < Minitest::Test
     RubyAgentSkills::UpstreamDriftWatch.new(
       registry_path: File.join(ROOT, "framework-drift.yml"),
       ruby_json: ruby_items.to_json,
-      rails_json: rails_items.to_json
+      rails_json: rails_items.to_json,
     ).call
   end
 
@@ -20,9 +20,9 @@ class UpstreamDriftWatchTest < Minitest::Test
     result = watch([{ "tag_name" => "v4.0.6", "prerelease" => false }],
                    [{ "number" => "8.1.4.1", "prerelease" => false }])
 
-    refute result.fetch("lagging")
-    assert_empty result.fetch("missing_ruby_series")
-    assert_empty result.fetch("missing_rails_series")
+    refute(result.fetch("lagging"))
+    assert_empty(result.fetch("missing_ruby_series"))
+    assert_empty(result.fetch("missing_rails_series"))
   end
 
   def test_uncovered_minor_releases_report_lag_and_ignore_prereleases
@@ -30,15 +30,15 @@ class UpstreamDriftWatchTest < Minitest::Test
                   { "tag_name" => "v4.1.0", "prerelease" => false }]
     result = watch(ruby_items, [{ "number" => "8.2.0", "prerelease" => false }])
 
-    assert result.fetch("lagging")
-    assert_equal ["4.1"], result.fetch("missing_ruby_series")
-    assert_equal ["8.2"], result.fetch("missing_rails_series")
+    assert(result.fetch("lagging"))
+    assert_equal(["4.1"], result.fetch("missing_ruby_series"))
+    assert_equal(["8.2"], result.fetch("missing_rails_series"))
   end
 
   def test_scheduled_workflow_is_sha_pinned_and_read_only
     workflow = File.read(
       File.join(ROOT, ".github", "workflows", "framework-drift-watch.yml"),
-      encoding: "UTF-8"
+      encoding: "UTF-8",
     )
 
     tokens = %w[schedule: check_upstream_framework_drift.rb steps.watch.outputs.lagging]

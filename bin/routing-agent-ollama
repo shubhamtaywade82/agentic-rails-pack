@@ -20,7 +20,7 @@ router = File.read(router_file, encoding: "UTF-8")
 manifest = YAML.safe_load(
   File.read(manifest_file, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 skills = manifest.fetch("skills").keys
 
@@ -55,12 +55,12 @@ payload = {
   "model" => model,
   "messages" => [
     { "role" => "system", "content" => system_prompt },
-    { "role" => "user", "content" => prompt }
+    { "role" => "user", "content" => prompt },
   ],
   "format" => "json",
   "stream" => false,
   "think" => false,
-  "options" => { "temperature" => 0 }
+  "options" => { "temperature" => 0 },
 }
 
 uri = URI.join(ollama_url.end_with?("/") ? ollama_url : "#{ollama_url}/", "api/chat")
@@ -96,8 +96,8 @@ normalized = {
   "reason" => reason,
   "metadata" => {
     "provider" => "ollama",
-    "model" => model
-  }
+    "model" => model,
+  },
 }
 
 File.write(result_file, "#{JSON.pretty_generate(normalized)}\n", encoding: "UTF-8")

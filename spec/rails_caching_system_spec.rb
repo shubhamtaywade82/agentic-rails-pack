@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "RailsCachingSystem" do
+RSpec.describe("RailsCachingSystem") do
   let(:required_paths) do
     %w[
       skills/rails-caching/SKILL.md
@@ -19,7 +19,7 @@ RSpec.describe "RailsCachingSystem" do
 
   it "required artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -28,16 +28,16 @@ RSpec.describe "RailsCachingSystem" do
                                         encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-caching")
 
-    expect(skill.fetch("path")).to eq("skills/rails-caching/SKILL.md")
-    expect(skill.fetch("triggers")).to include("Rails caching")
-    expect(skill.fetch("triggers")).to include("cache key isolation")
-    expect(skill.fetch("triggers")).to include("cache invalidation")
-    expect(skill.fetch("triggers")).to include("cache failure")
+    expect(skill.fetch("path")).to(eq("skills/rails-caching/SKILL.md"))
+    expect(skill.fetch("triggers")).to(include("Rails caching"))
+    expect(skill.fetch("triggers")).to(include("cache key isolation"))
+    expect(skill.fetch("triggers")).to(include("cache invalidation"))
+    expect(skill.fetch("triggers")).to(include("cache failure"))
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.drop(1).reject { |path| path.start_with?("evals/") }.each do |relative|
-      expect(rails_patterns).to include(relative)
+      expect(rails_patterns).to(include(relative))
     end
   end
 
@@ -46,22 +46,22 @@ RSpec.describe "RailsCachingSystem" do
     change_contract = File.read(File.join(ROOT_DIR, "skills/rails-caching/SKILL.md"),
                                 encoding: "UTF-8")
 
-    expect(routing).to include("Rails caching engineering")
-    expect(routing).to include("rails-caching")
-    expect(routing).to include("cache-key-isolation")
-    expect(change_contract).to include("Rails caching changes")
-    expect(change_contract).to include("cache")
-    expect(change_contract).to include("authoritative state transition")
+    expect(routing).to(include("Rails caching engineering"))
+    expect(routing).to(include("rails-caching"))
+    expect(routing).to(include("cache-key-isolation"))
+    expect(change_contract).to(include("Rails caching changes"))
+    expect(change_contract).to(include("cache"))
+    expect(change_contract).to(include("authoritative state transition"))
   end
 
   it "cache evaluation activates caching skill" do
     evaluation = YAML.safe_load(
       File.read(File.join(ROOT_DIR, "evals/performance/cache-key-boundary.yml"),
-                encoding: "UTF-8")
+                encoding: "UTF-8"),
     )
 
-    expect(evaluation.fetch("skills")).to include("rails-caching")
-    expect(evaluation.fetch("patterns")).to include("cache-key-isolation")
+    expect(evaluation.fetch("skills")).to(include("rails-caching"))
+    expect(evaluation.fetch("patterns")).to(include("cache-key-isolation"))
   end
 
   it "skill covers cache correctness lifecycle" do
@@ -80,16 +80,16 @@ RSpec.describe "RailsCachingSystem" do
       "Capacity and eviction",
       "Security and isolation",
       "Observability",
-      "Testing"
-    ].each { |section| expect(skill).to include(section) }
+      "Testing",
+    ].each { |section| expect(skill).to(include(section)) }
 
-    expect(skill).to include("A cache key is part of the data contract.")
-    expect(skill).to include("A short TTL is not a substitute for correct invalidation")
-    expect(skill).to include(
-      "Never cache exceptions or authorization failures as successful values."
-    )
-    expect(skill).to include(
-      "Do not add distributed locks because stampede is theoretically possible."
-    )
+    expect(skill).to(include("A cache key is part of the data contract."))
+    expect(skill).to(include("A short TTL is not a substitute for correct invalidation"))
+    expect(skill).to(include(
+                       "Never cache exceptions or authorization failures as successful values.",
+                     ))
+    expect(skill).to(include(
+                       "Do not add distributed locks because stampede is theoretically possible.",
+                     ))
   end
 end

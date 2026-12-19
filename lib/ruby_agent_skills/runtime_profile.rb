@@ -2,7 +2,7 @@
 
 module RubyAgentSkills
   module RuntimeProfile
-    module_function
+    extend self
 
     def call(root)
       root = File.expand_path(root)
@@ -15,7 +15,7 @@ module RubyAgentSkills
         "bundler" => resolve_bundler(root),
         "ci" => resolve_ci_versions(root),
         "evidence_files" => evidence_files(root),
-        "warnings" => warnings(root)
+        "warnings" => warnings(root),
       }
     end
 
@@ -23,9 +23,7 @@ module RubyAgentSkills
       candidates = []
 
       exact = read(root, ".ruby-version")
-      if exact && !exact.strip.empty?
-        add_candidate(candidates, exact.strip, ".ruby-version", "exact")
-      end
+      add_candidate(candidates, exact.strip, ".ruby-version", "exact") if exact && !exact.strip.empty?
 
       lock = read(root, "Gemfile.lock")
       if lock
@@ -94,14 +92,14 @@ module RubyAgentSkills
       {
         "resolved" => candidate,
         "source" => candidate ? "Gemfile.lock:BUNDLED WITH" : nil,
-        "status" => candidate ? "resolved" : "unknown"
+        "status" => candidate ? "resolved" : "unknown",
       }
     end
 
     def resolve_ci_versions(root)
       files = Dir[
         File.join(root, ".github/workflows/**/*.{yml,yaml}"),
-        File.join(root, ".gitlab-ci.yml")
+        File.join(root, ".gitlab-ci.yml"),
       ].uniq.sort
 
       ruby_versions = []
@@ -128,7 +126,7 @@ module RubyAgentSkills
         end,
         "rails_versions" => rails_versions.uniq.map do |version, source|
           { "version" => version, "source" => source }
-        end
+        end,
       }
     end
 
@@ -144,7 +142,7 @@ module RubyAgentSkills
         *Dir[File.join(root, ".github/workflows/**/*.{yml,yaml}")].map do |path|
           relative(root, path)
         end,
-        ".gitlab-ci.yml"
+        ".gitlab-ci.yml",
       ]
 
       candidates.select { |path| File.file?(File.join(root, path)) }.uniq.sort
@@ -178,7 +176,7 @@ module RubyAgentSkills
         "value" => normalized,
         "source" => source,
         "type" => type,
-        "comparison_value" => ruby_comparison_value(normalized)
+        "comparison_value" => ruby_comparison_value(normalized),
       }
     end
 
@@ -196,9 +194,9 @@ module RubyAgentSkills
       end
       return nil if preferred.empty?
 
-      comparison_values = preferred.map do |candidate|
+      comparison_values = preferred.map { |candidate|
         candidate.fetch("comparison_value", candidate.fetch("value"))
-      end.uniq
+      }.uniq
       return nil if comparison_values.length > 1
 
       preferred.first.fetch("value")
@@ -208,9 +206,9 @@ module RubyAgentSkills
       preferred = candidates.select do |candidate|
         preferred_conflict_types.include?(candidate["type"])
       end
-      comparison_values = preferred.map do |candidate|
+      comparison_values = preferred.map { |candidate|
         candidate.fetch("comparison_value", candidate.fetch("value"))
-      end.uniq
+      }.uniq
       conflict = comparison_values.length > 1
 
       {
@@ -225,7 +223,7 @@ module RubyAgentSkills
                       "unknown"
                     else
                       "constrained"
-                    end
+                    end,
       }
     end
   end

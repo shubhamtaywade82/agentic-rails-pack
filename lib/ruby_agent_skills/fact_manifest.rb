@@ -8,18 +8,18 @@ module RubyAgentSkills
     CLASSES = %w[observed derived inferred unknown].freeze
     EVIDENCED = %w[observed derived].freeze
 
-    module_function
+    extend self
 
     # "proceed" only when every task-critical fact is evidenced. A malformed
     # manifest is always "blocked" and is never partially evaluated.
     def evaluate(facts)
       errors = validation_errors(facts)
-      return result("blocked", errors: errors) unless errors.empty?
+      return result("blocked", errors:) unless errors.empty?
 
       critical, optional = facts.partition { |fact| fact["task_critical"] }
       blocking = ids_of(critical.reject { |fact| evidenced?(fact) })
       unverified = ids_of(optional.reject { |fact| evidenced?(fact) })
-      result(blocking.empty? ? "proceed" : "blocked", blocking: blocking, unverified: unverified)
+      result(blocking.empty? ? "proceed" : "blocked", blocking:, unverified:)
     end
 
     def validation_errors(facts)

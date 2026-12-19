@@ -40,7 +40,7 @@ module GovernanceAuditHarness
   def in_temp_repo_without(missing_relative)
     Dir.mktmpdir("gov-audit-") do |dir|
       copy_github_into(dir, exclude: [missing_relative])
-      yield dir
+      yield(dir)
     end
   end
 
@@ -51,7 +51,7 @@ module GovernanceAuditHarness
       copy_github_into(dir)
       FileUtils.mkdir_p(File.join(dir, ".github", "workflows"))
       File.write(File.join(dir, ".github", "workflows", name), content)
-      yield dir
+      yield(dir)
     end
   end
 
@@ -70,8 +70,8 @@ module GovernanceAuditHarness
     in_temp_repo_with_workflow(fixture_name, fixture(fixture_name)) do |dir|
       stdout, status = run_audit_in(dir)
 
-      refute_predicate status, :success?, "audit must fail when #{rule}"
-      assert_includes stdout, expected_output
+      refute_predicate(status, :success?, "audit must fail when #{rule}")
+      assert_includes(stdout, expected_output)
     end
   end
 end
@@ -82,24 +82,24 @@ class GithubGovernanceRepositoryTest < Minitest::Test
   def test_repository_passes_the_governance_audit
     stdout, status = run_audit_in(ROOT)
 
-    assert_predicate status, :success?,
-                     "audit_github_governance.rb must pass on the repository; got:\n#{stdout}"
-    assert_includes stdout, "GitHub governance audit passed."
+    assert_predicate(status, :success?,
+                     "audit_github_governance.rb must pass on the repository; got:\n#{stdout}")
+    assert_includes(stdout, "GitHub governance audit passed.")
   end
 
   def test_repository_summary_reports_codeowners_and_dependabot
     stdout, = run_audit_in(ROOT)
 
-    assert_includes stdout, "CODEOWNERS"
-    assert_includes stdout, "dependabot.yml"
+    assert_includes(stdout, "CODEOWNERS")
+    assert_includes(stdout, "dependabot.yml")
   end
 
   def test_audit_fails_when_codeowners_is_missing
     in_temp_repo_without(".github/CODEOWNERS") do |dir|
       stdout, status = run_audit_in(dir)
 
-      refute_predicate status, :success?, "audit must fail when CODEOWNERS is missing"
-      assert_includes stdout, "CODEOWNERS is missing"
+      refute_predicate(status, :success?, "audit must fail when CODEOWNERS is missing")
+      assert_includes(stdout, "CODEOWNERS is missing")
     end
   end
 
@@ -107,8 +107,8 @@ class GithubGovernanceRepositoryTest < Minitest::Test
     in_temp_repo_without(".github/dependabot.yml") do |dir|
       stdout, status = run_audit_in(dir)
 
-      refute_predicate status, :success?, "audit must fail when dependabot.yml is missing"
-      assert_includes stdout, "dependabot.yml is missing"
+      refute_predicate(status, :success?, "audit must fail when dependabot.yml is missing")
+      assert_includes(stdout, "dependabot.yml is missing")
     end
   end
 end
@@ -140,7 +140,7 @@ class GithubGovernanceWorkflowRulesTest < Minitest::Test
     in_temp_repo_with_workflow("reusable-good.yml", fixture("reusable-good.yml")) do |dir|
       stdout, status = run_audit_in(dir)
 
-      assert_predicate status, :success?, "audit must pass with workflow_call; got:\n#{stdout}"
+      assert_predicate(status, :success?, "audit must pass with workflow_call; got:\n#{stdout}")
       # The temp dir already contains the real repo's reusable-ruby-ci.yml,
       # so adding reusable-good.yml makes 2 reusable workflows total. Match
       # the regex so the count is at least 1 (the one we just added).

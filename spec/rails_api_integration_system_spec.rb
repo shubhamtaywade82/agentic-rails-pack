@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "RailsApiIntegrationSystem" do
+RSpec.describe("RailsApiIntegrationSystem") do
   let(:required_paths) do
     %w[
       skills/rails-api-integration/SKILL.md
@@ -18,7 +18,7 @@ RSpec.describe "RailsApiIntegrationSystem" do
 
   it "required artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -28,35 +28,35 @@ RSpec.describe "RailsApiIntegrationSystem" do
 
     skill = manifest.fetch("skills").fetch("rails-api-integration")
 
-    expect(skill.fetch("path")).to eq("skills/rails-api-integration/SKILL.md")
-    expect(skill.fetch("triggers")).to include("API contract")
-    expect(skill.fetch("triggers")).to include("webhook")
-    expect(skill.fetch("triggers")).to include("idempotency key")
+    expect(skill.fetch("path")).to(eq("skills/rails-api-integration/SKILL.md"))
+    expect(skill.fetch("triggers")).to(include("API contract"))
+    expect(skill.fetch("triggers")).to(include("webhook"))
+    expect(skill.fetch("triggers")).to(include("idempotency key"))
 
     rails_paths = manifest.fetch("patterns").fetch("rails").fetch("paths")
     design_paths = manifest.fetch("patterns").fetch("ruby-design").fetch("paths")
 
-    expect(rails_paths).to include("patterns/rails/api-contract-versioning.md")
-    expect(rails_paths).to include("patterns/rails/webhook-ingestion.md")
-    expect(rails_paths).to include("patterns/rails/idempotent-request.md")
-    expect(design_paths).to include("patterns/ruby-design/resilient-http-client.md")
+    expect(rails_paths).to(include("patterns/rails/api-contract-versioning.md"))
+    expect(rails_paths).to(include("patterns/rails/webhook-ingestion.md"))
+    expect(rails_paths).to(include("patterns/rails/idempotent-request.md"))
+    expect(design_paths).to(include("patterns/ruby-design/resilient-http-client.md"))
   end
 
   it "api evaluations activate skill" do
     %w[external-api-client.yml rails-rest-contract.yml
        rails-authentication-boundary.yml].each do |filename|
       evaluation = YAML.safe_load(
-        File.read(File.join(ROOT_DIR, "evals/ruby-workshop", filename), encoding: "UTF-8")
+        File.read(File.join(ROOT_DIR, "evals/ruby-workshop", filename), encoding: "UTF-8"),
       )
 
-      expect(evaluation.fetch("skills")).to include("rails-api-integration")
+      expect(evaluation.fetch("skills")).to(include("rails-api-integration"))
     end
   end
 
   it "routing contains integration composition" do
     routing = File.read(File.join(ROOT_DIR, "router", "ROUTING.md"), encoding: "UTF-8")
 
-    expect(routing).to include("Rails API and integration architecture")
-    expect(routing).to include("rails-api-integration")
+    expect(routing).to(include("Rails API and integration architecture"))
+    expect(routing).to(include("rails-api-integration"))
   end
 end

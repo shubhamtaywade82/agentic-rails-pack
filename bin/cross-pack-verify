@@ -29,7 +29,7 @@ module RubyAgentSkills
     REQUIRED_COMPANION_FIELDS = %w[pack repo pinned_ref language].freeze
     REQUIRED_PACK_FIELDS = %w[name language runtime].freeze
 
-    module_function
+    extend self
 
     def default_root
       File.expand_path("..", __dir__)
@@ -54,14 +54,14 @@ module RubyAgentSkills
         print_warnings
         return emit_failure unless @errors.empty?
 
-        puts "Cross-pack verification PASSED."
+        puts("Cross-pack verification PASSED.")
         0
       end
 
       def emit_failure
-        warn "ERRORS:"
-        @errors.each { |message| warn "  - #{message}" }
-        warn "Cross-pack verification FAILED (#{count_phrase})."
+        warn("ERRORS:")
+        @errors.each { |message| warn("  - #{message}") }
+        warn("Cross-pack verification FAILED (#{count_phrase}).")
         1
       end
 
@@ -72,8 +72,8 @@ module RubyAgentSkills
       def print_warnings
         return if @warnings.empty?
 
-        warn "WARNINGS:"
-        @warnings.each { |message| warn "  - #{message}" }
+        warn("WARNINGS:")
+        @warnings.each { |message| warn("  - #{message}") }
       end
     end
 
@@ -98,20 +98,18 @@ module RubyAgentSkills
 
       def missing(_path, companion)
         name = companion["snapshot"]
-        @report.error "companion #{companion['pack']} snapshot file missing: #{name}"
+        @report.error("companion #{companion['pack']} snapshot file missing: #{name}")
       end
 
       def freshness(companion, snapshot, staleness)
         captured = snapshot["captured_at"]
-        if captured.nil?
-          return @report.warn("companion #{companion['pack']} snapshot has no captured_at date")
-        end
+        return @report.warn("companion #{companion['pack']} snapshot has no captured_at date") if captured.nil?
 
         age = age_in_days(captured)
         return if age.nil? || age <= staleness
 
-        @report.warn "companion #{companion['pack']} snapshot is #{age} days old " \
-                     "(>#{staleness}); refresh it"
+        @report.warn("companion #{companion['pack']} snapshot is #{age} days old " \
+                     "(>#{staleness}); refresh it")
       end
 
       def age_in_days(captured)
@@ -131,8 +129,8 @@ module RubyAgentSkills
         stale_names = (documented - actual).to_a.sort
         return if missing_names.empty? && stale_names.empty?
 
-        @report.error "companion #{companion['pack']} collisions mismatch — " \
-                      "missing: #{missing_names.inspect}, stale: #{stale_names.inspect}"
+        @report.error("companion #{companion['pack']} collisions mismatch — " \
+                      "missing: #{missing_names.inspect}, stale: #{stale_names.inspect}")
       end
     end
 
@@ -172,7 +170,7 @@ module RubyAgentSkills
       end
 
       def skip(companion, root)
-        @report.warn "companion #{companion['pack']} not found under #{root}"
+        @report.warn("companion #{companion['pack']} not found under #{root}")
       end
 
       def mirrors?(contract, companion)
@@ -223,7 +221,7 @@ module RubyAgentSkills
         version = @manifest["schema_version"]
         return if version == 3
 
-        @report.error "schema_version is missing or not 3 (got: #{version.inspect})"
+        @report.error("schema_version is missing or not 3 (got: #{version.inspect})")
       end
 
       def check_pack_envelope
@@ -231,12 +229,12 @@ module RubyAgentSkills
         return @report.error("pack envelope missing or not a mapping") unless pack.is_a?(Hash)
 
         REQUIRED_PACK_FIELDS.each do |field|
-          @report.error "pack.#{field} missing" if pack[field].to_s.strip.empty?
+          @report.error("pack.#{field} missing") if pack[field].to_s.strip.empty?
         end
       end
 
       def warn_missing_cross_pack
-        @report.warn "cross_pack section absent — this pack does not declare any companions"
+        @report.warn("cross_pack section absent — this pack does not declare any companions")
         @report.emit
       end
 
@@ -259,9 +257,7 @@ module RubyAgentSkills
 
       def check_companion(companion)
         REQUIRED_COMPANION_FIELDS.each do |field|
-          if companion[field].to_s.strip.empty?
-            @report.error "companion entry missing #{field}: #{companion['pack']}"
-          end
+          @report.error("companion entry missing #{field}: #{companion['pack']}") if companion[field].to_s.strip.empty?
         end
         return if companion["snapshot"].to_s.strip.empty?
 
@@ -277,9 +273,9 @@ module RubyAgentSkills
       def check_seam_contract(contract)
         primary = contract["primary_in_this_pack"]
         path = File.join(@root, "skills", primary.to_s, "SKILL.md")
-        @report.error "seam primary #{primary} not found at #{path}" unless File.file?(path)
+        @report.error("seam primary #{primary} not found at #{path}") unless File.file?(path)
         unless manifest_skills.include?(primary.to_s)
-          @report.error "seam primary #{primary} missing from manifest skills"
+          @report.error("seam primary #{primary} missing from manifest skills")
         end
         check_seam_eval_cases(contract)
       end
@@ -292,7 +288,7 @@ module RubyAgentSkills
           eval_path = File.join(@root, eval_case.to_s)
           next if File.file?(eval_path)
 
-          @report.error "seam eval case #{eval_case} not found at #{eval_path}"
+          @report.error("seam eval case #{eval_case} not found at #{eval_path}")
         end
       end
 
@@ -305,14 +301,14 @@ module RubyAgentSkills
       end
 
       def abort_run(code, message)
-        warn "ERROR: #{message}"
-        exit code
+        warn("ERROR: #{message}")
+        exit(code)
       end
     end
 
     def run(argv)
       options = parse_args(argv)
-      Verifier.new(root: options.fetch(:root), options: options).run
+      Verifier.new(root: options.fetch(:root), options:).run
     end
 
     def parse_args(argv)
@@ -328,8 +324,8 @@ module RubyAgentSkills
         companions_option(opts, options)
         staleness_option(opts, options)
         opts.on("-h", "--help") do
-          puts opts
-          exit 0
+          puts(opts)
+          exit(0)
         end
       end
     end

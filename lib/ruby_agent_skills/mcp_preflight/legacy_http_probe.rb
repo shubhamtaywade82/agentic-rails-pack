@@ -25,7 +25,7 @@ module RubyAgentSkills
         {
           "protocolVersion" => LEGACY_PROTOCOL,
           "capabilities" => {},
-          "clientInfo" => CLIENT_INFO
+          "clientInfo" => CLIENT_INFO,
         }
       end
 
@@ -38,19 +38,19 @@ module RubyAgentSkills
       def validate_protocol_version!(result)
         return if result["protocolVersion"] == LEGACY_PROTOCOL
 
-        raise Error.new(
-          "protocol_incompatible",
-          "legacy HTTP server did not negotiate the requested version"
-        )
+        raise(Error.new(
+                "protocol_incompatible",
+                "legacy HTTP server did not negotiate the requested version",
+              ))
       end
 
       def validate_capabilities!(result)
         return if result["capabilities"].is_a?(Hash)
 
-        raise Error.new(
-          "invalid_initialize",
-          "legacy HTTP initialize response has no capabilities object"
-        )
+        raise(Error.new(
+                "invalid_initialize",
+                "legacy HTTP initialize response has no capabilities object",
+              ))
       end
 
       def legacy_tools_supported?(result)
@@ -58,7 +58,7 @@ module RubyAgentSkills
       end
 
       def collect_tools
-        tools = ToolInventory.collect do |cursor, page|
+        tools = ToolInventory.map do |cursor, page|
           params = cursor ? { "cursor" => cursor } : {}
           response = @transport.post("tools/list", params, page + 2, modern: false)
           result_or_raise(response, "tools/list")
@@ -67,14 +67,12 @@ module RubyAgentSkills
       end
 
       def result_or_raise(response, method)
-        if response[:error]
-          raise Error.new("request_failed", "#{method} failed with a JSON-RPC error")
-        end
+        raise(Error.new("request_failed", "#{method} failed with a JSON-RPC error")) if response[:error]
 
         result = response[:result]
         return result if result.is_a?(Hash)
 
-        raise Error.new("invalid_response", "#{method} result must be an object")
+        raise(Error.new("invalid_response", "#{method} result must be an object"))
       end
 
       def report(result, tools)
@@ -84,8 +82,8 @@ module RubyAgentSkills
           transport: "streamable_http",
           protocol_version: LEGACY_PROTOCOL,
           server_info: HttpResponse.server_info(result["serverInfo"]),
-          tools: tools,
-          checked_at: Time.now.utc.iso8601
+          tools:,
+          checked_at: Time.now.utc.iso8601,
         }
       end
     end

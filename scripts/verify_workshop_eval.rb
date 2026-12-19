@@ -14,7 +14,7 @@ evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_c
                                                                      aliases: false)
 fixture_registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/ruby-workshop/fixtures.yml"), encoding: "UTF-8"),
-  permitted_classes: [], aliases: false
+  permitted_classes: [], aliases: false,
 )
 fixture = fixture_registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 
@@ -50,16 +50,16 @@ ruby_sources = Dir[File.join(WORKSPACE, "lib", "**", "*.rb"),
 begin
   case evaluation.fetch("id")
   when "enumerable-transform"
-    require implementation
+    require(implementation)
     actual = Catalog.new.available_names([
                                            { name: "Ruby", available: true },
                                            { name: "Rails", available: false },
-                                           { name: "PostgreSQL", available: true }
+                                           { name: "PostgreSQL", available: true },
                                          ])
     checks["functional"] =
       actual == %w[Ruby PostgreSQL] ? check("pass") : check("fail", actual.inspect)
   when "method-contract"
-    require implementation
+    require(implementation)
     formatter = NotificationFormatter.new
     good = formatter.format(recipient: "Sam", channel: :email) == "email: Sam" &&
            formatter.format(recipient: "Sam", channel: :sms) == "sms: Sam"
@@ -79,7 +79,7 @@ begin
               "public contract is not explicit")
       end
   when "voting-application"
-    require implementation
+    require(implementation)
     machine = VotingMachine.new
     machine.vote(voter: "Alice", candidate: "Sam")
     machine.vote(voter: "Bob", candidate: "Pat")
@@ -99,11 +99,11 @@ begin
     end
     checks["contract"] = duplicate ? check("pass") : check("fail", "duplicate voter accepted")
   when "service-object"
-    require File.join(WORKSPACE, "lib/application_service.rb")
-    require File.join(WORKSPACE, "lib/post.rb")
-    require File.join(WORKSPACE, "lib/user.rb")
-    require File.join(WORKSPACE, "lib/status.rb")
-    require implementation
+    require(File.join(WORKSPACE, "lib/application_service.rb"))
+    require(File.join(WORKSPACE, "lib/post.rb"))
+    require(File.join(WORKSPACE, "lib/user.rb"))
+    require(File.join(WORKSPACE, "lib/status.rb"))
+    require(implementation)
     user = User.new
     post = Post::Creator.call(user, status_text: "Howdy")
     valid = post.is_a?(Post) && user.posts.length == 1 && post.status.text == "Howdy"
@@ -134,8 +134,8 @@ begin
               "public/private API shape could not be fully proven")
       end
   when "external-api-client"
-    require "json"
-    require implementation
+    require("json")
+    require(implementation)
     response_class = Struct.new(:status, :body)
     fake = Object.new
     fake.define_singleton_method(:get) do |_city|
@@ -163,7 +163,7 @@ begin
               "remote error or JSON parsing boundary missing")
       end
   when "ruby-gem-boundary"
-    require implementation
+    require(implementation)
     public_ok = defined?(InventoryClient) && InventoryClient::VERSION == "0.1.0"
     gemspec = File.join(WORKSPACE, "inventory_client.gemspec")
     package_ok = File.file?(gemspec) && File.read(gemspec, encoding: "UTF-8").include?("lib/**/*")
@@ -252,14 +252,12 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_workshop_eval.rb",
     "fixture" => fixture,
-    "changed_files" => files
+    "changed_files" => files,
   },
-  "checks" => checks.slice(*declared)
+  "checks" => checks.slice(*declared),
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
            encoding: "UTF-8")
-if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
-  abort "verification failed"
-end
+abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

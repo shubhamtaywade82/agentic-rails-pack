@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "RailsPerformanceSystem" do
+RSpec.describe("RailsPerformanceSystem") do
   let(:required_paths) do
     %w[
       skills/rails-performance/SKILL.md
@@ -17,7 +17,7 @@ RSpec.describe "RailsPerformanceSystem" do
 
   it "required artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -27,17 +27,17 @@ RSpec.describe "RailsPerformanceSystem" do
 
     entry = manifest.fetch("skills").fetch("rails-performance")
 
-    expect(entry.fetch("path")).to eq("skills/rails-performance/SKILL.md")
-    expect(entry.fetch("triggers")).to include("Rails performance")
-    expect(entry.fetch("triggers")).to include("N+1")
-    expect(entry.fetch("triggers")).to include("connection pool")
+    expect(entry.fetch("path")).to(eq("skills/rails-performance/SKILL.md"))
+    expect(entry.fetch("triggers")).to(include("Rails performance"))
+    expect(entry.fetch("triggers")).to(include("N+1"))
+    expect(entry.fetch("triggers")).to(include("connection pool"))
   end
 
   it "existing performance evals cover the rails skill" do
     Dir[File.join(ROOT_DIR, "evals/performance/*.yml")].each do |file|
       evaluation = YAML.safe_load(File.read(file, encoding: "UTF-8"))
 
-      expect(evaluation.fetch("skills")).to include("rails-performance")
+      expect(evaluation.fetch("skills")).to(include("rails-performance"))
     end
   end
 
@@ -47,7 +47,7 @@ RSpec.describe "RailsPerformanceSystem" do
                    .fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.grep(%r{\Apatterns/}).each do |relative|
-      expect(patterns).to include(relative)
+      expect(patterns).to(include(relative))
     end
   end
 end

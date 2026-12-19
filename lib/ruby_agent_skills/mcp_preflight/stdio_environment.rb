@@ -30,13 +30,13 @@ module RubyAgentSkills
       def validate_environment!
         return if valid_env?(@config.fetch("env", {}))
 
-        raise Error.new("invalid_server_config", "MCP env must be a string mapping")
+        raise(Error.new("invalid_server_config", "MCP env must be a string mapping"))
       end
 
       def validate_inherited_environment!
         return if valid_inherit_env?(@config.fetch("inherit_env", []))
 
-        raise Error.new("invalid_server_config", "inherit_env must contain valid environment names")
+        raise(Error.new("invalid_server_config", "inherit_env must contain valid environment names"))
       end
 
       def valid_inherit_env?(keys)

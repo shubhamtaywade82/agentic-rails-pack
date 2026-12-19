@@ -9,18 +9,18 @@ class RailsAgentConfigSecuritySkillTest < Minitest::Test
   SKILL_PATH = File.expand_path("../skills/rails-agent-config-security/SKILL.md", __dir__)
 
   def test_skill_file_exists
-    assert File.file?(SKILL_PATH)
+    assert(File.file?(SKILL_PATH))
   end
 
   def test_skill_has_correct_name_in_frontmatter
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/^name:\s*rails-agent-config-security$/, content)
   end
 
   def test_description_covers_trigger_keywords
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     %w[agent.config security rules.poisoning hidden unicode CODEOWNERS
@@ -30,7 +30,7 @@ class RailsAgentConfigSecuritySkillTest < Minitest::Test
   end
 
   def test_names_dangerous_unicode_codepoints
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/200B.*200F|zero.width/i, content)
@@ -39,7 +39,7 @@ class RailsAgentConfigSecuritySkillTest < Minitest::Test
   end
 
   def test_lists_codeowners_paths
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     %w[AGENTS.md .claude .cursor .codex .opencode .agents].each do |path|
@@ -48,7 +48,7 @@ class RailsAgentConfigSecuritySkillTest < Minitest::Test
   end
 
   def test_states_instruction_vs_settings_distinction
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/instruction.*file.*persuade|persuade.*model/i, content)
@@ -56,7 +56,7 @@ class RailsAgentConfigSecuritySkillTest < Minitest::Test
   end
 
   def test_references_owning_skills
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/rails-security/, content)
@@ -67,13 +67,13 @@ class RailsAgentConfigSecuritySkillTest < Minitest::Test
       "../skills/rails-agent-config-security/references/unicode-scanner-template.md", __dir__
     )
 
-    assert File.file?(ref)
+    assert(File.file?(ref))
   end
 
   def test_skill_registered_in_manifest
     manifest = File.expand_path("../skill-manifest.yml", __dir__)
 
-    assert File.file?(manifest)
+    assert(File.file?(manifest))
     content = File.read(manifest)
 
     assert_match(/rails-agent-config-security/, content)
@@ -84,13 +84,13 @@ class RailsAgentConfigSecuritySkillTest < Minitest::Test
       "../evals/stack-minimality/rails-agent-config-security-contract.yml", __dir__
     )
 
-    assert File.file?(eval_path)
+    assert(File.file?(eval_path))
   end
 
   def test_routing_row_exists
     routing = File.expand_path("../router/ROUTING.md", __dir__)
 
-    assert File.file?(routing)
+    assert(File.file?(routing))
     content = File.read(routing)
 
     assert_match(/rails-agent-config-security/, content)

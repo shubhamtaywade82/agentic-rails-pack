@@ -6,15 +6,15 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-RSpec.describe "RoutingCampaignProvenanceBindingSystem" do
+RSpec.describe("RoutingCampaignProvenanceBindingSystem") do
   let(:runner) { File.join(ROOT_DIR, "bin", "routing-campaign-provenance-verify") }
 
   it "source requires preflight" do
     Dir.mktmpdir("routing-provenance") do |dir|
       _out, err, status = Open3.capture3(RbConfig.ruby, runner, dir, chdir: ROOT_DIR)
 
-      expect(status).not_to be_success
-      expect(err).to include("preflight.json not found")
+      expect(status).not_to(be_success)
+      expect(err).to(include("preflight.json not found"))
     end
   end
 
@@ -25,7 +25,7 @@ RSpec.describe "RoutingCampaignProvenanceBindingSystem" do
         "manifest_sha256" => "skill-manifest.yml",
         "campaign_manifest_sha256" => "router/ROUTING_CAMPAIGN.yml",
         "routing_cases_sha256" => "router/ROUTING_CASES.yml",
-        "routing_contract_sha256" => "router/ROUTING.md"
+        "routing_contract_sha256" => "router/ROUTING.md",
       }
       repository = { "git_sha" => sha }
       files.each { |key, path| repository[key] = Digest::SHA256.file(File.join(ROOT_DIR, path)).hexdigest }
@@ -33,8 +33,8 @@ RSpec.describe "RoutingCampaignProvenanceBindingSystem" do
       File.write(File.join(dir, "preflight.json"), JSON.pretty_generate(preflight))
       out, err, status = Open3.capture3(RbConfig.ruby, runner, dir, chdir: ROOT_DIR)
 
-      expect(status).to be_success, "#{out}\n#{err}"
-      expect(out).to include("repository hashes: matched")
+      expect(status).to(be_success, "#{out}\n#{err}")
+      expect(out).to(include("repository hashes: matched"))
     end
   end
 
@@ -45,28 +45,28 @@ RSpec.describe "RoutingCampaignProvenanceBindingSystem" do
         "git_sha" => sha,
         "manifest_sha256" => "0" * 64,
         "campaign_manifest_sha256" => Digest::SHA256.file(
-          File.join(ROOT_DIR, "router/ROUTING_CAMPAIGN.yml")
+          File.join(ROOT_DIR, "router/ROUTING_CAMPAIGN.yml"),
         ).hexdigest,
         "routing_cases_sha256" => Digest::SHA256.file(
-          File.join(ROOT_DIR, "router/ROUTING_CASES.yml")
+          File.join(ROOT_DIR, "router/ROUTING_CASES.yml"),
         ).hexdigest,
         "routing_contract_sha256" => Digest::SHA256.file(
-          File.join(ROOT_DIR, "router/ROUTING.md")
-        ).hexdigest
+          File.join(ROOT_DIR, "router/ROUTING.md"),
+        ).hexdigest,
       }
       File.write(File.join(dir, "preflight.json"),
                  JSON.pretty_generate({ "repository" => repository }))
       _out, err, status = Open3.capture3(RbConfig.ruby, runner, dir, "--allow-repository-drift",
                                          chdir: ROOT_DIR)
 
-      expect(status).not_to be_success
-      expect(err).to include("manifest_sha256 mismatch")
+      expect(status).not_to(be_success)
+      expect(err).to(include("manifest_sha256 mismatch"))
     end
   end
 
   it "validator executes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to include("test/routing_campaign_provenance_binding_system_test.rb")
+    expect(validator).to(include("test/routing_campaign_provenance_binding_system_test.rb"))
   end
 end

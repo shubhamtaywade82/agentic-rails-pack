@@ -33,7 +33,7 @@ class RoutingExperimentSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
 
       baseline = JSON.parse(File.read(File.join(output, "baseline.json"), encoding: "UTF-8"))
       candidate = JSON.parse(File.read(File.join(output, "candidate.json"), encoding: "UTF-8"))
@@ -53,22 +53,22 @@ class RoutingExperimentSystemTest < Minitest::Test
         Array(routing_case.fetch("primary_skills")).include?(answer)
       end
 
-      assert_in_delta correct.fdiv(cases.length),
-                      candidate.fetch("metrics").fetch("primary_accuracy"), 0.0001
-      assert comparison.fetch("gate").fetch("passed")
-      assert_equal "test-model", baseline.fetch("agent").fetch("model")
-      assert_equal "test-model", candidate.fetch("agent").fetch("model")
-      assert_equal File.expand_path(baseline_router), baseline.fetch("routing_contract")
-      assert_equal File.expand_path(candidate_router), candidate.fetch("routing_contract")
-      assert evidence.fetch("gate").fetch("passed")
-      assert evidence.fetch("compatibility").fetch("same_agent_configuration")
-      assert_equal comparison.fetch("provenance"), evidence.fetch("comparison_provenance")
+      assert_in_delta(correct.fdiv(cases.length),
+                      candidate.fetch("metrics").fetch("primary_accuracy"), 0.0001)
+      assert(comparison.fetch("gate").fetch("passed"))
+      assert_equal("test-model", baseline.fetch("agent").fetch("model"))
+      assert_equal("test-model", candidate.fetch("agent").fetch("model"))
+      assert_equal(File.expand_path(baseline_router), baseline.fetch("routing_contract"))
+      assert_equal(File.expand_path(candidate_router), candidate.fetch("routing_contract"))
+      assert(evidence.fetch("gate").fetch("passed"))
+      assert(evidence.fetch("compatibility").fetch("same_agent_configuration"))
+      assert_equal(comparison.fetch("provenance"), evidence.fetch("comparison_provenance"))
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_experiment_system_test.rb"
+    assert_includes(validator, "test/routing_experiment_system_test.rb")
   end
 end

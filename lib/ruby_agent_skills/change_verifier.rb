@@ -48,7 +48,7 @@ module RubyAgentSkills
        "rails-initialization-configuration-engineering"],
       [%r{\A(spec|test)/}, "rails-test-engineering"],
       [/\A(Gemfile|Gemfile\.lock)\z/, "ruby-runtime-compatibility"],
-      [%r{\A\.github/workflows/}, "rails-release-engineering"]
+      [%r{\A\.github/workflows/}, "rails-release-engineering"],
     ].freeze
 
     RUBY_EXTENSIONS = %w[.rb .rake .gemspec].freeze
@@ -68,7 +68,7 @@ module RubyAgentSkills
         timed_out = false
         status = nil
 
-        Open3.popen3(sanitized_env, *argv, chdir: chdir, pgroup: true) do |stdin, out, err, wait|
+        Open3.popen3(sanitized_env, *argv, chdir:, pgroup: true) do |stdin, out, err, wait|
           stdin.close
           readers = [drain(out, stdout), drain(err, stderr)]
           timed_out = wait.join(timeout).nil?
@@ -77,8 +77,8 @@ module RubyAgentSkills
           status = wait.value
         end
 
-        Result.new(status: :ran, exit_code: status.exitstatus, stdout: stdout, stderr: stderr,
-                   duration: monotonic_now - started, timed_out: timed_out,
+        Result.new(status: :ran, exit_code: status.exitstatus, stdout:, stderr:,
+                   duration: monotonic_now - started, timed_out:,
                    termsig: status.termsig)
       rescue Errno::ENOENT, Errno::EACCES => e
         Result.new(status: :not_found, exit_code: nil, stdout: "", stderr: e.message,
@@ -167,7 +167,7 @@ module RubyAgentSkills
         "contract_pointers" => contract_pointers(change),
         "checks" => checks,
         "summary" => summary(checks),
-        "overall" => overall_evidence(overall)
+        "overall" => overall_evidence(overall),
       }
     end
 
@@ -179,9 +179,9 @@ module RubyAgentSkills
 
     def validate_selection!
       unknown = (Array(@only) + Array(@skip)) - CHECK_IDS
-      raise ArgumentError, "unknown check id(s): #{unknown.join(', ')}" unless unknown.empty?
-      raise ArgumentError, "repository path does not exist: #{root}" unless File.directory?(root)
-      raise ArgumentError, "timeout must be positive" unless @timeout.to_f.positive?
+      raise(ArgumentError, "unknown check id(s): #{unknown.join(', ')}") unless unknown.empty?
+      raise(ArgumentError, "repository path does not exist: #{root}") unless File.directory?(root)
+      raise(ArgumentError, "timeout must be positive") unless @timeout.to_f.positive?
     end
 
     def selected_check_ids
@@ -215,7 +215,7 @@ module RubyAgentSkills
       deleted.uniq!
       present = (modified + added + untracked).uniq - deleted
       modified_only = (modified - added - untracked) & present
-      Change.new(modified: modified_only, added: present - modified_only, deleted: deleted,
+      Change.new(modified: modified_only, added: present - modified_only, deleted:,
                  source: change_source)
     end
 
@@ -261,7 +261,7 @@ module RubyAgentSkills
         "head" => git("rev-parse", "HEAD").strip,
         "branch" => git("rev-parse", "--abbrev-ref", "HEAD").strip,
         "base" => @base,
-        "dirty" => !git("status", "--porcelain").strip.empty?
+        "dirty" => !git("status", "--porcelain").strip.empty?,
       }
     end
 
@@ -271,7 +271,7 @@ module RubyAgentSkills
         "modified" => change.modified.sort,
         "added" => change.added.sort,
         "deleted" => change.deleted.sort,
-        "categories" => categories(change).transform_values(&:sort)
+        "categories" => categories(change).transform_values(&:sort),
       }
     end
 
@@ -284,7 +284,7 @@ module RubyAgentSkills
         "dependencies" => present.select { |path| dependency_file?(path) },
         "frontend_unverified" => present.select do |path|
           FRONTEND_EXTENSIONS.include?(File.extname(path))
-        end
+        end,
       }
     end
 
@@ -324,7 +324,7 @@ module RubyAgentSkills
     # ---- check dispatch ---------------------------------------------------
 
     def run_check(id, change)
-      check = send(:"check_#{id}", change)
+      check = __send__(:"check_#{id}", change)
       check["id"] = id
       check
     rescue StandardError => e
@@ -346,9 +346,7 @@ module RubyAgentSkills
     def check_dependency_lock_sync(change)
       return not_applicable("Gemfile unchanged") unless change.present.include?("Gemfile")
       return not_applicable("Gemfile.lock is not tracked") unless tracked?("Gemfile.lock")
-      if change.present.include?("Gemfile.lock")
-        return pass("Gemfile and Gemfile.lock changed together")
-      end
+      return pass("Gemfile and Gemfile.lock changed together") if change.present.include?("Gemfile.lock")
 
       fail_check("Gemfile changed but Gemfile.lock did not; " \
                  "run `bundle install` and commit the lockfile")
@@ -394,9 +392,7 @@ module RubyAgentSkills
     end
 
     def check_tests(change)
-      unless ruby_or_dependency_change?(change)
-        return not_applicable("no Ruby or dependency change")
-      end
+      return not_applicable("no Ruby or dependency change") unless ruby_or_dependency_change?(change)
 
       argv = test_argv
       return skipped("no test runner detected; pass --test-command") unless argv
@@ -406,9 +402,7 @@ module RubyAgentSkills
 
     def check_brakeman(change)
       return not_applicable("not a Rails application") unless rails_app?
-      unless ruby_or_dependency_change?(change)
-        return not_applicable("no Ruby or dependency change")
-      end
+      return not_applicable("no Ruby or dependency change") unless ruby_or_dependency_change?(change)
 
       command = tool_command("brakeman") or return skipped_tool("brakeman")
       execute(command + ["--no-pager", "--quiet", "--format", "json"], "brakeman") do |result|
@@ -440,15 +434,13 @@ module RubyAgentSkills
 
     def execute(argv, label)
       result = @runner.call(argv, chdir: root, timeout: @timeout)
-      if result.status == :not_found
-        return skipped("#{argv.first} could not be started: #{result.stderr}")
-      end
+      return skipped("#{argv.first} could not be started: #{result.stderr}") if result.status == :not_found
       return skipped("#{label} is not installed: #{first_line(result)}") if tool_missing?(result)
 
       evidence = {
         "command" => argv.shelljoin,
         "exit_code" => result.exit_code,
-        "duration_seconds" => result.duration.round(2)
+        "duration_seconds" => result.duration.round(2),
       }
       evidence["output_tail"] = output_tail(result) if @include_output
       evidence["summary"] = yield(result) if block_given?
@@ -626,7 +618,7 @@ module RubyAgentSkills
       ICONS = { "pass" => "PASS", "fail" => "FAIL", "warn" => "WARN", "skipped" => "SKIPPED",
                 "not_applicable" => "n/a" }.freeze
 
-      module_function
+      extend self
 
       def call(report)
         lines = ["## Change verification: #{report.dig('overall', 'status').upcase}", ""]

@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "RailsEventDrivenMessagingSystem" do
+RSpec.describe("RailsEventDrivenMessagingSystem") do
   let(:required_paths) do
     %w[
       skills/rails-event-driven-messaging/SKILL.md
@@ -18,7 +18,7 @@ RSpec.describe "RailsEventDrivenMessagingSystem" do
 
   it "required artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -28,16 +28,16 @@ RSpec.describe "RailsEventDrivenMessagingSystem" do
 
     skill = manifest.fetch("skills").fetch("rails-event-driven-messaging")
 
-    expect(skill.fetch("path")).to eq("skills/rails-event-driven-messaging/SKILL.md")
-    expect(skill.fetch("triggers")).to include("event-driven architecture")
-    expect(skill.fetch("triggers")).to include("consumer group")
-    expect(skill.fetch("triggers")).to include("dead-letter queue")
-    expect(skill.fetch("triggers")).to include("replay")
+    expect(skill.fetch("path")).to(eq("skills/rails-event-driven-messaging/SKILL.md"))
+    expect(skill.fetch("triggers")).to(include("event-driven architecture"))
+    expect(skill.fetch("triggers")).to(include("consumer group"))
+    expect(skill.fetch("triggers")).to(include("dead-letter queue"))
+    expect(skill.fetch("triggers")).to(include("replay"))
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.drop(1).each do |relative|
-      expect(rails_patterns).to include(relative)
+      expect(rails_patterns).to(include(relative))
     end
   end
 
@@ -46,11 +46,11 @@ RSpec.describe "RailsEventDrivenMessagingSystem" do
     change_contract = File.read(File.join(ROOT_DIR, "skills/rails-event-driven-messaging/SKILL.md"),
                                 encoding: "UTF-8")
 
-    expect(routing).to include("Event-driven messaging architecture")
-    expect(routing).to include("rails-event-driven-messaging")
-    expect(change_contract).to include("Event-driven messaging changes")
-    expect(change_contract).to include("message identity")
-    expect(change_contract).to include("dead-letter")
+    expect(routing).to(include("Event-driven messaging architecture"))
+    expect(routing).to(include("rails-event-driven-messaging"))
+    expect(change_contract).to(include("Event-driven messaging changes"))
+    expect(change_contract).to(include("message identity"))
+    expect(change_contract).to(include("dead-letter"))
   end
 
   it "skill covers operational message contract" do
@@ -68,11 +68,11 @@ RSpec.describe "RailsEventDrivenMessagingSystem" do
       "Replay and backfill",
       "Message observability",
       "Capacity and backpressure",
-      "Rolling deployments"
-    ].each { |section| expect(skill).to include(section) }
+      "Rolling deployments",
+    ].each { |section| expect(skill).to(include(section)) }
 
-    expect(skill).to include("Do not assume Kafka-style semantics")
-    expect(skill).to include("Do not retry a poison message forever")
-    expect(skill).to include("A replay should not accidentally trigger user-visible effects twice.")
+    expect(skill).to(include("Do not assume Kafka-style semantics"))
+    expect(skill).to(include("Do not retry a poison message forever"))
+    expect(skill).to(include("A replay should not accidentally trigger user-visible effects twice."))
   end
 end

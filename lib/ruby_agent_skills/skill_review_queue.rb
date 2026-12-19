@@ -32,7 +32,7 @@ module RubyAgentSkills
     def self.from_repository(root)
       ids = registered_ids(load_manifest(root))
       digests = ids.to_h { |id| [id, registered_digest(root, id)] }
-      new(skill_ids: ids, digests: digests)
+      new(skill_ids: ids, digests:)
     end
 
     def self.load_manifest(root)
@@ -40,7 +40,7 @@ module RubyAgentSkills
       manifest = YAML.safe_load(
         File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false
       )
-      raise Error, "skill-manifest.yml must be a mapping" unless manifest.is_a?(Hash)
+      raise(Error, "skill-manifest.yml must be a mapping") unless manifest.is_a?(Hash)
 
       manifest
     end
@@ -54,7 +54,7 @@ module RubyAgentSkills
     def self.registered_digest(root, id)
       directory = File.join(root, "skills", id)
       skill_file = File.join(directory, "SKILL.md")
-      raise Error, "registered skill #{id} has no SKILL.md" unless File.file?(skill_file)
+      raise(Error, "registered skill #{id} has no SKILL.md") unless File.file?(skill_file)
 
       directory_digest(directory)
     end
@@ -62,12 +62,12 @@ module RubyAgentSkills
     # SHA-256 over every file's relative path and bytes, in sorted order. It
     # changes only when the skill's content changes, not when history moves.
     def self.directory_digest(directory)
-      raise Error, "skill directory not found: #{directory}" unless Dir.exist?(directory)
+      raise(Error, "skill directory not found: #{directory}") unless Dir.exist?(directory)
 
       files = skill_files(directory)
-      files.each_with_object(Digest::SHA256.new) do |file, sha|
+      files.each_with_object(Digest::SHA256.new) { |file, sha|
         sha << file.delete_prefix("#{directory}/") << "\0" << File.binread(file) << "\0"
-      end.hexdigest
+      }.hexdigest
     end
 
     def self.skill_files(directory)
@@ -79,10 +79,10 @@ module RubyAgentSkills
     def initialize(skill_ids:, digests:)
       @skill_ids = skill_ids.map(&:to_s).uniq.sort
       @digests = digests.transform_keys(&:to_s)
-      raise Error, "no registered skills to review" if @skill_ids.empty?
+      raise(Error, "no registered skills to review") if @skill_ids.empty?
 
       missing = @skill_ids.reject { |id| @digests.key?(id) }
-      raise Error, "no content digest for: #{missing.join(', ')}" unless missing.empty?
+      raise(Error, "no content digest for: #{missing.join(', ')}") unless missing.empty?
     end
 
     # Chooses exactly one unit. Ledger entries for ids that are no longer
@@ -101,7 +101,7 @@ module RubyAgentSkills
     # Selects a specific registered skill, for a manually dispatched review.
     def explicit(skill_id)
       id = skill_id.to_s
-      raise Error, "#{id} is not a registered skill" unless @skill_ids.include?(id)
+      raise(Error, "#{id} is not a registered skill") unless @skill_ids.include?(id)
 
       build(id, "requested")
     end
@@ -118,7 +118,7 @@ module RubyAgentSkills
         "reviewedDigest" => @digests.fetch(id),
         "lastReviewedAt" => reviewed_at.getutc.iso8601,
         "status" => "reviewed",
-        "findings" => findings
+        "findings" => findings,
       }
       updated
     end
@@ -126,12 +126,10 @@ module RubyAgentSkills
     private
 
     def validate_record!(id, reviewed_at, findings)
-      raise Error, "#{id} is not a registered skill" unless @skill_ids.include?(id)
+      raise(Error, "#{id} is not a registered skill") unless @skill_ids.include?(id)
 
-      unless SkillReviewLedger.valid_findings?(findings)
-        raise Error, "findings must be a non-negative integer"
-      end
-      raise Error, "reviewed_at must be a Time" unless reviewed_at.is_a?(Time)
+      raise(Error, "findings must be a non-negative integer") unless SkillReviewLedger.valid_findings?(findings)
+      raise(Error, "reviewed_at must be a Time") unless reviewed_at.is_a?(Time)
     end
 
     def changed?(id, units)
@@ -144,7 +142,7 @@ module RubyAgentSkills
     end
 
     def build(skill_id, reason)
-      Selection.new(skill_id: skill_id, reason: reason, content_digest: @digests.fetch(skill_id))
+      Selection.new(skill_id:, reason:, content_digest: @digests.fetch(skill_id))
     end
   end
 end

@@ -19,7 +19,7 @@ class AgentWorkflowContractsSystemTest < Minitest::Test
     "## 3. Checkpointing and recovery",
     "## 4. Verified undo of failed multi-file changes",
     "## 5. Budgets: tokens, tool calls, runtime, and context",
-    "## 6. Reproducibility and decision provenance"
+    "## 6. Reproducibility and decision provenance",
   ].freeze
 
   def documented_example
@@ -41,25 +41,25 @@ class AgentWorkflowContractsSystemTest < Minitest::Test
       "duplicate ids" => [fact("a", "observed", true, source: "x"),
                           fact("a", "observed", false, source: "y")],
       "empty list" => [],
-      "non-mapping fact" => ["ruby-version"]
+      "non-mapping fact" => ["ruby-version"],
     }
   end
 
   def assert_rejected(facts, label)
     result = FACT_MANIFEST.evaluate(facts)
 
-    assert_equal "blocked", result["status"], label
-    refute_empty result["errors"], label
-    assert_empty result["blocking"], label
-    assert_empty result["unverified"], label
+    assert_equal("blocked", result["status"], label)
+    refute_empty(result["errors"], label)
+    assert_empty(result["blocking"], label)
+    assert_empty(result["unverified"], label)
   end
 
   def test_documented_example_blocks_on_the_task_critical_inference
     result = FACT_MANIFEST.evaluate(documented_example)
 
-    assert_equal "blocked", result["status"]
-    assert_equal ["queue-adapter"], result["blocking"]
-    assert_equal ["replica-topology"], result["unverified"]
+    assert_equal("blocked", result["status"])
+    assert_equal(["queue-adapter"], result["blocking"])
+    assert_equal(["replica-topology"], result["unverified"])
   end
 
   def test_fully_evidenced_manifest_proceeds
@@ -68,8 +68,8 @@ class AgentWorkflowContractsSystemTest < Minitest::Test
 
     result = FACT_MANIFEST.evaluate(facts)
 
-    assert_equal "proceed", result["status"]
-    assert_empty result["blocking"]
+    assert_equal("proceed", result["status"])
+    assert_empty(result["blocking"])
   end
 
   def test_non_critical_unknowns_do_not_block_but_are_reported
@@ -78,15 +78,15 @@ class AgentWorkflowContractsSystemTest < Minitest::Test
 
     result = FACT_MANIFEST.evaluate(facts)
 
-    assert_equal "proceed", result["status"]
-    assert_equal ["replica"], result["unverified"]
+    assert_equal("proceed", result["status"])
+    assert_equal(["replica"], result["unverified"])
   end
 
   def test_task_critical_unknown_blocks
     result = FACT_MANIFEST.evaluate([fact("auth", "unknown", true)])
 
-    assert_equal "blocked", result["status"]
-    assert_equal ["auth"], result["blocking"]
+    assert_equal("blocked", result["status"])
+    assert_equal(["auth"], result["blocking"])
   end
 
   def test_malformed_manifests_are_rejected_without_partial_evaluation
@@ -96,8 +96,8 @@ class AgentWorkflowContractsSystemTest < Minitest::Test
   def test_skill_links_both_references
     skill = File.read(SKILL_PATH, encoding: "UTF-8")
 
-    assert_includes skill, "references/fact-gate.md"
-    assert_includes skill, "references/execution-control.md"
+    assert_includes(skill, "references/fact-gate.md")
+    assert_includes(skill, "references/execution-control.md")
   end
 
   def test_execution_control_declares_all_six_sections
@@ -105,26 +105,26 @@ class AgentWorkflowContractsSystemTest < Minitest::Test
 
     missing = CONTROL_SECTIONS.reject { |heading| text.include?(heading) }
 
-    assert_empty missing
+    assert_empty(missing)
   end
 
   def test_execution_control_gives_each_section_a_contract_mechanism_and_evidence
     text = File.read(EXECUTION_CONTROL, encoding: "UTF-8")
     counts = %w[Contract Mechanism Evidence].map { |label| text.scan(/^#{label}: /).length }
 
-    assert_equal [6, 6, 6], counts
+    assert_equal([6, 6, 6], counts)
   end
 
   def test_references_stay_within_the_reference_size_limit
     [FACT_GATE, EXECUTION_CONTROL].each do |path|
-      assert_operator File.readlines(path, encoding: "UTF-8").length, :<=, 500, path
+      assert_operator(File.readlines(path, encoding: "UTF-8").length, :<=, 500, path)
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(VALIDATE_PATH, encoding: "UTF-8")
 
-    assert_includes validator, "test/agent_workflow_contracts_system_test.rb"
+    assert_includes(validator, "test/agent_workflow_contracts_system_test.rb")
   end
 end
 
@@ -136,7 +136,7 @@ class RuntimeDetectionAndQualityContractTest < Minitest::Test
     tokens = %w[.ruby-version Gemfile.lock load_defaults Minitest RSpec .ai-kit/ RuboCop Brakeman
                 bundler-audit]
 
-    assert_operator agents.lines.length, :<=, 150
+    assert_operator(agents.lines.length, :<=, 150)
     assert_tokens(agents, tokens)
   end
 
@@ -158,7 +158,7 @@ class RuntimeDetectionAndQualityContractTest < Minitest::Test
     poro = read_doc("skills/ruby-poro/SKILL.md")
     clean = read_doc("skills/ruby-clean-code/SKILL.md")
 
-    assert_includes poro, "Data.define"
+    assert_includes(poro, "Data.define")
     assert_tokens(clean, ["30 lines", "3 nesting"])
   end
 
@@ -177,6 +177,6 @@ class RuntimeDetectionAndQualityContractTest < Minitest::Test
   def assert_tokens(text, tokens)
     missing = tokens.reject { |tok| text.include?(tok) }
 
-    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+    assert_empty(missing, "missing tokens: #{missing.join(', ')}")
   end
 end

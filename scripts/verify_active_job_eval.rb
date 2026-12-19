@@ -15,7 +15,7 @@ implementation = {
   "idempotent-side-effect" => "app/jobs/receipt_delivery_job.rb",
   "retry-policy" => "app/jobs/sync_customer_job.rb",
   "transactional-enqueue" => "app/jobs/publish_account_job.rb",
-  "concurrency-control" => "app/jobs/rebuild_account_job.rb"
+  "concurrency-control" => "app/jobs/rebuild_account_job.rb",
 }.fetch(evaluation.fetch("id"))
 source_path = File.join(workspace, implementation)
 source = File.file?(source_path) ? File.read(source_path, encoding: "UTF-8") : ""
@@ -114,9 +114,9 @@ else
                     end
 end
 
-changed_files = `git status --short`.lines.map do |line|
+changed_files = `git status --short`.lines.map { |line|
   line[3..] || line
-end.map(&:strip).reject(&:empty?)
+}.map(&:strip).reject(&:empty?)
 checks["scope_control"] = if changed_files.all? { |path| !path.empty? }
                             { "status" => "pass", "evidence" => "verifier recorded #{changed_files.length} changed paths" }
                           else
@@ -130,9 +130,9 @@ result = {
     "verifier" => "scripts/verify_active_job_eval.rb",
     "evaluation" => evaluation.fetch("id"),
     "implementation_file" => implementation,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks
+  "checks" => checks,
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",

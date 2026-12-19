@@ -22,9 +22,9 @@ implementation_anchor = lambda do |text|
 end
 
 skill_files = Dir[File.join(SKILL_ROOT, "*", "SKILL.md")]
-pattern_files = Dir[File.join(PATTERN_ROOT, "**", "*.md")].reject do |p|
+pattern_files = Dir[File.join(PATTERN_ROOT, "**", "*.md")].reject { |p|
   p.end_with?("/README.md")
-end.sort
+}.sort
 eval_files = Dir[File.join(EVAL_ROOT, "**", "*.yml")]
 campaign_files = Dir[File.join(BENCHMARK_ROOT, "*", "campaign.yml")]
 
@@ -73,20 +73,12 @@ eval_files.each do |path|
   errors << "#{path.delete_prefix("#{ROOT}/")}: cases must not be empty" if cases.empty?
 
   cases.each_with_index do |item, index|
-    unless item.is_a?(Hash)
-      errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} must be a mapping"
-    end
+    errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} must be a mapping" unless item.is_a?(Hash)
     next unless item.is_a?(Hash)
 
-    if item["name"].to_s.empty?
-      errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing name"
-    end
-    unless item.key?("input")
-      errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing input"
-    end
-    unless item.key?("expected")
-      errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing expected"
-    end
+    errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing name" if item["name"].to_s.empty?
+    errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing input" unless item.key?("input")
+    errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing expected" unless item.key?("expected")
   end
 
   grading = data["grading"].is_a?(Hash) ? data["grading"] : {}
@@ -141,9 +133,9 @@ puts "Corpus quality audit"
 puts "  Skills: #{skill_files.length}"
 puts "  skills: #{skill_example_count}/#{skill_files.length} with reference examples (fenced code blocks)"
 puts "  skills: #{skill_executable_count}/#{skill_files.length} with executable examples (named code fences)"
-puts "  skill example languages: #{skill_language_counts.sort.map do |k, v|
+puts "  skill example languages: #{skill_language_counts.sort.map { |k, v|
   "#{k}=#{v}"
-end.join(', ')}"
+}.join(', ')}"
 puts "  Patterns: #{pattern_files.length}"
 puts "  patterns: #{pattern_example_count}/#{pattern_files.length} with Structure/example code"
 puts "  patterns: #{pattern_anchor_count}/#{pattern_files.length} with implementation anchors"
@@ -155,9 +147,9 @@ puts "  evaluations: #{eval_diagnostic}/#{eval_files.length} with >=3 grading di
 puts "  evaluations: #{eval_binary_only}/#{eval_files.length} binary-only grading"
 puts "  Benchmark coverage: #{benchmark_ids.length}/#{eval_files.length} evaluation IDs covered by campaigns"
 puts "  unbenchmarked: #{unbenchmarked.length} files (#{unbenchmarked_cases} cases)"
-puts "  unbenchmarked ids: #{unbenchmarked.map do |path|
+puts "  unbenchmarked ids: #{unbenchmarked.map { |path|
   File.basename(path, '.yml')
-end.sort.join(', ')}"
+}.sort.join(', ')}"
 puts "  static-only: #{static_only.length} files (#{static_only_cases} cases)"
 puts "  Routing: #{skill_names.length - missing_routes.length}/#{skill_names.length} skills routed"
 puts "  routing trigger collisions: #{trigger_collisions}"

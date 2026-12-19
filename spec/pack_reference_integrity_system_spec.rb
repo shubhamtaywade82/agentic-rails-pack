@@ -4,12 +4,12 @@ require "open3"
 require "tmpdir"
 require "fileutils"
 
-RSpec.describe "PackReferenceIntegritySystem" do
+RSpec.describe("PackReferenceIntegritySystem") do
   def audit_path = File.join(ROOT_DIR, "scripts", "audit_pack_reference_integrity.rb")
 
   def run_audit(root)
     out, _err, status = Open3.capture3("ruby", audit_path, "--root", root)
-    { out: out, status: status }
+    { out:, status: }
   end
 
   def write_skill(root, relative, text)
@@ -21,8 +21,8 @@ RSpec.describe "PackReferenceIntegritySystem" do
   it "shipped skills and patterns pass the audit" do
     result = run_audit(ROOT_DIR)
 
-    expect(result[:status]).to be_success
-    expect(result[:out]).to include("Pack reference integrity audit passed.")
+    expect(result[:status]).to(be_success)
+    expect(result[:out]).to(include("Pack reference integrity audit passed."))
   end
 
   it "flags restated pack argv" do
@@ -30,9 +30,9 @@ RSpec.describe "PackReferenceIntegritySystem" do
       write_skill(root, "skills/demo/SKILL.md", "Run `bundle exec rubocop` before commit.\n")
       result = run_audit(root)
 
-      expect(result[:status]).not_to be_success
-      expect(result[:out]).to include("skills/demo/SKILL.md:1")
-      expect(result[:out]).to include("restates pack-owned command data")
+      expect(result[:status]).not_to(be_success)
+      expect(result[:out]).to(include("skills/demo/SKILL.md:1"))
+      expect(result[:out]).to(include("restates pack-owned command data"))
     end
   end
 
@@ -42,7 +42,7 @@ RSpec.describe "PackReferenceIntegritySystem" do
                   "Run the pack lint command (`agentic-rails-pack#commands.lint`).\n")
       result = run_audit(root)
 
-      expect(result[:status]).to be_success
+      expect(result[:status]).to(be_success)
     end
   end
 
@@ -52,8 +52,8 @@ RSpec.describe "PackReferenceIntegritySystem" do
       write_skill(root, relative, "# Gate Script Template\n\nbundle exec rubocop\n")
       result = run_audit(root)
 
-      expect(result[:status]).not_to be_success
-      expect(result[:out]).to include("missing its cd04-exempt marker comment")
+      expect(result[:status]).not_to(be_success)
+      expect(result[:out]).to(include("missing its cd04-exempt marker comment"))
     end
   end
 
@@ -63,7 +63,7 @@ RSpec.describe "PackReferenceIntegritySystem" do
       write_skill(root, relative, "<!-- cd04-exempt: generated template -->\nbundle exec rubocop\n")
       result = run_audit(root)
 
-      expect(result[:status]).to be_success
+      expect(result[:status]).to(be_success)
     end
   end
 end

@@ -18,7 +18,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
       RbConfig.ruby, BUILDER, "--version", VERSION, "--output", File.join(dir, "dist"), chdir: ROOT
     )
 
-    assert_predicate status, :success?, "#{out}\n#{err}"
+    assert_predicate(status, :success?, "#{out}\n#{err}")
     File.join(dir, "dist", "#{ARCHIVE_DIR}.tar.gz")
   end
 
@@ -32,7 +32,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
     extract = File.join(dir, "extract")
     FileUtils.mkdir_p(extract)
     system("tar", "-xzf", archive, "-C", extract, exception: true)
-    yield File.join(extract, ARCHIVE_DIR)
+    yield(File.join(extract, ARCHIVE_DIR))
     out_dir = File.join(dir, "tampered")
     FileUtils.mkdir_p(out_dir)
     tampered = File.join(out_dir, "#{ARCHIVE_DIR}.tar.gz")
@@ -43,7 +43,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
   def rewrite_release(root)
     path = File.join(root, "RELEASE.json")
     data = JSON.parse(File.read(path, encoding: "UTF-8"))
-    yield data
+    yield(data)
     File.write(path, "#{JSON.pretty_generate(data)}\n", encoding: "UTF-8")
   end
 
@@ -53,9 +53,9 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
       out, err, status = verify(archive, "--checksums", File.join(dir, "dist", "SHA256SUMS"),
                                 "--check-files")
 
-      assert_predicate status, :success?, "#{out}\n#{err}"
-      assert_includes out, "Release archive verification passed."
-      assert_includes out, "file provenance: verified"
+      assert_predicate(status, :success?, "#{out}\n#{err}")
+      assert_includes(out, "Release archive verification passed.")
+      assert_includes(out, "file provenance: verified")
     end
   end
 
@@ -68,12 +68,12 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
       release = JSON.parse(File.read(File.join(extract, ARCHIVE_DIR, "RELEASE.json"),
                                      encoding: "UTF-8"))
 
-      assert_equal 1, release.fetch("protocol_version")
+      assert_equal(1, release.fetch("protocol_version"))
       files = release.fetch("files")
 
-      assert_includes files.keys, "skill-manifest.yml"
+      assert_includes(files.keys, "skill-manifest.yml")
       assert_match(/\A[0-9a-f]{64}\z/, files.fetch("AGENTS.md").fetch("sha256"))
-      refute_includes files.keys, "RELEASE.json"
+      refute_includes(files.keys, "RELEASE.json")
     end
   end
 
@@ -95,7 +95,7 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
       lib/ruby_agent_skills/mcp_preflight/server_probe.rb
       lib/ruby_agent_skills/mcp_preflight/runner.rb
     ].each do |path|
-      assert_includes source, path
+      assert_includes(source, path)
     end
   end
 
@@ -106,8 +106,8 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(archive, "--checksums", File.join(dir, "dist", "SHA256SUMS"))
 
-      refute_predicate status, :success?
-      assert_includes err, "archive SHA-256 mismatch"
+      refute_predicate(status, :success?)
+      assert_includes(err, "archive SHA-256 mismatch")
     end
   end
 
@@ -119,8 +119,8 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered, "--check-files")
 
-      refute_predicate status, :success?
-      assert_includes err, "release file SHA-256 mismatch: README.md"
+      refute_predicate(status, :success?)
+      assert_includes(err, "release file SHA-256 mismatch: README.md")
     end
   end
 
@@ -133,8 +133,8 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered, "--check-files")
 
-      refute_predicate status, :success?
-      assert_includes err, "unrecorded file shipped in archive: skills/injected.md"
+      refute_predicate(status, :success?)
+      assert_includes(err, "unrecorded file shipped in archive: skills/injected.md")
     end
   end
 
@@ -146,8 +146,8 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered)
 
-      refute_predicate status, :success?
-      assert_includes err, "skill inventory mismatch"
+      refute_predicate(status, :success?)
+      assert_includes(err, "skill inventory mismatch")
     end
   end
 
@@ -159,8 +159,8 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered)
 
-      refute_predicate status, :success?
-      assert_includes err, "protocol_version must be 1"
+      refute_predicate(status, :success?)
+      assert_includes(err, "protocol_version must be 1")
     end
   end
 
@@ -174,8 +174,8 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(tampered)
 
-      refute_predicate status, :success?
-      assert_includes err, "release file record escapes archive root: ../outside"
+      refute_predicate(status, :success?)
+      assert_includes(err, "release file record escapes archive root: ../outside")
     end
   end
 
@@ -190,8 +190,8 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
 
       _out, err, status = verify(archive)
 
-      refute_predicate status, :success?
-      assert_includes err, "unsafe archive entry type"
+      refute_predicate(status, :success?)
+      assert_includes(err, "unsafe archive entry type")
     end
   end
 
@@ -200,9 +200,9 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
     verify_at = workflow.index("scripts/verify_release_archive.rb")
     publish_at = workflow.index("gh release create")
 
-    refute_nil verify_at, "release workflow must run the standalone verifier"
-    assert_operator verify_at, :<, publish_at
-    assert_includes workflow, "--checksums dist/SHA256SUMS --check-files"
+    refute_nil(verify_at, "release workflow must run the standalone verifier")
+    assert_operator(verify_at, :<, publish_at)
+    assert_includes(workflow, "--checksums dist/SHA256SUMS --check-files")
   end
 
   # A release created in the GitHub UI before the tag workflow ran made
@@ -210,8 +210,8 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
   def test_release_workflow_attaches_assets_to_an_existing_release
     workflow = File.read(File.join(ROOT, ".github", "workflows", "release.yml"), encoding: "UTF-8")
 
-    assert_includes workflow, "workflow_dispatch:"
-    assert_includes workflow, "ref: refs/tags/${{ inputs.version || github.ref_name }}"
+    assert_includes(workflow, "workflow_dispatch:")
+    assert_includes(workflow, "ref: refs/tags/${{ inputs.version || github.ref_name }}")
     assert_match(
       /gh release view "\$VERSION".*gh release upload "\$VERSION" "\$\{assets\[@\]\}" --clobber/m, workflow
     )
@@ -220,6 +220,6 @@ class ReleaseArchiveVerificationSystemTest < Minitest::Test
   def test_validator_registers_release_archive_verification
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/release_archive_verification_system_test.rb"
+    assert_includes(validator, "test/release_archive_verification_system_test.rb")
   end
 end

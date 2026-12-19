@@ -15,7 +15,7 @@ abort "missing skill-manifest.yml" unless File.file?(MANIFEST_PATH)
 manifest = YAML.safe_load(
   File.read(MANIFEST_PATH, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 
 errors = []
@@ -26,24 +26,20 @@ installation_paths = {
   "installer" => installation.fetch("installer"),
   "verifier" => installation.fetch("verifier"),
   "doctor" => installation.fetch("doctor"),
-  "compatibility_checker" => installation.fetch("compatibility_checker")
+  "compatibility_checker" => installation.fetch("compatibility_checker"),
 }
 framework_drift = manifest.fetch("framework_drift")
 framework_drift.each do |kind, path|
-  unless File.file?(File.join(ROOT, path))
-    errors << "manifest framework_drift #{kind} missing file #{path}"
-  end
+  errors << "manifest framework_drift #{kind} missing file #{path}" unless File.file?(File.join(ROOT, path))
 end
 
 installation_paths.each do |kind, path|
-  unless File.file?(File.join(ROOT, path))
-    errors << "manifest installation #{kind} missing file #{path}"
-  end
+  errors << "manifest installation #{kind} missing file #{path}" unless File.file?(File.join(ROOT, path))
 end
 
-skill_files = Dir[File.join(ROOT, "skills", "*", "SKILL.md")].map do |p|
+skill_files = Dir[File.join(ROOT, "skills", "*", "SKILL.md")].map { |p|
   p.delete_prefix("#{ROOT}/")
-end.sort
+}.sort
 manifest_skills = manifest.fetch("skills")
 manifest_skill_paths = manifest_skills.values.map { |entry| entry.fetch("path") }.sort
 
@@ -82,9 +78,7 @@ end
 
 missing_pattern_refs = pattern_refs.uniq.reject { |p| File.file?(File.join(ROOT, p)) }
 orphan_patterns = pattern_files.reject { |p| pattern_refs.include?(p) }
-unless missing_pattern_refs.empty?
-  errors << "manifest references missing patterns: #{missing_pattern_refs.join(', ')}"
-end
+errors << "manifest references missing patterns: #{missing_pattern_refs.join(', ')}" unless missing_pattern_refs.empty?
 errors << "unregistered pattern files: #{orphan_patterns.join(', ')}" unless orphan_patterns.empty?
 
 duplicate_patterns = pattern_refs.tally.select { |_path, count| count > 1 }
@@ -98,18 +92,16 @@ unless duplicate_patterns.empty?
   warnings << "testing registry intentionally dual-registers #{duplicate_patterns.size} patterns"
 end
 
-eval_files = Dir[File.join(ROOT, "evals", "**", "*.yml")].map do |p|
+eval_files = Dir[File.join(ROOT, "evals", "**", "*.yml")].map { |p|
   p.delete_prefix("#{ROOT}/")
-end.sort
-eval_refs = manifest.fetch("evaluations").values.flat_map do |entry|
+}.sort
+eval_refs = manifest.fetch("evaluations").values.flat_map { |entry|
   Array(entry.fetch("paths"))
-end.sort
+}.sort
 errors << "evaluation file/manifest mismatch" unless eval_files == eval_refs
 
 eval_refs.each do |path|
-  unless File.file?(File.join(ROOT, path))
-    errors << "manifest references missing evaluation #{path}"
-  end
+  errors << "manifest references missing evaluation #{path}" unless File.file?(File.join(ROOT, path))
 end
 
 skill_names = manifest_skills.keys
@@ -127,14 +119,12 @@ stale_system_tests = invoked_system_tests.reject { |path| File.file?(File.join(R
 unless missing_system_tests.empty?
   errors << "system tests not invoked by bin/validate: #{missing_system_tests.join(', ')}"
 end
-unless stale_system_tests.empty?
-  errors << "bin/validate invokes missing system tests: #{stale_system_tests.join(', ')}"
-end
+errors << "bin/validate invokes missing system tests: #{stale_system_tests.join(', ')}" unless stale_system_tests.empty?
 
 # Every test file must run through the gate, not only *_system_test.rb files.
-all_test_files = Dir[File.join(ROOT, "test", "*_test.rb")].map do |p|
+all_test_files = Dir[File.join(ROOT, "test", "*_test.rb")].map { |p|
   p.delete_prefix("#{ROOT}/")
-end.sort
+}.sort
 invoked_test_files = validate.scan(%r{test/[^\s"']+_test\.rb}).uniq
 unscheduled_test_files = all_test_files.reject { |path| invoked_test_files.include?(path) }
 unless unscheduled_test_files.empty?
@@ -148,15 +138,13 @@ expected_stack_minimality_evals = Dir[File.join(ROOT, "evals", "stack-minimality
 unless stack_minimality_files == expected_stack_minimality_evals
   errors << "stack-minimality evaluation registry mismatch"
 end
-unless stack_minimality_files.length >= 13
-  errors << "stack-minimality evaluation count must be >= 13"
-end
+errors << "stack-minimality evaluation count must be >= 13" unless stack_minimality_files.length >= 13
 
 eval_case_count = eval_files.sum do |relative|
   data = YAML.safe_load(
     File.read(File.join(ROOT, relative), encoding: "UTF-8"),
     permitted_classes: [],
-    aliases: false
+    aliases: false,
   )
   Array(data.fetch("cases")).length
 end
@@ -166,7 +154,7 @@ inventory = {
   "Skills" => skill_files.length,
   "Implementation patterns" => pattern_files.length,
   "Evaluation cases" => eval_case_count,
-  "Dedicated system/contract tests" => system_tests.length
+  "Dedicated system/contract tests" => system_tests.length,
 }
 
 inventory.each do |label, expected|
@@ -177,9 +165,7 @@ end
 
 iterations = File.read(File.join(ROOT, "docs", "ITERATIONS.md"), encoding: "UTF-8")
 current_milestone = iterations[/Current milestone:\*\* Iteration (\d+)/, 1].to_i
-unless current_milestone >= 51
-  errors << "docs/ITERATIONS.md current milestone is not an active post-audit milestone"
-end
+errors << "docs/ITERATIONS.md current milestone is not an active post-audit milestone" unless current_milestone >= 51
 if readme.include?("The next planned deep Rails boundary is **Authorization Engineering**")
   errors << "README still contains the stale pre-Iteration-46 roadmap text"
 end

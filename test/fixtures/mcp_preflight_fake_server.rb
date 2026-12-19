@@ -19,11 +19,11 @@ class McpPreflightFakeServer
 
   def pause_first_discovery
     $stdin.readline
-    sleep 60
+    sleep(60)
   end
 
   def write_response(request)
-    exit 0 if @options["exit_early"]
+    exit(0) if @options["exit_early"]
 
     response = response_for(request)
     return unless response
@@ -53,7 +53,7 @@ class McpPreflightFakeServer
       "capabilities" => tool_capabilities,
       "cacheScope" => "public",
       "ttlMs" => 30_000,
-      "_meta" => { "io.modelcontextprotocol/serverInfo" => server_info }
+      "_meta" => { "io.modelcontextprotocol/serverInfo" => server_info },
     }
   end
 
@@ -69,7 +69,7 @@ class McpPreflightFakeServer
     {
       "jsonrpc" => "2.0",
       "id" => request["id"],
-      "error" => { "code" => -32_601, "message" => "Method not found" }
+      "error" => { "code" => -32_601, "message" => "Method not found" },
     }
   end
 
@@ -77,7 +77,7 @@ class McpPreflightFakeServer
     result = {
       "protocolVersion" => "2025-11-25",
       "capabilities" => { "tools" => {} },
-      "serverInfo" => { "name" => "legacy-test-server", "version" => "1.0" }
+      "serverInfo" => { "name" => "legacy-test-server", "version" => "1.0" },
     }
     { "jsonrpc" => "2.0", "id" => request["id"], "result" => result }
   end

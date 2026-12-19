@@ -15,11 +15,11 @@ class SecurityAuditCliTest < Minitest::Test
       output, status = Open3.capture2({ "PATH" => "" }, RbConfig.ruby,
                                       File.join(ROOT, "bin/security-audit"), root)
 
-      assert_predicate status, :success?
+      assert_predicate(status, :success?)
       result = JSON.parse(output)
 
-      assert_equal 1, result.fetch("schema_version")
-      assert_equal root, result.fetch("repository")
+      assert_equal(1, result.fetch("schema_version"))
+      assert_equal(root, result.fetch("repository"))
       assert_match(/pass|fail|skipped/,
                    result.fetch("checks").fetch("brakeman").fetch("status").to_s)
       assert_match(/pass|fail|skipped/,

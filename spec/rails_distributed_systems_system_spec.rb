@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "RailsDistributedSystemsSystem" do
+RSpec.describe("RailsDistributedSystemsSystem") do
   let(:required_paths) do
     %w[
       skills/rails-distributed-systems/SKILL.md
@@ -18,7 +18,7 @@ RSpec.describe "RailsDistributedSystemsSystem" do
 
   it "required artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -28,16 +28,16 @@ RSpec.describe "RailsDistributedSystemsSystem" do
 
     skill = manifest.fetch("skills").fetch("rails-distributed-systems")
 
-    expect(skill.fetch("path")).to eq("skills/rails-distributed-systems/SKILL.md")
-    expect(skill.fetch("triggers")).to include("outbox")
-    expect(skill.fetch("triggers")).to include("inbox")
-    expect(skill.fetch("triggers")).to include("saga")
-    expect(skill.fetch("triggers")).to include("distributed lock")
+    expect(skill.fetch("path")).to(eq("skills/rails-distributed-systems/SKILL.md"))
+    expect(skill.fetch("triggers")).to(include("outbox"))
+    expect(skill.fetch("triggers")).to(include("inbox"))
+    expect(skill.fetch("triggers")).to(include("saga"))
+    expect(skill.fetch("triggers")).to(include("distributed lock"))
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.drop(1).each do |relative|
-      expect(rails_patterns).to include(relative)
+      expect(rails_patterns).to(include(relative))
     end
   end
 
@@ -46,11 +46,11 @@ RSpec.describe "RailsDistributedSystemsSystem" do
     change_contract = File.read(File.join(ROOT_DIR, "skills/rails-distributed-systems/SKILL.md"),
                                 encoding: "UTF-8")
 
-    expect(routing).to include("rails-distributed-systems")
-    expect(routing).to include("Distributed systems and service architecture")
-    expect(change_contract).to include("Distributed systems and service architecture changes")
-    expect(change_contract).to include("never assume exactly-once execution")
-    expect(change_contract).to include("distributed locks")
+    expect(routing).to(include("rails-distributed-systems"))
+    expect(routing).to(include("Distributed systems and service architecture"))
+    expect(change_contract).to(include("Distributed systems and service architecture changes"))
+    expect(change_contract).to(include("never assume exactly-once execution"))
+    expect(change_contract).to(include("distributed locks"))
   end
 
   it "skill covers failure and recovery contracts" do
@@ -69,11 +69,11 @@ RSpec.describe "RailsDistributedSystemsSystem" do
       Rollout compatibility
       Testing
     ].each do |heading|
-      expect(skill).to include(heading.split.map { |word| word }.join(" "))
+      expect(skill).to(include(heading.split.map { |word| word }.join(" ")))
     end
 
-    expect(skill).to include("Do not assume exactly-once execution.")
-    expect(skill).to include("producer commit before publish")
-    expect(skill).to include("consumer crash after side effect")
+    expect(skill).to(include("Do not assume exactly-once execution."))
+    expect(skill).to(include("producer commit before publish"))
+    expect(skill).to(include("consumer crash after side effect"))
   end
 end

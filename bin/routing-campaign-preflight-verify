@@ -11,7 +11,7 @@ CAMPAIGN_PATH = File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml")
 MANIFEST_PATH = File.join(ROOT, "skill-manifest.yml")
 ROUTING_PATH = File.join(ROOT, "router", "ROUTING.md")
 
-path = File.expand_path(ARGV.fetch(0) { abort "preflight JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("preflight JSON is required") })
 abort "preflight JSON not found: #{path}" unless File.file?(path)
 
 load_yaml = lambda { |file|
@@ -39,9 +39,7 @@ errors << "expected_runs mismatch" unless pc["expected_runs"].to_i == expected_r
 runtime = preflight.fetch("runtime", {})
 errors << "runtime provider must be ollama" unless runtime["provider"] == "ollama"
 errors << "runtime URL missing" if runtime["url"].to_s.strip.empty?
-unless runtime["version"].is_a?(Hash) && !runtime["version"].empty?
-  errors << "runtime version missing"
-end
+errors << "runtime version missing" unless runtime["version"].is_a?(Hash) && !runtime["version"].empty?
 model = runtime.fetch("model", {})
 errors << "model name missing" if model["name"].to_s.strip.empty?
 errors << "model digest missing" if model["digest"].to_s.strip.empty?
@@ -51,7 +49,7 @@ expected_hashes = {
   "manifest_sha256" => MANIFEST_PATH,
   "campaign_manifest_sha256" => CAMPAIGN_PATH,
   "routing_cases_sha256" => CASES_PATH,
-  "routing_contract_sha256" => ROUTING_PATH
+  "routing_contract_sha256" => ROUTING_PATH,
 }
 expected_hashes.each do |key, file|
   actual = Digest::SHA256.file(file).hexdigest

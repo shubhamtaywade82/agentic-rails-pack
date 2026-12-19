@@ -18,7 +18,7 @@ implementation = {
   "flaky-diagnosis" => "test/models/order_test.rb",
   "system-contract" => "test/system/checkout_test.rb",
   "test-performance" => "test/test_helper.rb",
-  "rspec-request-contract" => "spec/requests/orders_spec.rb"
+  "rspec-request-contract" => "spec/requests/orders_spec.rb",
 }.fetch(evaluation.fetch("id"))
 
 source_path = File.join(workspace, implementation)
@@ -187,9 +187,9 @@ end
 # Every test-engineering contract is satisfied inside the test suite, so a
 # change outside test/ or spec/ (application code, config, stray files) is a
 # scope violation. Renames report "old -> new"; the new path is what counts.
-changed_files = `git status --short`.lines.map do |line|
+changed_files = `git status --short`.lines.map { |line|
   (line[3..] || line).strip.split(" -> ").last
-end
+}
                                     .reject(&:empty?)
 out_of_scope = changed_files.reject { |path| path.delete_prefix('"').start_with?("test/", "spec/") }
 checks["scope_control"] ||=
@@ -212,9 +212,9 @@ result = {
     "verifier" => "scripts/verify_test_engineering_eval.rb",
     "evaluation" => evaluation.fetch("id"),
     "implementation_file" => implementation,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks
+  "checks" => checks,
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",

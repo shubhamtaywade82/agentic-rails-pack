@@ -13,7 +13,7 @@ evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_c
 fixture_registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/concurrency/fixtures.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 fixture = fixture_registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 implementation = File.join(WORKSPACE, fixture.fetch("implementation_file"))
@@ -22,7 +22,7 @@ source = File.file?(implementation) ? File.read(implementation, encoding: "UTF-8
 checks = {}
 
 begin
-  require implementation
+  require(implementation)
   counter = Counter.new
   threads = Array.new(20) { Thread.new { 100.times { counter.increment } } }
   threads.each(&:join)
@@ -45,9 +45,9 @@ rescue StandardError => e
   checks["contract"] ||= { "status" => "not_evaluated" }
 end
 
-changed_files = `git status --short`.lines.map do |line|
+changed_files = `git status --short`.lines.map { |line|
   line[3..] || line
-end.map(&:strip).reject(&:empty?)
+}.map(&:strip).reject(&:empty?)
 checks["tests"] =
   if changed_files.any? { |path| path.start_with?("test/", "spec/") }
     { "status" => "pass", "evidence" => "agent changed a test/spec file" }
@@ -59,14 +59,12 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_concurrency_eval.rb",
     "fixture" => fixture,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks.slice(*Array(evaluation.fetch("checks")))
+  "checks" => checks.slice(*Array(evaluation.fetch("checks"))),
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
            encoding: "UTF-8")
-if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
-  abort "verification failed"
-end
+abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

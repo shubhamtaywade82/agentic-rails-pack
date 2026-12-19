@@ -4,11 +4,11 @@
 require "digest"
 require "json"
 require "optparse"
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-archive-verify ARCHIVE_DIR"
-end.parse!
+}.parse!
 
-archive_dir = File.expand_path(ARGV.fetch(0) { abort "archive directory is required" })
+archive_dir = File.expand_path(ARGV.fetch(0) { abort("archive directory is required") })
 manifest_path = File.join(archive_dir, "ARCHIVE_MANIFEST.json")
 evidence_path = File.join(archive_dir, "evidence.json")
 
@@ -20,7 +20,7 @@ begin
   manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
   evidence = JSON.parse(File.read(evidence_path, encoding: "UTF-8"))
 rescue JSON::ParserError => e
-  abort "archive JSON is invalid: #{e.message}"
+  abort("archive JSON is invalid: #{e.message}")
 end
 
 errors = []
@@ -31,16 +31,12 @@ errors << "evidence protocol_version must be 1" unless evidence["protocol_versio
 
 supported_types = %w[skill-routing-experiment-v1 skill-routing-campaign-v1]
 errors << "unsupported evidence type" unless supported_types.include?(manifest["evidence_type"])
-unless manifest["evidence_type"] == evidence["evidence"]
-  errors << "manifest evidence type does not match evidence"
-end
+errors << "manifest evidence type does not match evidence" unless manifest["evidence_type"] == evidence["evidence"]
 
 source_evidence = manifest["source_evidence"]
 if source_evidence.is_a?(Hash)
   source_sha = source_evidence["sha256"].to_s
-  unless source_sha.match?(/\A[0-9a-f]{64}\z/)
-    errors << "source evidence SHA-256 must be 64 hex characters"
-  end
+  errors << "source evidence SHA-256 must be 64 hex characters" unless source_sha.match?(/\A[0-9a-f]{64}\z/)
   unless source_evidence["archive_path"] == "evidence.json"
     errors << "source evidence archive path must be evidence.json"
   end
@@ -62,21 +58,17 @@ end
 expected_archive_id = [
   safe_component(evidence["campaign"]),
   safe_component(evidence.dig("agent", "model")),
-  safe_component(evidence.dig("repository", "git_sha"))
+  safe_component(evidence.dig("repository", "git_sha")),
 ].join("/")
-unless manifest["archive_id"] == expected_archive_id
-  errors << "archive_id does not match evidence identity"
-end
+errors << "archive_id does not match evidence identity" unless manifest["archive_id"] == expected_archive_id
 
 expected_archive_dir = File.join(
   safe_component(evidence["campaign"]),
   safe_component(evidence.dig("agent", "model")),
-  safe_component(evidence.dig("repository", "git_sha"))
+  safe_component(evidence.dig("repository", "git_sha")),
 )
 relative_archive_dir = archive_dir.split(File::SEPARATOR).last(3).join("/")
-unless relative_archive_dir == expected_archive_dir
-  errors << "archive directory identity does not match archive_id"
-end
+errors << "archive directory identity does not match archive_id" unless relative_archive_dir == expected_archive_dir
 
 %w[repository agent campaign_metrics requested_runs completed_runs analysis].each do |key|
   errors << "#{key} does not match evidence" unless manifest[key] == evidence[key]

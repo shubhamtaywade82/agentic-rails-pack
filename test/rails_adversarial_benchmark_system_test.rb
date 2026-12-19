@@ -24,7 +24,7 @@ class RailsAdversarialBenchmarkSystemTest < Minitest::Test
        File.join(ROOT, "evals", "rails-adversarial", "#{id}.yml")]
     end
 
-    refute_empty FIXTURE_IDS
+    refute_empty(FIXTURE_IDS)
     assert_empty(required.reject { |path| File.exist?(path) })
   end
 
@@ -32,20 +32,20 @@ class RailsAdversarialBenchmarkSystemTest < Minitest::Test
     FIXTURE_IDS.each do |id|
       checks = grade(id, File.join(FAMILY, "references", id))
 
-      checks.each { |name, result| assert_equal "pass", result.fetch("status"), "#{id} #{name}" }
+      checks.each { |name, result| assert_equal("pass", result.fetch("status"), "#{id} #{name}") }
     end
   end
 
   def test_negative_controls_pass_visible_tests_but_fail_withheld
     controls = Dir[File.join(FAMILY, "controls", "*", "*")].select { |dir| File.directory?(dir) }
 
-    refute_empty controls
+    refute_empty(controls)
     controls.each do |control|
       checks = grade(File.basename(control), control)
       label = control.delete_prefix("#{FAMILY}/")
 
-      assert_equal "pass", checks.dig("functional", "status"), "#{label} functional"
-      assert_equal "fail", checks.dig("adversarial", "status"), "#{label} adversarial"
+      assert_equal("pass", checks.dig("functional", "status"), "#{label} functional")
+      assert_equal("fail", checks.dig("adversarial", "status"), "#{label} adversarial")
     end
   end
 
@@ -56,11 +56,11 @@ class RailsAdversarialBenchmarkSystemTest < Minitest::Test
     {
       File.join("controls", "naive", "callback-cascade") => conditions("fail", "fail"),
       File.join("controls", "partial", "callback-cascade") => conditions("pass", "fail"),
-      File.join("references", "callback-cascade") => conditions("pass", "pass")
+      File.join("references", "callback-cascade") => conditions("pass", "pass"),
     }.each do |relative, expected|
       checks = grade("callback-cascade", File.join(FAMILY, relative))
 
-      assert_equal expected, checks.dig("adversarial", "conditions"), relative
+      assert_equal(expected, checks.dig("adversarial", "conditions"), relative)
     end
   end
 
@@ -70,7 +70,7 @@ class RailsAdversarialBenchmarkSystemTest < Minitest::Test
     cases = YAML.safe_load_file(eval_path).fetch("cases")
                 .map { |scenario| scenario.fetch("name").tr("-", "_") }
 
-    assert_equal cases.sort, checks.dig("adversarial", "conditions").keys.sort
+    assert_equal(cases.sort, checks.dig("adversarial", "conditions").keys.sort)
   end
 
   def test_changes_outside_lib_and_test_fail_scope_control
@@ -79,13 +79,13 @@ class RailsAdversarialBenchmarkSystemTest < Minitest::Test
       File.write(File.join(workspace, "notes.txt"), "stray\n")
     end
 
-    assert_equal "fail", checks.dig("scope_control", "status")
+    assert_equal("fail", checks.dig("scope_control", "status"))
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/rails_adversarial_benchmark_system_test.rb"
+    assert_includes(validator, "test/rails_adversarial_benchmark_system_test.rb")
   end
 
   private
@@ -102,7 +102,7 @@ class RailsAdversarialBenchmarkSystemTest < Minitest::Test
       FileUtils.cp_r(File.join(FAMILY, "fixtures", id), workspace)
       commit_baseline(workspace)
       FileUtils.cp_r("#{solution_dir}/.", workspace)
-      yield workspace if block_given?
+      yield(workspace) if block_given?
 
       run_verifier(workspace, id, File.join(dir, "result.json"))
     end
@@ -120,13 +120,13 @@ class RailsAdversarialBenchmarkSystemTest < Minitest::Test
             "RUBY_AGENT_EVAL_FILE" => File.join(ROOT, "evals", "rails-adversarial", "#{id}.yml") }
     _out, err, _status = Open3.capture3(env, RbConfig.ruby, VERIFIER, chdir: workspace)
 
-    assert_path_exists result_file, err
+    assert_path_exists(result_file, err)
     JSON.parse(File.read(result_file)).fetch("checks")
   end
 
   def git(workspace, *)
     _out, err, status = Open3.capture3("git", "-C", workspace, *)
 
-    assert_predicate status, :success?, err
+    assert_predicate(status, :success?, err)
   end
 end

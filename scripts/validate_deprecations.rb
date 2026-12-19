@@ -8,9 +8,7 @@ MIGRATION_DOC = "docs/REACT_AGENT_SKILLS_MIGRATION.md"
 REQUIRED_SCOPE = "new_standalone_react_typescript_work"
 
 def validate_status_and_scope(errors, skill, entry)
-  unless entry["status"] == "deprecated"
-    errors << "deprecation #{skill} must have status deprecated"
-  end
+  errors << "deprecation #{skill} must have status deprecated" unless entry["status"] == "deprecated"
   return if entry["scope"] == REQUIRED_SCOPE
 
   errors << "deprecation #{skill} has an invalid scope"
@@ -70,7 +68,7 @@ abort "missing skill-manifest.yml" unless File.file?(MANIFEST_PATH)
 manifest = YAML.safe_load(
   File.read(MANIFEST_PATH, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 
 skills = manifest.fetch("skills")
@@ -94,15 +92,11 @@ entries.each do |skill, entry|
 end
 
 relocated = manifest.fetch("relocated_skills", nil).to_h
-if entries.empty? && relocated.empty?
-  errors << "manifest must declare deprecations or relocated_skills"
-end
+errors << "manifest must declare deprecations or relocated_skills" if entries.empty? && relocated.empty?
 relocated.each do |skill, target|
   errors << "relocated skill #{skill} is still registered in skills" if skills.key?(skill)
   errors << "relocated skill #{skill} is still deprecated in place" if entries.key?(skill)
-  if File.exist?(File.join(ROOT, "skills", skill))
-    errors << "relocated skill #{skill} directory still exists on disk"
-  end
+  errors << "relocated skill #{skill} directory still exists on disk" if File.exist?(File.join(ROOT, "skills", skill))
   next if target.is_a?(String) && target.match?(%r{\A[a-z0-9-]+ / .+})
 
   errors << "relocated skill #{skill} must name its destination as '<pack> / <skill>'"

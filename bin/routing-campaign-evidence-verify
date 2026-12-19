@@ -14,14 +14,14 @@ CASES_PATH = File.join(ROOT, "router", "ROUTING_CASES.yml")
 CAMPAIGN_PATH = File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml")
 
 options = { check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign-evidence-verify EVIDENCE_JSON [options]"
   opts.on("--check-files", "Recalculate all recorded artifact hashes") do
     options[:check_files] = true
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "campaign evidence JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("campaign evidence JSON is required") })
 abort "campaign evidence JSON not found: #{path}" unless File.file?(path)
 
 evidence = JSON.parse(File.read(path, encoding: "UTF-8"))
@@ -32,9 +32,7 @@ routing_cases = YAML.safe_load(File.read(CASES_PATH, encoding: "UTF-8"), permitt
 
 errors = []
 errors << "protocol_version must be 1" unless evidence["protocol_version"].to_i == 1
-unless evidence["evidence"] == "skill-routing-campaign-v1"
-  errors << "evidence type must be skill-routing-campaign-v1"
-end
+errors << "evidence type must be skill-routing-campaign-v1" unless evidence["evidence"] == "skill-routing-campaign-v1"
 
 %w[campaign campaign_version routing_case_count requested_repetitions requested_runs completed_runs
    repository agent campaign_metrics analysis artifacts intake replay].each do |key|
@@ -46,13 +44,9 @@ expected_repetitions = campaign_config.fetch("execution").fetch("repetitions").t
 expected_runs = expected_cases * expected_repetitions
 
 errors << "campaign id mismatch" unless evidence["campaign"] == campaign_config.fetch("id")
-unless evidence["campaign_version"].to_i == campaign_config.fetch("version").to_i
-  errors << "campaign version mismatch"
-end
+errors << "campaign version mismatch" unless evidence["campaign_version"].to_i == campaign_config.fetch("version").to_i
 errors << "routing_case_count mismatch" unless evidence["routing_case_count"].to_i == expected_cases
-unless evidence["requested_repetitions"].to_i == expected_repetitions
-  errors << "requested_repetitions mismatch"
-end
+errors << "requested_repetitions mismatch" unless evidence["requested_repetitions"].to_i == expected_repetitions
 errors << "requested_runs mismatch" unless evidence["requested_runs"].to_i == expected_runs
 errors << "completed_runs mismatch" unless evidence["completed_runs"].to_i == expected_runs
 errors << "intake verification missing" unless evidence.dig("intake", "verified") == true
@@ -86,9 +80,7 @@ artifacts.each do |key, metadata|
   end
 
   digest = metadata["sha256"].to_s
-  unless digest.match?(/\A[0-9a-f]{64}\z/)
-    errors << "artifact #{key} sha256 must be 64 hex characters"
-  end
+  errors << "artifact #{key} sha256 must be 64 hex characters" unless digest.match?(/\A[0-9a-f]{64}\z/)
   errors << "artifact #{key} bytes must be >= 0" unless metadata["bytes"].to_i >= 0
 
   next unless options[:check_files]
@@ -99,12 +91,8 @@ artifacts.each do |key, metadata|
   elsif !File.file?(artifact_path)
     errors << "artifact #{key} unavailable at #{artifact_path}"
   else
-    unless Digest::SHA256.file(artifact_path).hexdigest == digest
-      errors << "artifact #{key} SHA-256 mismatch"
-    end
-    unless File.size(artifact_path) == metadata["bytes"].to_i
-      errors << "artifact #{key} byte size mismatch"
-    end
+    errors << "artifact #{key} SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
+    errors << "artifact #{key} byte size mismatch" unless File.size(artifact_path) == metadata["bytes"].to_i
   end
 end
 
@@ -123,7 +111,7 @@ if options[:check_files] && errors.empty?
         "--output", temp.path,
         chdir: ROOT
       )
-      warn stderr unless stderr.empty?
+      warn(stderr) unless stderr.empty?
       errors << "routing analysis recomputation failed" unless status.success?
       if status.success?
         recomputed_report = JSON.parse(File.read(temp.path, encoding: "UTF-8"))

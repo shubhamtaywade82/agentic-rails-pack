@@ -25,7 +25,7 @@ class RailsAuthenticationSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -33,7 +33,7 @@ class RailsAuthenticationSystemTest < Minitest::Test
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-authentication")
 
-    assert_equal "skills/rails-authentication/SKILL.md", skill.fetch("path")
+    assert_equal("skills/rails-authentication/SKILL.md", skill.fetch("path"))
     [
       "authentication",
       "session",
@@ -44,8 +44,8 @@ class RailsAuthenticationSystemTest < Minitest::Test
       "session revocation",
       "remember me",
       "bearer token",
-      "account lockout"
-    ].each { |trigger| assert_includes skill.fetch("triggers"), trigger }
+      "account lockout",
+    ].each { |trigger| assert_includes(skill.fetch("triggers"), trigger) }
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
@@ -62,16 +62,16 @@ class RailsAuthenticationSystemTest < Minitest::Test
       authentication-context-propagation
       authentication-freshness-boundary
     ].each do |name|
-      assert_includes rails_patterns, "patterns/rails/#{name}.md"
+      assert_includes(rails_patterns, "patterns/rails/#{name}.md")
     end
 
     testing_patterns = manifest.fetch("patterns").fetch("testing").fetch("paths")
 
-    assert_includes testing_patterns, "patterns/testing/authentication-testing.md"
+    assert_includes(testing_patterns, "patterns/testing/authentication-testing.md")
 
     evaluation_paths = manifest.fetch("evaluations").fetch("rails-authentication").fetch("paths")
 
-    assert_includes evaluation_paths, "evals/rails/authentication-contract.yml"
+    assert_includes(evaluation_paths, "evals/rails/authentication-contract.yml")
   end
 
   def test_router_and_agent_contract_include_authentication
@@ -79,28 +79,28 @@ class RailsAuthenticationSystemTest < Minitest::Test
     change_contract = File.read(File.join(ROOT, "skills/rails-authentication/SKILL.md"),
                                 encoding: "UTF-8")
 
-    assert_includes routing, "Rails Authentication engineering"
-    assert_includes routing, "rails-authentication"
-    assert_includes routing, "session-fixation-rotation"
+    assert_includes(routing, "Rails Authentication engineering")
+    assert_includes(routing, "rails-authentication")
+    assert_includes(routing, "session-fixation-rotation")
 
-    assert_includes change_contract, "Rails authentication changes"
-    assert_includes change_contract, "authentication and authorization remain separate"
-    assert_includes change_contract, "session fixation"
-    assert_includes change_contract, "credential material"
+    assert_includes(change_contract, "Rails authentication changes")
+    assert_includes(change_contract, "authentication and authorization remain separate")
+    assert_includes(change_contract, "session fixation")
+    assert_includes(change_contract, "credential material")
   end
 
   def test_evaluation_activates_expected_skills_and_patterns
     evaluation = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/authentication-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "evals/rails/authentication-contract.yml"), encoding: "UTF-8"),
     )
 
-    assert_includes evaluation.fetch("skills"), "rails-authentication"
-    assert_includes evaluation.fetch("skills"), "rails-security"
-    assert_includes evaluation.fetch("skills"), "rails-test-engineering"
-    assert_includes evaluation.fetch("patterns"), "session-fixation-rotation"
-    assert_includes evaluation.fetch("patterns"), "password-recovery-contract"
-    assert_includes evaluation.fetch("patterns"), "browser-api-auth-boundary"
-    assert_includes evaluation.fetch("patterns"), "authentication-testing"
+    assert_includes(evaluation.fetch("skills"), "rails-authentication")
+    assert_includes(evaluation.fetch("skills"), "rails-security")
+    assert_includes(evaluation.fetch("skills"), "rails-test-engineering")
+    assert_includes(evaluation.fetch("patterns"), "session-fixation-rotation")
+    assert_includes(evaluation.fetch("patterns"), "password-recovery-contract")
+    assert_includes(evaluation.fetch("patterns"), "browser-api-auth-boundary")
+    assert_includes(evaluation.fetch("patterns"), "authentication-testing")
   end
 
   def test_skill_covers_authentication_lifecycle
@@ -123,15 +123,15 @@ class RailsAuthenticationSystemTest < Minitest::Test
       "Observability and audit",
       "Testing strategy",
       "Multi-device session management",
-      "Compromise response"
-    ].each { |section| assert_includes skill, section }
+      "Compromise response",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill, "Authentication answers:"
-    assert_includes skill, "Authorization answers a different question"
-    assert_includes skill,
-                    "A successful login must not preserve attacker-controlled pre-authentication session state."
-    assert_includes skill, "Reset tokens must not be logged"
-    assert_includes skill, "Never serialize passwords, session cookies, bearer tokens"
+    assert_includes(skill, "Authentication answers:")
+    assert_includes(skill, "Authorization answers a different question")
+    assert_includes(skill,
+                    "A successful login must not preserve attacker-controlled pre-authentication session state.")
+    assert_includes(skill, "Reset tokens must not be logged")
+    assert_includes(skill, "Never serialize passwords, session cookies, bearer tokens")
   end
 end
 
@@ -144,6 +144,6 @@ class RailsAuthenticationRails8ContractTest < Minitest::Test
     missing = ["rails generate authentication", "Current.session", "generates_token_for",
                "rate_limit", "Devise", "Rails 7.1"].reject { |tok| skill.include?(tok) }
 
-    assert_empty missing, "missing tokens: #{missing.join(', ')}"
+    assert_empty(missing, "missing tokens: #{missing.join(', ')}")
   end
 end

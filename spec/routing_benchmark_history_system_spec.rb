@@ -6,7 +6,7 @@ require "rbconfig"
 require "fileutils"
 require "tmpdir"
 
-RSpec.describe "RoutingBenchmarkHistorySystem" do
+RSpec.describe("RoutingBenchmarkHistorySystem") do
   it "history indexes campaign archives without ranking" do
     Dir.mktmpdir("routing-history") do |dir|
       archive = File.join(dir, "skill-routing-public-v1", "model-a", "sha")
@@ -23,17 +23,17 @@ RSpec.describe "RoutingBenchmarkHistorySystem" do
           "requested_runs" => 42,
           "completed_runs" => 42,
           "analysis" => {},
-          "artifacts" => { "campaign" => {} }
-        )
+          "artifacts" => { "campaign" => {} },
+        ),
       )
       stdout, stderr, status = Open3.capture3(
         RbConfig.ruby, File.join(ROOT_DIR, "bin", "routing-history"), dir, chdir: ROOT_DIR
       )
 
-      expect(status).to be_success, "#{stdout}\n#{stderr}"
+      expect(status).to(be_success, "#{stdout}\n#{stderr}")
       history = JSON.parse(stdout)
 
-      expect(history.fetch("campaign_count")).to eq(1)
+      expect(history.fetch("campaign_count")).to(eq(1))
     end
   end
 
@@ -41,14 +41,14 @@ RSpec.describe "RoutingBenchmarkHistorySystem" do
     source = File.read(File.join(ROOT_DIR, "bin", "routing-model-matrix-report"),
                        encoding: "UTF-8")
 
-    expect(source).to include('"comparison" => "descriptive-only"')
-    expect(source).not_to include("winner")
-    expect(source).not_to include("ranking")
+    expect(source).to(include('"comparison" => "descriptive-only"'))
+    expect(source).not_to(include("winner"))
+    expect(source).not_to(include("ranking"))
   end
 
   it "validator executes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to include("test/routing_benchmark_history_system_test.rb")
+    expect(validator).to(include("test/routing_benchmark_history_system_test.rb"))
   end
 end

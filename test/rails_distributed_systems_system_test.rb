@@ -19,7 +19,7 @@ class RailsDistributedSystemsSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -28,16 +28,16 @@ class RailsDistributedSystemsSystemTest < Minitest::Test
 
     skill = manifest.fetch("skills").fetch("rails-distributed-systems")
 
-    assert_equal "skills/rails-distributed-systems/SKILL.md", skill.fetch("path")
-    assert_includes skill.fetch("triggers"), "outbox"
-    assert_includes skill.fetch("triggers"), "inbox"
-    assert_includes skill.fetch("triggers"), "saga"
-    assert_includes skill.fetch("triggers"), "distributed lock"
+    assert_equal("skills/rails-distributed-systems/SKILL.md", skill.fetch("path"))
+    assert_includes(skill.fetch("triggers"), "outbox")
+    assert_includes(skill.fetch("triggers"), "inbox")
+    assert_includes(skill.fetch("triggers"), "saga")
+    assert_includes(skill.fetch("triggers"), "distributed lock")
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.drop(1).each do |relative|
-      assert_includes rails_patterns, relative
+      assert_includes(rails_patterns, relative)
     end
   end
 
@@ -46,11 +46,11 @@ class RailsDistributedSystemsSystemTest < Minitest::Test
     change_contract = File.read(File.join(ROOT, "skills/rails-distributed-systems/SKILL.md"),
                                 encoding: "UTF-8")
 
-    assert_includes routing, "rails-distributed-systems"
-    assert_includes routing, "Distributed systems and service architecture"
-    assert_includes change_contract, "Distributed systems and service architecture changes"
-    assert_includes change_contract, "never assume exactly-once execution"
-    assert_includes change_contract, "distributed locks"
+    assert_includes(routing, "rails-distributed-systems")
+    assert_includes(routing, "Distributed systems and service architecture")
+    assert_includes(change_contract, "Distributed systems and service architecture changes")
+    assert_includes(change_contract, "never assume exactly-once execution")
+    assert_includes(change_contract, "distributed locks")
   end
 
   def test_skill_covers_failure_and_recovery_contracts
@@ -69,11 +69,11 @@ class RailsDistributedSystemsSystemTest < Minitest::Test
       Rollout compatibility
       Testing
     ].each do |heading|
-      assert_includes skill, heading.split.map { |word| word }.join(" ")
+      assert_includes(skill, heading.split.map { |word| word }.join(" "))
     end
 
-    assert_includes skill, "Do not assume exactly-once execution."
-    assert_includes skill, "producer commit before publish"
-    assert_includes skill, "consumer crash after side effect"
+    assert_includes(skill, "Do not assume exactly-once execution.")
+    assert_includes(skill, "producer commit before publish")
+    assert_includes(skill, "consumer crash after side effect")
   end
 end

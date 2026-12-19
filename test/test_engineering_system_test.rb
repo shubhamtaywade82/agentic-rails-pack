@@ -42,12 +42,12 @@ class TestEngineeringSystemTest < Minitest::Test
     "RSpec/MultipleExpectations",
     "WebMock.disable_net_connect!(allow_localhost: true)",
     "filter_sensitive_data",
-    "Do not add WebMock or VCR to a suite that isolates HTTP another way"
+    "Do not add WebMock or VCR to a suite that isolates HTTP another way",
   ].freeze
 
   def test_all_test_engineering_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -58,7 +58,7 @@ class TestEngineeringSystemTest < Minitest::Test
     Dir[File.join(ROOT, "evals/test-engineering/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
-      evaluation.fetch("skills").each { |skill| assert_includes registered, skill }
+      evaluation.fetch("skills").each { |skill| assert_includes(registered, skill) }
     end
   end
 
@@ -66,7 +66,7 @@ class TestEngineeringSystemTest < Minitest::Test
     reference = File.read(File.join(ROOT, "skills/rails-test-engineering/references/rspec.md"),
                           encoding: "UTF-8")
 
-    RSPEC_REFERENCE_RULES.each { |rule| assert_includes reference, rule }
+    RSPEC_REFERENCE_RULES.each { |rule| assert_includes(reference, rule) }
   end
 
   # The consumer lint snippet in the RSpec reference must not drift from the
@@ -76,14 +76,14 @@ class TestEngineeringSystemTest < Minitest::Test
                           encoding: "UTF-8")
     snippet = reference[/^## Lint enforcement.*?```yaml\n(.*?)```/m, 1]
 
-    refute_nil snippet, "RSpec reference must contain the consumer lint snippet"
+    refute_nil(snippet, "RSpec reference must contain the consumer lint snippet")
 
     consumer = YAML.safe_load(snippet)
     policy = YAML.safe_load_file(File.join(ROOT, ".rubocop.yml"))
 
-    assert_includes consumer.fetch("plugins"), "rubocop-rspec"
+    assert_includes(consumer.fetch("plugins"), "rubocop-rspec")
     consumer.except("plugins").each do |cop, settings|
-      assert_equal policy.fetch(cop), settings, "#{cop} differs from .rubocop.yml"
+      assert_equal(policy.fetch(cop), settings, "#{cop} differs from .rubocop.yml")
     end
   end
 
@@ -94,7 +94,7 @@ class TestEngineeringSystemTest < Minitest::Test
     tokens = %w[Minitest RSpec FactoryBot fixtures]
 
     [rails_te, tdd].each do |text|
-      tokens.each { |tok| assert_includes text, tok }
+      tokens.each { |tok| assert_includes(text, tok) }
     end
   end
 end
@@ -109,14 +109,14 @@ class TestEngineeringScopeControlTest < Minitest::Test
   # passes; any change outside test/ or spec/ fails.
   def test_scope_control_passes_references_and_rejects_out_of_suite_changes
     %w[boundary-selection rspec-request-contract].each do |eval_id|
-      assert_equal "pass", verify_scope(eval_id).fetch("status"), "#{eval_id} reference scope"
+      assert_equal("pass", verify_scope(eval_id).fetch("status"), "#{eval_id} reference scope")
 
       stray = verify_scope(eval_id) do |workspace|
         File.write(File.join(workspace, "app.rb"), "1\n")
       end
 
-      assert_equal "fail", stray.fetch("status")
-      assert_equal ["app.rb"], stray.dig("evidence", "outside_test_suite")
+      assert_equal("fail", stray.fetch("status"))
+      assert_equal(["app.rb"], stray.dig("evidence", "outside_test_suite"))
     end
   end
 
@@ -130,7 +130,7 @@ class TestEngineeringScopeControlTest < Minitest::Test
       FileUtils.cp_r(File.join(BENCHMARK, "fixtures", eval_id), workspace)
       commit_baseline(workspace)
       FileUtils.cp_r("#{File.join(BENCHMARK, 'references', eval_id)}/.", workspace)
-      yield workspace if block_given?
+      yield(workspace) if block_given?
 
       run_verifier(workspace, eval_id, File.join(dir, "result.json"))
     end
@@ -148,13 +148,13 @@ class TestEngineeringScopeControlTest < Minitest::Test
             "RUBY_AGENT_EVAL_FILE" => File.join(ROOT, "evals/test-engineering/#{eval_id}.yml") }
     _out, err, _status = Open3.capture3(env, RbConfig.ruby, VERIFIER, chdir: workspace)
 
-    assert_path_exists result_file, err
+    assert_path_exists(result_file, err)
     JSON.parse(File.read(result_file)).fetch("checks").fetch("scope_control")
   end
 
   def git(workspace, *)
     _out, err, status = Open3.capture3("git", "-C", workspace, *)
 
-    assert_predicate status, :success?, err
+    assert_predicate(status, :success?, err)
   end
 end

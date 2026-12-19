@@ -60,7 +60,7 @@ module RubyAgentSkills
     def self.safe_relative!(relative)
       path = relative.to_s
       escapes = path.empty? || Pathname.new(path).absolute? || path.split("/").include?("..")
-      raise ArgumentError, "unsafe fixture path: #{relative.inspect}" if escapes
+      raise(ArgumentError, "unsafe fixture path: #{relative.inspect}") if escapes
 
       path
     end
@@ -78,11 +78,11 @@ module RubyAgentSkills
       env = {}
       if bundled
         gemfile = File.join(dir, "Gemfile")
-        raise ArgumentError, "bundled fixture has no Gemfile in #{dir}" unless File.file?(gemfile)
+        raise(ArgumentError, "bundled fixture has no Gemfile in #{dir}") unless File.file?(gemfile)
 
         env["BUNDLE_GEMFILE"] = gemfile
       end
-      Open3.capture3(env, *command(test_file: test_file, bundled: bundled), chdir: dir)
+      Open3.capture3(env, *command(test_file:, bundled:), chdir: dir)
     end
 
     def self.restore_pristine(fixture_root:, scratch:, paths:)
@@ -100,7 +100,7 @@ module RubyAgentSkills
     def self.call(workspace:, fixture_root:, test_file:, support_paths: [], bundled: false)
       paths = [test_file, *support_paths].map { |relative| safe_relative!(relative) }
       pristine = File.join(fixture_root, test_file)
-      raise ArgumentError, "fixture test file not found: #{pristine}" unless File.file?(pristine)
+      raise(ArgumentError, "fixture test file not found: #{pristine}") unless File.file?(pristine)
 
       pristine_text = File.binread(pristine)
       submitted = File.join(workspace, test_file)
@@ -110,11 +110,11 @@ module RubyAgentSkills
 
       Dir.mktmpdir("ruby-agent-fixture-test-") do |scratch|
         FileUtils.cp_r(File.join(workspace, "."), scratch)
-        restore_pristine(fixture_root: fixture_root, scratch: scratch, paths: paths)
+        restore_pristine(fixture_root:, scratch:, paths:)
 
-        stdout, stderr, status = execute(dir: scratch, test_file: test_file, bundled: bundled)
+        stdout, stderr, status = execute(dir: scratch, test_file:, bundled:)
         Result.new(
-          stdout: stdout, stderr: stderr, status: status,
+          stdout:, stderr:, status:,
           test_modified: modified, test_weakened: weakened
         )
       end

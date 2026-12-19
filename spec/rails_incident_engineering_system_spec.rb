@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "RailsIncidentEngineeringSystem" do
+RSpec.describe("RailsIncidentEngineeringSystem") do
   let(:required_paths) do
     %w[
       skills/rails-incident-engineering/SKILL.md
@@ -19,7 +19,7 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
 
   it "required artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -28,15 +28,15 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
                                         encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-incident-engineering")
 
-    expect(skill.fetch("path")).to eq("skills/rails-incident-engineering/SKILL.md")
-    expect(skill.fetch("triggers")).to include("production incident")
-    expect(skill.fetch("triggers")).to include("operational runbook")
-    expect(skill.fetch("triggers")).to include("safe production debugging")
-    expect(skill.fetch("triggers")).to include("post-incident review")
+    expect(skill.fetch("path")).to(eq("skills/rails-incident-engineering/SKILL.md"))
+    expect(skill.fetch("triggers")).to(include("production incident"))
+    expect(skill.fetch("triggers")).to(include("operational runbook"))
+    expect(skill.fetch("triggers")).to(include("safe production debugging"))
+    expect(skill.fetch("triggers")).to(include("post-incident review"))
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    required_paths.drop(1).each { |relative| expect(rails_patterns).to include(relative) }
+    required_paths.drop(1).each { |relative| expect(rails_patterns).to(include(relative)) }
   end
 
   it "router and agent contract include incident guidance" do
@@ -44,11 +44,11 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
     change_contract = File.read(File.join(ROOT_DIR, "skills/rails-incident-engineering/SKILL.md"),
                                 encoding: "UTF-8")
 
-    expect(routing).to include("Rails incident engineering")
-    expect(routing).to include("rails-incident-engineering")
-    expect(change_contract).to include("Rails incident engineering changes")
-    expect(change_contract).to include("reversible")
-    expect(change_contract).to include("recovery")
+    expect(routing).to(include("Rails incident engineering"))
+    expect(routing).to(include("rails-incident-engineering"))
+    expect(change_contract).to(include("Rails incident engineering changes"))
+    expect(change_contract).to(include("reversible"))
+    expect(change_contract).to(include("recovery"))
   end
 
   it "existing observability evaluations activate incident skill" do
@@ -57,7 +57,7 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
       evaluation = YAML.safe_load(File.read(File.join(ROOT_DIR, "evals/observability", filename),
                                             encoding: "UTF-8"))
 
-      expect(evaluation.fetch("skills")).to include("rails-incident-engineering")
+      expect(evaluation.fetch("skills")).to(include("rails-incident-engineering"))
     end
   end
 
@@ -77,13 +77,13 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
       "Runbooks",
       "Security during incidents",
       "Post-incident review",
-      "Incident-to-engineering feedback loop"
-    ].each { |section| expect(skill).to include(section) }
+      "Incident-to-engineering feedback loop",
+    ].each { |section| expect(skill).to(include(section)) }
 
-    expect(skill).to include(
-      "Do not close an incident solely because error logs stopped increasing."
-    )
-    expect(skill).to include("Never execute destructive SQL")
-    expect(skill).to include("Never add credentials")
+    expect(skill).to(include(
+                       "Do not close an incident solely because error logs stopped increasing.",
+                     ))
+    expect(skill).to(include("Never execute destructive SQL"))
+    expect(skill).to(include("Never add credentials"))
   end
 end

@@ -24,7 +24,7 @@ class ObservabilitySystemTest < Minitest::Test
 
   def test_all_observability_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -35,8 +35,8 @@ class ObservabilitySystemTest < Minitest::Test
     Dir[File.join(ROOT, "evals/observability/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
-      assert_includes registered, "rails-observability"
-      evaluation.fetch("skills").each { |skill| assert_includes registered, skill }
+      assert_includes(registered, "rails-observability")
+      evaluation.fetch("skills").each { |skill| assert_includes(registered, skill) }
     end
   end
 end

@@ -41,20 +41,20 @@ class SkillPackDualRegisteredPatternSystemTest < Minitest::Test
   def test_resolves_without_ambiguity
     pack = RubyAgentSkills::SkillPack.new(root: build_pack)
 
-    assert_equal "patterns/one/cross-listed.md", pack.send(:resolve_pattern, "cross-listed")
+    assert_equal("patterns/one/cross-listed.md", pack.__send__(:resolve_pattern, "cross-listed"))
   end
 
   def test_materialize_succeeds
     root = build_pack
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
     result = pack.materialize(
       evaluation: { "prompt" => "Demo", "skills" => ["demo"],
                     "patterns" => ["pattern:cross-listed"] },
-      workspace: Dir.mktmpdir("workspace")
+      workspace: Dir.mktmpdir("workspace"),
     )
 
-    assert_equal "# Cross-listed\n",
+    assert_equal("# Cross-listed\n",
                  File.read(File.join(result.fetch("patterns_dir"), "one", "cross-listed.md"),
-                           encoding: "UTF-8")
+                           encoding: "UTF-8"))
   end
 end

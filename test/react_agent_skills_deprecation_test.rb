@@ -16,20 +16,20 @@ class ReactAgentSkillsDeprecationTest < Minitest::Test
     "react-testing-engineering" => "react-agent-skills / react-testing-engineering + frontend-e2e",
     "react-accessibility-performance" =>
       "react-agent-skills / react-accessibility + react-performance",
-    "react-architecture" => "react-agent-skills / react-architecture"
+    "react-architecture" => "react-agent-skills / react-architecture",
   }.freeze
 
   def test_manifest_relocates_every_frontend_skill
     manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
 
-    assert_equal MAPPINGS, manifest.fetch("relocated_skills")
-    assert_empty manifest.fetch("deprecations")
-    assert_empty manifest.fetch("skills").keys & MAPPINGS.keys
+    assert_equal(MAPPINGS, manifest.fetch("relocated_skills"))
+    assert_empty(manifest.fetch("deprecations"))
+    assert_empty(manifest.fetch("skills").keys & MAPPINGS.keys)
   end
 
   def test_relocated_skill_directories_are_removed
     MAPPINGS.each_key do |skill|
-      refute_path_exists File.join(ROOT, "skills", skill)
+      refute_path_exists(File.join(ROOT, "skills", skill))
     end
   end
 
@@ -39,8 +39,8 @@ class ReactAgentSkillsDeprecationTest < Minitest::Test
     cases.each do |routing_case|
       expected = Array(routing_case["primary_skills"]) + Array(routing_case["secondary_skills"])
 
-      assert_empty expected & MAPPINGS.keys,
-                   "#{routing_case.fetch('id')} expects a relocated skill"
+      assert_empty(expected & MAPPINGS.keys,
+                   "#{routing_case.fetch('id')} expects a relocated skill")
     end
   end
 
@@ -52,7 +52,7 @@ class ReactAgentSkillsDeprecationTest < Minitest::Test
     retained.each do |path|
       text = File.read(path, encoding: "UTF-8").gsub(%r{react-agent-skills / [a-z0-9+ -]+}, "")
 
-      refute_match pattern, text, "#{path.delete_prefix("#{ROOT}/")} depends on a relocated skill"
+      refute_match(pattern, text, "#{path.delete_prefix("#{ROOT}/")} depends on a relocated skill")
     end
   end
 
@@ -60,8 +60,8 @@ class ReactAgentSkillsDeprecationTest < Minitest::Test
     document = File.read(File.join(ROOT, "docs", "REACT_AGENT_SKILLS_MIGRATION.md"))
 
     MAPPINGS.each do |skill, replacement|
-      assert_includes document, "| #{skill} | #{replacement} |"
+      assert_includes(document, "| #{skill} | #{replacement} |")
     end
-    assert_includes document, "relocated out of `agentic-rails-pack`"
+    assert_includes(document, "relocated out of `agentic-rails-pack`")
   end
 end

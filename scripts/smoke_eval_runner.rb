@@ -6,7 +6,7 @@ require "tmpdir"
 require_relative "../lib/ruby_agent_skills/eval_runner"
 
 root = File.expand_path("..", __dir__)
-runner = RubyAgentSkills::EvalRunner.new(root: root)
+runner = RubyAgentSkills::EvalRunner.new(root:)
 
 selection = runner.find("selection-sort")
 abort "wrong evaluation" unless selection.fetch("category") == "ruby-training"
@@ -33,7 +33,7 @@ Dir.mktmpdir("ruby-agent-eval-smoke-") do |dir|
     agent_command: "ruby -e 'exit 0'",
     verify_command: "ruby #{verifier}",
     output: File.join(dir, "result.json"),
-    timeout: 30
+    timeout: 30,
   )
 
   abort JSON.pretty_generate(result) unless result.fetch("overall") == "passed"

@@ -12,7 +12,7 @@ MANIFEST_PATH = File.join(ROOT, "skill-manifest.yml")
 
 options = { expected_runs: nil, expected_repetitions: nil }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign-verify CAMPAIGN_JSON [options]"
   opts.on("--expected-repetitions COUNT", Integer,
           "Override expected repetitions per case") do |value|
@@ -21,9 +21,9 @@ OptionParser.new do |opts|
   opts.on("--expected-runs COUNT", Integer, "Override expected total run count") do |value|
     options[:expected_runs] = value
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "campaign JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("campaign JSON is required") })
 abort "campaign JSON not found: #{path}" unless File.file?(path)
 
 load_yaml = lambda { |file|
@@ -52,9 +52,7 @@ end
 unless campaign["requested_repetitions"].to_i == expected_repetitions
   errors << "requested_repetitions must equal #{expected_repetitions}"
 end
-unless campaign["requested_runs"].to_i == expected_runs
-  errors << "requested_runs must equal #{expected_runs}"
-end
+errors << "requested_runs must equal #{expected_runs}" unless campaign["requested_runs"].to_i == expected_runs
 unless campaign["completed_runs"].to_i == campaign["requested_runs"].to_i
   errors << "completed_runs must equal requested_runs"
 end
@@ -65,25 +63,19 @@ errors << "agent provider is missing" if agent["provider"].to_s.strip.empty?
 errors << "agent model is missing" if agent["model"].to_s.strip.empty?
 
 cases = campaign.fetch("cases", {})
-unless cases.keys.sort == case_ids
-  errors << "campaign cases must contain exactly the public routing case IDs"
-end
+errors << "campaign cases must contain exactly the public routing case IDs" unless cases.keys.sort == case_ids
 
 routing_cases.each do |expected_case|
   id = expected_case.fetch("id")
   data = cases[id]
   next unless data
 
-  unless data["requested_repetitions"].to_i == expected_repetitions
-    errors << "#{id}: requested_repetitions mismatch"
-  end
+  errors << "#{id}: requested_repetitions mismatch" unless data["requested_repetitions"].to_i == expected_repetitions
   runs = Array(data["runs"])
   unless runs.length == expected_repetitions
     errors << "#{id}: expected #{expected_repetitions} runs, got #{runs.length}"
   end
-  unless data["completed_repetitions"].to_i == expected_repetitions
-    errors << "#{id}: completed_repetitions mismatch"
-  end
+  errors << "#{id}: completed_repetitions mismatch" unless data["completed_repetitions"].to_i == expected_repetitions
   errors << "#{id}: case must be complete" unless data["complete"] == true
   unless data["expected_primary_skill"] == expected_case.fetch("primary_skills").first
     errors << "#{id}: expected primary mismatch"
@@ -93,17 +85,11 @@ routing_cases.each do |expected_case|
     errors << "#{id}: run #{index + 1} is not completed" unless run["status"] == "completed"
     observed = run["observed"] || {}
     primary = observed["primary_skill"].to_s
-    unless skills.include?(primary)
-      errors << "#{id}: run #{index + 1} has unknown primary skill #{primary}"
-    end
+    errors << "#{id}: run #{index + 1} has unknown primary skill #{primary}" unless skills.include?(primary)
     secondary = Array(observed["secondary_skills"]).map(&:to_s)
     unknown = secondary.reject { |skill| skills.include?(skill) }
-    unless unknown.empty?
-      errors << "#{id}: run #{index + 1} has unknown secondary skills #{unknown.join(', ')}"
-    end
-    if secondary.include?(primary)
-      errors << "#{id}: run #{index + 1} contains primary skill in secondary list"
-    end
+    errors << "#{id}: run #{index + 1} has unknown secondary skills #{unknown.join(', ')}" unless unknown.empty?
+    errors << "#{id}: run #{index + 1} contains primary skill in secondary list" if secondary.include?(primary)
   end
 end
 

@@ -18,9 +18,7 @@ workflow_files.each do |path|
     next unless version
 
     major = version.delete_prefix("v").split(".").first.to_i
-    if major < 5
-      errors << "#{path}: actions/checkout must use Node 24-compatible v5+; found #{version}"
-    end
+    errors << "#{path}: actions/checkout must use Node 24-compatible v5+; found #{version}" if major < 5
   end
 end
 

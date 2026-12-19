@@ -12,14 +12,14 @@ ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 
 options = { check_files: false }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-evidence-verify MATRIX_EVIDENCE_JSON [options]"
   opts.on("--check-files", "Recalculate the plan, evidence, and archive hashes") do
     options[:check_files] = true
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "matrix evidence JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("matrix evidence JSON is required") })
 abort "matrix evidence JSON not found: #{path}" unless File.file?(path)
 
 def sha256(path)
@@ -27,19 +27,19 @@ def sha256(path)
 end
 
 def archive_tree(path)
-  abort "archive directory not found: #{path}" unless Dir.exist?(path)
+  abort("archive directory not found: #{path}") unless Dir.exist?(path)
   files = {}
   Dir.glob(File.join(path, "**", "*"), File::FNM_DOTMATCH).sort.each do |entry|
     parent_entries = [".", ".."]
     next if parent_entries.include?(File.basename(entry))
 
-    abort "archive contains a symlink: #{entry}" if File.symlink?(entry)
+    abort("archive contains a symlink: #{entry}") if File.symlink?(entry)
     next unless File.file?(entry)
 
     relative = entry.delete_prefix("#{File.expand_path(path)}/")
     files[relative] = {
       "sha256" => sha256(entry),
-      "bytes" => File.size(entry)
+      "bytes" => File.size(entry),
     }
   end
   canonical = files.sort.to_h
@@ -67,20 +67,12 @@ if source_plan.is_a?(Hash)
   if File.file?(plan_path)
     begin
       plan = JSON.parse(File.read(plan_path, encoding: "UTF-8"))
-      unless evidence["campaign"] == plan["campaign"]
-        errors << "matrix evidence campaign does not match plan"
-      end
-      unless evidence["runtime"] == plan["runtime"]
-        errors << "matrix evidence runtime does not match plan"
-      end
-      unless evidence["provenance"] == plan["provenance"]
-        errors << "matrix evidence provenance does not match plan"
-      end
+      errors << "matrix evidence campaign does not match plan" unless evidence["campaign"] == plan["campaign"]
+      errors << "matrix evidence runtime does not match plan" unless evidence["runtime"] == plan["runtime"]
+      errors << "matrix evidence provenance does not match plan" unless evidence["provenance"] == plan["provenance"]
       expected_models = Array(plan["models"]).map { |entry| entry.fetch("name") }.sort
       actual_models = Array(evidence["models"]).map { |entry| entry.fetch("model") }.sort
-      unless actual_models == expected_models
-        errors << "matrix evidence model set does not match plan"
-      end
+      errors << "matrix evidence model set does not match plan" unless actual_models == expected_models
     rescue JSON::ParserError, KeyError => e
       errors << "matrix plan is invalid: #{e.message}"
     end
@@ -101,9 +93,7 @@ models.each do |model|
 
   evidence_meta = model["evidence"]
   archive_meta = model["archive"]
-  unless evidence_meta.is_a?(Hash)
-    errors << "model #{model_name} evidence metadata must be a mapping"
-  end
+  errors << "model #{model_name} evidence metadata must be a mapping" unless evidence_meta.is_a?(Hash)
   errors << "model #{model_name} archive metadata must be a mapping" unless archive_meta.is_a?(Hash)
   next unless evidence_meta.is_a?(Hash) && archive_meta.is_a?(Hash)
 
@@ -125,12 +115,8 @@ models.each do |model|
   if options[:check_files]
     begin
       files, tree_sha = archive_tree(archive_path)
-      unless tree_sha == archive_meta["tree_sha256"].to_s
-        errors << "model #{model_name} archive tree SHA-256 mismatch"
-      end
-      unless files == archive_meta["files"]
-        errors << "model #{model_name} archive artifact map mismatch"
-      end
+      errors << "model #{model_name} archive tree SHA-256 mismatch" unless tree_sha == archive_meta["tree_sha256"].to_s
+      errors << "model #{model_name} archive artifact map mismatch" unless files == archive_meta["files"]
     rescue SystemCallError => e
       errors << "model #{model_name} archive unavailable: #{e.message}"
     end
@@ -142,7 +128,7 @@ models.each do |model|
       CAMPAIGN_EVIDENCE_VERIFIER,
       evidence_path,
       "--check-files",
-      chdir: ROOT
+      chdir: ROOT,
     )
     warn stderr unless stderr.empty?
     errors << "model #{model_name} campaign evidence verification failed" unless status.success?
@@ -154,7 +140,7 @@ models.each do |model|
     RbConfig.ruby,
     ARCHIVE_VERIFIER,
     archive_path,
-    chdir: ROOT
+    chdir: ROOT,
   )
   warn stderr unless stderr.empty?
   errors << "model #{model_name} archive verification failed" unless status.success?

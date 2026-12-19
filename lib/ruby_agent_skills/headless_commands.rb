@@ -12,14 +12,14 @@ module RubyAgentSkills
         "primary_skill" => { "type" => "string" },
         "secondary_skills" => {
           "type" => "array",
-          "items" => { "type" => "string" }
+          "items" => { "type" => "string" },
         },
-        "reason" => { "type" => "string" }
+        "reason" => { "type" => "string" },
       },
-      "required" => %w[primary_skill secondary_skills reason]
+      "required" => %w[primary_skill secondary_skills reason],
     }.freeze
 
-    module_function
+    extend self
 
     def coding(provider, bin, model, context)
       case provider

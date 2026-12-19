@@ -7,7 +7,7 @@ require "fileutils"
 
 class SkillFrontmatterSpecSystemTest < Minitest::Test
   # The fixture builder is intentionally verbose because this is a system-contract test.
-  # rubocop:disable Metrics/ClassLength, Metrics/MethodLength, Metrics/BlockLength
+  # rubocop:disable Metrics/ClassLength, Metrics/BlockLength
   ROOT = File.expand_path("..", __dir__)
 
   def with_skill(frontmatter)
@@ -15,7 +15,7 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
       FileUtils.mkdir_p(File.join(root, "skills", "example-skill"))
       File.write(
         File.join(root, "skills", "example-skill", "SKILL.md"),
-        <<~MARKDOWN
+        <<~MARKDOWN,
           ---
           #{frontmatter}
           ---
@@ -70,13 +70,13 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
       if frontmatter.include?("compatibility:")
         manifest = manifest.sub(
           "    triggers:\n      - example boundary\n",
-          "    triggers:\n      - example boundary\n    compatibility:\n      ruby: \">= 3.3\"\n"
+          "    triggers:\n      - example boundary\n    compatibility:\n      ruby: \">= 3.3\"\n",
         )
       end
 
       File.write(File.join(root, "skill-manifest.yml"), manifest)
 
-      yield root
+      yield(root)
     end
   end
 
@@ -86,7 +86,7 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
       File.join(ROOT, "scripts", "validate_skills.rb"),
       "--root",
       root,
-      chdir: ROOT
+      chdir: ROOT,
     )
   end
 
@@ -103,8 +103,8 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
     YAML
       stdout, stderr, status = run_validator(root)
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
-      assert_includes stdout, "Validated 1 skills."
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+      assert_includes(stdout, "Validated 1 skills.")
     end
   end
 
@@ -113,7 +113,7 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
       "Example-skill",
       "example_skill",
       "example--skill",
-      "example skill"
+      "example skill",
     ]
 
     invalid_names.each do |name|
@@ -125,9 +125,9 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
 
         message = "unexpectedly accepted #{name.inspect}: #{stdout}#{stderr}"
 
-        refute_predicate status, :success?, message
+        refute_predicate(status, :success?, message)
 
-        assert_includes stderr, "name must use lowercase letters, numbers, and single hyphens"
+        assert_includes(stderr, "name must use lowercase letters, numbers, and single hyphens")
       end
     end
   end
@@ -139,8 +139,8 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
     YAML
       _stdout, stderr, status = run_validator(root)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "name must be <= 64 characters"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "name must be <= 64 characters")
     end
   end
 
@@ -151,9 +151,9 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
     YAML
       _stdout, stderr, status = run_validator(root)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "name must be a non-empty string"
-      assert_includes stderr, "description must be a non-empty string"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "name must be a non-empty string")
+      assert_includes(stderr, "description must be a non-empty string")
     end
   end
 
@@ -168,9 +168,9 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
     YAML
       _stdout, stderr, status = run_validator(root)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "description must be <= 1024 characters"
-      assert_includes stderr, "compatibility must be <= 500 characters"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "description must be <= 1024 characters")
+      assert_includes(stderr, "compatibility must be <= 500 characters")
     end
   end
 
@@ -187,11 +187,11 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
     YAML
       _stdout, stderr, status = run_validator(root)
 
-      refute_predicate status, :success?
+      refute_predicate(status, :success?)
       messages = [
         "metadata must be a mapping of string keys to string values",
         "license must be a string",
-        "allowed-tools must be a string"
+        "allowed-tools must be a string",
       ]
 
       assert(messages.all? { |message| stderr.include?(message) })
@@ -208,8 +208,8 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
     YAML
       _stdout, stderr, status = run_validator(root)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "frontmatter field family is not in the Agent Skills specification"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "frontmatter field family is not in the Agent Skills specification")
     end
   end
 
@@ -224,10 +224,10 @@ class SkillFrontmatterSpecSystemTest < Minitest::Test
       File.write(skill, "#{File.read(skill)}\nUse `patterns/rails/idempotent-request.md`.\n")
       _stdout, stderr, status = run_validator(root)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "repository path patterns/rails/idempotent-request.md does not exist"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "repository path patterns/rails/idempotent-request.md does not exist")
     end
   end
 
-  # rubocop:enable Metrics/ClassLength, Metrics/MethodLength, Metrics/BlockLength
+  # rubocop:enable Metrics/ClassLength, Metrics/BlockLength
 end

@@ -31,12 +31,12 @@ def estimated_tokens(text)
 end
 
 options = { root: File.expand_path("..", __dir__) }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby scripts/validate_skills.rb [--root PATH]"
   opts.on("--root PATH", "Repository root to validate") do |value|
     options[:root] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
 ROOT = options[:root]
 manifest_path = File.join(ROOT, "skill-manifest.yml")
@@ -119,9 +119,7 @@ skill_files.each do |path|
     errors << "#{relative}: description must be <= 1024 characters"
   end
 
-  if metadata.key?("license") && !license.is_a?(String)
-    errors << "#{relative}: license must be a string"
-  end
+  errors << "#{relative}: license must be a string" if metadata.key?("license") && !license.is_a?(String)
 
   if metadata.key?("compatibility")
     unless compatibility.is_a?(String) && !compatibility.strip.empty?
@@ -150,9 +148,7 @@ skill_files.each do |path|
   if metadata.key?("metadata")
     valid_metadata = metadata_field.is_a?(Hash) &&
                      metadata_field.all? { |key, value| key.is_a?(String) && value.is_a?(String) }
-    unless valid_metadata
-      errors << "#{relative}: metadata must be a mapping of string keys to string values"
-    end
+    errors << "#{relative}: metadata must be a mapping of string keys to string values" unless valid_metadata
   end
 
   if metadata.key?("allowed-tools") && !allowed_tools.is_a?(String)
@@ -167,7 +163,7 @@ skill_files.each do |path|
     "Repository inspection" => /## Repository inspection\b/,
     "Agent review checklist" => /## Agent review checklist\b/,
     "Verification" => /## Verification\b/,
-    "Source foundation" => /## Source foundation\b/
+    "Source foundation" => /## Source foundation\b/,
   }
 
   required_sections.each do |label, pattern|
@@ -223,9 +219,7 @@ skill_files.each do |path|
   linked = body.scan(%r{\]\((references/[^)\s#]+)\)}).flatten.uniq
   mentioned = body.scan(%r{\breferences/[A-Za-z0-9._-]+\.md\b}).uniq
   (linked | mentioned).each do |target|
-    unless File.file?(File.join(skill_dir, target))
-      errors << "#{relative}: reference #{target} does not exist"
-    end
+    errors << "#{relative}: reference #{target} does not exist" unless File.file?(File.join(skill_dir, target))
   end
   reference_files.each do |entry|
     unless linked.include?("references/#{entry}")
@@ -255,9 +249,7 @@ skill_files.each do |path|
     reference_count += 1
     reference_relative = "#{File.dirname(relative)}/references/#{entry}"
     reference_text = File.read(File.join(references_dir, entry), encoding: "UTF-8")
-    unless reference_text.start_with?("# ")
-      errors << "#{reference_relative}: must start with a level-1 heading"
-    end
+    errors << "#{reference_relative}: must start with a level-1 heading" unless reference_text.start_with?("# ")
     if reference_text.lines.length > MAX_REFERENCE_LINES
       errors << "#{reference_relative}: #{reference_text.lines.length} lines exceeds the #{MAX_REFERENCE_LINES}-line reference limit; split by knowledge boundary"
     end
@@ -275,9 +267,7 @@ skill_files.each do |path|
   expected = path.delete_prefix("#{ROOT}/")
   actual = entry["path"]
 
-  unless actual == expected
-    errors << "manifest path mismatch for #{folder}: #{actual} != #{expected}"
-  end
+  errors << "manifest path mismatch for #{folder}: #{actual} != #{expected}" unless actual == expected
 end
 
 skills_manifest.each do |name, entry|

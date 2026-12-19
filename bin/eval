@@ -12,18 +12,18 @@ command = ARGV.shift
 case command
 when "list"
   runner.evaluations.each do |evaluation|
-    puts "#{evaluation.fetch('id')}\t#{evaluation.fetch('title')}"
+    puts("#{evaluation.fetch('id')}\t#{evaluation.fetch('title')}")
   end
 when "show"
   id = ARGV.shift
-  abort "usage: bin/eval show EVAL_ID" unless id
+  abort("usage: bin/eval show EVAL_ID") unless id
   evaluation = runner.find(id)
-  puts evaluation.fetch("prompt")
+  puts(evaluation.fetch("prompt"))
   puts
-  puts "Constraints:"
-  puts YAML.dump(evaluation.fetch("constraints"))
-  puts "Checks:"
-  evaluation.fetch("checks").each { |check| puts "- #{check}" }
+  puts("Constraints:")
+  puts(YAML.dump(evaluation.fetch("constraints")))
+  puts("Checks:")
+  evaluation.fetch("checks").each { |check| puts("- #{check}") }
 when "packet"
   # Parse options first, then take the first remaining positional, mirroring
   # the "run" subcommand: shifting the id before parse! made --output PATH
@@ -31,22 +31,22 @@ when "packet"
   output = nil
   OptionParser.new { |opts| opts.on("--output PATH") { |value| output = value } }.parse!(ARGV)
   id = ARGV.shift
-  abort "usage: bin/eval packet EVAL_ID --output PATH" unless id && output
-  runner.write_packet(id, output: output)
-  puts output
+  abort("usage: bin/eval packet EVAL_ID --output PATH") unless id && output
+  runner.write_packet(id, output:)
+  puts(output)
 when "run"
   options = { output: nil, verify_command: nil, timeout: RubyAgentSkills::EvalRunner::DEFAULT_TIMEOUT }
-  OptionParser.new do |opts|
+  OptionParser.new { |opts|
     opts.on("--workspace PATH") { |value| options[:workspace] = value }
     opts.on("--agent-command COMMAND") { |value| options[:agent_command] = value }
     opts.on("--verify-command COMMAND") { |value| options[:verify_command] = value }
     opts.on("--output PATH") { |value| options[:output] = value }
     opts.on("--timeout SECONDS", Integer) { |value| options[:timeout] = value }
-  end.parse!(ARGV)
+  }.parse!(ARGV)
 
   id = ARGV.shift
   unless id && options[:workspace] && options[:agent_command]
-    abort <<~USAGE
+    abort(<<~USAGE)
       usage: bin/eval run EVAL_ID --workspace PATH --agent-command COMMAND [options]
 
       options:
@@ -57,18 +57,18 @@ when "run"
   end
 
   result = runner.run(
-    id: id,
+    id:,
     workspace: options.fetch(:workspace),
     agent_command: options.fetch(:agent_command),
     verify_command: options[:verify_command],
     output: options[:output],
-    timeout: options.fetch(:timeout)
+    timeout: options.fetch(:timeout),
   )
 
-  puts JSON.pretty_generate(result)
+  puts(JSON.pretty_generate(result))
   exit(1) if result.fetch("overall") == "failed"
 else
-  abort <<~USAGE
+  abort(<<~USAGE)
     usage:
       bin/eval list
       bin/eval show EVAL_ID

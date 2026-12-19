@@ -7,7 +7,7 @@ ROOT = File.expand_path("..", __dir__)
 manifest = YAML.safe_load(
   File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 
 skills = manifest.fetch("skills").keys.to_set
@@ -37,15 +37,9 @@ benchmark_manifest.each do |name, entry|
   fixtures_root = File.join(ROOT, entry["fixture_root"].to_s)
   verifier_path = File.join(ROOT, entry["verifier"].to_s)
 
-  unless File.file?(registry_path)
-    errors << "benchmark #{name} fixture registry missing #{entry['fixture_registry']}"
-  end
-  unless Dir.exist?(fixtures_root)
-    errors << "benchmark #{name} fixture root missing #{entry['fixture_root']}"
-  end
-  unless File.file?(verifier_path)
-    errors << "benchmark #{name} verifier missing #{entry['verifier']}"
-  end
+  errors << "benchmark #{name} fixture registry missing #{entry['fixture_registry']}" unless File.file?(registry_path)
+  errors << "benchmark #{name} fixture root missing #{entry['fixture_root']}" unless Dir.exist?(fixtures_root)
+  errors << "benchmark #{name} verifier missing #{entry['verifier']}" unless File.file?(verifier_path)
   unless File.file?(File.join(ROOT, entry["campaign_documentation"].to_s))
     errors << "benchmark #{name} campaign documentation missing #{entry['campaign_documentation']}"
   end
@@ -68,7 +62,7 @@ benchmark_manifest.each do |name, entry|
     registry = YAML.safe_load(
       File.read(registry_path, encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     )
     fixture_ids = registry.fetch("fixtures", {}).keys.to_set(&:to_s)
 
@@ -77,7 +71,7 @@ benchmark_manifest.each do |name, entry|
       campaign = YAML.safe_load(
         File.read(campaign_path, encoding: "UTF-8"),
         permitted_classes: [],
-        aliases: false
+        aliases: false,
       )
       errors << "benchmark #{name} campaign id missing" if campaign["id"].to_s.empty?
       required_campaign_fields = %w[id version evaluation_set fixture_root verifier evaluations
@@ -123,9 +117,9 @@ benchmark_manifest.each do |name, entry|
 end
 
 evaluation_manifest = manifest.fetch("evaluations", {})
-manifest_eval_paths = evaluation_manifest.values.flat_map do |entry|
+manifest_eval_paths = evaluation_manifest.values.flat_map { |entry|
   entry.fetch("paths", [])
-end.to_set
+}.to_set
 
 eval_files = Dir[File.join(ROOT, "evals", "**", "*.yml")]
 abort "no evaluation files found" if eval_files.empty?
@@ -140,7 +134,7 @@ eval_files.each do |path|
     data = YAML.safe_load(
       File.read(path, encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     )
   rescue Psych::Exception => e
     errors << "#{relative}: invalid YAML: #{e.message}"
@@ -214,17 +208,13 @@ eval_files.each do |path|
   errors << "#{relative}: grading must be a mapping" unless data["grading"].is_a?(Hash)
 
   relative = path.delete_prefix("#{ROOT}/")
-  unless manifest_eval_paths.include?(relative)
-    errors << "#{relative}: missing from manifest evaluations section"
-  end
+  errors << "#{relative}: missing from manifest evaluations section" unless manifest_eval_paths.include?(relative)
 end
 
 evaluation_manifest.each do |name, entry|
   Array(entry.fetch("paths", [])).each do |relative|
     full_path = File.join(ROOT, relative)
-    unless File.file?(full_path)
-      errors << "manifest evaluation #{name} points to missing file #{relative}"
-    end
+    errors << "manifest evaluation #{name} points to missing file #{relative}" unless File.file?(full_path)
   end
 end
 
@@ -238,7 +228,7 @@ evaluation_case_count = eval_files.sum do |path|
   data = YAML.safe_load(
     File.read(path, encoding: "UTF-8"),
     permitted_classes: [],
-    aliases: false
+    aliases: false,
   )
   Array(data.fetch("cases")).length
 end

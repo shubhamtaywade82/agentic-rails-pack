@@ -40,21 +40,21 @@ DUPLICATED_TEMPLATE = <<~YAML
       - "rule one"
 YAML
 
-RSpec.describe "DataCatalogsSystemTest" do
+RSpec.describe("DataCatalogsSystemTest") do
   let(:audit_script) { File.join(ROOT_DIR, "scripts", "audit_data_catalogs.rb") }
 
   it "test_repository_passes_data_catalog_audit" do
     stdout, stderr, status = Open3.capture3(RbConfig.ruby, audit_script, chdir: ROOT_DIR)
 
-    expect(status).to be_success, "#{stdout}\n#{stderr}"
-    expect(stdout).to include("Data catalog audit passed.")
+    expect(status).to(be_success, "#{stdout}\n#{stderr}")
+    expect(stdout).to(include("Data catalog audit passed."))
   end
 
   it "test_audit_accepts_the_untouched_fixture" do
     with_fixture do |dir|
       _stdout, stderr, status = audit(dir)
 
-      expect(status).to be_success, stderr.to_s
+      expect(status).to(be_success, stderr.to_s)
     end
   end
 
@@ -64,8 +64,8 @@ RSpec.describe "DataCatalogsSystemTest" do
 
       _stdout, stderr, status = audit(dir)
 
-      expect(status).not_to be_success, "an owner with no SKILL.md must fail"
-      expect(stderr).to include("has no skills/")
+      expect(status).not_to(be_success, "an owner with no SKILL.md must fail")
+      expect(stderr).to(include("has no skills/"))
     end
   end
 
@@ -75,8 +75,8 @@ RSpec.describe "DataCatalogsSystemTest" do
 
       _stdout, stderr, status = audit(dir)
 
-      expect(status).not_to be_success, "a missing top-level key must fail"
-      expect(stderr).to include("missing top-level key(s)")
+      expect(status).not_to(be_success, "a missing top-level key must fail")
+      expect(stderr).to(include("missing top-level key(s)"))
     end
   end
 
@@ -86,8 +86,8 @@ RSpec.describe "DataCatalogsSystemTest" do
 
       _stdout, stderr, status = audit(dir)
 
-      expect(status).not_to be_success, "a tool with no category must fail"
-      expect(stderr).to include("has no category")
+      expect(status).not_to(be_success, "a tool with no category must fail")
+      expect(stderr).to(include("has no category"))
     end
   end
 
@@ -97,8 +97,8 @@ RSpec.describe "DataCatalogsSystemTest" do
 
       _stdout, stderr, status = audit(dir)
 
-      expect(status).not_to be_success, "a duplicate key must fail even though YAML hides it"
-      expect(stderr).to include("duplicate key(s)")
+      expect(status).not_to(be_success, "a duplicate key must fail even though YAML hides it")
+      expect(stderr).to(include("duplicate key(s)"))
     end
   end
 
@@ -108,8 +108,8 @@ RSpec.describe "DataCatalogsSystemTest" do
 
       _stdout, stderr, status = audit(dir)
 
-      expect(status).not_to be_success, "the same key with two identifiers must fail"
-      expect(stderr).to include("conflicting identifiers")
+      expect(status).not_to(be_success, "the same key with two identifiers must fail")
+      expect(stderr).to(include("conflicting identifiers"))
     end
   end
 
@@ -119,8 +119,8 @@ RSpec.describe "DataCatalogsSystemTest" do
 
       _stdout, stderr, status = audit(dir)
 
-      expect(status).not_to be_success, "one gem registered in two catalogs must fail"
-      expect(stderr).to include("gem \"gem-a\" registered in")
+      expect(status).not_to(be_success, "one gem registered in two catalogs must fail")
+      expect(stderr).to(include("gem \"gem-a\" registered in"))
     end
   end
 
@@ -144,7 +144,7 @@ RSpec.describe "DataCatalogsSystemTest" do
 
       make_catalog(dir, "alpha", catalog(owner: "alpha"))
       make_catalog(dir, "beta", catalog(owner: "beta", tool: "tool-b", command: "bin/run-b"))
-      yield dir
+      yield(dir)
     end
   end
 
@@ -155,7 +155,7 @@ RSpec.describe "DataCatalogsSystemTest" do
 
   def catalog(owner:, tool: "tool-a", gem: "gem-a", command: nil, category: "cat_one")
     identifier = command ? "command: #{command}" : "gem: #{gem}"
-    format(CATALOG_TEMPLATE, owner: owner, tool: tool, category: category,
-                             identifier: identifier)
+    format(CATALOG_TEMPLATE, owner:, tool:, category:,
+                             identifier:)
   end
 end

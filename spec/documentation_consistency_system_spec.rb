@@ -52,20 +52,20 @@ module DocumentationAuditSupport
   end
 end
 
-RSpec.describe "DocumentationConsistency" do
+RSpec.describe("DocumentationConsistency") do
   include DocumentationAuditSupport
 
   describe "DocumentationConsistencySystemTest" do
     it "test_documentation_audit_is_registered_and_executable" do
       script = source("scripts/audit_documentation_consistency.rb")
 
-      expect(script).to include("CHANGELOG.md")
-      expect(script).to include("IMPLEMENTATION_HANDOFF.md")
-      expect(script).to include("evaluation_count")
-      expect(script).to include("Current milestone")
-      expect(script).to include("ITERATIONS.md")
-      expect(script).to include("docs/INSTALLATION.md")
-      expect(script).to include("canonical_release")
+      expect(script).to(include("CHANGELOG.md"))
+      expect(script).to(include("IMPLEMENTATION_HANDOFF.md"))
+      expect(script).to(include("evaluation_count"))
+      expect(script).to(include("Current milestone"))
+      expect(script).to(include("ITERATIONS.md"))
+      expect(script).to(include("docs/INSTALLATION.md"))
+      expect(script).to(include("canonical_release"))
     end
 
     it "test_documentation_audit_passes_current_repository_state" do
@@ -73,12 +73,12 @@ RSpec.describe "DocumentationConsistency" do
         RbConfig.ruby, DocumentationAuditSupport::AUDIT, chdir: ROOT_DIR
       )
 
-      expect(status).to be_success, "#{stdout}\n#{stderr}"
-      expect(stdout).to include("Documentation consistency audit passed.")
+      expect(status).to(be_success, "#{stdout}\n#{stderr}")
+      expect(stdout).to(include("Documentation consistency audit passed."))
     end
 
     it "test_validator_invokes_this_system_test" do
-      expect(source("bin/validate")).to include("test/documentation_consistency_system_test.rb")
+      expect(source("bin/validate")).to(include("test/documentation_consistency_system_test.rb"))
     end
   end
 
@@ -91,22 +91,22 @@ RSpec.describe "DocumentationConsistency" do
             stale = Regexp.last_match(1).to_i + 1
             "#{stale} public cases × 3 repetitions = #{stale * 3}"
           end
-        end
+        end,
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("public routing campaign run-count documentation drift")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("public routing campaign run-count documentation drift"))
     end
 
     it "test_documentation_audit_detects_stale_handoff_inventory" do
       stderr, status = audit_with(
         "docs/IMPLEMENTATION_HANDOFF.md" => lambda { |text|
           text.sub(/\d+ evaluation cases/, "1 evaluation cases")
-        }
+        },
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("IMPLEMENTATION_HANDOFF.md")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("IMPLEMENTATION_HANDOFF.md"))
     end
 
     it "test_documentation_audit_rejects_iteration_history_in_readme" do
@@ -114,8 +114,8 @@ RSpec.describe "DocumentationConsistency" do
         "#{text}\n## Iteration 131 — Something\n"
       })
 
-      expect(status).not_to be_success
-      expect(stderr).to include("README.md mentions iterations")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("README.md mentions iterations"))
     end
 
     it "test_documentation_audit_requires_ordered_iterations_with_latest_section" do
@@ -123,77 +123,77 @@ RSpec.describe "DocumentationConsistency" do
         "docs/ITERATIONS.md" => lambda do |text|
           text.sub(/^## Iteration 41 — /, "## Iteration 999 — ")
               .sub(/^## Iteration (\d+) — (?!.*^## Iteration)/m, "## Iteration 0 — ")
-        end
+        end,
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("not in ascending order")
-      expect(stderr).to include("has no section for Iteration")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("not in ascending order"))
+      expect(stderr).to(include("has no section for Iteration"))
     end
 
     it "test_documentation_audit_detects_stale_release_inventory" do
       stderr, status = audit_with(
         "RELEASE.md" => lambda { |text|
           text.sub(/\d+ agent-executable skills/, "91 agent-executable skills")
-        }
+        },
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("RELEASE.md skills count drift")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("RELEASE.md skills count drift"))
     end
 
     it "test_documentation_audit_detects_stale_quick_start_release" do
       stderr, status = audit_with("README.md" => ->(text) { text.gsub(/v\d+\.\d+\.\d+/, "v1.1.0") })
 
-      expect(status).not_to be_success
-      expect(stderr).to include("README.md references stale release v1.1.0")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("README.md references stale release v1.1.0"))
     end
 
     it "test_documentation_audit_detects_stale_installation_ref" do
       stderr, status = audit_with(
-        "docs/INSTALLATION.md" => ->(text) { text.sub(/--ref v\d+\.\d+\.\d+/, "--ref v1.0.0") }
+        "docs/INSTALLATION.md" => ->(text) { text.sub(/--ref v\d+\.\d+\.\d+/, "--ref v1.0.0") },
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("docs/INSTALLATION.md references stale release v1.0.0")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("docs/INSTALLATION.md references stale release v1.0.0"))
     end
 
     it "test_documentation_audit_requires_a_release_reference" do
       stderr, status = audit_with("README.md" => ->(text) { text.gsub(/v\d+\.\d+\.\d+/, "vX.Y.Z") })
 
-      expect(status).not_to be_success
-      expect(stderr).to include("README.md names no release version")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("README.md names no release version"))
     end
 
     it "test_documentation_audit_detects_stale_pattern_count_in_current_docs" do
       stderr, status = audit_with(
-        "docs/PUBLISHING.md" => ->(text) { text.sub("430-pattern catalog", "446-pattern catalog") }
+        "docs/PUBLISHING.md" => ->(text) { text.sub("430-pattern catalog", "446-pattern catalog") },
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("docs/PUBLISHING.md states [446] for implementation patterns")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("docs/PUBLISHING.md states [446] for implementation patterns"))
     end
 
     it "test_documentation_audit_detects_stale_rails_campaign_inventory" do
       stderr, status = audit_with(
         "docs/RAILS_BENCHMARK_COVERAGE.md" => lambda { |text|
           text.sub("**280 cases**", "**268 cases**")
-        }
+        },
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("docs/RAILS_BENCHMARK_COVERAGE.md states [268] for Rails cases")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("docs/RAILS_BENCHMARK_COVERAGE.md states [268] for Rails cases"))
     end
 
     it "test_documentation_audit_detects_stale_routing_inventory_in_publishing_guide" do
       stderr, status = audit_with(
         "docs/PUBLISHING.md" => lambda { |text|
           text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99")
-        }
+        },
       )
 
-      expect(status).not_to be_success
-      expect(stderr).to include("docs/PUBLISHING.md states [33, 3, 99] for routing campaign")
+      expect(status).not_to(be_success)
+      expect(stderr).to(include("docs/PUBLISHING.md states [33, 3, 99] for routing campaign"))
     end
   end
 end

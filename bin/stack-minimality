@@ -15,10 +15,10 @@ TEXT
 
 def run_git(root, *)
   stdout, stderr, status = Open3.capture3("git", *, chdir: root)
-  abort stderr unless status.success?
+  abort(stderr) unless status.success?
   stdout
 rescue Errno::ENOENT
-  abort "git is required"
+  abort("git is required")
 end
 
 def repository_root(path)
@@ -43,22 +43,22 @@ def debt_report(root)
         "file" => path.delete_prefix("#{root}/"),
         "line" => number,
         "text" => trigger.strip,
-        "no_trigger" => !trigger.match?(/\brevisit\s+when\b/i)
+        "no_trigger" => !trigger.match?(/\brevisit\s+when\b/i),
       }
     rescue ArgumentError, EncodingError
       break
     end
   end
 
-  puts JSON.pretty_generate(
-    {
-      "schema_version" => 1,
-      "repository" => root,
-      "markers" => markers,
-      "marker_count" => markers.length,
-      "no_trigger_count" => markers.count { |marker| marker["no_trigger"] }
-    }
-  )
+  puts(JSON.pretty_generate(
+         {
+           "schema_version" => 1,
+           "repository" => root,
+           "markers" => markers,
+           "marker_count" => markers.length,
+           "no_trigger_count" => markers.count { |marker| marker["no_trigger"] },
+         },
+       ))
 end
 
 def evidence_report(root)
@@ -69,7 +69,7 @@ def evidence_report(root)
     {
       "path" => path,
       "added" => Integer(added, exception: false) || 0,
-      "deleted" => Integer(deleted, exception: false) || 0
+      "deleted" => Integer(deleted, exception: false) || 0,
     }
   end
 
@@ -80,21 +80,21 @@ def evidence_report(root)
     "added_lines" => numstat.sum { |entry| entry["added"] },
     "deleted_lines" => numstat.sum { |entry| entry["deleted"] },
     "file_delta" => numstat.length,
-    "files" => numstat
-  }.tap { |report| puts JSON.pretty_generate(report) }
+    "files" => numstat,
+  }.tap { |report| puts(JSON.pretty_generate(report)) }
 end
 
 command = ARGV.shift || "help"
 
 case command
 when "help", "--help", "-h"
-  puts USAGE
+  puts(USAGE)
 when "debt"
   debt_report(repository_root(ARGV.shift))
 when "evidence"
   evidence_report(repository_root(ARGV.shift))
 else
-  warn "unknown command: #{command}"
-  warn USAGE
-  exit 1
+  warn("unknown command: #{command}")
+  warn(USAGE)
+  exit(1)
 end

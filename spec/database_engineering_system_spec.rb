@@ -2,7 +2,7 @@
 
 require "yaml"
 
-RSpec.describe "DatabaseEngineeringSystem" do
+RSpec.describe("DatabaseEngineeringSystem") do
   let(:required_paths) do
     %w[
       skills/rails-database-engineering/SKILL.md
@@ -25,7 +25,7 @@ RSpec.describe "DatabaseEngineeringSystem" do
 
   it "all database engineering artifacts exist" do
     required_paths.each do |relative|
-      expect(File.file?(File.join(ROOT_DIR, relative))).to be true
+      expect(File.file?(File.join(ROOT_DIR, relative))).to(be(true))
     end
   end
 
@@ -36,7 +36,7 @@ RSpec.describe "DatabaseEngineeringSystem" do
     Dir[File.join(ROOT_DIR, "evals/database/*.yml")].each do |file|
       evaluation = YAML.safe_load_file(file)
 
-      evaluation.fetch("skills").each { |skill| expect(registered).to include(skill) }
+      evaluation.fetch("skills").each { |skill| expect(registered).to(include(skill)) }
     end
   end
 
@@ -46,12 +46,12 @@ RSpec.describe "DatabaseEngineeringSystem" do
     locking = File.read(
       File.join(ROOT_DIR,
                 "skills/rails-database-engineering/references/isolation-and-locking.md"),
-      encoding: "UTF-8"
+      encoding: "UTF-8",
     )
     combined = "#{skill}\n#{locking}"
     tokens = %w[select_for_update with_lock counter_cache strict_loading partial tenant]
     missing = tokens.reject { |tok| combined.include?(tok) }
 
-    expect(missing).to be_empty, "missing tokens: #{missing.join(', ')}"
+    expect(missing).to(be_empty, "missing tokens: #{missing.join(', ')}")
   end
 end

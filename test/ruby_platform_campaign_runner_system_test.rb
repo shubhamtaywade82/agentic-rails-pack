@@ -45,6 +45,6 @@ class RubyPlatformCampaignRunnerSystemTest < Minitest::Test
   def test_foundation_campaigns_complete_three_paired_repetitions
     failures = FAMILIES.reject { |family| complete_campaign?(family) }
 
-    assert_empty failures, "foundation benchmark campaign smoke run did not complete"
+    assert_empty(failures, "foundation benchmark campaign smoke run did not complete")
   end
 end

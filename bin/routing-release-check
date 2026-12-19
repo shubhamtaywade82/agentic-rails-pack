@@ -15,7 +15,7 @@ HIDDEN_PATH = File.join(ROOT, "router", "ROUTING_HIDDEN_BENCHMARK.yml")
 BUNDLE_VERIFIER = File.join(ROOT, "bin", "routing-release-bundle-verify")
 
 options = { evidence: nil, archive: nil, bundle: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-release-check [options]"
   opts.on("--evidence PATH", "Completed public campaign evidence JSON") do |v|
     options[:evidence] = File.expand_path(v)
@@ -26,7 +26,7 @@ OptionParser.new do |opts|
   opts.on("--bundle DIR", "Verified release evidence bundle") do |v|
     options[:bundle] = File.expand_path(v)
   end
-end.parse!
+}.parse!
 
 config = YAML.safe_load(File.read(CONFIG_PATH, encoding: "UTF-8"), permitted_classes: [],
                                                                    aliases: false)
@@ -45,9 +45,7 @@ end
 unless config.dig("controls", "no_unverified_results") == true
   errors << "unverified results are prohibited by release policy"
 end
-unless config.dig("controls", "no_quality_ranking") == true
-  errors << "quality ranking is prohibited by release policy"
-end
+errors << "quality ranking is prohibited by release policy" unless config.dig("controls", "no_quality_ranking") == true
 
 if options[:bundle]
   abort "release bundle not found: #{options[:bundle]}" unless Dir.exist?(options[:bundle])
@@ -80,18 +78,10 @@ abort "campaign evidence verification failed" unless status.success?
 
 data = JSON.parse(File.read(evidence, encoding: "UTF-8"))
 errors << "campaign id mismatch" unless data["campaign"] == campaign["id"]
-unless data["routing_case_count"].to_i == campaign["expected_case_count"].to_i
-  errors << "case count mismatch"
-end
-unless data["requested_repetitions"].to_i == campaign["expected_repetitions"].to_i
-  errors << "repetition mismatch"
-end
-unless data["completed_runs"].to_i == campaign["expected_runs"].to_i
-  errors << "completed run count mismatch"
-end
-unless data["requested_runs"].to_i == campaign["expected_runs"].to_i
-  errors << "requested run count mismatch"
-end
+errors << "case count mismatch" unless data["routing_case_count"].to_i == campaign["expected_case_count"].to_i
+errors << "repetition mismatch" unless data["requested_repetitions"].to_i == campaign["expected_repetitions"].to_i
+errors << "completed run count mismatch" unless data["completed_runs"].to_i == campaign["expected_runs"].to_i
+errors << "requested run count mismatch" unless data["requested_runs"].to_i == campaign["expected_runs"].to_i
 if config.dig("gates", "immutable_archive_required") && options[:archive].to_s.empty?
   errors << "immutable archive is required"
 end

@@ -24,7 +24,7 @@ class RoutingEvidenceSystemTest < Minitest::Test
         "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil,
                      "tool_mode" => "test" },
         "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0,
-                       "average_unexpected_secondary_count" => 0.0 }
+                       "average_unexpected_secondary_count" => 0.0 },
       }
       candidate = baseline.dup
       comparison = {
@@ -45,18 +45,18 @@ class RoutingEvidenceSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
       evidence = JSON.parse(File.read(output, encoding: "UTF-8"))
 
-      assert evidence.fetch("compatibility").fetch("same_agent_configuration")
-      assert evidence.fetch("compatibility").fetch("same_campaign")
-      assert evidence.fetch("compatibility").fetch("same_campaign_version")
-      assert evidence.fetch("compatibility").fetch("same_routing_case_count")
-      assert evidence.fetch("compatibility").fetch("same_repetition_count")
-      assert evidence.fetch("gate").fetch("passed")
-      assert_equal 64, evidence.fetch("artifacts").fetch("baseline").fetch("sha256").length
-      assert_equal 64,
-                   evidence.fetch("artifacts").fetch("baseline_routing_contract").fetch("sha256").length
+      assert(evidence.fetch("compatibility").fetch("same_agent_configuration"))
+      assert(evidence.fetch("compatibility").fetch("same_campaign"))
+      assert(evidence.fetch("compatibility").fetch("same_campaign_version"))
+      assert(evidence.fetch("compatibility").fetch("same_routing_case_count"))
+      assert(evidence.fetch("compatibility").fetch("same_repetition_count"))
+      assert(evidence.fetch("gate").fetch("passed"))
+      assert_equal(64, evidence.fetch("artifacts").fetch("baseline").fetch("sha256").length)
+      assert_equal(64,
+                   evidence.fetch("artifacts").fetch("baseline_routing_contract").fetch("sha256").length)
     end
   end
 
@@ -76,7 +76,7 @@ class RoutingEvidenceSystemTest < Minitest::Test
         "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil,
                      "tool_mode" => "test" },
         "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0,
-                       "average_unexpected_secondary_count" => 0.0 }
+                       "average_unexpected_secondary_count" => 0.0 },
       }
       candidate = baseline.dup
       comparison = {
@@ -97,17 +97,17 @@ class RoutingEvidenceSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert_predicate status, :success?, stderr
+      assert_predicate(status, :success?, stderr)
 
       stdout, verifier_stderr, verifier_status = Open3.capture3(
         RbConfig.ruby,
         File.join(ROOT, "bin", "routing-evidence-verify"),
         evidence_path,
         "--check-files",
-        chdir: ROOT
+        chdir: ROOT,
       )
 
-      assert_predicate verifier_status, :success?, "#{stdout}\\n#{verifier_stderr}"
+      assert_predicate(verifier_status, :success?, "#{stdout}\\n#{verifier_stderr}")
 
       File.write(router, "# Tampered routing contract\\n")
       _stdout, mismatch_stderr, mismatch_status = Open3.capture3(
@@ -115,17 +115,17 @@ class RoutingEvidenceSystemTest < Minitest::Test
         File.join(ROOT, "bin", "routing-evidence-verify"),
         evidence_path,
         "--check-files",
-        chdir: ROOT
+        chdir: ROOT,
       )
 
-      refute_predicate mismatch_status, :success?
-      assert_includes mismatch_stderr, "SHA-256 mismatch"
+      refute_predicate(mismatch_status, :success?)
+      assert_includes(mismatch_stderr, "SHA-256 mismatch")
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_evidence_system_test.rb"
+    assert_includes(validator, "test/routing_evidence_system_test.rb")
   end
 end

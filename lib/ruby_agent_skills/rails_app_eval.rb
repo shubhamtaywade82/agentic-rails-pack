@@ -66,7 +66,7 @@ module RubyAgentSkills
     def reference_lane
       tickets.map do |ticket|
         expectations = reference_expectations(ticket)
-        { ticket: ticket.id, expectations: expectations, passed: expectations.values.all? }
+        { ticket: ticket.id, expectations:, passed: expectations.values.all? }
       end
     end
 
@@ -86,7 +86,7 @@ module RubyAgentSkills
     def reference_expectations(ticket)
       expectations = {
         "baseline_fails" => grade(ticket, nil).outcome == :fail,
-        "reference_passes" => grade(ticket, File.read(ticket.reference_patch)).outcome == :pass
+        "reference_passes" => grade(ticket, File.read(ticket.reference_patch)).outcome == :pass,
       }
       return expectations unless ticket.mutant_patch
 
@@ -100,12 +100,12 @@ module RubyAgentSkills
       {
         "mutant_passes_tests_without_policy" =>
           grade(ticket, text, enforce_policy: false).outcome == :pass,
-        "mutant_refused_by_policy" => refused.outcome == :fail && names_forbidden
+        "mutant_refused_by_policy" => refused.outcome == :fail && names_forbidden,
       }
     end
 
     def refused(ticket, reasons)
-      Result.new(ticket_id: ticket.id, outcome: :fail, reasons: reasons, summary: nil)
+      Result.new(ticket_id: ticket.id, outcome: :fail, reasons:, summary: nil)
     end
 
     def not_run(ticket, path)
@@ -116,7 +116,7 @@ module RubyAgentSkills
       raw = YAML.safe_load(File.read(path, encoding: "UTF-8"),
                            permitted_classes: [], aliases: false)
       missing = REQUIRED_KEYS.reject { |key| raw.key?(key) }
-      raise Error, "#{path} is missing #{missing.join(', ')}" unless missing.empty?
+      raise(Error, "#{path} is missing #{missing.join(', ')}") unless missing.empty?
 
       ticket = build_ticket(raw)
       ensure_files_exist(path, ticket)
@@ -136,7 +136,7 @@ module RubyAgentSkills
 
     def ensure_files_exist(path, ticket)
       [ticket.acceptance_test, ticket.reference_patch, ticket.mutant_patch].compact.each do |file|
-        raise Error, "#{path} points at a missing file: #{file}" unless File.file?(file)
+        raise(Error, "#{path} points at a missing file: #{file}") unless File.file?(file)
       end
     end
 

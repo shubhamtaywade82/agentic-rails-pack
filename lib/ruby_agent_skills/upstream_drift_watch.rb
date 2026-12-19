@@ -29,7 +29,7 @@ module RubyAgentSkills
         "covered_ruby_series" => covered.fetch("ruby").sort,
         "covered_rails_series" => covered.fetch("rails").sort,
         "missing_ruby_series" => ruby_missing,
-        "missing_rails_series" => rails_missing
+        "missing_rails_series" => rails_missing,
       }
     end
 
@@ -62,12 +62,12 @@ module RubyAgentSkills
     end
 
     def parse_series(payload, key)
-      JSON.parse(payload).filter_map do |item|
+      JSON.parse(payload).filter_map { |item|
         next if item["prerelease"] == true
 
         match = item[key].to_s.match(SERIES_PATTERN)
         match&.[](1)
-      end.uniq
+      }.uniq
     end
 
     def missing_series(upstream, covered)
@@ -85,7 +85,7 @@ module RubyAgentSkills
     def fetch_url(url)
       uri = validated_https_uri(url)
       response = perform_get(uri)
-      raise "HTTP #{response.code} fetching #{url}" unless response.is_a?(Net::HTTPSuccess)
+      raise("HTTP #{response.code} fetching #{url}") unless response.is_a?(Net::HTTPSuccess)
 
       response.body
     end
@@ -94,7 +94,7 @@ module RubyAgentSkills
       uri = URI.parse(url)
       return uri if uri.is_a?(URI::HTTPS) && !uri.host.to_s.empty?
 
-      raise ArgumentError, "unsafe feed URL #{url}"
+      raise(ArgumentError, "unsafe feed URL #{url}")
     end
 
     def perform_get(uri)
@@ -104,7 +104,7 @@ module RubyAgentSkills
       http.read_timeout = 15
       request = Net::HTTP::Get.new(
         uri.request_uri,
-        "User-Agent" => "agentic-rails-pack-drift-watch"
+        "User-Agent" => "agentic-rails-pack-drift-watch",
       )
       http.request(request)
     end

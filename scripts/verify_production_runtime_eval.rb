@@ -16,7 +16,7 @@ implementation = {
   "graceful-shutdown" => "bin/entrypoint",
   "zero-downtime-release" => "docs/release.md",
   "config-contract" => "config/production.rb",
-  "migration-gate" => "docs/release-migrations.md"
+  "migration-gate" => "docs/release-migrations.md",
 }.fetch(evaluation.fetch("id"))
 
 source_path = File.join(workspace, implementation)
@@ -85,7 +85,7 @@ when "zero-downtime-release"
     source.index("Deploy code"),
     source.index("Verify readiness"),
     source.index("Backfill"),
-    source.index("Contract")
+    source.index("Contract"),
   ]
   valid = order.all? && order.each_cons(2).all? { |a, b| a < b }
   checks["functional"] = if valid
@@ -156,9 +156,9 @@ result = {
     "verifier" => "scripts/verify_production_runtime_eval.rb",
     "evaluation" => evaluation.fetch("id"),
     "implementation_file" => implementation,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks
+  "checks" => checks,
 }
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
            encoding: "UTF-8")

@@ -24,7 +24,7 @@ class RailsArchitectureSystemTest < Minitest::Test
     "Assign responsibilities correctly",
     "Protect correctness and security",
     "Verify behavior",
-    "Deviate deliberately"
+    "Deviate deliberately",
   ].freeze
 
   # The pattern maps the eight Rails Way anti-patterns to the existing skill
@@ -38,12 +38,12 @@ class RailsArchitectureSystemTest < Minitest::Test
     "Using callbacks to orchestrate the entire business process",
     "Relying exclusively on Rails validations for data integrity",
     "Building large abstractions before understanding the requirements",
-    "Ignoring query performance because Active Record generates SQL"
+    "Ignoring query performance because Active Record generates SQL",
   ].freeze
 
   def test_all_rails_architecture_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -51,8 +51,8 @@ class RailsArchitectureSystemTest < Minitest::Test
     pattern = File.read(File.join(ROOT, "patterns/rails/the-rails-way.md"), encoding: "UTF-8")
 
     THE_RAILS_WAY_DECISION_STEPS.each do |step|
-      assert_includes pattern, step,
-                      "the-rails-way.md must keep the '#{step}' decision step"
+      assert_includes(pattern, step,
+                      "the-rails-way.md must keep the '#{step}' decision step")
     end
   end
 
@@ -60,8 +60,8 @@ class RailsArchitectureSystemTest < Minitest::Test
     pattern = File.read(File.join(ROOT, "patterns/rails/the-rails-way.md"), encoding: "UTF-8")
 
     THE_RAILS_WAY_ANTI_PATTERN_ANCHORS.each do |anchor|
-      assert_includes pattern, anchor,
-                      "the-rails-way.md must keep the '#{anchor}' anti-pattern row"
+      assert_includes(pattern, anchor,
+                      "the-rails-way.md must keep the '#{anchor}' anti-pattern row")
     end
   end
 
@@ -69,8 +69,8 @@ class RailsArchitectureSystemTest < Minitest::Test
     manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    assert_includes rails_patterns, "patterns/rails/the-rails-way.md",
-                    "the-rails-way.md must be registered under the rails pattern family"
+    assert_includes(rails_patterns, "patterns/rails/the-rails-way.md",
+                    "the-rails-way.md must be registered under the rails pattern family")
   end
 
   def test_rails_architecture_skill_references_the_rails_way_pattern
@@ -79,7 +79,7 @@ class RailsArchitectureSystemTest < Minitest::Test
     # SKILL.md cannot link to repository paths (single-skill installs do not
     # ship the patterns/ catalog), so the skill references the pattern by name
     # in backticks. The pattern name is load-bearing.
-    assert_includes skill, "`the-rails-way`",
-                    "rails-architecture SKILL.md must reference the `the-rails-way` pattern by name"
+    assert_includes(skill, "`the-rails-way`",
+                    "rails-architecture SKILL.md must reference the `the-rails-way` pattern by name")
   end
 end

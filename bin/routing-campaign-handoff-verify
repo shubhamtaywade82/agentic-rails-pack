@@ -10,15 +10,15 @@ require "yaml"
 ROOT = File.expand_path("..", __dir__)
 
 options = { allow_git_sha_drift: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign-handoff-verify HANDOFF_JSON"
   opts.on("--allow-git-sha-drift",
           "Allow Git SHA drift only when all content hashes still match") do
     options[:allow_git_sha_drift] = true
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "handoff JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("handoff JSON is required") })
 abort "handoff JSON not found: #{path}" unless File.file?(path)
 
 handoff = JSON.parse(File.read(path, encoding: "UTF-8"))
@@ -45,12 +45,12 @@ errors << "handoff repository git_sha is missing" if repository["git_sha"].to_s.
 campaign_config = YAML.safe_load(
   File.read(File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 cases = YAML.safe_load(
   File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 ).fetch("cases")
 
 expected_repetitions = campaign_config.fetch("execution").fetch("repetitions").to_i
@@ -58,9 +58,7 @@ expected_cases = Array(cases).length
 expected_runs = expected_cases * expected_repetitions
 
 errors << "campaign id mismatch" unless campaign["id"] == campaign_config["id"]
-unless campaign["version"].to_i == campaign_config["version"].to_i
-  errors << "campaign version mismatch"
-end
+errors << "campaign version mismatch" unless campaign["version"].to_i == campaign_config["version"].to_i
 errors << "case count mismatch" unless campaign["case_count"].to_i == expected_cases
 errors << "repetitions mismatch" unless campaign["repetitions"].to_i == expected_repetitions
 errors << "expected run count mismatch" unless campaign["expected_runs"].to_i == expected_runs
@@ -79,7 +77,7 @@ paths = {
   "skill_manifest_sha256" => File.join(ROOT, "skill-manifest.yml"),
   "campaign_manifest_sha256" => File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml"),
   "routing_cases_sha256" => File.join(ROOT, "router", "ROUTING_CASES.yml"),
-  "result_schema_sha256" => File.join(ROOT, "docs", "ROUTING_EVAL_RESULT_SCHEMA.md")
+  "result_schema_sha256" => File.join(ROOT, "docs", "ROUTING_EVAL_RESULT_SCHEMA.md"),
 }
 
 paths.each do |key, path_value|

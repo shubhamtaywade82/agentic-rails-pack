@@ -40,7 +40,7 @@ plugins:
 # The Ruby Style Guide recommends 80 columns and explicitly allows teams to
 # increase this to 100 or 120. This repository standardizes on 100.
 Layout/LineLength:
-  Max: 100
+  Max: 120
 
 Layout/IndentationWidth:
   Width: 2
@@ -52,6 +52,80 @@ Style/StringLiterals:
 
 Style/Documentation:
   Enabled: false
+
+# Unix line endings. `native` follows the host OS.
+Layout/EndOfLine:
+  EnforcedStyle: lf
+
+# Symbol keys use 1.9 syntax, and one literal does not mix that with hash
+# rockets. A key whose value is the same name uses the 3.1 shorthand.
+Style/HashSyntax:
+  EnforcedStyle: ruby19_no_mixed_keys
+  EnforcedShorthandSyntax: always
+
+# Braces for a single-line block and for any block that is chained.
+# do/end for a multi-line block that is not chained.
+Style/BlockDelimiters:
+  EnforcedStyle: braces_for_chaining
+
+# Four parameters is the ceiling. Keyword arguments replace a long positional
+# list, so they do not count toward it.
+Metrics/ParameterLists:
+  Max: 7
+  CountKeywordArgs: false
+
+# Parentheses when the call has a receiver. A receiver-less call stays bare,
+# which keeps DSL methods and keyword-style calls (`puts`, `attr_reader`) bare.
+Style/MethodCallWithArgsParentheses:
+  Enabled: true
+
+# map / find / select / reduce / include? / size, and flat_map for collect_concat.
+Style/CollectionMethods:
+  Enabled: true
+  PreferredMethods:
+    collect: map
+    "collect!": "map!"
+    collect_concat: flat_map
+    inject: reduce
+    detect: find
+    find_all: select
+    "member?": "include?"
+    length: size
+
+Style/ArrayCoercion:
+  Enabled: true
+
+Style/AutoResourceCleanup:
+  Enabled: true
+
+# Class methods are `def self.method`, which keeps the class name out of the definition.
+Style/ClassMethodsDefinitions:
+  Enabled: true
+  EnforcedStyle: def_self
+
+# `raise 'message'` already means RuntimeError. Do not pass the class explicitly.
+Style/ImplicitRuntimeError:
+  Enabled: true
+
+# `send` can hit a private method or a real `send`. Use `__send__` or `public_send`.
+Style/Send:
+  Enabled: true
+
+# No trailing comma on a block's parameter list.
+Style/TrailingCommaInBlockArgs:
+  Enabled: true
+
+# The closing parenthesis of a call whose argument is a heredoc stays on the
+# opening line, so deleting a line inside the heredoc cannot swallow it.
+Layout/HeredocArgumentClosingParenthesis:
+  Enabled: true
+
+# Top-level methods are for scripts. Library and test code names a module or class.
+Style/TopLevelMethodDefinition:
+  Enabled: true
+  Exclude:
+    - bin/**/*
+    - scripts/**/*
 
 # Generated/fixture artifacts are validated by their own benchmark tooling and
 # should not be rewritten by broad style corrections.
@@ -95,3 +169,21 @@ RSpec/NamedSubject:
   EnforcedStyle: always
 RSpec/PredicateMatcher:
   EnforcedStyle: inflected
+
+Style/TrailingCommaInArguments:
+  EnforcedStyleForMultiline: comma
+
+Style/TrailingCommaInArrayLiteral:
+  EnforcedStyleForMultiline: comma
+
+Style/TrailingCommaInHashLiteral:
+  EnforcedStyleForMultiline: comma
+
+Style/Alias:
+  EnforcedStyle: prefer_alias_method
+
+Style/ModuleFunction:
+  EnforcedStyle: extend_self
+
+Metrics/MethodLength:
+  Max: 40

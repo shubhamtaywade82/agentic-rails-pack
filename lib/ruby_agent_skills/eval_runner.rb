@@ -31,7 +31,7 @@ module RubyAgentSkills
 
     def find(id)
       found = evaluations.find { |evaluation| evaluation["id"].to_s == id }
-      raise Error, "evaluation not found: #{id}" unless found
+      raise(Error, "evaluation not found: #{id}") unless found
 
       found
     end
@@ -50,7 +50,7 @@ module RubyAgentSkills
         "prompt" => evaluation.fetch("prompt"),
         "constraints" => evaluation.fetch("constraints", {}),
         "checks" => evaluation.fetch("checks", []),
-        "cases" => evaluation.fetch("cases", [])
+        "cases" => evaluation.fetch("cases", []),
       }
     end
 
@@ -64,20 +64,18 @@ module RubyAgentSkills
             timeout: DEFAULT_TIMEOUT, skills_enabled: false)
       evaluation = find(id)
       source_workspace = File.expand_path(workspace)
-      unless Dir.exist?(source_workspace)
-        raise Error, "workspace does not exist: #{source_workspace}"
-      end
+      raise(Error, "workspace does not exist: #{source_workspace}") unless Dir.exist?(source_workspace)
 
       result = base_result(evaluation, agent_command, verify_command, skills_enabled)
 
       run_in_temp_workspace(
-        source_workspace: source_workspace,
-        evaluation: evaluation,
-        result: result,
-        agent_command: agent_command,
-        verify_command: verify_command,
-        timeout: timeout,
-        skills_enabled: skills_enabled
+        source_workspace:,
+        evaluation:,
+        result:,
+        agent_command:,
+        verify_command:,
+        timeout:,
+        skills_enabled:,
       )
 
       result["completed_at"] = Time.now.utc.iso8601
@@ -91,7 +89,7 @@ module RubyAgentSkills
     def safe_load(path)
       YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
     rescue Psych::Exception => e
-      raise Error, "invalid evaluation YAML #{path}: #{e.message}"
+      raise(Error, "invalid evaluation YAML #{path}: #{e.message}")
     end
 
     def load_evaluation(path)
@@ -107,7 +105,7 @@ module RubyAgentSkills
 
     def warn_skip(path)
       relative = path.delete_prefix("#{root}/")
-      warn "eval_runner: skipping #{relative}: top-level value must be a mapping"
+      warn("eval_runner: skipping #{relative}: top-level value must be a mapping")
       nil
     end
 
@@ -119,7 +117,7 @@ module RubyAgentSkills
         "configuration" => {
           "skills_enabled" => skills_enabled,
           "skills" => skills_enabled ? evaluation.fetch("skills", []) : [],
-          "patterns" => skills_enabled ? evaluation.fetch("patterns", []) : []
+          "patterns" => skills_enabled ? evaluation.fetch("patterns", []) : [],
         },
         "started_at" => Time.now.utc.iso8601,
         "agent" => {
@@ -135,7 +133,7 @@ module RubyAgentSkills
                      "diff" => nil },
         "checks" => evaluation.fetch("checks", []).to_h do |check|
           [check, { "status" => "not_evaluated" }]
-        end
+        end,
       }
     end
 
@@ -153,7 +151,7 @@ module RubyAgentSkills
         "RUBY_AGENT_PATTERNS_DIR" => skill_pack.fetch("patterns_dir"),
         "RUBY_AGENT_SKILL_MANIFEST" => skill_pack.fetch("manifest"),
         "RUBY_AGENT_CONTEXT_FILE" => skill_pack.fetch("context"),
-        "RUBY_AGENT_METADATA_FILE" => File.join(File.dirname(result_path), "agent-metadata.json")
+        "RUBY_AGENT_METADATA_FILE" => File.join(File.dirname(result_path), "agent-metadata.json"),
       }
     end
 
@@ -168,9 +166,9 @@ module RubyAgentSkills
         prompt_path, eval_path, result_path = write_evaluation_metadata(metadata_dir, evaluation)
 
         skill_pack, runtime_profile = materialize_skill_pack(
-          evaluation: evaluation,
+          evaluation:,
           workspace: temp_dir,
-          skills_enabled: skills_enabled
+          skills_enabled:,
         )
         compatibility = skill_pack.fetch("compatibility", {})
         result["runtime_profile"] = runtime_profile
@@ -185,9 +183,7 @@ module RubyAgentSkills
         # Only the verifier may report check results.
         FileUtils.rm_f(result_path)
 
-        if verify_command.to_s.strip != ""
-          run_command(verify_command, temp_dir, env, timeout, result["verification"])
-        end
+        run_command(verify_command, temp_dir, env, timeout, result["verification"]) if verify_command.to_s.strip != ""
 
         apply_verifier_result(result, result_path)
         apply_agent_metadata(result, env.fetch("RUBY_AGENT_METADATA_FILE"), temp_dir)
@@ -205,15 +201,15 @@ module RubyAgentSkills
 
     def materialize_skill_pack(evaluation:, workspace:, skills_enabled:)
       runtime_profile = RuntimeProfile.call(workspace)
-      packer = SkillPack.new(root: root)
+      packer = SkillPack.new(root:)
       skill_pack = if skills_enabled
                      packer.materialize(
-                       evaluation: evaluation,
-                       workspace: workspace,
-                       runtime_profile: runtime_profile
+                       evaluation:,
+                       workspace:,
+                       runtime_profile:,
                      )
                    else
-                     packer.write_baseline_context(evaluation: evaluation, workspace: workspace)
+                     packer.write_baseline_context(evaluation:, workspace:)
                    end
       [skill_pack, runtime_profile]
     end
@@ -232,7 +228,7 @@ module RubyAgentSkills
       status = nil
       timed_out = false
 
-      Open3.popen3(env, command, chdir: chdir) do |stdin, out, err, wait_thread|
+      Open3.popen3(env, command, chdir:) do |stdin, out, err, wait_thread|
         stdin.close
         # Drain both pipes concurrently (reader threads joined after the
         # process exits, mirroring change_verifier.rb): sequential blocking
@@ -240,7 +236,7 @@ module RubyAgentSkills
         # the other pipe stays open. The Timeout below remains the backstop.
         readers = [drain_output(out, stdout), drain_output(err, stderr)]
         begin
-          require "timeout"
+          require("timeout")
           Timeout.timeout(timeout) do
             status = wait_thread.value
           end
@@ -290,18 +286,18 @@ module RubyAgentSkills
     def ensure_git_repository(workdir)
       return if Dir.exist?(File.join(workdir, ".git"))
 
-      system("git", "-C", workdir, "init", "-q") or raise Error, "git init failed"
+      system("git", "-C", workdir, "init", "-q") or raise(Error, "git init failed")
       system("git", "-C", workdir, "config", "user.email",
-             "benchmark@ruby-agent-skills.local") or raise Error, "git config failed"
+             "benchmark@ruby-agent-skills.local") or raise(Error, "git config failed")
       system("git", "-C", workdir, "config", "user.name",
-             "Ruby Agent Skills Benchmark") or raise Error, "git config failed"
+             "Ruby Agent Skills Benchmark") or raise(Error, "git config failed")
 
       exclude = File.join(workdir, ".git", "info", "exclude")
       File.open(exclude, "a", encoding: "UTF-8") { |file| file.puts(".ruby-agent-eval/") }
 
-      system("git", "-C", workdir, "add", "-A") or raise Error, "git add failed"
+      system("git", "-C", workdir, "add", "-A") or raise(Error, "git add failed")
       system("git", "-C", workdir, "commit", "-qm",
-             "benchmark baseline") or raise Error, "git baseline commit failed"
+             "benchmark baseline") or raise(Error, "git baseline commit failed")
     end
 
     def run_git_snapshot(workdir, patch)
@@ -345,7 +341,7 @@ module RubyAgentSkills
         "observed" => false,
         "unused_skills" => nil,
         "unused_references" => nil,
-        "unused_tokens" => nil
+        "unused_tokens" => nil,
       }
       metrics
     end
@@ -363,7 +359,7 @@ module RubyAgentSkills
         "observed" => true,
         "unused_skills" => unused_skill_paths.length,
         "unused_references" => unused_ref_paths.length,
-        "unused_tokens" => sum_tokens(workdir, unused_skill_paths + unused_ref_paths)
+        "unused_tokens" => sum_tokens(workdir, unused_skill_paths + unused_ref_paths),
       }
     end
 
@@ -388,9 +384,7 @@ module RubyAgentSkills
       statuses = result["checks"].values.map { |value| value.fetch("status", "not_evaluated") }
       return "failed" if result["agent"]["timed_out"] || result["verification"]["timed_out"]
       return "failed" if result["agent"]["exit_code"] && result["agent"]["exit_code"] != 0
-      if result["verification"]["exit_code"] && result["verification"]["exit_code"] != 0
-        return "failed"
-      end
+      return "failed" if result["verification"]["exit_code"] && result["verification"]["exit_code"] != 0
       return "failed" if statuses.include?("fail")
       return "passed" if statuses.any? && statuses.none?("not_evaluated")
 

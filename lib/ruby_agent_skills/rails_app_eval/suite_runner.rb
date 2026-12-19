@@ -60,7 +60,7 @@ module RubyAgentSkills
         output, passed = run_command(["bin/rails", "test"], work)
         runs, failures, errors = counts(output)
         reasons = verdict_reasons(passed, runs, failures, errors)
-        Result.new(ticket_id: ticket.id, outcome: reasons.empty? ? :pass : :fail, reasons: reasons,
+        Result.new(ticket_id: ticket.id, outcome: reasons.empty? ? :pass : :fail, reasons:,
                    summary: output.lines.last(SUMMARY_TAIL_LINES).join)
       end
 
@@ -76,15 +76,13 @@ module RubyAgentSkills
         reasons = []
         reasons << "the test suite timed out or exited non-zero" unless passed
         reasons << "no test ran, so nothing was verified" if runs.zero?
-        if failures.positive? || errors.positive?
-          reasons << "#{failures} failure(s) and #{errors} error(s)"
-        end
+        reasons << "#{failures} failure(s) and #{errors} error(s)" if failures.positive? || errors.positive?
         reasons
       end
 
       # Returns [output, succeeded]. A run that exceeds the budget is killed as a process group.
       def run_command(argv, chdir)
-        Open3.popen2e(*argv, chdir: chdir, pgroup: true) do |stdin, output, wait|
+        Open3.popen2e(*argv, chdir:, pgroup: true) do |stdin, output, wait|
           stdin.close
           Timeout.timeout(TIMEOUT_SECONDS) { [output.read, wait.value.success?] }
         rescue Timeout::Error

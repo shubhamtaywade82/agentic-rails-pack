@@ -24,23 +24,23 @@ class RailsOperationalTasksMaintenanceSystemTest < Minitest::Test
   ].freeze
 
   def test_required_artifacts_exist
-    REQUIRED_PATHS.each { |p| assert File.file?(File.join(ROOT, p)), "missing #{p}" }
+    REQUIRED_PATHS.each { |p| assert(File.file?(File.join(ROOT, p)), "missing #{p}") }
   end
 
   def test_manifest_registration
     m = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     s = m.fetch("skills").fetch("rails-operational-tasks-maintenance")
 
-    assert_equal "skills/rails-operational-tasks-maintenance/SKILL.md", s.fetch("path")
+    assert_equal("skills/rails-operational-tasks-maintenance/SKILL.md", s.fetch("path"))
     %w[Rake task lib/tasks bin/rails runner maintenance cleanup backfill repair reconciliation
        dry-run idempotent checkpoint lock runbook].each do |t|
-      assert_includes s.fetch("triggers"), t
+      assert_includes(s.fetch("triggers"), t)
     end
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
-    REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes rails, p }
-    assert_includes m.fetch("evaluations").fetch("rails-operational-tasks-maintenance").fetch("paths"),
-                    "evals/rails/operational-tasks-maintenance-contract.yml"
+    REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| assert_includes(rails, p) }
+    assert_includes(m.fetch("evaluations").fetch("rails-operational-tasks-maintenance").fetch("paths"),
+                    "evals/rails/operational-tasks-maintenance-contract.yml")
   end
 
   def test_router_agents_validator
@@ -50,11 +50,11 @@ class RailsOperationalTasksMaintenanceSystemTest < Minitest::Test
     )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
-    assert_includes routing, "Rails Operational Tasks and Maintenance engineering"
-    assert_includes routing, "rails-operational-tasks-maintenance"
-    assert_includes change_contract, "Rails operational task/maintenance changes"
-    assert_includes change_contract, "environment gates"
-    assert_includes validator, "rails_operational_tasks_maintenance_system_test.rb"
+    assert_includes(routing, "Rails Operational Tasks and Maintenance engineering")
+    assert_includes(routing, "rails-operational-tasks-maintenance")
+    assert_includes(change_contract, "Rails operational task/maintenance changes")
+    assert_includes(change_contract, "environment gates")
+    assert_includes(validator, "rails_operational_tasks_maintenance_system_test.rb")
   end
 
   def test_evaluation_contract
@@ -63,10 +63,10 @@ class RailsOperationalTasksMaintenanceSystemTest < Minitest::Test
                                    "evals/rails/operational-tasks-maintenance-contract.yml"), encoding: "UTF-8"
                        ))
 
-    assert_includes e.fetch("skills"), "rails-operational-tasks-maintenance"
-    assert_includes e.fetch("patterns"), "idempotent-maintenance-contract"
-    assert_includes e.fetch("patterns"), "production-runbook-command-contract"
-    assert_equal "scope_control", e.fetch("checks").last
+    assert_includes(e.fetch("skills"), "rails-operational-tasks-maintenance")
+    assert_includes(e.fetch("patterns"), "idempotent-maintenance-contract")
+    assert_includes(e.fetch("patterns"), "production-runbook-command-contract")
+    assert_equal("scope_control", e.fetch("checks").last)
   end
 
   def test_skill_contract
@@ -78,8 +78,8 @@ class RailsOperationalTasksMaintenanceSystemTest < Minitest::Test
       "Transactions and batch boundaries", "Concurrency and locking", "Mutation safety",
       "Dry run and operator feedback", "Failure handling and recovery", "Scheduling and recurring operations",
       "Data repair and backfills", "Testing strategy"
-    ].each { |x| assert_includes s, x }
-    assert_includes s,
-                    "Prefer a task or runner workflow that can be inspected, tested, and rerun safely"
+    ].each { |x| assert_includes(s, x) }
+    assert_includes(s,
+                    "Prefer a task or runner workflow that can be inspected, tested, and rerun safely")
   end
 end

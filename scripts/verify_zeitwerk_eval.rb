@@ -13,7 +13,7 @@ evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_c
 registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/zeitwerk/fixtures.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 fixture = registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 implementation = File.join(WORKSPACE, fixture.fetch("implementation_file"))
@@ -25,7 +25,7 @@ case evaluation.fetch("id")
 when "path-constant-contract"
   expected = source.match?(/module\s+Payments\s*\n\s*class\s+Processor\b/)
   functional = begin
-    require implementation
+    require(implementation)
     defined?(Payments::Processor) && Payments::Processor.new.call == :ok
   rescue StandardError => e
     e
@@ -63,9 +63,9 @@ when "initializer-reload-boundary"
     end
 end
 
-changed_files = `git status --short`.lines.map do |line|
+changed_files = `git status --short`.lines.map { |line|
   line[3..] || line
-end.map(&:strip).reject(&:empty?)
+}.map(&:strip).reject(&:empty?)
 checks["tests"] =
   if changed_files.any? { |path| path.start_with?("test/", "spec/") }
     { "status" => "pass", "evidence" => "agent changed a test/spec file" }
@@ -77,14 +77,12 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_zeitwerk_eval.rb",
     "fixture" => fixture,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks.slice(*Array(evaluation.fetch("checks")))
+  "checks" => checks.slice(*Array(evaluation.fetch("checks"))),
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
            encoding: "UTF-8")
-if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
-  abort "verification failed"
-end
+abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

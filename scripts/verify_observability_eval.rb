@@ -15,7 +15,7 @@ implementation = {
   "error-boundary" => "app/controllers/orders_controller.rb",
   "request-correlation" => "config/application.rb",
   "instrumentation-event" => "app/services/order_checkout.rb",
-  "health-semantics" => "config/routes.rb"
+  "health-semantics" => "config/routes.rb",
 }.fetch(evaluation.fetch("id"))
 source_path = File.join(workspace, implementation)
 source = File.file?(source_path) ? File.read(source_path, encoding: "UTF-8") : ""
@@ -120,9 +120,9 @@ result = {
     "verifier" => "scripts/verify_observability_eval.rb",
     "evaluation" => evaluation.fetch("id"),
     "implementation_file" => implementation,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks
+  "checks" => checks,
 }
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
            encoding: "UTF-8")

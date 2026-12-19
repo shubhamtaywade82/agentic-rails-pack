@@ -13,10 +13,10 @@ options = {
   expected_runs: nil,
   provider: nil,
   model: nil,
-  output: nil
+  output: nil,
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-hidden-benchmark-intake EVIDENCE_JSON [options]"
   opts.on("--expected-runs COUNT", Integer,
           "Private benchmark operator supplied expected execution count") do |value|
@@ -27,9 +27,9 @@ OptionParser.new do |opts|
   opts.on("--output PATH", "Write a safe evidence receipt") do |value|
     options[:output] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "external evidence JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("external evidence JSON is required") })
 abort "external evidence JSON not found: #{path}" unless File.file?(path)
 abort "--expected-runs must be >= 1" unless options[:expected_runs].to_i >= 1
 abort "--provider is required" if options[:provider].to_s.strip.empty?
@@ -84,9 +84,7 @@ abort "external evidence artifact not found: #{artifact_path}" unless File.file?
 
 actual_sha = Digest::SHA256.file(artifact_path).hexdigest
 abort "external evidence artifact SHA-256 mismatch" unless actual_sha == artifact_sha
-unless File.size(artifact_path) == artifact_bytes
-  abort "external evidence artifact byte size mismatch"
-end
+abort "external evidence artifact byte size mismatch" unless File.size(artifact_path) == artifact_bytes
 
 receipt = {
   "protocol_version" => 1,
@@ -98,23 +96,21 @@ receipt = {
     "repository_storage" => "forbidden",
     "gold_labels_in_repository" => false,
     "hidden_cases_in_repository" => false,
-    "public_corpus_used_to_derive_hidden_count" => false
+    "public_corpus_used_to_derive_hidden_count" => false,
   },
   "external_execution" => {
     "case_count" => evidence["case_count"],
     "repetitions" => evidence["repetitions"],
     "completed_runs" => evidence["completed_runs"],
     "provider" => agent["provider"],
-    "model" => agent["model"]
+    "model" => agent["model"],
   },
   "artifact" => {
     "path" => File.expand_path(artifact_path),
     "sha256" => actual_sha,
-    "bytes" => File.size(artifact_path)
-  }
+    "bytes" => File.size(artifact_path),
+  },
 }
 
-if options[:output]
-  File.write(options[:output], "#{JSON.pretty_generate(receipt)}\n", encoding: "UTF-8")
-end
+File.write(options[:output], "#{JSON.pretty_generate(receipt)}\n", encoding: "UTF-8") if options[:output]
 puts JSON.pretty_generate(receipt)

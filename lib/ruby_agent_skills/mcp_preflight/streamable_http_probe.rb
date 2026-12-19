@@ -11,9 +11,9 @@ module RubyAgentSkills
 
       def initialize(server_config, timeout:)
         @uri = URI.parse(server_config.fetch("url"))
-        @transport = HttpTransport.new(@uri, timeout: timeout)
+        @transport = HttpTransport.new(@uri, timeout:)
       rescue URI::InvalidURIError, KeyError, TypeError
-        raise Error.new("invalid_server_config", "HTTP MCP server requires a valid url")
+        raise(Error.new("invalid_server_config", "HTTP MCP server requires a valid url"))
       end
 
       def call
@@ -33,7 +33,7 @@ module RubyAgentSkills
       private
 
       def collect_tools(params, request_id)
-        tools = ToolInventory.collect do |cursor, page|
+        tools = ToolInventory.map do |cursor, page|
           page_params = cursor ? params.merge("cursor" => cursor) : params
           response = @transport.post("tools/list", page_params, request_id + page - 1, modern: true)
           result_or_raise(response, "tools/list")
@@ -42,14 +42,12 @@ module RubyAgentSkills
       end
 
       def result_or_raise(response, method)
-        if response[:error]
-          raise Error.new("request_failed", "#{method} failed with a JSON-RPC error")
-        end
+        raise(Error.new("request_failed", "#{method} failed with a JSON-RPC error")) if response[:error]
 
         result = response[:result]
         return result if result.is_a?(Hash)
 
-        raise Error.new("invalid_response", "#{method} result must be an object")
+        raise(Error.new("invalid_response", "#{method} result must be an object"))
       end
 
       def report(version, server_info, tools)
@@ -58,9 +56,9 @@ module RubyAgentSkills
           configured: true,
           transport: "streamable_http",
           protocol_version: version,
-          server_info: server_info,
-          tools: tools,
-          checked_at: Time.now.utc.iso8601
+          server_info:,
+          tools:,
+          checked_at: Time.now.utc.iso8601,
         }
       end
 
@@ -80,25 +78,25 @@ module RubyAgentSkills
         local_http = @uri.is_a?(URI::HTTP) && LOOPBACK_HOSTS.include?(@uri.hostname)
         return if secure || local_http
 
-        raise Error.new("unsafe_url", "remote MCP URLs must use HTTPS")
+        raise(Error.new("unsafe_url", "remote MCP URLs must use HTTPS"))
       end
 
       def validate_credentials!
         return unless @uri.user || @uri.password
 
-        raise Error.new("unsafe_url", "MCP URL must not contain credentials")
+        raise(Error.new("unsafe_url", "MCP URL must not contain credentials"))
       end
 
       def validate_fragment!
         return unless @uri.fragment
 
-        raise Error.new("unsafe_url", "MCP URL must not contain a fragment")
+        raise(Error.new("unsafe_url", "MCP URL must not contain a fragment"))
       end
 
       def validate_host!
         return if @uri.host
 
-        raise Error.new("invalid_server_config", "MCP URL must include a host")
+        raise(Error.new("invalid_server_config", "MCP URL must include a host"))
       end
     end
   end

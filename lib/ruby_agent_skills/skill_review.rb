@@ -15,7 +15,7 @@ module RubyAgentSkills
 
     # Builds inventory entries and bounded ReviewUnit payloads from skill-manifest.yml.
     module Catalog
-      module_function
+      extend self
 
       def active_inventory(root:)
         manifest = Helpers.load_yaml(File.join(root, "skill-manifest.yml"))
@@ -34,12 +34,12 @@ module RubyAgentSkills
       end
 
       def build_catalog_item(root, id, entry, manifest)
-        unit = build_review_unit(root: root, skill_id: id, source_sha: "HEAD", manifest: manifest)
+        unit = build_review_unit(root:, skill_id: id, source_sha: "HEAD", manifest:)
         {
           "id" => id,
           "family" => entry["family"],
           "primaryPath" => unit.fetch("primaryPaths").first,
-          "unitHash" => unit.fetch("unitHash")
+          "unitHash" => unit.fetch("unitHash"),
         }
       end
 
@@ -69,16 +69,14 @@ module RubyAgentSkills
 
     # File hashing, YAML loading, and context file collection helpers.
     module Helpers
-      module_function
+      extend self
 
       def primary_skill_path(root, manifest, skill_id)
         entry = manifest.fetch("skills").fetch(skill_id) do
-          raise KeyError, "unknown skill: #{skill_id}"
+          raise(KeyError, "unknown skill: #{skill_id}")
         end
         primary = entry.fetch("path")
-        unless File.file?(File.join(root, primary))
-          raise ArgumentError, "missing primary skill file: #{primary}"
-        end
+        raise(ArgumentError, "missing primary skill file: #{primary}") unless File.file?(File.join(root, primary))
 
         primary
       end
@@ -125,10 +123,10 @@ module RubyAgentSkills
 
     # Incremental priority selector and atomic completion ledger.
     module Ledger
-      module_function
+      extend self
 
       def select_next(catalog:, ledger_path:, skill_id: nil)
-        raise ArgumentError, "catalog is empty" if catalog.empty?
+        raise(ArgumentError, "catalog is empty") if catalog.empty?
         return find_skill!(catalog, skill_id) if skill_id && !skill_id.empty?
 
         pick_by_priority(catalog, load(ledger_path).fetch("units", {}))
@@ -175,7 +173,7 @@ module RubyAgentSkills
           "rubricVersion" => RUBRIC_VERSION,
           "lastReviewedAt" => meta[:reviewed_at] || Time.now.utc.iso8601,
           "status" => "completed",
-          "findingCount" => (meta[:finding_count] || 0).to_i
+          "findingCount" => (meta[:finding_count] || 0).to_i,
         }
       end
 
@@ -191,29 +189,29 @@ module RubyAgentSkills
           "schemaVersion" => 1,
           "reviewProtocol" => "rails-skill-review-v1",
           "lastCompletedUnit" => nil,
-          "units" => {}
+          "units" => {},
         }
       end
     end
 
-    module_function
+    extend self
 
     def active_inventory(root:)
-      Catalog.active_inventory(root: root)
+      Catalog.active_inventory(root:)
     end
 
     def build_review_unit(root:, skill_id:, source_sha:)
-      Catalog.build_review_unit(root: root, skill_id: skill_id, source_sha: source_sha)
+      Catalog.build_review_unit(root:, skill_id:, source_sha:)
     end
 
     def select_next_from_catalog(catalog:, ledger_path:, skill_id: nil)
-      Ledger.select_next(catalog: catalog, ledger_path: ledger_path, skill_id: skill_id)
+      Ledger.select_next(catalog:, ledger_path:, skill_id:)
     end
 
     def record_completion(ledger_path:, skill_id:, source_sha:, unit_hash:, meta: {})
       Ledger.record(
-        ledger_path: ledger_path, skill_id: skill_id,
-        source_sha: source_sha, unit_hash: unit_hash, meta: meta
+        ledger_path:, skill_id:,
+        source_sha:, unit_hash:, meta:
       )
     end
   end

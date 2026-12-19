@@ -15,13 +15,13 @@ abort "missing router/ROUTING_CASES.yml" unless File.file?(CASES_PATH)
 manifest = YAML.safe_load(
   File.read(MANIFEST_PATH, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 routing = File.read(ROUTING_PATH, encoding: "UTF-8")
 cases = YAML.safe_load(
   File.read(CASES_PATH, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 
 skills = manifest.fetch("skills").keys.to_set
@@ -76,17 +76,11 @@ required_boundaries = %w[
 ]
 covered_boundaries = entries.to_set { |entry| entry["boundary"].to_s }
 missing_boundaries = required_boundaries.reject { |boundary| covered_boundaries.include?(boundary) }
-unless missing_boundaries.empty?
-  errors << "routing boundary coverage missing: #{missing_boundaries.join(', ')}"
-end
+errors << "routing boundary coverage missing: #{missing_boundaries.join(', ')}" unless missing_boundaries.empty?
 
 routing_contract = manifest.fetch("routing", {})
-unless routing_contract["contract"].to_s == "router/ROUTING.md"
-  errors << "manifest routing contract path missing"
-end
-unless routing_contract["cases"].to_s == "router/ROUTING_CASES.yml"
-  errors << "manifest routing cases path missing"
-end
+errors << "manifest routing contract path missing" unless routing_contract["contract"].to_s == "router/ROUTING.md"
+errors << "manifest routing cases path missing" unless routing_contract["cases"].to_s == "router/ROUTING_CASES.yml"
 unless routing_contract["audit"].to_s == "scripts/audit_skill_routing.rb"
   errors << "manifest routing audit path missing"
 end
@@ -103,7 +97,7 @@ end
   "ollama_adapter" => "bin/routing-agent-ollama",
   "cursor_adapter" => "bin/routing-agent-cursor",
   "antigravity_adapter" => "bin/routing-agent-antigravity",
-  "opencode_adapter" => "bin/routing-agent-opencode"
+  "opencode_adapter" => "bin/routing-agent-opencode",
 }.each do |key, path|
   errors << "manifest #{key} path missing" unless routing_contract[key].to_s == path
   errors << "routing adapter missing: #{path}" unless File.file?(File.join(ROOT, path))
@@ -172,26 +166,20 @@ end
 campaign_evidence_packager_path = File.join(ROOT,
                                             routing_contract.fetch("campaign_evidence_packager",
                                                                    ""))
-unless File.file?(campaign_evidence_packager_path)
-  errors << "routing campaign evidence packager missing"
-end
+errors << "routing campaign evidence packager missing" unless File.file?(campaign_evidence_packager_path)
 unless routing_contract["campaign_evidence_schema"].to_s == "docs/ROUTING_CAMPAIGN_EVIDENCE_SCHEMA.md"
   errors << "manifest campaign evidence schema path missing"
 end
 campaign_evidence_schema_path = File.join(ROOT,
                                           routing_contract.fetch("campaign_evidence_schema", ""))
-unless File.file?(campaign_evidence_schema_path)
-  errors << "routing campaign evidence schema missing"
-end
+errors << "routing campaign evidence schema missing" unless File.file?(campaign_evidence_schema_path)
 unless routing_contract["campaign_evidence_verifier"].to_s == "bin/routing-campaign-evidence-verify"
   errors << "manifest campaign evidence verifier path missing"
 end
 campaign_evidence_verifier_path = File.join(ROOT,
                                             routing_contract.fetch("campaign_evidence_verifier",
                                                                    ""))
-unless File.file?(campaign_evidence_verifier_path)
-  errors << "routing campaign evidence verifier missing"
-end
+errors << "routing campaign evidence verifier missing" unless File.file?(campaign_evidence_verifier_path)
 unless routing_contract["campaign_evidence_verification_schema"].to_s == "docs/ROUTING_CAMPAIGN_EVIDENCE_VERIFICATION_SCHEMA.md"
   errors << "manifest campaign evidence verification schema path missing"
 end
@@ -212,9 +200,7 @@ unless routing_contract["campaign_preflight_schema"].to_s == "docs/ROUTING_CAMPA
 end
 campaign_preflight_schema_path = File.join(ROOT,
                                            routing_contract.fetch("campaign_preflight_schema", ""))
-unless File.file?(campaign_preflight_schema_path)
-  errors << "routing campaign preflight schema missing"
-end
+errors << "routing campaign preflight schema missing" unless File.file?(campaign_preflight_schema_path)
 unless routing_contract["external_handoff"].to_s == "bin/routing-campaign-handoff"
   errors << "manifest external handoff path missing"
 end
@@ -239,9 +225,7 @@ hidden_benchmark_path = File.join(ROOT, routing_contract.fetch("hidden_benchmark
 errors << "hidden benchmark contract missing" unless File.file?(hidden_benchmark_path)
 hidden_benchmark = YAML.safe_load(File.read(hidden_benchmark_path, encoding: "UTF-8"),
                                   permitted_classes: [], aliases: false)
-unless hidden_benchmark["source"] == "external-only"
-  errors << "hidden benchmark must be external-only"
-end
+errors << "hidden benchmark must be external-only" unless hidden_benchmark["source"] == "external-only"
 unless hidden_benchmark.fetch("cases", {})["gold_labels"] == "external-only"
   errors << "hidden benchmark gold labels must remain external-only"
 end
@@ -279,12 +263,8 @@ model_matrix_campaign_runner_path = File.join(ROOT,
                                               routing_contract.fetch(
                                                 "model_matrix_campaign_runner", ""
                                               ))
-unless File.file?(model_matrix_campaign_runner_path)
-  errors << "model matrix campaign runner missing"
-end
-unless model_matrix.fetch("execution", {})["provider"] == "ollama"
-  errors << "model matrix must use provider ollama"
-end
+errors << "model matrix campaign runner missing" unless File.file?(model_matrix_campaign_runner_path)
+errors << "model matrix must use provider ollama" unless model_matrix.fetch("execution", {})["provider"] == "ollama"
 unless routing_contract["hidden_benchmark_intake"].to_s == "bin/routing-hidden-benchmark-intake"
   errors << "manifest hidden benchmark intake path missing"
 end
@@ -309,9 +289,7 @@ campaign_provenance_verifier_path = File.join(ROOT,
                                               routing_contract.fetch(
                                                 "campaign_provenance_verifier", ""
                                               ))
-unless File.file?(campaign_provenance_verifier_path)
-  errors << "campaign provenance verifier missing"
-end
+errors << "campaign provenance verifier missing" unless File.file?(campaign_provenance_verifier_path)
 unless routing_contract["campaign_provenance_schema"].to_s == "docs/ROUTING_CAMPAIGN_PROVENANCE_BINDING.md"
   errors << "manifest campaign provenance schema path missing"
 end
@@ -322,9 +300,7 @@ errors << "campaign provenance schema missing" unless File.file?(campaign_proven
 campaign_preflight_verifier_path = File.join(ROOT,
                                              routing_contract.fetch("campaign_preflight_verifier",
                                                                     ""))
-unless File.file?(campaign_preflight_verifier_path)
-  errors << "routing campaign preflight verifier missing"
-end
+errors << "routing campaign preflight verifier missing" unless File.file?(campaign_preflight_verifier_path)
 unless routing_contract["campaign_intake_v2"].to_s == "bin/routing-campaign-import"
   errors << "manifest campaign intake v2 path missing"
 end
@@ -335,9 +311,7 @@ unless routing_contract["campaign_intake_v2_schema"].to_s == "docs/ROUTING_CAMPA
 end
 campaign_intake_v2_schema_path = File.join(ROOT,
                                            routing_contract.fetch("campaign_intake_v2_schema", ""))
-unless File.file?(campaign_intake_v2_schema_path)
-  errors << "routing campaign intake v2 schema missing"
-end
+errors << "routing campaign intake v2 schema missing" unless File.file?(campaign_intake_v2_schema_path)
 unless routing_contract["evidence_schema"].to_s == "docs/ROUTING_EVIDENCE_SCHEMA.md"
   errors << "manifest evidence schema path missing"
 end
@@ -363,7 +337,7 @@ required_router_sections = [
   "Secondary skill",
   "routing case",
   "authentication and authorization",
-  "cross-boundary"
+  "cross-boundary",
 ]
 required_router_sections.each do |term|
   unless routing.downcase.include?(term.downcase)

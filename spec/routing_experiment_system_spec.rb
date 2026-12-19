@@ -6,7 +6,7 @@ require "rbconfig"
 require "tmpdir"
 require "yaml"
 
-RSpec.describe "RoutingExperimentSystem" do
+RSpec.describe("RoutingExperimentSystem") do
   it "experiment keeps agent configuration fixed and detects improvement" do
     Dir.mktmpdir("routing-experiment") do |dir|
       baseline_router = File.join(dir, "baseline.md")
@@ -41,14 +41,14 @@ RSpec.describe "RoutingExperimentSystem" do
         chdir: ROOT_DIR
       )
 
-      expect(status).to be_success, "#{stdout}\n#{stderr}"
+      expect(status).to(be_success, "#{stdout}\n#{stderr}")
 
       baseline = JSON.parse(File.read(File.join(output, "baseline.json"), encoding: "UTF-8"))
       candidate = JSON.parse(File.read(File.join(output, "candidate.json"), encoding: "UTF-8"))
       comparison = JSON.parse(File.read(File.join(output, "comparison.json"), encoding: "UTF-8"))
       evidence = JSON.parse(File.read(File.join(output, "evidence.json"), encoding: "UTF-8"))
 
-      expect(baseline.fetch("metrics").fetch("primary_accuracy")).to be < 1.0
+      expect(baseline.fetch("metrics").fetch("primary_accuracy")).to(be < 1.0)
       cases = YAML.safe_load(
         File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"),
                   encoding: "UTF-8"), permitted_classes: [], aliases: false
@@ -63,21 +63,21 @@ RSpec.describe "RoutingExperimentSystem" do
       end
 
       expect(candidate.fetch("metrics").fetch("primary_accuracy"))
-        .to be_within(0.0001).of(correct.fdiv(cases.length))
-      expect(comparison.fetch("gate").fetch("passed")).to be true
-      expect(baseline.fetch("agent").fetch("model")).to eq("test-model")
-      expect(candidate.fetch("agent").fetch("model")).to eq("test-model")
-      expect(baseline.fetch("routing_contract")).to eq(File.expand_path(baseline_router))
-      expect(candidate.fetch("routing_contract")).to eq(File.expand_path(candidate_router))
-      expect(evidence.fetch("gate").fetch("passed")).to be true
-      expect(evidence.fetch("compatibility").fetch("same_agent_configuration")).to be true
-      expect(evidence.fetch("comparison_provenance")).to eq(comparison.fetch("provenance"))
+        .to(be_within(0.0001).of(correct.fdiv(cases.length)))
+      expect(comparison.fetch("gate").fetch("passed")).to(be(true))
+      expect(baseline.fetch("agent").fetch("model")).to(eq("test-model"))
+      expect(candidate.fetch("agent").fetch("model")).to(eq("test-model"))
+      expect(baseline.fetch("routing_contract")).to(eq(File.expand_path(baseline_router)))
+      expect(candidate.fetch("routing_contract")).to(eq(File.expand_path(candidate_router)))
+      expect(evidence.fetch("gate").fetch("passed")).to(be(true))
+      expect(evidence.fetch("compatibility").fetch("same_agent_configuration")).to(be(true))
+      expect(evidence.fetch("comparison_provenance")).to(eq(comparison.fetch("provenance")))
     end
   end
 
   it "validator executes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to include("test/routing_experiment_system_test.rb")
+    expect(validator).to(include("test/routing_experiment_system_test.rb"))
   end
 end

@@ -4,16 +4,16 @@ require "open3"
 require "rbconfig"
 require "yaml"
 
-RSpec.describe "SkillRoutingSystem" do
+RSpec.describe("SkillRoutingSystem") do
   it "routing quality audit passes" do
     stdout, stderr, status = Open3.capture3(
       RbConfig.ruby,
       File.join(ROOT_DIR, "scripts", "audit_skill_routing.rb"),
-      chdir: ROOT_DIR
+      chdir: ROOT_DIR,
     )
 
-    expect(status).to be_success, "#{stdout}\n#{stderr}"
-    expect(stdout).to include("Skill routing quality audit passed.")
+    expect(status).to(be_success, "#{stdout}\n#{stderr}")
+    expect(stdout).to(include("Skill routing quality audit passed."))
   end
 
   it "cases reference registered skills" do
@@ -26,7 +26,7 @@ RSpec.describe "SkillRoutingSystem" do
     Array(cases.fetch("cases")).each do |entry|
       case_skills = Array(entry.fetch("primary_skills")) + Array(entry.fetch("secondary_skills"))
       case_skills.each do |skill|
-        expect(registered).to include(skill)
+        expect(registered).to(include(skill))
       end
     end
   end
@@ -34,18 +34,18 @@ RSpec.describe "SkillRoutingSystem" do
   it "agent workflow explains primary secondary ownership" do
     workflow = File.read(
       File.join(ROOT_DIR, "skills", "agent-workflow", "SKILL.md"),
-      encoding: "UTF-8"
+      encoding: "UTF-8",
     )
 
-    expect(workflow).to include("Primary skill")
-    expect(workflow).to include("Secondary skills")
-    expect(workflow).to include("routing quality")
-    expect(workflow).to include("Do not choose a skill only because a trigger token appears")
+    expect(workflow).to(include("Primary skill"))
+    expect(workflow).to(include("Secondary skills"))
+    expect(workflow).to(include("routing quality"))
+    expect(workflow).to(include("Do not choose a skill only because a trigger token appears"))
   end
 
   it "routing cases cover high risk overlaps" do
     cases = YAML.safe_load(
-      File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"),
     )
 
     boundaries = Array(cases.fetch("cases")).map { |entry| entry.fetch("boundary") }
@@ -57,7 +57,7 @@ RSpec.describe "SkillRoutingSystem" do
       performance-vs-persistence
       caching-vs-authorization
       encryption-vs-operations
-    ].each { |boundary| expect(boundaries).to include(boundary) }
+    ].each { |boundary| expect(boundaries).to(include(boundary)) }
   end
 
   it "mcp routing precision on consolidated overlap cases" do
@@ -87,12 +87,12 @@ RSpec.describe "SkillRoutingSystem" do
       "#{id}: expected #{routing_case.fetch('primary_skills').inspect}, got #{actual.inspect}"
     end
 
-    expect(mismatches).to be_empty
+    expect(mismatches).to(be_empty)
   end
 
   it "validator executes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to include("test/skill_routing_system_test.rb")
+    expect(validator).to(include("test/skill_routing_system_test.rb"))
   end
 end

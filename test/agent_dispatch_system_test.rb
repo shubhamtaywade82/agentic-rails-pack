@@ -34,7 +34,7 @@ module AgentDispatchHarness
   end
 
   def run_dispatcher(env, *, chdir: Dir.pwd)
-    Open3.capture3(env, RbConfig.ruby, DISPATCHER, *, chdir: chdir)
+    Open3.capture3(env, RbConfig.ruby, DISPATCHER, *, chdir:)
   end
 
   def read_audit(path)
@@ -74,10 +74,10 @@ class AgentDispatchSystemTest < Minitest::Test
       env = base_env.merge("AGENT_COMMAND" => "")
       stdout, _stderr, status = run_dispatcher(env, "--role", "issue-triage", "--payload", payload)
 
-      assert_predicate status, :success?,
-                       "unset AGENT_COMMAND must exit 0 (fail-safe), got exit #{status.exitstatus}"
-      assert_includes stdout, "skipped"
-      assert_includes stdout, "fail-safe"
+      assert_predicate(status, :success?,
+                       "unset AGENT_COMMAND must exit 0 (fail-safe), got exit #{status.exitstatus}")
+      assert_includes(stdout, "skipped")
+      assert_includes(stdout, "fail-safe")
     end
   end
 
@@ -86,9 +86,9 @@ class AgentDispatchSystemTest < Minitest::Test
       secret = "ghp_#{'a' * 36}"
       status, captured = capture_prompt(dir, "token was #{secret}")
 
-      assert_predicate status, :success?
-      refute_includes captured, secret, "the PAT-shaped string must never reach the prompt"
-      assert_includes captured, "[REDACTED]"
+      assert_predicate(status, :success?)
+      refute_includes(captured, secret, "the PAT-shaped string must never reach the prompt")
+      assert_includes(captured, "[REDACTED]")
     end
   end
 
@@ -98,8 +98,8 @@ class AgentDispatchSystemTest < Minitest::Test
       env = base_env.merge("AGENT_COMMAND" => "echo agent-ok")
       stdout, _stderr, status = run_dispatcher(env, "--role", "pr-reviewer", "--payload", payload)
 
-      assert_predicate status, :success?
-      assert_includes stdout, "agent-ok"
+      assert_predicate(status, :success?)
+      assert_includes(stdout, "agent-ok")
     end
   end
 
@@ -112,9 +112,9 @@ class AgentDispatchSystemTest < Minitest::Test
       env = base_env.merge("AGENT_COMMAND" => "touch #{ran_file}")
       _out, stderr, status = run_dispatcher(env, "--role", "issue-triage", "--payload", bad_payload)
 
-      refute_predicate status, :success?, "malformed payload is an escalation, not a retry"
-      assert_includes stderr, "not valid JSON"
-      refute_path_exists ran_file, "the agent must never run on a malformed payload"
+      refute_predicate(status, :success?, "malformed payload is an escalation, not a retry")
+      assert_includes(stderr, "not valid JSON")
+      refute_path_exists(ran_file, "the agent must never run on a malformed payload")
     end
   end
 
@@ -124,7 +124,7 @@ class AgentDispatchSystemTest < Minitest::Test
       env = base_env.merge("AGENT_COMMAND" => "echo should-not-run")
       _out, stderr, status = run_dispatcher(env, "--role", "not-a-role", "--payload", payload)
 
-      refute_predicate status, :success?
+      refute_predicate(status, :success?)
       assert_match(/role|usage/i, stderr)
     end
   end
@@ -137,9 +137,9 @@ class AgentDispatchBoundedAutonomyTest < Minitest::Test
     Dir.mktmpdir("agent-dispatch-") do |dir|
       stderr, status, _entries = run_failing_agent(dir)
 
-      refute_predicate status, :success?,
-                       "a persistently failing agent must escalate (non-zero exit)"
-      assert_includes stderr, "exhausted 2 attempts"
+      refute_predicate(status, :success?,
+                       "a persistently failing agent must escalate (non-zero exit)")
+      assert_includes(stderr, "exhausted 2 attempts")
     end
   end
 
@@ -148,9 +148,9 @@ class AgentDispatchBoundedAutonomyTest < Minitest::Test
       _stderr, _status, entries = run_failing_agent(dir)
       attempts = entries.select { |e| e["event"] == "attempt" }
 
-      assert_equal 2, attempts.length, "audit log must record exactly the bounded attempts"
-      refute_nil entries.find { |e| e["event"] == "escalated" },
-                 "audit log must record the escalation"
+      assert_equal(2, attempts.length, "audit log must record exactly the bounded attempts")
+      refute_nil(entries.find { |e| e["event"] == "escalated" },
+                 "audit log must record the escalation")
     end
   end
 
@@ -158,9 +158,9 @@ class AgentDispatchBoundedAutonomyTest < Minitest::Test
     Dir.mktmpdir("agent-dispatch-") do |dir|
       status, entries = run_passing_agent(dir)
 
-      assert_predicate status, :success?
-      assert_operator entries.length, :>=, 1, "audit log must have at least one entry"
-      assert_equal %w[attempt pr-reviewer], entries.last.values_at("event", "role")
+      assert_predicate(status, :success?)
+      assert_operator(entries.length, :>=, 1, "audit log must have at least one entry")
+      assert_equal(%w[attempt pr-reviewer], entries.last.values_at("event", "role"))
     end
   end
 
@@ -168,9 +168,9 @@ class AgentDispatchBoundedAutonomyTest < Minitest::Test
     Dir.mktmpdir("agent-dispatch-") do |dir|
       _status, entries = run_passing_agent(dir)
 
-      assert_operator entries.length, :>=, 1, "audit log must have at least one entry"
-      assert_includes entries.last, "exit_code"
-      assert_includes entries.last, "duration_seconds"
+      assert_operator(entries.length, :>=, 1, "audit log must have at least one entry")
+      assert_includes(entries.last, "exit_code")
+      assert_includes(entries.last, "duration_seconds")
     end
   end
 

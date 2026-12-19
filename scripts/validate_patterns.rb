@@ -60,7 +60,7 @@ pattern_files.each do |path|
     else
       errors << format(
         "%s: compatibility must be a mapping of string runtime names to string requirements",
-        relative
+        relative,
       )
     end
   end
@@ -76,7 +76,7 @@ pattern_files.each do |path|
     "Failure modes",
     "Testing",
     "Review checklist",
-    "Related skills"
+    "Related skills",
   ]
   required_sections.each do |section|
     errors << "#{relative}: missing #{section}" unless body.include?("## #{section}")

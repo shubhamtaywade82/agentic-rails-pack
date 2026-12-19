@@ -7,12 +7,12 @@ require "yaml"
 default_root = File.expand_path("..", __dir__)
 options = { root: default_root }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby scripts/audit_documentation_consistency.rb [--root PATH]"
   opts.on("--root PATH", "Repository root to audit") do |value|
     options[:root] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
 root = options[:root]
 readme_path = File.join(root, "README.md")
@@ -62,9 +62,7 @@ end
 unless iteration_numbers.include?(latest_changelog)
   errors << "docs/ITERATIONS.md has no section for Iteration #{latest_changelog}"
 end
-unless iteration_numbers == iteration_numbers.sort
-  errors << "docs/ITERATIONS.md sections are not in ascending order"
-end
+errors << "docs/ITERATIONS.md sections are not in ascending order" unless iteration_numbers == iteration_numbers.sort
 # The README describes the current system; iteration history lives in docs/ITERATIONS.md.
 matching_lines = readme.lines.each_with_index.select do |line, _|
   line.match?(/\bIteration \d+/)
@@ -84,7 +82,7 @@ AGENTS_LINE_BUDGET = 150
 REPOSITORY_CHANGE_SECTIONS = [
   "Release and public-readiness changes",
   "Evaluation and benchmark changes",
-  "Repository completeness and framework drift changes"
+  "Repository completeness and framework drift changes",
 ].freeze
 agents_path = File.join(root, "AGENTS.md")
 if File.file?(agents_path)
@@ -102,7 +100,7 @@ expected_inventory = {
   "Skills" => skill_count,
   "Implementation patterns" => pattern_count,
   "Evaluation cases" => evaluation_count,
-  "Dedicated system/contract tests" => system_test_count
+  "Dedicated system/contract tests" => system_test_count,
 }
 expected_inventory.each do |label, count|
   pattern = /\| #{Regexp.escape(label)} \| \*\*(\d+)\*\* \|/
@@ -114,7 +112,7 @@ expected_inventory.each do |label, count|
     "Skills" => /- (\d+) skills/,
     "Implementation patterns" => /- (\d+) implementation patterns/,
     "Evaluation cases" => /- (\d+) evaluation cases/,
-    "Dedicated system/contract tests" => %r{- (\d+) system/contract tests}
+    "Dedicated system/contract tests" => %r{- (\d+) system/contract tests},
   }
   handoff_pattern = handoff_patterns.fetch(label)
   handoff_matches = handoff.scan(handoff_pattern).flatten.map(&:to_i)
@@ -141,9 +139,9 @@ end
 # every user-facing install entry point must reference. This closes the drift
 # class where the quick start kept naming v1.1.0 while v1.3.0 was canonical.
 release_note_paths = Dir[File.join(root, "docs", "releases", "v*.md")]
-release_note_versions = release_note_paths.map do |path|
+release_note_versions = release_note_paths.map { |path|
   File.basename(path, ".md")
-end.grep(/\Av\d+\.\d+\.\d+\z/)
+}.grep(/\Av\d+\.\d+\.\d+\z/)
 if release_note_versions.empty?
   errors << "docs/releases/ has no vX.Y.Z.md notes; the canonical release cannot be derived"
 end
@@ -158,7 +156,7 @@ unless canonical_release.nil?
                     [%r{releases/download/(v\d+\.\d+\.\d+)/},
                      /(?:ruby-agent-skills|agentic-rails-pack)-(v\d+\.\d+\.\d+)/]],
     "docs/INSTALLATION.md" => [installation, [/--ref (v\d+\.\d+\.\d+)/]],
-    "bin/install" => [installer, [/--ref (v\d+\.\d+\.\d+)/]]
+    "bin/install" => [installer, [/--ref (v\d+\.\d+\.\d+)/]],
   }
   install_entry_points.each do |label, (text, patterns)|
     referenced = patterns.flat_map { |pattern| text.scan(pattern) }.flatten.uniq
@@ -178,17 +176,17 @@ if File.file?(routing_cases_path) && File.file?(routing_campaign_path)
   routing_cases = YAML.safe_load(
     File.read(routing_cases_path, encoding: "UTF-8"),
     permitted_classes: [],
-    aliases: false
+    aliases: false,
   )
   routing_campaign = YAML.safe_load(
     File.read(routing_campaign_path, encoding: "UTF-8"),
     permitted_classes: [],
-    aliases: false
+    aliases: false,
   )
   routing_case_count = Array(routing_cases.fetch("cases")).length
   repetitions = routing_campaign.fetch("execution").fetch("repetitions").to_i
   documented = handoff.match(
-    /([0-9]+) public cases × ([0-9]+) repetitions = ([0-9]+) model decisions\./
+    /([0-9]+) public cases × ([0-9]+) repetitions = ([0-9]+) model decisions\./,
   )
   if documented
     documented_cases, documented_repetitions, documented_runs =
@@ -196,7 +194,7 @@ if File.file?(routing_cases_path) && File.file?(routing_campaign_path)
     if [documented_cases, documented_repetitions, documented_runs] != [
       routing_case_count,
       repetitions,
-      routing_case_count * repetitions
+      routing_case_count * repetitions,
     ]
       errors << "public routing campaign run-count documentation drift"
     end
@@ -260,7 +258,7 @@ claim_rules = [
   { label: "Rails cases", files: %w[docs/RAILS_BENCHMARK_COVERAGE.md],
     pattern: /(\d+)\*{0,2} cases\b/, expected: [rails_case_count] },
   { label: "Rails plain-Ruby boundary models", files: %w[docs/RAILS_BENCHMARK_COVERAGE.md],
-    pattern: /(\d+) plain-Ruby boundary models/, expected: [plain_model_count] }
+    pattern: /(\d+) plain-Ruby boundary models/, expected: [plain_model_count] },
 ]
 unless routing_expected.empty?
   claim_rules << { label: "routing campaign", files: %w[docs/PUBLISHING.md],

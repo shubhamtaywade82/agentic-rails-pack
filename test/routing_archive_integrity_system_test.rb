@@ -20,8 +20,8 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
       archive = build_archive(dir)
       stdout, stderr, status = run_verifier(archive)
 
-      assert_predicate status, :success?, "#{stdout}\n#{stderr}"
-      assert_includes stdout, "Routing evidence archive verification passed."
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+      assert_includes(stdout, "Routing evidence archive verification passed.")
     end
   end
 
@@ -33,8 +33,8 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
 
       _stdout, stderr, status = run_verifier(archive)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "artifact raw_result SHA-256 mismatch"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "artifact raw_result SHA-256 mismatch")
     end
   end
 
@@ -48,8 +48,8 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
 
       _stdout, stderr, status = run_verifier(archive)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "archive path must be relative and stay within archive"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "archive path must be relative and stay within archive")
     end
   end
 
@@ -63,8 +63,8 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
 
       _stdout, stderr, status = run_verifier(archive)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "archive path traverses a symlink"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "archive path traverses a symlink")
     end
   end
 
@@ -78,8 +78,8 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
 
       _stdout, stderr, status = run_verifier(archive)
 
-      refute_predicate status, :success?
-      assert_includes stderr, "source evidence SHA-256 mismatch"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "source evidence SHA-256 mismatch")
     end
   end
 
@@ -87,14 +87,14 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
     archive_source = File.read(File.join(ROOT, "bin", "routing-archive"), encoding: "UTF-8")
     release_source = File.read(File.join(ROOT, "bin", "routing-release-check"), encoding: "UTF-8")
 
-    assert_includes archive_source, "routing-archive-verify"
-    assert_includes release_source, "ARCHIVE_VERIFIER"
+    assert_includes(archive_source, "routing-archive-verify")
+    assert_includes(release_source, "ARCHIVE_VERIFIER")
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_archive_integrity_system_test.rb"
+    assert_includes(validator, "test/routing_archive_integrity_system_test.rb")
   end
 
   private
@@ -117,7 +117,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
       "campaign_metrics" => {
         "primary_accuracy" => 1.0,
         "secondary_recall" => 1.0,
-        "average_unexpected_secondary_count" => 0.0
+        "average_unexpected_secondary_count" => 0.0,
       },
       "analysis" => { "primary_accuracy" => 1.0 },
       "requested_runs" => 1,
@@ -126,9 +126,9 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
         "raw_result" => {
           "path" => "/source/raw-result.json",
           "sha256" => Digest::SHA256.file(artifact_path).hexdigest,
-          "bytes" => File.size(artifact_path)
-        }
-      }
+          "bytes" => File.size(artifact_path),
+        },
+      },
     }
 
     evidence_path = File.join(archive, "evidence.json")
@@ -143,7 +143,7 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
       "source_evidence" => {
         "path" => "/source/evidence.json",
         "sha256" => evidence_sha,
-        "archive_path" => "evidence.json"
+        "archive_path" => "evidence.json",
       },
       "repository" => evidence["repository"],
       "agent" => evidence["agent"],
@@ -157,14 +157,14 @@ class RoutingArchiveIntegritySystemTest < Minitest::Test
           "source_path" => "/source/raw-result.json",
           "archive_path" => "artifacts/raw-result.json",
           "sha256" => artifact_sha,
-          "bytes" => File.size(artifact_path)
-        }
-      }
+          "bytes" => File.size(artifact_path),
+        },
+      },
     }
     File.write(
       File.join(archive, "ARCHIVE_MANIFEST.json"),
       "#{JSON.pretty_generate(manifest)}\n",
-      encoding: "UTF-8"
+      encoding: "UTF-8",
     )
 
     archive

@@ -21,7 +21,7 @@ class RailsActiveModelSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -29,12 +29,12 @@ class RailsActiveModelSystemTest < Minitest::Test
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-active-model")
 
-    assert_equal "skills/rails-active-model/SKILL.md", skill.fetch("path")
-    assert_includes skill.fetch("triggers"), "Active Model"
-    assert_includes skill.fetch("triggers"), "ActiveModel::Model"
-    assert_includes skill.fetch("triggers"), "ActiveModel::Attributes"
-    assert_includes skill.fetch("triggers"), "ActiveModel::Dirty"
-    assert_includes skill.fetch("triggers"), "ActiveModel::Callbacks"
+    assert_equal("skills/rails-active-model/SKILL.md", skill.fetch("path"))
+    assert_includes(skill.fetch("triggers"), "Active Model")
+    assert_includes(skill.fetch("triggers"), "ActiveModel::Model")
+    assert_includes(skill.fetch("triggers"), "ActiveModel::Attributes")
+    assert_includes(skill.fetch("triggers"), "ActiveModel::Dirty")
+    assert_includes(skill.fetch("triggers"), "ActiveModel::Callbacks")
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
@@ -47,16 +47,16 @@ class RailsActiveModelSystemTest < Minitest::Test
       active-model-conversion-contract
       active-model-serialization-contract
     ].each do |name|
-      assert_includes rails_patterns, "patterns/rails/#{name}.md"
+      assert_includes(rails_patterns, "patterns/rails/#{name}.md")
     end
 
     testing_patterns = manifest.fetch("patterns").fetch("testing").fetch("paths")
 
-    assert_includes testing_patterns, "patterns/rails/active-model-testing.md"
+    assert_includes(testing_patterns, "patterns/rails/active-model-testing.md")
 
     evaluation_paths = manifest.fetch("evaluations").fetch("rails-active-model").fetch("paths")
 
-    assert_includes evaluation_paths, "evals/rails/active-model-contract.yml"
+    assert_includes(evaluation_paths, "evals/rails/active-model-contract.yml")
   end
 
   def test_router_and_agent_contract_include_active_model
@@ -64,25 +64,25 @@ class RailsActiveModelSystemTest < Minitest::Test
     change_contract = File.read(File.join(ROOT, "skills/rails-active-model/SKILL.md"),
                                 encoding: "UTF-8")
 
-    assert_includes routing, "Rails Active Model"
-    assert_includes routing, "rails-active-model"
-    assert_includes routing, "active-model-boundary"
-    assert_includes change_contract, "Rails Active Model changes"
-    assert_includes change_contract, "ActiveModel::Model"
-    assert_includes change_contract, "validation is authorization"
-    assert_includes change_contract, "Active Model lint"
+    assert_includes(routing, "Rails Active Model")
+    assert_includes(routing, "rails-active-model")
+    assert_includes(routing, "active-model-boundary")
+    assert_includes(change_contract, "Rails Active Model changes")
+    assert_includes(change_contract, "ActiveModel::Model")
+    assert_includes(change_contract, "validation is authorization")
+    assert_includes(change_contract, "Active Model lint")
   end
 
   def test_evaluation_activates_expected_skills_and_patterns
     evaluation = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/active-model-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "evals/rails/active-model-contract.yml"), encoding: "UTF-8"),
     )
 
-    assert_includes evaluation.fetch("skills"), "rails-active-model"
-    assert_includes evaluation.fetch("skills"), "rails-validations"
-    assert_includes evaluation.fetch("patterns"), "active-model-attributes-contract"
-    assert_includes evaluation.fetch("patterns"), "active-model-conversion-contract"
-    assert_includes evaluation.fetch("patterns"), "active-model-serialization-contract"
+    assert_includes(evaluation.fetch("skills"), "rails-active-model")
+    assert_includes(evaluation.fetch("skills"), "rails-validations")
+    assert_includes(evaluation.fetch("patterns"), "active-model-attributes-contract")
+    assert_includes(evaluation.fetch("patterns"), "active-model-conversion-contract")
+    assert_includes(evaluation.fetch("patterns"), "active-model-serialization-contract")
   end
 
   def test_skill_covers_active_model_lifecycle
@@ -101,12 +101,12 @@ class RailsActiveModelSystemTest < Minitest::Test
       "Form/input objects",
       "Active Model versus Active Record",
       "Security and privacy",
-      "Testing and linting"
-    ].each { |section| assert_includes skill, section }
+      "Testing and linting",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill, "Do not use Active Model as a lightweight Active Record replacement."
-    assert_includes skill, "Never treat validation success as authorization."
-    assert_includes skill, "Do not treat Dirty as proof of persistence."
-    assert_includes skill, "Do not serialize every attribute by default."
+    assert_includes(skill, "Do not use Active Model as a lightweight Active Record replacement.")
+    assert_includes(skill, "Never treat validation success as authorization.")
+    assert_includes(skill, "Do not treat Dirty as proof of persistence.")
+    assert_includes(skill, "Do not serialize every attribute by default.")
   end
 end

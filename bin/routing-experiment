@@ -23,10 +23,10 @@ options = {
   provider: ENV.fetch("RUBY_AGENT_PROVIDER", nil),
   model: ENV.fetch("RUBY_AGENT_MODEL", nil),
   model_version: ENV.fetch("RUBY_AGENT_MODEL_VERSION", nil),
-  tool_mode: ENV.fetch("RUBY_AGENT_TOOL_MODE", nil)
+  tool_mode: ENV.fetch("RUBY_AGENT_TOOL_MODE", nil),
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-experiment --command COMMAND --baseline-router PATH --candidate-router PATH"
   opts.on("--command COMMAND", "Same trusted agent command for both campaigns") do |value|
     options[:command] = value
@@ -48,7 +48,7 @@ OptionParser.new do |opts|
   opts.on("--model NAME") { |value| options[:model] = value }
   opts.on("--model-version VALUE") { |value| options[:model_version] = value }
   opts.on("--tool-mode VALUE") { |value| options[:tool_mode] = value }
-end.parse!
+}.parse!
 
 abort "--command is required" unless options[:command]
 abort "--baseline-router is required" unless options[:baseline_router]
@@ -74,9 +74,9 @@ def run_campaign(evaluator, _command, router, output, args, runs)
   argv = [RbConfig.ruby, evaluator, *args, "--router", router, "--output", output]
   argv.insert(argv.index("--router"), "--runs", runs.to_s) if runs
   stdout, stderr, status = Open3.capture3(*argv, chdir: File.dirname(evaluator))
-  warn stderr unless stderr.empty?
-  puts stdout
-  abort "routing campaign failed for #{router}: #{status.exitstatus}" unless status.success?
+  warn(stderr) unless stderr.empty?
+  puts(stdout)
+  abort("routing campaign failed for #{router}: #{status.exitstatus}") unless status.success?
 end
 
 run_campaign(EVALUATOR, options[:command], options[:baseline_router], baseline, common_args,

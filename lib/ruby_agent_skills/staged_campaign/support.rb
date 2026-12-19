@@ -13,7 +13,7 @@ module RubyAgentSkills
     RECORDING_AGENT = { "provider" => "z.ai", "model" => "GLM",
                         "model_version" => nil, "tool_mode" => "cli-file-editing" }.freeze
 
-    module_function
+    extend self
 
     def conversation_artifacts(directory)
       Dir.glob(File.join(directory, "**", "*"), File::FNM_DOTMATCH).select do |path|
@@ -25,14 +25,14 @@ module RubyAgentSkills
     end
 
     def workspace_manifest(directory)
-      Dir.glob(File.join(directory, "**", "*"), File::FNM_DOTMATCH).to_h do |path|
+      Dir.glob(File.join(directory, "**", "*"), File::FNM_DOTMATCH).to_h { |path|
         next [nil, nil] unless File.file?(path)
 
         relative = path.delete_prefix(directory + File::SEPARATOR)
         next [nil, nil] if CARRYOVER_DENYLIST.include?(relative.split(File::SEPARATOR).first)
 
         [relative, Digest::SHA256.file(path).hexdigest]
-      end.compact
+      }.compact
     end
 
     def gather_files(directory)

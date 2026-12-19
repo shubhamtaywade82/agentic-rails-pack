@@ -147,7 +147,7 @@ CHECKS = {
   "spec" => method(:check_spec),
   "cli_list" => method(:check_cli_list),
   "cli_install" => method(:check_cli_install),
-  "release_archive" => method(:check_release_archive)
+  "release_archive" => method(:check_release_archive),
 }.freeze
 
 def commit_line
@@ -165,7 +165,7 @@ def report_for(results, ready)
 end
 
 options = { only: CHECKS.keys, out: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/publish-readiness [--only #{CHECKS.keys.join(',')}] [--out FILE]"
   opts.on("--only LIST", "Comma-separated checks to run") do |value|
     options[:only] = value.split(",").map(&:strip)
@@ -173,15 +173,13 @@ OptionParser.new do |opts|
   opts.on("--out FILE", "Write a Markdown evidence report") do |value|
     options[:out] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
 unknown = options[:only] - CHECKS.keys
-unless unknown.empty?
-  abort "unknown checks: #{unknown.join(', ')}; known: #{CHECKS.keys.join(', ')}"
-end
+abort "unknown checks: #{unknown.join(', ')}; known: #{CHECKS.keys.join(', ')}" unless unknown.empty?
 
 results = options[:only].map do |id|
-  warn "running #{id}..."
+  warn("running #{id}...")
   CHECKS.fetch(id).call
 end
 ready = results.all? { |result| result.status == "pass" }

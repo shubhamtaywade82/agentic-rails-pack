@@ -32,7 +32,7 @@ payload = {
   "off_peak" => off_peak,
   "utc" => now.iso8601,
   "weekday" => weekday,
-  "window" => off_peak ? "off-peak (discounted rates apply)" : "peak (standard rates)"
+  "window" => off_peak ? "off-peak (discounted rates apply)" : "peak (standard rates)",
 }
 
 if ARGV.include?("--json")
