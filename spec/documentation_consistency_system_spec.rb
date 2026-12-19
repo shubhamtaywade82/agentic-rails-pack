@@ -69,7 +69,9 @@ RSpec.describe "DocumentationConsistency" do
     end
 
     it "test_documentation_audit_passes_current_repository_state" do
-      stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT_DIR)
+      stdout, stderr, status = Open3.capture3(
+        RbConfig.ruby, DocumentationAuditSupport::AUDIT, chdir: ROOT_DIR
+      )
 
       expect(status).to be_success, "#{stdout}\n#{stderr}"
       expect(stdout).to include("Documentation consistency audit passed.")
