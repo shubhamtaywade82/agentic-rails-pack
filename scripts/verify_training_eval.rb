@@ -40,6 +40,16 @@ def normalize_details(details)
   rows.sort_by { |row| row.fetch("name").to_s }
 end
 
+def auxiliary_space_check(extra_collections, source, checks)
+  if extra_collections
+    check("fail", "auxiliary collection detected; O(1) extra space requires in-place two pointers")
+  elsif source.include?(".sort!") && checks["complexity"]["status"] == "pass"
+    check("pass", "in-place sort plus two pointers without auxiliary collections")
+  else
+    check("not_evaluated", "static heuristic could not establish O(1) auxiliary space")
+  end
+end
+
 begin
   require implementation
 rescue StandardError => e
@@ -325,15 +335,7 @@ if evaluation.fetch("checks").include?("complexity")
       end
     if evaluation.fetch("checks").include?("auxiliary_space")
       extra_collections = source.match?(/Set\.new|\bHash\b|\.tally\b|group_by|combination|\.each_with_object/)
-      checks["auxiliary_space"] =
-        if extra_collections
-          check("fail",
-                "auxiliary collection detected; O(1) extra space requires in-place two pointers")
-        elsif source.include?(".sort!") && checks["complexity"]["status"] == "pass"
-          check("pass", "in-place sort plus two pointers without auxiliary collections")
-        else
-          check("not_evaluated", "static heuristic could not establish O(1) auxiliary space")
-        end
+      checks["auxiliary_space"] = auxiliary_space_check(extra_collections, source, checks)
     end
   when "majority-element"
     obvious_violation = source.match?(/\.sort(?:\b|\s*\()/) || source.match?(/\.tally\b/) || source.include?("group_by") || source.match?(/Hash(?:\.new)?\b/)

@@ -52,8 +52,10 @@ if entries.is_a?(Array)
       next
     end
 
-    required_history_keys = %w[archive_id campaign evidence_type repository agent campaign_metrics requested_runs
-                               completed_runs analysis artifact_count archive_path]
+    required_history_keys = %w[
+      archive_id campaign evidence_type repository agent campaign_metrics requested_runs
+      completed_runs analysis artifact_count archive_path
+    ]
     required_history_keys.each do |key|
       errors << "history entry missing #{key}" unless entry.key?(key)
     end
@@ -73,7 +75,9 @@ if entries.is_a?(Array)
 
         if entry["archive_path_relative"]
           expected_relative = archive_real.delete_prefix(root_real + File::SEPARATOR)
-          errors << "archive relative path mismatch" if entry["archive_path_relative"] != expected_relative
+          if entry["archive_path_relative"] != expected_relative
+            errors << "archive relative path mismatch"
+          end
         end
       rescue SystemCallError => e
         errors << "archive path cannot be resolved for #{entry['archive_id']}: #{e.message}"
@@ -98,8 +102,10 @@ if entries.is_a?(Array)
         errors << "archive manifest SHA-256 mismatch for #{entry['archive_id']}" unless
           entry["archive_manifest_sha256"] == actual_manifest_sha
       end
-      manifest_keys = %w[archive_id captured_at evidence_type repository agent campaign_metrics requested_runs
-                         completed_runs analysis]
+      manifest_keys = %w[
+        archive_id captured_at evidence_type repository agent campaign_metrics requested_runs
+        completed_runs analysis
+      ]
       manifest_keys.each do |key|
         unless entry[key] == manifest[key]
           errors << "#{key} does not match archive manifest for #{entry['archive_id']}"
