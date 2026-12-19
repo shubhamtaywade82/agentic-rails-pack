@@ -58,9 +58,7 @@ if artifact.is_a?(Hash)
     if artifact_path.empty? || !File.file?(artifact_path)
       errors << "external benchmark artifact unavailable at #{artifact_path}"
     else
-      unless Digest::SHA256.file(artifact_path).hexdigest == digest
-        errors << "artifact SHA-256 mismatch"
-      end
+      errors << "artifact SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
       unless File.size(artifact_path) == artifact["bytes"].to_i
         errors << "artifact byte size mismatch"
       end

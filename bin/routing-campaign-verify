@@ -66,33 +66,21 @@ routing_cases.each do |expected_case|
   data = cases[id]
   next unless data
 
-  unless data["requested_repetitions"].to_i == expected_repetitions
-    errors << "#{id}: requested_repetitions mismatch"
-  end
+  errors << "#{id}: requested_repetitions mismatch" unless data["requested_repetitions"].to_i == expected_repetitions
   runs = Array(data["runs"])
-  unless runs.length == expected_repetitions
-    errors << "#{id}: expected #{expected_repetitions} runs, got #{runs.length}"
-  end
-  unless data["completed_repetitions"].to_i == expected_repetitions
-    errors << "#{id}: completed_repetitions mismatch"
-  end
+  errors << "#{id}: expected #{expected_repetitions} runs, got #{runs.length}" unless runs.length == expected_repetitions
+  errors << "#{id}: completed_repetitions mismatch" unless data["completed_repetitions"].to_i == expected_repetitions
   errors << "#{id}: case must be complete" unless data["complete"] == true
-  unless data["expected_primary_skill"] == expected_case.fetch("primary_skills").first
-    errors << "#{id}: expected primary mismatch"
-  end
+  errors << "#{id}: expected primary mismatch" unless data["expected_primary_skill"] == expected_case.fetch("primary_skills").first
 
   runs.each_with_index do |run, index|
     errors << "#{id}: run #{index + 1} is not completed" unless run["status"] == "completed"
     observed = run["observed"] || {}
     primary = observed["primary_skill"].to_s
-    unless skills.include?(primary)
-      errors << "#{id}: run #{index + 1} has unknown primary skill #{primary}"
-    end
+    errors << "#{id}: run #{index + 1} has unknown primary skill #{primary}" unless skills.include?(primary)
     secondary = Array(observed["secondary_skills"]).map(&:to_s)
     unknown = secondary.reject { |skill| skills.include?(skill) }
-    unless unknown.empty?
-      errors << "#{id}: run #{index + 1} has unknown secondary skills #{unknown.join(', ')}"
-    end
+    errors << "#{id}: run #{index + 1} has unknown secondary skills #{unknown.join(', ')}" unless unknown.empty?
     if secondary.include?(primary)
       errors << "#{id}: run #{index + 1} contains primary skill in secondary list"
     end

@@ -100,20 +100,12 @@ Dir.mktmpdir("ruby-agent-campaign-smoke-") do |dir|
   abort "campaign result missing" unless File.file?(campaign_path)
   campaign = JSON.parse(File.read(campaign_path, encoding: "UTF-8"))
   abort "campaign version missing" unless campaign.fetch("campaign_version") == 2
-  unless campaign.fetch("evaluation_set") == "ruby-training"
-    abort "evaluation set provenance missing"
-  end
+  abort "evaluation set provenance missing" unless campaign.fetch("evaluation_set") == "ruby-training"
   abort "source provenance missing" unless campaign.fetch("source") == "allerin-ruby-set-2"
-  unless campaign.fetch("fixture_root").include?("benchmarks/ruby-training/fixtures")
-    abort "fixture root provenance missing"
-  end
-  unless campaign.fetch("verifier").include?("scripts/verify_training_eval.rb")
-    abort "verifier provenance missing"
-  end
+  abort "fixture root provenance missing" unless campaign.fetch("fixture_root").include?("benchmarks/ruby-training/fixtures")
+  abort "verifier provenance missing" unless campaign.fetch("verifier").include?("scripts/verify_training_eval.rb")
   abort "execution provenance missing" unless campaign.fetch("execution").fetch("paired")
-  unless campaign.fetch("controls").fetch("hidden_cases") == "external-only"
-    abort "controls provenance missing"
-  end
+  abort "controls provenance missing" unless campaign.fetch("controls").fetch("hidden_cases") == "external-only"
 
   evaluation = campaign.fetch("evaluations").fetch("selection-sort")
   abort "campaign baseline result missing" if evaluation.fetch("baseline_results").empty?
