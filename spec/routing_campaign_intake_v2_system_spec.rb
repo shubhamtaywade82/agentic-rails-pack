@@ -7,7 +7,8 @@ RSpec.describe "RoutingCampaignIntakeV2System" do
   ROOT = File.expand_path("..", __dir__)
 
   it "preflight verifier is runtime independent" do
-    source = File.read(File.join(ROOT, "bin", "routing-campaign-preflight-verify"), encoding: "UTF-8")
+    source = File.read(File.join(ROOT, "bin", "routing-campaign-preflight-verify"),
+                       encoding: "UTF-8")
 
     expect(source).not_to include("/api/tags")
     expect(source).not_to include("/api/version")

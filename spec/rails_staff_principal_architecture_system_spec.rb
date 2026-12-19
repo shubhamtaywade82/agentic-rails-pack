@@ -58,7 +58,8 @@ RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
 
   it "evaluation contract" do
     e = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/staff-principal-architecture-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "evals/rails/staff-principal-architecture-contract.yml"),
+                encoding: "UTF-8")
     )
 
     expect(e.fetch("skills")).to include("rails-architecture")

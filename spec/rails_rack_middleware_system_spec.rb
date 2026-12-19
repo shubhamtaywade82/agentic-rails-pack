@@ -31,7 +31,8 @@ RSpec.describe "RailsRackMiddlewareSystem" do
     skill = manifest.fetch("skills").fetch("rails-rack-middleware-engineering")
 
     expect(skill.fetch("path")).to eq("skills/rails-rack-middleware-engineering/SKILL.md")
-    %w[Rack rack middleware config.middleware config.ru bin/rails middleware call(env) short-circuit request ID trusted proxy].each do |trigger|
+    %w[Rack rack middleware config.middleware config.ru bin/rails middleware call(env)
+       short-circuit request ID trusted proxy].each do |trigger|
       expect(skill.fetch("triggers")).to include(trigger)
     end
     rails = manifest.fetch("patterns").fetch("rails").fetch("paths")
@@ -45,7 +46,9 @@ RSpec.describe "RailsRackMiddlewareSystem" do
 
   it "router and agents contract" do
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-rack-middleware-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT, "skills/rails-rack-middleware-engineering/SKILL.md"), encoding: "UTF-8"
+    )
 
     expect(routing).to include("Rails Rack/Middleware engineering")
     expect(routing).to include("rails-rack-middleware-engineering")
@@ -55,7 +58,10 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   end
 
   it "evaluation contract" do
-    evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/rack-middleware-contract.yml"), encoding: "UTF-8"))
+    evaluation = YAML.safe_load(File.read(
+                                  File.join(ROOT,
+                                            "evals/rails/rack-middleware-contract.yml"), encoding: "UTF-8"
+                                ))
 
     expect(evaluation.fetch("skills")).to include("rails-rack-middleware-engineering")
     expect(evaluation.fetch("patterns")).to include("middleware-stack-ordering")
@@ -64,7 +70,8 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   end
 
   it "skill covers boundary" do
-    skill = File.read(File.join(ROOT, "skills/rails-rack-middleware-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-rack-middleware-engineering/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Core contract", "Stack ordering", "Custom middleware design", "Short-circuiting",

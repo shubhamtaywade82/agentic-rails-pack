@@ -38,7 +38,7 @@ RSpec.describe "RailsExecutableArchitectureSkill" do
     skip "skill file missing" unless File.file?(skill_path)
 
     content = File.read(skill_path)
-    expect(content).to match(/archspec_todo/)
+    expect(content).to include("archspec_todo")
     expect(content).to match(/check.todo/)
   end
 
@@ -62,11 +62,12 @@ RSpec.describe "RailsExecutableArchitectureSkill" do
   it "skill registered in manifest" do
     content = File.read(File.expand_path("../skill-manifest.yml", __dir__))
 
-    expect(content).to match(/rails-executable-architecture/)
+    expect(content).to include("rails-executable-architecture")
   end
 
   it "contract evaluation exists" do
-    path = File.expand_path("../evals/stack-minimality/rails-executable-architecture-contract.yml", __dir__)
+    path = File.expand_path("../evals/stack-minimality/rails-executable-architecture-contract.yml",
+                            __dir__)
 
     expect(File.file?(path)).to be true
   end
@@ -74,6 +75,6 @@ RSpec.describe "RailsExecutableArchitectureSkill" do
   it "routing row exists" do
     content = File.read(File.expand_path("../router/ROUTING.md", __dir__))
 
-    expect(content).to match(/rails-executable-architecture/)
+    expect(content).to include("rails-executable-architecture")
   end
 end

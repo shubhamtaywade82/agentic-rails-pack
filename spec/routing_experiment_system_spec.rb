@@ -41,7 +41,10 @@ RSpec.describe "RoutingExperimentSystem" do
       evidence = JSON.parse(File.read(File.join(output, "evidence.json"), encoding: "UTF-8"))
 
       expect(baseline.fetch("metrics").fetch("primary_accuracy") == 1.0).to be false
-      cases = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("cases")
+      cases = YAML.safe_load(
+        File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"),
+                  encoding: "UTF-8"), permitted_classes: [], aliases: false
+      ).fetch("cases")
       correct = cases.count do |routing_case|
         answer = routing_case.fetch("id") == "password-recovery-not-authorization" ? "rails-authentication" : "rails-active-record"
         Array(routing_case.fetch("primary_skills")).include?(answer)

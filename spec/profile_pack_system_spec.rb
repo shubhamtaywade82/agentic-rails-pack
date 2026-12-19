@@ -70,7 +70,10 @@ RSpec.describe "ProfilePackSystem" do
     convs = data["conventions"]
 
     expect(convs).to be_a(Array)
-    convs.each { |c| expect(c).to be_a(String); expect(c).not_to be_empty }
+    convs.each do |c|
+      expect(c).to be_a(String)
+      expect(c).not_to be_empty
+    end
     expect(convs.any? { |c| c.include?("Minitest") && c.include?("RSpec") }).to be true
   end
 

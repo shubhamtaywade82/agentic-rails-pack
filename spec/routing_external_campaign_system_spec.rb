@@ -15,7 +15,8 @@ RSpec.describe "RoutingExternalCampaignSystem" do
 
   it "hidden benchmark is external only" do
     path = File.join(ROOT, "router", "ROUTING_HIDDEN_BENCHMARK.yml")
-    config = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    config = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                                aliases: false)
 
     expect(config.fetch("source")).to eq("external-only")
     expect(config.fetch("cases").fetch("gold_labels")).to eq("external-only")

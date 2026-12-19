@@ -27,7 +27,7 @@ RSpec.describe "ProvenanceHygieneSystem" do
 
   it "audit rejects escaped backticks and literal newlines" do
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, "SKILL.md"), "use \`Mutex\` here\n| a | b |\n| c | d \\n| e |\n")
+      File.write(File.join(dir, "SKILL.md"), "use `Mutex` here\n| a | b |\n| c | d \\n| e |\n")
 
       _stdout, _stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, dir, chdir: ROOT)
 

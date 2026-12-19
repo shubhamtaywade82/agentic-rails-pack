@@ -20,7 +20,8 @@ RSpec.describe "SkillRoutingSystem" do
 
   it "cases reference registered skills" do
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
-    cases = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"))
+    cases = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"),
+                                     encoding: "UTF-8"))
     skills = manifest.fetch("skills").keys
 
     Array(cases.fetch("cases")).each do |entry|
@@ -62,8 +63,11 @@ RSpec.describe "SkillRoutingSystem" do
   it "mcp routing precision on consolidated overlap cases" do
     require_relative "../lib/ruby_agent_skills/mcp_server"
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
-    cases = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"))
-                .fetch("cases").to_h { |entry| [entry.fetch("id"), entry] }
+    cases = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"),
+                                     encoding: "UTF-8"))
+                .fetch("cases").to_h do |entry|
+      [entry.fetch("id"), entry]
+    end
 
     expected_cases = %w[
       password-recovery-not-authorization
@@ -75,7 +79,8 @@ RSpec.describe "SkillRoutingSystem" do
     ]
     mismatches = expected_cases.filter_map do |id|
       routing_case = cases.fetch(id)
-      actual = RubyAgentSkills::MCP::Routing.route(manifest, routing_case.fetch("prompt"), nil)[:primary]
+      actual = RubyAgentSkills::MCP::Routing.route(manifest, routing_case.fetch("prompt"),
+                                                   nil)[:primary]
       next if routing_case.fetch("primary_skills").include?(actual)
 
       "#{id}: expected #{routing_case.fetch('primary_skills').inspect}, got #{actual.inspect}"

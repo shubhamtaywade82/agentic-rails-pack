@@ -12,7 +12,8 @@ RSpec.describe "RailsBenchmarkCampaignSystem" do
     expect(benchmark.fetch("fixture_registry")).to eq("benchmarks/rails/fixtures.yml")
     expect(benchmark.fetch("campaign_manifest")).to eq("benchmarks/rails/campaign.yml")
 
-    campaign = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/campaign.yml"), encoding: "UTF-8"))
+    campaign = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/campaign.yml"),
+                                        encoding: "UTF-8"))
     ids = Array(campaign.fetch("evaluations"))
 
     expect(ids.uniq).to eq(ids)
@@ -25,7 +26,8 @@ RSpec.describe "RailsBenchmarkCampaignSystem" do
 
     expect(ids - public_ids.keys).to be_empty
 
-    fixture_registry = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/fixtures.yml"), encoding: "UTF-8"))
+    fixture_registry = YAML.safe_load(File.read(File.join(ROOT, "benchmarks/rails/fixtures.yml"),
+                                                encoding: "UTF-8"))
 
     expect(ids.sort).to eq(fixture_registry.fetch("fixtures").keys.sort)
 

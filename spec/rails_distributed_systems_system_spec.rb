@@ -42,7 +42,8 @@ RSpec.describe "RailsDistributedSystemsSystem" do
 
   it "router and agent contract include distributed guidance" do
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-distributed-systems/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-distributed-systems/SKILL.md"),
+                                encoding: "UTF-8")
 
     expect(routing).to include("rails-distributed-systems")
     expect(routing).to include("Distributed systems and service architecture")
@@ -52,7 +53,8 @@ RSpec.describe "RailsDistributedSystemsSystem" do
   end
 
   it "skill covers failure and recovery contracts" do
-    skill = File.read(File.join(ROOT, "skills/rails-distributed-systems/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-distributed-systems/SKILL.md"),
+                      encoding: "UTF-8")
 
     %w[
       Delivery semantics

@@ -40,7 +40,9 @@ RSpec.describe "RailsEnginesRailtiesSystem" do
 
   it "router agents validator" do
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-engines-railties-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT, "skills/rails-engines-railties-engineering/SKILL.md"), encoding: "UTF-8"
+    )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Engines and Railties engineering")
@@ -51,7 +53,8 @@ RSpec.describe "RailsEnginesRailtiesSystem" do
   end
 
   it "evaluation contract" do
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/engines-railties-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/engines-railties-contract.yml"),
+                                 encoding: "UTF-8"))
 
     expect(e.fetch("skills")).to include("rails-engines-railties-engineering")
     expect(e.fetch("patterns")).to include("engine-namespace-isolation")
@@ -60,7 +63,8 @@ RSpec.describe "RailsEnginesRailtiesSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT, "skills/rails-engines-railties-engineering/SKILL.md"), encoding: "UTF-8")
+    s = File.read(File.join(ROOT, "skills/rails-engines-railties-engineering/SKILL.md"),
+                  encoding: "UTF-8")
 
     [
       "Core contract", "Repository inspection", "Engine boundary and isolation", "Mounting and routing",

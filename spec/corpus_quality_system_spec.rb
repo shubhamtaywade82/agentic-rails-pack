@@ -27,9 +27,9 @@ RSpec.describe "CorpusQualitySystem" do
       Benchmark coverage:
       Routing:
     ].each { |marker| expect(stdout).to include(marker) }
-    expect(stdout).to match(/skills: \d+\/\d+ with reference examples/)
-    expect(stdout).to match(/patterns: \d+\/\d+ with implementation anchors/)
-    expect(stdout).to match(/evaluations: \d+\/\d+ with non-empty cases/)
+    expect(stdout).to match(%r{skills: \d+/\d+ with reference examples})
+    expect(stdout).to match(%r{patterns: \d+/\d+ with implementation anchors})
+    expect(stdout).to match(%r{evaluations: \d+/\d+ with non-empty cases})
     expect(stdout).to match(/unbenchmarked: #{KNOWN_UNBENCHMARKED.size} files /)
   end
 
@@ -57,7 +57,7 @@ RSpec.describe "CorpusQualitySystem" do
   it "release archive system test uses manifest derived skill count" do
     test = File.read(File.join(ROOT, "test", "release_archive_system_test.rb"), encoding: "UTF-8")
 
-    expect(test).not_to match(/assert_equal 91, release\.fetch\("skills"\)/)
+    expect(test).not_to include('assert_equal 91, release.fetch("skills")')
     expect(test).to include("skill-manifest.yml")
   end
 

@@ -28,11 +28,11 @@ RSpec.describe "ObservabilitySystem" do
   end
 
   it "evaluation files reference registered skill" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml")))
+    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
     registered = manifest.fetch("skills").keys
 
     Dir[File.join(ROOT, "evals/observability/*.yml")].each do |file|
-      evaluation = YAML.safe_load(File.read(file))
+      evaluation = YAML.safe_load_file(file)
 
       expect(registered).to include("rails-observability")
       evaluation.fetch("skills").each { |skill| expect(registered).to include(skill) }

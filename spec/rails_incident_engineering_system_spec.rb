@@ -40,7 +40,8 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
 
   it "router and agent contract include incident guidance" do
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"),
+                                encoding: "UTF-8")
 
     expect(routing).to include("Rails incident engineering")
     expect(routing).to include("rails-incident-engineering")
@@ -50,15 +51,18 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
   end
 
   it "existing observability evaluations activate incident skill" do
-    %w[error-boundary.yml request-correlation.yml instrumentation-event.yml health-semantics.yml].each do |filename|
-      evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/observability", filename), encoding: "UTF-8"))
+    %w[error-boundary.yml request-correlation.yml instrumentation-event.yml
+       health-semantics.yml].each do |filename|
+      evaluation = YAML.safe_load(File.read(File.join(ROOT, "evals/observability", filename),
+                                            encoding: "UTF-8"))
 
       expect(evaluation.fetch("skills")).to include("rails-incident-engineering")
     end
   end
 
   it "skill covers incident engineering lifecycle" do
-    skill = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-incident-engineering/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Incident lifecycle",

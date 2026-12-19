@@ -49,6 +49,7 @@ RSpec.describe "SkillPackDualRegisteredPatternSystem" do
       workspace: Dir.mktmpdir("workspace")
     )
 
-    expect(File.read(File.join(result.fetch("patterns_dir"), "one", "cross-listed.md"), encoding: "UTF-8")).to eq("# Cross-listed\n")
+    expect(File.read(File.join(result.fetch("patterns_dir"), "one", "cross-listed.md"),
+                     encoding: "UTF-8")).to eq("# Cross-listed\n")
   end
 end

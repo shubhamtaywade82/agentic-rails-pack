@@ -57,7 +57,8 @@ RSpec.describe "RailsCrossBoundaryAuthorizationSecuritySystem" do
 
   it "evaluation contract" do
     e = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/cross-boundary-authorization-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "evals/rails/cross-boundary-authorization-contract.yml"),
+                encoding: "UTF-8")
     )
 
     expect(e.fetch("skills")).to include("rails-authorization")

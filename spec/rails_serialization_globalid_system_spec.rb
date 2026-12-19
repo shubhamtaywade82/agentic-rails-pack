@@ -39,7 +39,9 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
 
   it "router agents validator" do
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8"
+    )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Serialization and Global IDs engineering")
@@ -50,7 +52,10 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
   end
 
   it "evaluation contract" do
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/serialization-globalid-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(File.read(
+                         File.join(ROOT,
+                                   "evals/rails/serialization-globalid-contract.yml"), encoding: "UTF-8"
+                       ))
 
     expect(e.fetch("skills")).to include("rails-serialization-globalid-engineering")
     expect(e.fetch("patterns")).to include("globalid-identity-contract")
@@ -59,7 +64,8 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"), encoding: "UTF-8")
+    s = File.read(File.join(ROOT, "skills/rails-serialization-globalid-engineering/SKILL.md"),
+                  encoding: "UTF-8")
 
     [
       "Serialization boundary", "ActiveModel serialization", "JSON representation",

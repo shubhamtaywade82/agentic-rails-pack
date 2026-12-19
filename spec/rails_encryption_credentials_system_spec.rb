@@ -30,7 +30,10 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
     s = m.fetch("skills").fetch("rails-encryption-credentials-engineering")
 
     expect(s.fetch("path")).to eq("skills/rails-encryption-credentials-engineering/SKILL.md")
-    %w[credentials config/credentials.yml.enc config/credentials master.key RAILS_MASTER_KEY credentials:edit credentials:show secret_key_base Active Record Encryption ActiveRecord::Encryption encrypts deterministic encryption encrypted attribute key rotation db:encryption:init].each { |t| expect(s.fetch("triggers")).to include(t) }
+    %w[credentials config/credentials.yml.enc config/credentials master.key RAILS_MASTER_KEY
+       credentials:edit credentials:show secret_key_base Active Record Encryption ActiveRecord::Encryption encrypts deterministic encryption encrypted attribute key rotation db:encryption:init].each do |t|
+      expect(s.fetch("triggers")).to include(t)
+    end
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
@@ -40,7 +43,9 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
 
   it "router agents validator" do
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8"
+    )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Encryption and Credentials engineering")
@@ -51,7 +56,10 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
   end
 
   it "evaluation contract" do
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/encryption-credentials-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(File.read(
+                         File.join(ROOT,
+                                   "evals/rails/encryption-credentials-contract.yml"), encoding: "UTF-8"
+                       ))
 
     expect(e.fetch("skills")).to include("rails-encryption-credentials-engineering")
     expect(e.fetch("patterns")).to include("active-record-encryption-contract")
@@ -60,7 +68,8 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"), encoding: "UTF-8")
+    s = File.read(File.join(ROOT, "skills/rails-encryption-credentials-engineering/SKILL.md"),
+                  encoding: "UTF-8")
 
     [
       "Credential stores and environment selection", "Master-key boundary", "Secret lifecycle",

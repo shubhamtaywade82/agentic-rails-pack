@@ -72,7 +72,8 @@ RSpec.describe "RailsReactIntegrationOwnershipSystem" do
     data = manifest
 
     expect(data.dig("skills", "rails-react-integration", "family")).to eq("rails")
-    expect(data.dig("evaluations", "rails-react-integration", "paths")).to eq(["evals/rails-react-integration/rails-react-integration-contract.yml"])
+    expect(data.dig("evaluations", "rails-react-integration",
+                    "paths")).to eq(["evals/rails-react-integration/rails-react-integration-contract.yml"])
   end
 
   it "integration patterns are registered in the rails family" do

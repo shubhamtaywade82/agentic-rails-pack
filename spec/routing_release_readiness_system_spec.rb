@@ -10,7 +10,10 @@ RSpec.describe "RoutingReleaseReadinessSystem" do
   end
 
   it "release contract requires current completed runs" do
-    config = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_RELEASE.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    config = YAML.safe_load(
+      File.read(File.join(ROOT, "router", "ROUTING_RELEASE.yml"),
+                encoding: "UTF-8"), permitted_classes: [], aliases: false
+    )
 
     campaign = config.fetch("campaign")
     case_count = public_routing_case_count
@@ -22,7 +25,10 @@ RSpec.describe "RoutingReleaseReadinessSystem" do
   end
 
   it "release policy forbids synthetic and unverified results" do
-    config = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_RELEASE.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    config = YAML.safe_load(
+      File.read(File.join(ROOT, "router", "ROUTING_RELEASE.yml"),
+                encoding: "UTF-8"), permitted_classes: [], aliases: false
+    )
 
     expect(config.fetch("controls").fetch("no_synthetic_results")).to be true
     expect(config.fetch("controls").fetch("no_unverified_results")).to be true

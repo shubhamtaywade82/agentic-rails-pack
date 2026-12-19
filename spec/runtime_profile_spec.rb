@@ -60,7 +60,7 @@ RSpec.describe "RuntimeProfileTest" do
       profile = RubyAgentSkills::RuntimeProfile.call(root)
 
       expect(profile.fetch("ruby").fetch("resolved")).to be_nil
-      expect(profile.fetch("ruby").fetch("conflict")).to eq(true)
+      expect(profile.fetch("ruby").fetch("conflict")).to be(true)
       expect(profile.fetch("ruby").fetch("status")).to eq("conflict")
     end
   end

@@ -30,18 +30,19 @@ RSpec.describe "DatabaseEngineeringSystem" do
   end
 
   it "database evaluations reference registered skill" do
-    manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml")))
+    manifest = YAML.safe_load_file(File.join(ROOT, "skill-manifest.yml"))
     registered = manifest.fetch("skills").keys
 
     Dir[File.join(ROOT, "evals/database/*.yml")].each do |file|
-      evaluation = YAML.safe_load(File.read(file))
+      evaluation = YAML.safe_load_file(file)
 
       evaluation.fetch("skills").each { |skill| expect(registered).to include(skill) }
     end
   end
 
   it "postgres locking and invariants documented" do
-    skill = File.read(File.join(ROOT, "skills/rails-database-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-database-engineering/SKILL.md"),
+                      encoding: "UTF-8")
     locking = File.read(
       File.join(ROOT, "skills/rails-database-engineering/references/isolation-and-locking.md"),
       encoding: "UTF-8"

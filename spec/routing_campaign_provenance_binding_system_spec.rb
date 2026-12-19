@@ -45,12 +45,17 @@ RSpec.describe "RoutingCampaignProvenanceBindingSystem" do
       repository = {
         "git_sha" => sha,
         "manifest_sha256" => "0" * 64,
-        "campaign_manifest_sha256" => Digest::SHA256.file(File.join(ROOT, "router/ROUTING_CAMPAIGN.yml")).hexdigest,
-        "routing_cases_sha256" => Digest::SHA256.file(File.join(ROOT, "router/ROUTING_CASES.yml")).hexdigest,
-        "routing_contract_sha256" => Digest::SHA256.file(File.join(ROOT, "router/ROUTING.md")).hexdigest
+        "campaign_manifest_sha256" => Digest::SHA256.file(File.join(ROOT,
+                                                                    "router/ROUTING_CAMPAIGN.yml")).hexdigest,
+        "routing_cases_sha256" => Digest::SHA256.file(File.join(ROOT,
+                                                                "router/ROUTING_CASES.yml")).hexdigest,
+        "routing_contract_sha256" => Digest::SHA256.file(File.join(ROOT,
+                                                                   "router/ROUTING.md")).hexdigest
       }
-      File.write(File.join(dir, "preflight.json"), JSON.pretty_generate({ "repository" => repository }))
-      _out, err, status = Open3.capture3(RbConfig.ruby, RUNNER, dir, "--allow-repository-drift", chdir: ROOT)
+      File.write(File.join(dir, "preflight.json"),
+                 JSON.pretty_generate({ "repository" => repository }))
+      _out, err, status = Open3.capture3(RbConfig.ruby, RUNNER, dir, "--allow-repository-drift",
+                                         chdir: ROOT)
 
       expect(status).not_to be_success
       expect(err).to include("manifest_sha256 mismatch")

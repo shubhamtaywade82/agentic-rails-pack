@@ -31,7 +31,10 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
     s = m.fetch("skills").fetch("rails-operational-tasks-maintenance")
 
     expect(s.fetch("path")).to eq("skills/rails-operational-tasks-maintenance/SKILL.md")
-    %w[Rake task lib/tasks bin/rails runner maintenance cleanup backfill repair reconciliation dry-run idempotent checkpoint lock runbook].each { |t| expect(s.fetch("triggers")).to include(t) }
+    %w[Rake task lib/tasks bin/rails runner maintenance cleanup backfill repair reconciliation
+       dry-run idempotent checkpoint lock runbook].each do |t|
+      expect(s.fetch("triggers")).to include(t)
+    end
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
@@ -40,7 +43,9 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
 
   it "router agents validator" do
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(
+      File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"), encoding: "UTF-8"
+    )
     validator = File.read(File.join(ROOT, "bin/validate"), encoding: "UTF-8")
 
     expect(routing).to include("Rails Operational Tasks and Maintenance engineering")
@@ -51,7 +56,10 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
   end
 
   it "evaluation contract" do
-    e = YAML.safe_load(File.read(File.join(ROOT, "evals/rails/operational-tasks-maintenance-contract.yml"), encoding: "UTF-8"))
+    e = YAML.safe_load(File.read(
+                         File.join(ROOT,
+                                   "evals/rails/operational-tasks-maintenance-contract.yml"), encoding: "UTF-8"
+                       ))
 
     expect(e.fetch("skills")).to include("rails-operational-tasks-maintenance")
     expect(e.fetch("patterns")).to include("idempotent-maintenance-contract")
@@ -60,7 +68,8 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
   end
 
   it "skill contract" do
-    s = File.read(File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"), encoding: "UTF-8")
+    s = File.read(File.join(ROOT, "skills/rails-operational-tasks-maintenance/SKILL.md"),
+                  encoding: "UTF-8")
 
     [
       "Task ownership and naming", "Preconditions and environment gates", "Idempotency and resumability",

@@ -39,7 +39,8 @@ RSpec.describe "RailsApiIntegrationSystem" do
   end
 
   it "api evaluations activate skill" do
-    %w[external-api-client.yml rails-rest-contract.yml rails-authentication-boundary.yml].each do |filename|
+    %w[external-api-client.yml rails-rest-contract.yml
+       rails-authentication-boundary.yml].each do |filename|
       evaluation = YAML.safe_load(
         File.read(File.join(ROOT, "evals/ruby-workshop", filename), encoding: "UTF-8")
       )

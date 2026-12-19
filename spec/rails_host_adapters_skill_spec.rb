@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe "RailsHostAdaptersSkill" do
-  def skill_path; File.expand_path("../skills/rails-host-adapters/SKILL.md", __dir__); end
+  def skill_path = File.expand_path("../skills/rails-host-adapters/SKILL.md", __dir__)
 
   it "skill file exists" do
     expect(File.file?(skill_path)).to be true
@@ -40,7 +40,7 @@ RSpec.describe "RailsHostAdaptersSkill" do
   it "skill registered in manifest" do
     content = File.read(File.expand_path("../skill-manifest.yml", __dir__))
 
-    expect(content).to match(/rails-host-adapters/)
+    expect(content).to include("rails-host-adapters")
   end
 
   it "contract evaluation exists" do
@@ -52,6 +52,6 @@ RSpec.describe "RailsHostAdaptersSkill" do
   it "routing row exists" do
     content = File.read(File.expand_path("../router/ROUTING.md", __dir__))
 
-    expect(content).to match(/rails-host-adapters/)
+    expect(content).to include("rails-host-adapters")
   end
 end

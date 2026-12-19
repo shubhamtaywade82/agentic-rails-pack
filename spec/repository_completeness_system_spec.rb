@@ -20,7 +20,7 @@ RSpec.describe "RepositoryCompletenessSystem" do
   it "validator invokes every system test" do
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
     Dir[File.join(ROOT, "test", "*_system_test.rb")].each do |path|
-      relative = path.delete_prefix(ROOT + "/")
+      relative = path.delete_prefix("#{ROOT}/")
 
       expect(validator).to include(relative), "bin/validate must invoke #{relative}"
     end
@@ -28,7 +28,8 @@ RSpec.describe "RepositoryCompletenessSystem" do
 
   it "iteration 46 framework delta is documented" do
     iterations = File.read(File.join(ROOT, "docs", "ITERATIONS.md"), encoding: "UTF-8")
-    audit = File.read(File.join(ROOT, "docs", "REPOSITORY_COMPLETENESS_AUDIT.md"), encoding: "UTF-8")
+    audit = File.read(File.join(ROOT, "docs", "REPOSITORY_COMPLETENESS_AUDIT.md"),
+                      encoding: "UTF-8")
 
     expect(iterations).to include("## Iteration 46 — Repository-wide Completeness and Gap Audit")
     expect(iterations).to include("## Iteration 47 — Evaluation and Benchmark Hardening")

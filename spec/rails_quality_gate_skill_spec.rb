@@ -56,8 +56,8 @@ RSpec.describe "RailsQualityGateSkill" do
     skip "skill file missing" unless File.file?(skill_path)
     content = File.read(skill_path)
 
-    expect(content).to match(/rubocop/)
-    expect(content).to match(/rails-security/)
+    expect(content).to include("rubocop")
+    expect(content).to include("rails-security")
   end
 
   it "skill registered in manifest" do
@@ -66,11 +66,12 @@ RSpec.describe "RailsQualityGateSkill" do
     expect(File.file?(manifest)).to be true
     content = File.read(manifest)
 
-    expect(content).to match(/rails-quality-gate/)
+    expect(content).to include("rails-quality-gate")
   end
 
   it "contract evaluation exists" do
-    eval_path = File.expand_path("../evals/stack-minimality/rails-quality-gate-contract.yml", __dir__)
+    eval_path = File.expand_path("../evals/stack-minimality/rails-quality-gate-contract.yml",
+                                 __dir__)
 
     expect(File.file?(eval_path)).to be true
   end
@@ -81,6 +82,6 @@ RSpec.describe "RailsQualityGateSkill" do
     expect(File.file?(routing)).to be true
     content = File.read(routing)
 
-    expect(content).to match(/rails-quality-gate/)
+    expect(content).to include("rails-quality-gate")
   end
 end

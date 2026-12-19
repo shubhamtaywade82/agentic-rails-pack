@@ -61,7 +61,8 @@ RSpec.describe "PublishReadinessSystem" do
 
   it "ci runs the official specification check" do
     workflow = File.read(File.join(ROOT, ".github", "workflows", "validate.yml"), encoding: "UTF-8")
-    reusable = File.read(File.join(ROOT, ".github", "workflows", "reusable-ruby-ci.yml"), encoding: "UTF-8")
+    reusable = File.read(File.join(ROOT, ".github", "workflows", "reusable-ruby-ci.yml"),
+                         encoding: "UTF-8")
 
     expect(workflow.include?("bin/skills-spec-check") || reusable.include?("bin/skills-spec-check")).to be true
   end

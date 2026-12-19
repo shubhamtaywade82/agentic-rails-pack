@@ -45,7 +45,8 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
 
   it "router and agent contract include reliability guidance" do
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"),
+                                encoding: "UTF-8")
 
     expect(routing).to include("Reliability engineering and resilience")
     expect(routing).to include("rails-reliability-engineering")
@@ -55,7 +56,8 @@ RSpec.describe "RailsReliabilityEngineeringSystem" do
   end
 
   it "skill covers reliability control plane" do
-    skill = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Reliability objectives",

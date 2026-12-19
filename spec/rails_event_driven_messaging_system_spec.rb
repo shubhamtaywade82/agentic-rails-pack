@@ -42,7 +42,8 @@ RSpec.describe "RailsEventDrivenMessagingSystem" do
 
   it "router and agent contract include messaging guidance" do
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"),
+                                encoding: "UTF-8")
 
     expect(routing).to include("Event-driven messaging architecture")
     expect(routing).to include("rails-event-driven-messaging")
@@ -52,7 +53,8 @@ RSpec.describe "RailsEventDrivenMessagingSystem" do
   end
 
   it "skill covers operational message contract" do
-    skill = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-event-driven-messaging/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Envelope contract",
