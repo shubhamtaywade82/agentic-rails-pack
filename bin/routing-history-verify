@@ -73,9 +73,7 @@ if entries.is_a?(Array)
 
         if entry["archive_path_relative"]
           expected_relative = archive_real.delete_prefix(root_real + File::SEPARATOR)
-          if entry["archive_path_relative"] != expected_relative
-            errors << "archive relative path mismatch"
-          end
+          errors << "archive relative path mismatch" if entry["archive_path_relative"] != expected_relative
         end
       rescue SystemCallError => e
         errors << "archive path cannot be resolved for #{entry['archive_id']}: #{e.message}"

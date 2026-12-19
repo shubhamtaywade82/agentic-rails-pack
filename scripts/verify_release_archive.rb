@@ -81,7 +81,7 @@ if options[:checksums]
       line.end_with?("  #{File.basename(archive)}")
     end
     if expected
-      unless expected.split.first == Digest::SHA256.file(archive).hexdigest
+      if expected.split.first != Digest::SHA256.file(archive).hexdigest
         errors << "archive SHA-256 mismatch"
       end
     else

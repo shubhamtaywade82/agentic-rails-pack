@@ -157,7 +157,8 @@ campaign_files.each do |campaign_path|
       if "#{File.expand_path(reference_root)}/".start_with?("#{File.expand_path(fixture_root)}/")
         errors << "#{relative_campaign}: fixture #{eval_id} reference must live outside the agent workspace"
       end
-      reference_files = Dir.glob(File.join(reference_root, "**", "*"), File::FNM_DOTMATCH).select do |p|
+      reference_files = Dir.glob(File.join(reference_root, "**", "*"),
+                                 File::FNM_DOTMATCH).select do |p|
         File.file?(p)
       end
       reference_files.each do |path|
