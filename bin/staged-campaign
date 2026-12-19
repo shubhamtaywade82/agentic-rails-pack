@@ -26,7 +26,7 @@ default_root = File.expand_path("..", __dir__)
 options = { root: default_root, campaign: nil, recordings: nil, recordings_dir: nil,
             capture_set: nil, solutions: nil }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/staged-campaign " \
                 "[--recordings SET | --capture-set SET --solutions DIR]"
   opts.on("--campaign PATH", "Staged campaign manifest (default: benchmarks/staged)") do |v|
@@ -45,7 +45,7 @@ OptionParser.new do |opts|
   opts.on("--solutions DIR", "Ticket solutions to capture (capture mode)") do |v|
     options[:solutions] = File.expand_path(v)
   end
-end.parse!(ARGV)
+}.parse!(ARGV)
 
 root = options[:root]
 campaign_path = options[:campaign] || File.join(root, "benchmarks", "staged", "campaign.yml")
@@ -55,6 +55,6 @@ abort "capture and replay are mutually exclusive" if options[:capture_set] && op
 campaign = YAML.safe_load(
   File.read(campaign_path, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 RubyAgentSkills::StagedCampaign.new(root, options).run(campaign)

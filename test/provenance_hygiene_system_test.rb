@@ -11,8 +11,8 @@ class ProvenanceHygieneSystemTest < Minitest::Test
   def test_repository_passes_provenance_hygiene_audit
     stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT)
 
-    assert status.success?, "#{stdout}\n#{stderr}"
-    assert_includes stdout, "Provenance hygiene audit passed."
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    assert_includes(stdout, "Provenance hygiene audit passed.")
   end
 
   def test_audit_rejects_invisible_unicode_citation_tokens
@@ -21,17 +21,17 @@ class ProvenanceHygieneSystemTest < Minitest::Test
 
       _stdout, _stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, dir, chdir: ROOT)
 
-      refute status.success?, "wrapped citation token must fail the audit"
+      refute_predicate(status, :success?, "wrapped citation token must fail the audit")
     end
   end
 
   def test_audit_rejects_escaped_backticks_and_literal_newlines
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, "SKILL.md"), "use \`Mutex\` here\n| a | b |\n| c | d \\n| e |\n")
+      File.write(File.join(dir, "SKILL.md"), "use `Mutex` here\n| a | b |\n| c | d \\n| e |\n")
 
       _stdout, _stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, dir, chdir: ROOT)
 
-      refute status.success?, "escaped backtick and literal \\n must fail the audit"
+      refute_predicate(status, :success?, "escaped backtick and literal \\n must fail the audit")
     end
   end
 
@@ -39,23 +39,23 @@ class ProvenanceHygieneSystemTest < Minitest::Test
     Dir.mktmpdir do |dir|
       File.write(
         File.join(dir, "check.rb"),
-        "lines = text.split(\"\\n\")\nputs lines\n"
+        "lines = text.split(\"\\n\")\nputs lines\n",
       )
       File.write(
         File.join(dir, "doc.md"),
-        "```ruby\nsplit(\"\\n\") if s.include?(\"\\t\")\n```\n"
+        "```ruby\nsplit(\"\\n\") if s.include?(\"\\t\")\n```\n",
       )
 
       stdout, _stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, dir, chdir: ROOT)
 
-      assert status.success?, stdout
-      assert_includes stdout, "Provenance hygiene audit passed."
+      assert_predicate(status, :success?, stdout)
+      assert_includes(stdout, "Provenance hygiene audit passed.")
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/provenance_hygiene_system_test.rb"
+    assert_includes(validator, "test/provenance_hygiene_system_test.rb")
   end
 end

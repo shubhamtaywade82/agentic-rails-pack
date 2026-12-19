@@ -53,7 +53,7 @@ module RubyAgentSkills
 
     def capture(ticket_id, session, prompt_path)
       solutions = File.join(@options[:solutions], ticket_id)
-      abort "missing solution #{solutions}" unless File.directory?(solutions)
+      abort("missing solution #{solutions}") unless File.directory?(solutions)
       fingerprint = { "prompt_sha256" => Digest::SHA256.file(prompt_path).hexdigest,
                       "workspace" => workspace_manifest(session) }
       FileUtils.cp_r(File.join(solutions, "."), session)
@@ -84,7 +84,7 @@ module RubyAgentSkills
       adapter = [RbConfig.ruby, File.join(@root, "adapters", "recorded_agent.rb"),
                  @options[:recordings].to_s]
       adapter += ["--recordings-dir", @recordings_root] unless default_recordings_dir?
-      abort "recorded agent failed for #{ticket_id}" unless system(env, *adapter, chdir: @root)
+      abort("recorded agent failed for #{ticket_id}") unless system(env, *adapter, chdir: @root)
     end
 
     def default_recordings_dir?
@@ -105,7 +105,7 @@ module RubyAgentSkills
       return if artifacts.empty?
 
       names = artifacts.map { |path| File.basename(path) }.join(", ")
-      abort "fresh-session boundary violated: #{names} must not appear in a session workspace"
+      abort("fresh-session boundary violated: #{names} must not appear in a session workspace")
     end
   end
 end

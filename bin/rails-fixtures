@@ -24,7 +24,7 @@ def bundled_fixtures
     campaign = YAML.safe_load(
       File.read(campaign_path, encoding: "UTF-8"), permitted_classes: [], aliases: false
     )
-    registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+    registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign:)
     campaign.fetch("evaluations").filter_map do |eval_id|
       next unless registry.execution_model(eval_id) == "rails_application"
 
@@ -37,9 +37,9 @@ def install(eval_id, root)
   env = { "BUNDLE_GEMFILE" => File.join(root, "Gemfile"), "BUNDLE_FROZEN" => "true" }
   out, err, status = Open3.capture3(env, "bundle", "install", chdir: root)
   if status.success?
-    puts "installed #{eval_id}"
+    puts("installed #{eval_id}")
   else
-    warn "#{eval_id}: bundle install failed"
+    warn("#{eval_id}: bundle install failed")
     warn((out + err).lines.last(20).join)
   end
   status

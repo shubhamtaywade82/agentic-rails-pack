@@ -20,7 +20,7 @@ class RoutingCampaignSystemTest < Minitest::Test
         "complete" => true,
         "agent" => {
           "provider" => "ollama",
-          "model" => "test-model"
+          "model" => "test-model",
         },
         "routing_case_count" => 1,
         "requested_repetitions" => 3,
@@ -30,12 +30,15 @@ class RoutingCampaignSystemTest < Minitest::Test
             "expected_primary_skill" => "rails-authorization",
             "requested_repetitions" => 3,
             "runs" => [
-              { "status" => "completed", "expected" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] }, "observed" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] } },
-              { "status" => "completed", "expected" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] }, "observed" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] } },
-              { "status" => "completed", "expected" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] }, "observed" => { "primary_skill" => "rails-active-record", "secondary_skills" => ["rails-test-engineering"] } }
-            ]
-          }
-        }
+              { "status" => "completed",
+                "expected" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] }, "observed" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] } },
+              { "status" => "completed",
+                "expected" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] }, "observed" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] } },
+              { "status" => "completed",
+                "expected" => { "primary_skill" => "rails-authorization", "secondary_skills" => ["rails-test-engineering"] }, "observed" => { "primary_skill" => "rails-active-record", "secondary_skills" => ["rails-test-engineering"] } },
+            ],
+          },
+        },
       }
 
       File.write(campaign_path, JSON.pretty_generate(campaign))
@@ -48,20 +51,23 @@ class RoutingCampaignSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
 
       report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
 
-      assert_equal 1, report.fetch("summary").fetch("primary_mismatch_count")
-      assert_equal 1, report.fetch("summary").fetch("confusion_pair_count")
-      assert_equal 1, report.fetch("summary").fetch("unstable_case_count")
-      assert_in_delta 2.0 / 3.0, report.fetch("summary").fetch("primary_accuracy"), 0.0001
-      assert_in_delta 1.0, report.fetch("summary").fetch("secondary_recall"), 0.0001
-      assert_in_delta 0.0, report.fetch("summary").fetch("average_unexpected_secondary_count"), 0.0001
-      assert_in_delta 2.0 / 3.0, report.fetch("cases").first.fetch("repetition_stability"), 0.0001
-      assert_equal "rails-authorization", report.fetch("cases").first.fetch("modal_primary_skill")
-      assert_equal "rails-authorization", report.fetch("primary_confusions").first.fetch("expected_primary_skill")
-      assert_equal "rails-active-record", report.fetch("primary_confusions").first.fetch("observed_primary_skill")
+      assert_equal(1, report.fetch("summary").fetch("primary_mismatch_count"))
+      assert_equal(1, report.fetch("summary").fetch("confusion_pair_count"))
+      assert_equal(1, report.fetch("summary").fetch("unstable_case_count"))
+      assert_in_delta(2.0 / 3.0, report.fetch("summary").fetch("primary_accuracy"), 0.0001)
+      assert_in_delta(1.0, report.fetch("summary").fetch("secondary_recall"), 0.0001)
+      assert_in_delta(0.0, report.fetch("summary").fetch("average_unexpected_secondary_count"),
+                      0.0001)
+      assert_in_delta(2.0 / 3.0, report.fetch("cases").first.fetch("repetition_stability"), 0.0001)
+      assert_equal("rails-authorization", report.fetch("cases").first.fetch("modal_primary_skill"))
+      assert_equal("rails-authorization",
+                   report.fetch("primary_confusions").first.fetch("expected_primary_skill"))
+      assert_equal("rails-active-record",
+                   report.fetch("primary_confusions").first.fetch("observed_primary_skill"))
     end
   end
 
@@ -76,21 +82,21 @@ class RoutingCampaignSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      refute status.success?
-      assert_includes stderr, "Ollama unavailable"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "Ollama unavailable")
     end
   end
 
   def test_campaign_command_enforces_intake_verification
     runner = File.read(File.join(ROOT, "bin", "routing-campaign"), encoding: "UTF-8")
 
-    assert_includes runner, "routing-campaign-verify"
-    assert_includes runner, "routing campaign intake verification failed"
+    assert_includes(runner, "routing-campaign-verify")
+    assert_includes(runner, "routing campaign intake verification failed")
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_campaign_system_test.rb"
+    assert_includes(validator, "test/routing_campaign_system_test.rb")
   end
 end

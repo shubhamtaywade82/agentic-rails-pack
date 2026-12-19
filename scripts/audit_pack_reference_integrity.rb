@@ -20,12 +20,12 @@ require "optparse"
 default_root = File.expand_path("..", __dir__)
 options = { root: default_root }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby scripts/audit_pack_reference_integrity.rb [--root PATH]"
   opts.on("--root PATH", "Repository root to audit") do |value|
     options[:root] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
 root = options[:root]
 
@@ -37,7 +37,7 @@ OWNED_ARGV = [
   /bundle exec brakeman/i,
   /bundle exec bundle-audit/i,
   /bundle-audit check/i,
-  %r{bin/rails test(?![\w:])}i
+  %r{bin/rails test(?![\w:])}i,
 ].freeze
 
 # Generated-artifact exemptions. Each entry records why the file may carry
@@ -48,7 +48,7 @@ EXEMPT = {
   "skills/rails-quality-gate/references/gate-script-template.md" =>
     "generated-product template for third-party repos; its argv (with gate-specific flags) " \
     "is the template's product, not pack authority. Pack-managed repos resolve argv " \
-    "from agentic-rails-pack#commands.* instead."
+    "from agentic-rails-pack#commands.* instead.",
 }.freeze
 
 def flag(path, line_number, line)
@@ -62,9 +62,7 @@ targets.each do |path|
   relative = path.sub("#{root}/", "")
   next if EXEMPT.key?(relative) && File.read(path, encoding: "UTF-8").include?("cd04-exempt")
 
-  if EXEMPT.key?(relative)
-    errors << "#{relative}: exempted in the audit but missing its cd04-exempt marker comment"
-  end
+  errors << "#{relative}: exempted in the audit but missing its cd04-exempt marker comment" if EXEMPT.key?(relative)
 
   File.readlines(path, encoding: "UTF-8").each_with_index do |line, index|
     OWNED_ARGV.each do |pattern|

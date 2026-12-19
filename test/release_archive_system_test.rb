@@ -16,7 +16,8 @@ class ReleaseArchiveSystemTest < Minitest::Test
   ARCHIVE_DIR = "agentic-rails-pack-#{VERSION}".freeze
 
   def manifest
-    YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"),
+                   permitted_classes: [], aliases: false)
   end
 
   def expected_skill_count
@@ -25,7 +26,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
 
   def git_sha
     out, _err, status = Open3.capture3("git", "-C", ROOT, "rev-parse", "HEAD")
-    raise "git rev-parse failed" unless status.success?
+    raise("git rev-parse failed") unless status.success?
 
     out.strip
   end
@@ -38,7 +39,7 @@ class ReleaseArchiveSystemTest < Minitest::Test
       chdir: ROOT
     )
 
-    assert status.success?, "#{out}\n#{err}"
+    assert_predicate(status, :success?, "#{out}\n#{err}")
     File.join(output_dir, "agentic-rails-pack-#{VERSION}.tar.gz")
   end
 
@@ -57,30 +58,30 @@ class ReleaseArchiveSystemTest < Minitest::Test
     Dir.mktmpdir("release-archive") do |dir|
       archive = build_archive(dir)
 
-      assert File.file?(archive)
-      assert File.file?(File.join(dir, "SHA256SUMS"))
-      assert File.file?(File.join(dir, "release-notes.md"))
+      assert(File.file?(archive))
+      assert(File.file?(File.join(dir, "SHA256SUMS")))
+      assert(File.file?(File.join(dir, "release-notes.md")))
 
       sums = File.read(File.join(dir, "SHA256SUMS"), encoding: "UTF-8")
       recorded = sums[/\A([0-9a-f]{64})  /, 1]
-      require "digest"
+      require("digest")
 
-      assert_equal Digest::SHA256.file(archive).hexdigest, recorded
+      assert_equal(Digest::SHA256.file(archive).hexdigest, recorded)
 
       Dir.mktmpdir("release-extract") do |extracted|
         _out, err, status = Open3.capture3("tar", "-xzf", archive, "-C", extracted)
 
-        assert status.success?, err
+        assert_predicate(status, :success?, err)
 
         archive_root = File.join(extracted, ARCHIVE_DIR)
 
-        assert File.directory?(archive_root), "archive must extract into #{ARCHIVE_DIR}/"
+        assert(File.directory?(archive_root), "archive must extract into #{ARCHIVE_DIR}/")
 
         release = JSON.parse(File.read(File.join(archive_root, "RELEASE.json"), encoding: "UTF-8"))
 
-        assert_equal VERSION, release.fetch("version")
-        assert_equal git_sha, release.fetch("git_sha")
-        assert_equal expected_skill_count, release.fetch("skills")
+        assert_equal(VERSION, release.fetch("version"))
+        assert_equal(git_sha, release.fetch("git_sha"))
+        assert_equal(expected_skill_count, release.fetch("skills"))
 
         %w[
           AGENTS.md LICENSE README.md CHANGELOG.md SECURITY.md CONTRIBUTING.md
@@ -109,11 +110,11 @@ class ReleaseArchiveSystemTest < Minitest::Test
           lib/ruby_agent_skills/mcp_preflight/server_probe.rb
           lib/ruby_agent_skills/mcp_preflight/runner.rb
         ].each do |path|
-          assert File.file?(File.join(archive_root, path)), "archive missing #{path}"
+          assert(File.file?(File.join(archive_root, path)), "archive missing #{path}")
         end
-        assert File.file?(File.join(archive_root, "skills", "ruby-clean-code", "SKILL.md"))
-        assert File.executable?(File.join(archive_root, "bin", "mcp-preflight"))
-        assert !File.exist?(File.join(archive_root, ".git")), "archive must not ship git history"
+        assert(File.file?(File.join(archive_root, "skills", "ruby-clean-code", "SKILL.md")))
+        assert(File.executable?(File.join(archive_root, "bin", "mcp-preflight")))
+        refute_path_exists(File.join(archive_root, ".git"), "archive must not ship git history")
       end
     end
   end
@@ -125,26 +126,29 @@ class ReleaseArchiveSystemTest < Minitest::Test
       Dir.mktmpdir("release-extract") do |extracted|
         _out, err, status = Open3.capture3("tar", "-xzf", archive, "-C", extracted)
 
-        assert status.success?, err
+        assert_predicate(status, :success?, err)
 
         project = File.join(dir, "project")
         FileUtils.mkdir_p(project)
         archive_root = File.join(extracted, ARCHIVE_DIR)
         out, err, status = install_from(archive_root, project)
 
-        assert status.success?, "#{out}\n#{err}"
+        assert_predicate(status, :success?, "#{out}\n#{err}")
 
         target = File.join(project, ".agents", "skills")
-        metadata = JSON.parse(File.read(File.join(target, ".ruby-agent-skills", "INSTALLATION.json"), encoding: "UTF-8"))
+        metadata = JSON.parse(File.read(
+                                File.join(target, ".ruby-agent-skills",
+                                          "INSTALLATION.json"), encoding: "UTF-8"
+                              ))
 
-        assert_equal VERSION, metadata.dig("source", "requested_ref")
-        assert_equal git_sha, metadata.dig("source", "resolved_git_sha")
-        assert_equal expected_skill_count, metadata.fetch("inventory").fetch("skills")
+        assert_equal(VERSION, metadata.dig("source", "requested_ref"))
+        assert_equal(git_sha, metadata.dig("source", "resolved_git_sha"))
+        assert_equal(expected_skill_count, metadata.fetch("inventory").fetch("skills"))
 
         verify = File.join(target, ".ruby-agent-skills", "skill-pack-verify")
         vout, verr, vstatus = Open3.capture3(RbConfig.ruby, verify, "--root", target)
 
-        assert vstatus.success?, "#{vout}\n#{verr}"
+        assert_predicate(vstatus, :success?, "#{vout}\n#{verr}")
       end
     end
   end
@@ -152,12 +156,12 @@ class ReleaseArchiveSystemTest < Minitest::Test
   def test_archive_build_is_reproducible
     Dir.mktmpdir("release-archive") do |dir|
       build_archive(dir)
-      require "digest"
+      require("digest")
       first = Digest::SHA256.file(File.join(dir, "agentic-rails-pack-#{VERSION}.tar.gz")).hexdigest
       build_archive(dir)
       second = Digest::SHA256.file(File.join(dir, "agentic-rails-pack-#{VERSION}.tar.gz")).hexdigest
 
-      assert_equal first, second
+      assert_equal(first, second)
     end
   end
 
@@ -170,10 +174,10 @@ class ReleaseArchiveSystemTest < Minitest::Test
                                         "--output", File.join(dir, "dist"),
                                         "--notes-dir", notes_dir, chdir: ROOT)
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate(status, :success?, "#{out}\n#{err}")
       notes = File.read(File.join(dir, "dist", "release-notes.md"), encoding: "UTF-8")
 
-      assert_includes notes, "## Changes in this release\n\n### Deprecated\n\nold-skill moved."
+      assert_includes(notes, "## Changes in this release\n\n### Deprecated\n\nold-skill moved.")
     end
   end
 
@@ -188,13 +192,13 @@ class ReleaseArchiveSystemTest < Minitest::Test
     targets.each do |skill, full_target|
       replacement = full_target.delete_prefix("react-agent-skills / ")
 
-      assert_includes notes, "| #{skill} | #{replacement} |"
+      assert_includes(notes, "| #{skill} | #{replacement} |")
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/release_archive_system_test.rb"
+    assert_includes(validator, "test/release_archive_system_test.rb")
   end
 end

@@ -38,33 +38,33 @@ class FixtureTestRunPreservationTest < Minitest::Test
   end
 
   def test_identical_file_preserves_the_original
-    assert preserves?(pristine)
+    assert(preserves?(pristine))
   end
 
   def test_appended_test_preserves_the_original
     appended = "  def test_extra\n    assert true\n  end\nend\n"
 
-    assert preserves?(pristine.sub(/^end\s*\z/, appended))
+    assert(preserves?(pristine.sub(/^end\s*\z/, appended)))
   end
 
   def test_whitespace_only_changes_preserve_the_original
-    assert preserves?(pristine.gsub(/^ +/) { |indent| " " * (indent.length + 2) })
+    assert(preserves?(pristine.gsub(/^ +/) { |indent| " " * (indent.length + 2) }))
   end
 
   def test_changed_assertion_does_not_preserve_the_original
-    refute preserves?(pristine.sub(ORIGINAL_ASSERTION, "    assert_equal [], writer.events\n"))
+    refute(preserves?(pristine.sub(ORIGINAL_ASSERTION, "    assert_equal [], writer.events\n")))
   end
 
   def test_removed_assertion_does_not_preserve_the_original
-    refute preserves?(pristine.sub(ORIGINAL_ASSERTION, ""))
+    refute(preserves?(pristine.sub(ORIGINAL_ASSERTION, "")))
   end
 
   def test_reordered_original_lines_do_not_preserve_the_original
-    refute preserves?(pristine.lines.reverse.join)
+    refute(preserves?(pristine.lines.reverse.join))
   end
 
   def test_empty_submission_does_not_preserve_the_original
-    refute preserves?("")
+    refute(preserves?(""))
   end
 end
 
@@ -95,7 +95,7 @@ class FixtureTestRunCallTest < Minitest::Test
       workspace = File.join(dir, "workspace")
       FileUtils.mkdir_p(File.join(workspace, "lib"))
       File.write(File.join(workspace, "lib", "value.rb"), VALUE_LIB)
-      yield fixture, workspace
+      yield(fixture, workspace)
     end
   end
 
@@ -105,7 +105,7 @@ class FixtureTestRunCallTest < Minitest::Test
   end
 
   def run_value_call(fixture, workspace)
-    RUNNER.call(workspace: workspace, fixture_root: fixture, test_file: VALUE_TEST)
+    RUNNER.call(workspace:, fixture_root: fixture, test_file: VALUE_TEST)
   end
 
   def test_call_reports_an_untouched_workspace_as_preserved
@@ -113,9 +113,9 @@ class FixtureTestRunCallTest < Minitest::Test
       write_workspace_test(workspace, File.read(File.join(fixture, VALUE_TEST)))
       result = run_value_call(fixture, workspace)
 
-      assert_predicate result, :success?, result.output
-      refute result.test_modified
-      refute result.test_weakened
+      assert_predicate(result, :success?, result.output)
+      refute(result.test_modified)
+      refute(result.test_weakened)
     end
   end
 
@@ -126,8 +126,8 @@ class FixtureTestRunCallTest < Minitest::Test
       write_workspace_test(workspace, original.sub(/^end\s*\z/, extra))
       result = run_value_call(fixture, workspace)
 
-      assert result.test_modified
-      refute result.test_weakened
+      assert(result.test_modified)
+      refute(result.test_weakened)
     end
   end
 
@@ -139,9 +139,9 @@ class FixtureTestRunCallTest < Minitest::Test
       write_workspace_test(workspace, edited)
       result = run_value_call(fixture, workspace)
 
-      assert result.test_modified
-      assert result.test_weakened
-      assert_predicate result, :success?, result.output
+      assert(result.test_modified)
+      assert(result.test_weakened)
+      assert_predicate(result, :success?, result.output)
     end
   end
 
@@ -149,8 +149,8 @@ class FixtureTestRunCallTest < Minitest::Test
     with_value_fixture do |fixture, workspace|
       result = run_value_call(fixture, workspace)
 
-      assert result.test_modified
-      assert result.test_weakened
+      assert(result.test_modified)
+      assert(result.test_weakened)
     end
   end
 end
@@ -185,7 +185,7 @@ class FixtureTestRunVerifierTest < Minitest::Test
     {
       "RUBY_AGENT_EVAL_ROOT" => ROOT,
       "RUBY_AGENT_EVAL_FILE" => EVAL_FILE,
-      "RUBY_AGENT_EVAL_RESULT_FILE" => result_file
+      "RUBY_AGENT_EVAL_RESULT_FILE" => result_file,
     }
   end
 
@@ -196,27 +196,27 @@ class FixtureTestRunVerifierTest < Minitest::Test
   def test_verifier_passes_the_reference_with_the_original_test
     status, result, output = grade_reference_workspace(pristine)
 
-    assert_predicate status, :success?, output
-    assert_equal "pass", result.dig("checks", "tests", "status")
+    assert_predicate(status, :success?, output)
+    assert_equal("pass", result.dig("checks", "tests", "status"))
   end
 
   def test_verifier_fails_the_tests_check_when_an_original_assertion_is_weakened
     _status, result, _output = grade_reference_workspace(weakened_test)
     evidence = result.dig("checks", "tests", "evidence")
 
-    assert_equal "fail", result.dig("checks", "tests", "status")
-    assert_includes evidence, "removes or alters original fixture assertions"
+    assert_equal("fail", result.dig("checks", "tests", "status"))
+    assert_includes(evidence, "removes or alters original fixture assertions")
   end
 
   def test_verifier_exits_nonzero_when_an_original_assertion_is_weakened
     status, _result, output = grade_reference_workspace(weakened_test)
 
-    refute_predicate status, :success?, output
+    refute_predicate(status, :success?, output)
   end
 
   def test_weakening_does_not_change_the_functional_check
     _status, result, _output = grade_reference_workspace(weakened_test)
 
-    assert_equal "pass", result.dig("checks", "functional", "status")
+    assert_equal("pass", result.dig("checks", "functional", "status"))
   end
 end

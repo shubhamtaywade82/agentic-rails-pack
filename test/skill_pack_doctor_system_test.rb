@@ -28,7 +28,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
       ---
 
       # Demo
-      MARKDOWN
+    MARKDOWN
     File.write(File.join(dir, "patterns", "ruby", "demo.md"), <<~MARKDOWN, encoding: "UTF-8")
       ---
       name: demo
@@ -55,7 +55,7 @@ class SkillPackDoctorSystemTest < Minitest::Test
       Review.
       ## Related skills
       demo
-      MARKDOWN
+    MARKDOWN
     File.write(File.join(dir, "router", "ROUTING.md"), "# Routing
 ", encoding: "UTF-8")
     File.write(File.join(dir, "docs", "SKILL_CONTRACT.md"), "# Contract
@@ -85,13 +85,15 @@ class SkillPackDoctorSystemTest < Minitest::Test
     Open3.capture3("git", "-C", dir, "config", "user.name", "Test")
     Open3.capture3("git", "-C", dir, "add", ".")
     stdout, stderr, status = Open3.capture3("git", "-C", dir, "commit", "-m", "test source")
-    abort "git commit failed: #{stdout}
-#{stderr}" unless status.success?
+    unless status.success?
+      abort("git commit failed: #{stdout}
+#{stderr}")
+    end
     dir
   end
 
   def install(source, project)
-    previous = ENV["RUBY_AGENT_SKILLS_REPO"]
+    previous = ENV.fetch("RUBY_AGENT_SKILLS_REPO", nil)
     ENV["RUBY_AGENT_SKILLS_REPO"] = source
     Open3.capture3(
       "bash", INSTALLER,
@@ -108,18 +110,18 @@ class SkillPackDoctorSystemTest < Minitest::Test
     project = Dir.mktmpdir("agentic-rails-pack-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}
-#{err}"
+    assert_predicate(status, :success?, "#{out}
+#{err}")
 
     target = File.join(project, ".agents", "skills")
     stdout, stderr, doctor_status = Open3.capture3(
       RbConfig.ruby, DOCTOR, "--root", target, chdir: ROOT
     )
 
-    assert doctor_status.success?, "#{stdout}
-#{stderr}"
-    assert_includes stdout, "Ruby Agent Skills doctor passed"
-    assert_includes stdout, "content verification: passed"
+    assert_predicate(doctor_status, :success?, "#{stdout}
+#{stderr}")
+    assert_includes(stdout, "Ruby Agent Skills doctor passed")
+    assert_includes(stdout, "content verification: passed")
   end
 
   def test_doctor_fails_for_a_tampered_installation
@@ -127,8 +129,8 @@ class SkillPackDoctorSystemTest < Minitest::Test
     project = Dir.mktmpdir("agentic-rails-pack-project")
     out, err, status = install(source, project)
 
-    assert status.success?, "#{out}
-#{err}"
+    assert_predicate(status, :success?, "#{out}
+#{err}")
 
     target = File.join(project, ".agents", "skills")
     File.open(File.join(target, "demo", "SKILL.md"), "a", encoding: "UTF-8") do |file|
@@ -140,13 +142,13 @@ class SkillPackDoctorSystemTest < Minitest::Test
       RbConfig.ruby, DOCTOR, "--root", target, chdir: ROOT
     )
 
-    refute doctor_status.success?
-    assert_includes stderr, "skill"
+    refute_predicate(doctor_status, :success?)
+    assert_includes(stderr, "skill")
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/skill_pack_doctor_system_test.rb"
+    assert_includes(validator, "test/skill_pack_doctor_system_test.rb")
   end
 end

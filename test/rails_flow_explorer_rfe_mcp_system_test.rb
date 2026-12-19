@@ -27,22 +27,22 @@ class RailsFlowExplorerRfeMcpSystemTest < Minitest::Test
   end
 
   def test_reference_catalogues_rails_flow_explorer_as_introspection_alternative
-    assert_includes guide, "rails-flow-explorer (`rfe-mcp`)"
+    assert_includes(guide, "rails-flow-explorer (`rfe-mcp`)")
   end
 
   def test_reference_documents_rails_flow_explorer_read_only_contract
-    assert_includes guide, "Twelve `rfe_*` tools"
-    assert_includes guide, "rfe-mcp --check"
-    assert_includes guide, "static call paths are never labelled as runtime traces"
+    assert_includes(guide, "Twelve `rfe_*` tools")
+    assert_includes(guide, "rfe-mcp --check")
+    assert_includes(guide, "static call paths are never labelled as runtime traces")
   end
 
   def test_install_scope_table_and_upstream_sources_include_rfe_mcp
-    assert_includes guide, "`rfe-mcp` (rails-flow-explorer)"
-    assert_includes guide, "https://github.com/shubhamtaywade82/rails-flow-explorer"
+    assert_includes(guide, "`rfe-mcp` (rails-flow-explorer)")
+    assert_includes(guide, "https://github.com/shubhamtaywade82/rails-flow-explorer")
   end
 
   def test_permissions_policy_classifies_the_rails_flow_explorer_server
-    assert_includes policy, "rails-flow-explorer:"
+    assert_includes(policy, "rails-flow-explorer:")
   end
 
   def test_permissions_policy_classifies_every_rails_flow_explorer_tool
@@ -50,17 +50,17 @@ class RailsFlowExplorerRfeMcpSystemTest < Minitest::Test
        rfe_get_symbol rfe_get_source rfe_find_path rfe_impact_analysis
        rfe_explain_edge rfe_get_changed_impact rfe_refresh_graph
        rfe_get_capabilities rfe_health].each do |tool|
-      assert_includes policy, tool
+      assert_includes(policy, tool)
     end
     # Graph/symbol/search/impact reads map to metadata_read, bounded source
     # reads to source_read, and the one mutating tool (RFE cache refresh) to
     # filesystem_write so it stays approval-gated, mirroring the kit's
     # code_index.refresh gate.
-    assert_includes policy, "rfe_get_source: source_read"
-    assert_includes policy, "rfe_refresh_graph: filesystem_write"
+    assert_includes(policy, "rfe_get_source: source_read")
+    assert_includes(policy, "rfe_refresh_graph: filesystem_write")
   end
 
   def test_validator_executes_this_system_test
-    assert_includes source("bin/validate"), "test/rails_flow_explorer_rfe_mcp_system_test.rb"
+    assert_includes(source("bin/validate"), "test/rails_flow_explorer_rfe_mcp_system_test.rb")
   end
 end

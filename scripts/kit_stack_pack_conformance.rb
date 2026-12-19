@@ -35,7 +35,7 @@ module KitStackPackConformance
 
   # Each check returns an array of error strings for one section of pack.yml.
   module Checks
-    module_function
+    extend self
 
     def identity(pack, dir_name)
       errors = []
@@ -88,9 +88,7 @@ module KitStackPackConformance
     def id_errors(id, dir_name)
       errors = []
       errors << "id #{id.inspect} must be kebab-case" unless kebab?(id)
-      unless id == dir_name
-        errors << "id #{id.inspect} must equal the directory name #{dir_name.inspect}"
-      end
+      errors << "id #{id.inspect} must equal the directory name #{dir_name.inspect}" unless id == dir_name
       errors
     end
 
@@ -111,9 +109,7 @@ module KitStackPackConformance
     def supersedes_errors(pack, declared)
       Array(pack["supersedes"]).flat_map do |stack|
         errors = []
-        if declared.include?(stack)
-          errors << "supersedes #{stack.inspect} names one of this pack's own stacks"
-        end
+        errors << "supersedes #{stack.inspect} names one of this pack's own stacks" if declared.include?(stack)
         errors << "supersedes #{stack.inspect} must be kebab-case" unless kebab?(stack)
         errors
       end
@@ -158,7 +154,7 @@ module KitStackPackConformance
     end
   end
 
-  module_function
+  extend self
 
   # Returns an array of error strings. An empty array means the pack conforms.
   def errors_for(pack, dir_name:)
@@ -175,9 +171,7 @@ module KitStackPackConformance
 
   def run(root)
     retired = File.join(root, "stack-pack", "manifest.yml")
-    if File.exist?(retired)
-      return ["retired stack-pack/manifest.yml is present; the kit reads only pack.yml"]
-    end
+    return ["retired stack-pack/manifest.yml is present; the kit reads only pack.yml"] if File.exist?(retired)
 
     path = File.join(root, "stack-pack", PACK_DIR_NAME, "pack.yml")
     return ["missing #{path}"] unless File.file?(path)
@@ -192,7 +186,7 @@ module KitStackPackConformance
   end
 end
 
-if $0 == __FILE__
+if $PROGRAM_NAME == __FILE__
   root = File.expand_path("..", __dir__)
   errors = KitStackPackConformance.run(root)
   if errors.empty?

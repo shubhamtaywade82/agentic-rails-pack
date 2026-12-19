@@ -16,7 +16,7 @@ module PlanningTrackerFixture
   def write_item(dir, id, slug, **fields)
     front = { "id" => id, "title" => slug.tr("-", " "), "kind" => "decision", "status" => "open" }
             .merge(fields.transform_keys(&:to_s))
-    path = File.join(dir, format("%<id>04d-%<slug>s.md", id: id, slug: slug))
+    path = File.join(dir, format("%<id>04d-%<slug>s.md", id:, slug:))
     File.write(path, "#{front.to_yaml}---\n\nBody\n", encoding: "UTF-8")
   end
 
@@ -44,7 +44,7 @@ module PlanningTrackerFixture
       write_item(dir, 4, "export-format", parent: 1, blocked_by: [3])
       write_item(dir, 5, "provider-api", parent: 1, assignee: "session-a")
       File.write(File.join(dir, "README.md"), "# Planning\n", encoding: "UTF-8")
-      yield dir
+      yield(dir)
     end
   end
 end
@@ -57,7 +57,7 @@ class PlanningLayerSystemTest < Minitest::Test
   EVALUATIONS = {
     "planning-spec" => "evals/agent-workflow/planning-spec-contract.yml",
     "planning-tickets" => "evals/agent-workflow/planning-tickets-contract.yml",
-    "planning-wayfinder" => "evals/agent-workflow/planning-wayfinder-contract.yml"
+    "planning-wayfinder" => "evals/agent-workflow/planning-wayfinder-contract.yml",
   }.freeze
 
   def read(relative)
@@ -73,10 +73,10 @@ class PlanningLayerSystemTest < Minitest::Test
     routing = read("router/ROUTING.md")
 
     SKILLS.each do |name|
-      assert_equal "planning", skills.fetch(name).fetch("family"), name
-      assert_includes routing, "| #{name} |", name
-      assert_includes read("skills/#{name}/SKILL.md"),
-                      "MIT License, Copyright (c) 2026 Matt Pocock", name
+      assert_equal("planning", skills.fetch(name).fetch("family"), name)
+      assert_includes(routing, "| #{name} |", name)
+      assert_includes(read("skills/#{name}/SKILL.md"),
+                      "MIT License, Copyright (c) 2026 Matt Pocock", name)
     end
   end
 
@@ -84,8 +84,8 @@ class PlanningLayerSystemTest < Minitest::Test
     evaluations = manifest.fetch("evaluations")
 
     EVALUATIONS.each do |name, path|
-      assert_equal [path], evaluations.fetch(name).fetch("paths")
-      assert_equal "static-only", YAML.safe_load(read(path)).fetch("coverage"), path
+      assert_equal([path], evaluations.fetch(name).fetch("paths"))
+      assert_equal("static-only", YAML.safe_load(read(path)).fetch("coverage"), path)
     end
   end
 
@@ -97,14 +97,14 @@ class PlanningLayerSystemTest < Minitest::Test
       cases.fetch(id).fetch("primary_skills")
     end
 
-    assert_equal [["planning-spec"], ["planning-wayfinder"]], primaries
+    assert_equal([["planning-spec"], ["planning-wayfinder"]], primaries)
   end
 
   def test_frontier_skips_closed_blocked_claimed_and_map_items
     with_refund_map do |dir|
       stdout, stderr, status = tracker(dir, "frontier", "--json")
 
-      assert_predicate status, :success?, stderr
+      assert_predicate(status, :success?, stderr)
       assert_equal([3], JSON.parse(stdout).map { |item| item.fetch("id") })
     end
   end
@@ -123,9 +123,9 @@ class PlanningLayerSystemTest < Minitest::Test
       validate_out, validate_err, validate_status = tracker(dir, "validate")
       next_out, = tracker(dir, "next-id")
 
-      assert_predicate validate_status, :success?, validate_err
-      assert_includes validate_out, "Tracker valid: 5 items"
-      assert_equal "0006", next_out.strip
+      assert_predicate(validate_status, :success?, validate_err)
+      assert_includes(validate_out, "Tracker valid: 5 items")
+      assert_equal("0006", next_out.strip)
     end
   end
 
@@ -134,8 +134,8 @@ class PlanningLayerSystemTest < Minitest::Test
       write_broken_items(dir)
       _stdout, stderr, status = tracker(dir, "validate")
 
-      assert_equal 1, status.exitstatus
-      BROKEN_ITEM_ERRORS.each { |error| assert_includes stderr, error }
+      assert_equal(1, status.exitstatus)
+      BROKEN_ITEM_ERRORS.each { |error| assert_includes(stderr, error) }
     end
   end
 
@@ -145,29 +145,29 @@ class PlanningLayerSystemTest < Minitest::Test
                  "---\nid: 10\ntitle: x\nkind: ticket\nstatus: open\n---\n")
       _stdout, stderr, status = tracker(dir, "validate")
 
-      refute_predicate status, :success?
-      assert_includes stderr, "id 10 does not match file number 9"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "id 10 does not match file number 9")
     end
   end
 
   def test_validator_executes_this_system_test
-    assert_includes read("bin/validate"), "test/planning_layer_system_test.rb"
+    assert_includes(read("bin/validate"), "test/planning_layer_system_test.rb")
   end
 
   def test_planning_spec_names_the_regression_surface
     text = read("skills/planning-spec/SKILL.md")
 
-    assert_includes text, "**Name the regression surface.**"
-    assert_includes text, "regression surface"
-    assert_includes text, "Never mark a touched boundary's dependents as safe"
+    assert_includes(text, "**Name the regression surface.**")
+    assert_includes(text, "regression surface")
+    assert_includes(text, "Never mark a touched boundary's dependents as safe")
   end
 
   def test_planning_skills_yield_to_ai_kit_when_present
     %w[planning-spec planning-tickets planning-tracker].each do |name|
       text = read("skills/#{name}/SKILL.md")
 
-      assert_includes text, ".ai-kit/", "#{name} must detect .ai-kit/"
-      assert_includes text, "agentic-sdlc-kit", "#{name} must yield to agentic-sdlc-kit"
+      assert_includes(text, ".ai-kit/", "#{name} must detect .ai-kit/")
+      assert_includes(text, "agentic-sdlc-kit", "#{name} must yield to agentic-sdlc-kit")
     end
   end
 end

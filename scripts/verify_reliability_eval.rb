@@ -12,15 +12,15 @@ WORKSPACE = Dir.pwd
 evaluation = YAML.safe_load(
   File.read(EVAL_FILE, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 registry = YAML.safe_load(
   File.read(
     File.join(ROOT, "benchmarks", "reliability", "fixtures.yml"),
-    encoding: "UTF-8"
+    encoding: "UTF-8",
   ),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 fixture = registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 implementation = File.join(WORKSPACE, fixture.fetch("implementation_file"))
@@ -45,7 +45,7 @@ end
 checks = {}
 
 begin
-  require File.join(ROOT, "lib", "ruby_agent_skills", "fixture_test_run")
+  require(File.join(ROOT, "lib", "ruby_agent_skills", "fixture_test_run"))
   graded = RubyAgentSkills::FixtureTestRun.call(
     workspace: WORKSPACE,
     fixture_root: File.join(
@@ -53,9 +53,9 @@ begin
       "benchmarks",
       "reliability",
       "fixtures",
-      evaluation.fetch("id")
+      evaluation.fetch("id"),
     ),
-    test_file: fixture.fetch("test_file")
+    test_file: fixture.fetch("test_file"),
   )
   checks["functional"] =
     if graded.success?
@@ -76,14 +76,14 @@ checks["tests"] =
     check(
       "fail",
       "workspace test removes or alters original fixture assertions; " \
-      "the fixture test may only be extended"
+      "the fixture test may only be extended",
     )
   elsif test_source.match?(/Minitest|assert|refute|def test_/) && status.success?
     check("pass", "workspace tests pass")
   else
     check(
       "fail",
-      "missing workspace tests or failing test suite: #{tail(stdout + stderr, 2000)}"
+      "missing workspace tests or failing test suite: #{tail(stdout + stderr, 2000)}",
     )
   end
 
@@ -102,8 +102,8 @@ checks["contract"] =
         "bounded concurrency with fast rejection, bulkhead metrics, dependency isolation",
         "circuit breaker with evidence-gated transitions and short-circuit without calls",
         "load shedding with hysteresis, documented response, observable decisions",
-        "error budget consumed by classified events with alert, freeze, refill"
-      ].join("; ")
+        "error budget consumed by classified events with alert, freeze, refill",
+      ].join("; "),
     )
   else
     check(
@@ -111,8 +111,8 @@ checks["contract"] =
       [
         ("missing required: #{missing.join(', ')}" unless missing.empty?),
         ("forbidden present: #{forbidden_found.join(', ')}" unless forbidden_found.empty?),
-        ("missing contract evidence: #{contract_missing.join(', ')}" unless contract_missing.empty?)
-      ].compact.join("; ")
+        ("missing contract evidence: #{contract_missing.join(', ')}" unless contract_missing.empty?),
+      ].compact.join("; "),
     )
   end
 
@@ -129,19 +129,17 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_reliability_eval.rb",
     "fixture" => fixture,
-    "changed_files" => files
+    "changed_files" => files,
   },
-  "checks" => checks.slice(*declared)
+  "checks" => checks.slice(*declared),
 }
 
 File.write(
   ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"),
   "#{JSON.pretty_generate(result)}\n",
-  encoding: "UTF-8"
+  encoding: "UTF-8",
 )
 
-if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
-  abort "verification failed"
-end
+abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 
 puts JSON.pretty_generate(result)

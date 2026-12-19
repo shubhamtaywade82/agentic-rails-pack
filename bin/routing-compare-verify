@@ -11,12 +11,14 @@ ROOT = File.expand_path("..", __dir__)
 COMPARATOR = File.join(ROOT, "bin", "routing-compare")
 
 options = { check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-compare-verify COMPARISON_JSON [options]"
-  opts.on("--check-files", "Recalculate SHA-256 for every provenance artifact") { options[:check_files] = true }
-end.parse!
+  opts.on("--check-files", "Recalculate SHA-256 for every provenance artifact") do
+    options[:check_files] = true
+  end
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "comparison JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("comparison JSON is required") })
 abort "comparison JSON not found: #{path}" unless File.file?(path)
 
 comparison = JSON.parse(File.read(path, encoding: "UTF-8"))
@@ -33,15 +35,15 @@ errors = []
   digest = metadata["sha256"].to_s
   errors << "provenance #{key} sha256 must be 64 hex characters" unless digest.match?(/\A[0-9a-f]{64}\z/)
 
-  if options[:check_files]
-    artifact_path = metadata["path"].to_s
-    if artifact_path.empty?
-      errors << "provenance #{key} path is empty"
-    elsif !File.file?(artifact_path)
-      errors << "provenance #{key} unavailable at #{artifact_path}"
-    else
-      errors << "provenance #{key} SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
-    end
+  next unless options[:check_files]
+
+  artifact_path = metadata["path"].to_s
+  if artifact_path.empty?
+    errors << "provenance #{key} path is empty"
+  elsif !File.file?(artifact_path)
+    errors << "provenance #{key} unavailable at #{artifact_path}"
+  else
+    errors << "provenance #{key} SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
   end
 end
 
@@ -63,15 +65,15 @@ if errors.empty?
     _stdout, stderr, status = Open3.capture3(*command, chdir: ROOT)
     warn stderr unless stderr.empty?
 
-    unless File.file?(temp.path)
-      errors << "recomputed comparison report was not generated"
-    else
+    if File.file?(temp.path)
       begin
         recomputed = JSON.parse(File.read(temp.path, encoding: "UTF-8"))
         errors << "comparison report does not match recomputed comparison" unless recomputed == comparison
       rescue JSON::ParserError => e
         errors << "recomputed comparison report is invalid: #{e.message}"
       end
+    else
+      errors << "recomputed comparison report was not generated"
     end
 
     if status.exitstatus.nil?

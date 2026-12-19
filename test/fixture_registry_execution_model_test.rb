@@ -13,9 +13,9 @@ class FixtureRegistryExecutionModelTest < Minitest::Test
     Dir.mktmpdir("fixture-registry-model") do |root|
       FileUtils.mkdir_p(File.join(root, "benchmarks", "demo"))
       File.write(File.join(root, "benchmarks", "demo", "fixtures.yml"), yaml)
-      yield RubyAgentSkills::FixtureRegistry.new(
-        root: root, evaluation_set: "demo", fixture_root: "benchmarks/demo/fixtures"
-      )
+      yield(RubyAgentSkills::FixtureRegistry.new(
+        root:, evaluation_set: "demo", fixture_root: "benchmarks/demo/fixtures",
+      ))
     end
   end
 
@@ -31,8 +31,8 @@ class FixtureRegistryExecutionModelTest < Minitest::Test
 
   def test_entries_inherit_the_registry_default_unless_they_declare_their_own
     with_registry(INHERITANCE_YAML) do |registry|
-      assert_equal "plain_ruby_model", registry.execution_model("inherited")
-      assert_equal "rails_application", registry.execution_model("booted")
+      assert_equal("plain_ruby_model", registry.execution_model("inherited"))
+      assert_equal("rails_application", registry.execution_model("booted"))
     end
   end
 
@@ -42,7 +42,7 @@ class FixtureRegistryExecutionModelTest < Minitest::Test
         bare:
           root: benchmarks/demo/fixtures/bare
     YAML
-      assert_equal "plain_ruby_model", registry.execution_model("bare")
+      assert_equal("plain_ruby_model", registry.execution_model("bare"))
     end
   end
 
@@ -55,8 +55,8 @@ class FixtureRegistryExecutionModelTest < Minitest::Test
           root: benchmarks/demo/fixtures/booted
           support_paths: [Gemfile, Gemfile.lock, config]
     YAML
-      assert_empty registry.support_paths("plain")
-      assert_equal %w[Gemfile Gemfile.lock config], registry.support_paths("booted")
+      assert_empty(registry.support_paths("plain"))
+      assert_equal(%w[Gemfile Gemfile.lock config], registry.support_paths("booted"))
     end
   end
 

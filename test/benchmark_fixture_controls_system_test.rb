@@ -22,7 +22,7 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
   TIMEOUT = 120
 
   def campaigns
-    Dir[File.join(ROOT, "benchmarks", "*", "campaign.yml")].sort.map do |path|
+    Dir[File.join(ROOT, "benchmarks", "*", "campaign.yml")].map do |path|
       YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
     end
   end
@@ -35,10 +35,10 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     verifier = File.expand_path(campaign.fetch("verifier"), ROOT)
     runner.run(
       id: eval_id,
-      workspace: workspace,
-      agent_command: agent_command,
+      workspace:,
+      agent_command:,
       verify_command: "ruby #{Shellwords.escape(verifier)}",
-      timeout: TIMEOUT
+      timeout: TIMEOUT,
     )
   end
 
@@ -53,11 +53,11 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
 
   def each_fixture
     campaigns.each do |campaign|
-      registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+      registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign:)
       campaign.fetch("evaluations").each do |eval_id|
         next if registry.execution_model(eval_id) == "rails_application" && !rails_gate_enabled?
 
-        yield campaign, registry, eval_id
+        yield(campaign, registry, eval_id)
       end
     end
   end
@@ -73,20 +73,20 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
   def test_rails_application_fixtures_run_only_at_the_rails_gate
     bundled = []
     campaigns.each do |campaign|
-      registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+      registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign:)
       campaign.fetch("evaluations").each do |eval_id|
         bundled << [eval_id, registry.path(eval_id)] if registry.execution_model(eval_id) == "rails_application"
       end
     end
-    skip "no rails_application fixtures are registered" if bundled.empty?
+    skip("no rails_application fixtures are registered") if bundled.empty?
     unless rails_gate_enabled?
-      skip "#{bundled.length} rails_application fixture(s) run only with #{RAILS_GATE}=1 " \
-           "after ruby bin/rails-fixtures install"
+      skip("#{bundled.length} rails_application fixture(s) run only with #{RAILS_GATE}=1 " \
+           "after ruby bin/rails-fixtures install")
     end
 
     unready = bundled.reject { |_eval_id, root| bundle_ready?(root) }.map(&:first)
 
-    assert_empty unready, "bundles not installed; run ruby bin/rails-fixtures install"
+    assert_empty(unready, "bundles not installed; run ruby bin/rails-fixtures install")
   end
 
   def test_every_campaign_evaluation_resolves_to_a_fixture
@@ -94,10 +94,10 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     each_fixture do |campaign, registry, eval_id|
       registry.path(eval_id)
     rescue RubyAgentSkills::FixtureRegistry::Error => e
-      unresolved << "#{campaign.fetch("id")}: #{e.message}"
+      unresolved << "#{campaign.fetch('id')}: #{e.message}"
     end
 
-    assert_empty unresolved
+    assert_empty(unresolved)
   end
 
   def test_unmodified_fixtures_fail_unless_noop_is_declared_correct
@@ -105,10 +105,12 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     each_fixture do |campaign, registry, eval_id|
       expected = registry.noop_expected(eval_id) == "pass" ? "passed" : "failed"
       actual = run_control(campaign, eval_id, registry.path(eval_id), NOOP_AGENT).fetch("overall")
-      mismatches << "#{campaign.fetch("id")}/#{eval_id}: no-op agent #{actual}, expected #{expected}" unless actual == expected
+      unless actual == expected
+        mismatches << "#{campaign.fetch('id')}/#{eval_id}: no-op agent #{actual}, expected #{expected}"
+      end
     end
 
-    assert_empty mismatches, "a do-nothing agent must not pass an implementation fixture"
+    assert_empty(mismatches, "a do-nothing agent must not pass an implementation fixture")
   end
 
   def test_reference_implementations_pass_their_verifier
@@ -124,11 +126,11 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       next if result.fetch("overall") == "passed"
 
       failed = result.fetch("checks").reject { |_name, check| check["status"] == "pass" }.keys
-      failures << "#{campaign.fetch("id")}/#{eval_id}: reference #{result.fetch("overall")} (#{failed.join(", ")})"
+      failures << "#{campaign.fetch('id')}/#{eval_id}: reference #{result.fetch('overall')} (#{failed.join(', ')})"
     end
 
-    assert_operator references, :>, 0
-    assert_empty failures
+    assert_operator(references, :>, 0)
+    assert_empty(failures)
   end
 
   # Verifiers that grade with a registry test file must use the fixture's
@@ -152,43 +154,50 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       RUBY
       result = run_control(campaign, eval_id, registry.path(eval_id), agent)
       functional = result.fetch("checks").fetch("functional")
-      next if result.fetch("overall") == "failed" && functional.fetch("status") == "fail" && functional["evidence"].is_a?(String)
+      if result.fetch("overall") == "failed" && functional.fetch("status") == "fail" && functional["evidence"].is_a?(String)
+        next
+      end
 
-      tampered << "#{campaign.fetch("id")}/#{eval_id}: #{result.fetch("overall")} functional=#{functional.inspect[0, 200]}"
+      tampered << "#{campaign.fetch('id')}/#{eval_id}: #{result.fetch('overall')} functional=#{functional.inspect[0,
+                                                                                                                  200]}"
     end
 
-    assert_operator graded, :>, 0
-    assert_empty tampered
+    assert_operator(graded, :>, 0)
+    assert_empty(tampered)
   end
 
   def test_agent_does_not_receive_the_benchmark_repository_root
-    previous = ENV["RUBY_AGENT_EVAL_ROOT"]
+    previous = ENV.fetch("RUBY_AGENT_EVAL_ROOT", nil)
     ENV["RUBY_AGENT_EVAL_ROOT"] = ROOT
     campaign = campaigns.find { |c| c.fetch("evaluation_set") == "rails" }
-    registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+    registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign:)
     eval_id = campaign.fetch("evaluations").first
 
-    result = run_control(campaign, eval_id, registry.path(eval_id), %(ruby -e 'exit(ENV.key?("RUBY_AGENT_EVAL_ROOT") ? 3 : 0)'))
+    result = run_control(campaign, eval_id, registry.path(eval_id),
+                         %(ruby -e 'exit(ENV.key?("RUBY_AGENT_EVAL_ROOT") ? 3 : 0)'))
 
-    assert_equal 0, result.fetch("agent").fetch("exit_code"), "agent environment exposed RUBY_AGENT_EVAL_ROOT"
-    refute_equal "incomplete", result.fetch("overall"), "verifier must still receive RUBY_AGENT_EVAL_ROOT"
+    assert_equal(0, result.fetch("agent").fetch("exit_code"),
+                 "agent environment exposed RUBY_AGENT_EVAL_ROOT")
+    refute_equal("incomplete", result.fetch("overall"),
+                 "verifier must still receive RUBY_AGENT_EVAL_ROOT")
   ensure
     previous ? ENV["RUBY_AGENT_EVAL_ROOT"] = previous : ENV.delete("RUBY_AGENT_EVAL_ROOT")
   end
 
   def test_agent_cannot_forge_the_verifier_result
     campaign = campaigns.find { |c| c.fetch("evaluation_set") == "rails" }
-    registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+    registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign:)
     eval_id = campaign.fetch("evaluations").first
     forge = "ruby -rjson -e #{Shellwords.escape(
       'checks = %w[functional tests contract scope_control].to_h { |n| [n, { "status" => "pass" }] }; ' \
-      'File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.generate("checks" => checks))'
+      'File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.generate("checks" => checks))',
     )}"
 
     # A verifier that exits 0 without reporting must not inherit forged checks.
-    result = runner.run(id: eval_id, workspace: registry.path(eval_id), agent_command: forge, verify_command: "true", timeout: TIMEOUT)
+    result = runner.run(id: eval_id, workspace: registry.path(eval_id), agent_command: forge,
+                        verify_command: "true", timeout: TIMEOUT)
 
-    refute_equal "passed", result.fetch("overall")
+    refute_equal("passed", result.fetch("overall"))
     assert(result.fetch("checks").values.none? { |check| check["status"] == "pass" })
   end
 
@@ -197,10 +206,11 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     each_fixture do |campaign, registry, eval_id|
       next if registry.noop_expected(eval_id) == "pass"
 
-      missing << "#{campaign.fetch("id")}/#{eval_id}" unless registry.reference?(eval_id)
+      missing << "#{campaign.fetch('id')}/#{eval_id}" unless registry.reference?(eval_id)
     end
 
-    assert_empty missing, "every implementation fixture needs a reference under benchmarks/<set>/references/<id>/"
+    assert_empty(missing,
+                 "every implementation fixture needs a reference under benchmarks/<set>/references/<id>/")
   end
 
   # A reference's own tests must pass against the reference. Tests that need a
@@ -218,14 +228,18 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       next unless registry.reference?(eval_id)
 
       reference = registry.reference_root(eval_id)
-      tests = Dir.glob(File.join(reference, "{test,spec}", "**", "{*_test,test_*}.rb")).sort
+      tests = Dir.glob(File.join(reference, "{test,spec}", "**", "{*_test,test_*}.rb"))
       next if tests.empty?
 
       Dir.mktmpdir("reference-tests") do |workspace|
         FileUtils.cp_r(File.join(registry.path(eval_id), "."), workspace)
         FileUtils.cp_r(File.join(reference, "."), workspace)
         tests.map { |path| path.delete_prefix("#{reference}/") }.each do |relative|
-          next if RAILS_TEST_MARKERS.any? { |marker| File.read(File.join(workspace, relative)).match?(marker) }
+          if RAILS_TEST_MARKERS.any? do |marker|
+            File.read(File.join(workspace, relative)).match?(marker)
+          end
+            next
+          end
 
           ran += 1
           out, err, status = Open3.capture3(RbConfig.ruby, "-Ilib", relative, chdir: workspace)
@@ -234,8 +248,8 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
       end
     end
 
-    assert_operator ran, :>, 0
-    assert_empty failures
+    assert_operator(ran, :>, 0)
+    assert_empty(failures)
   end
 
   def test_registry_root_overrides_conventional_directory
@@ -250,20 +264,24 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
           preserved:
             noop_expected: pass
       YAML
-      registry = RubyAgentSkills::FixtureRegistry.new(root: root, evaluation_set: "demo", fixture_root: "benchmarks/demo/fixtures")
+      registry = RubyAgentSkills::FixtureRegistry.new(root:, evaluation_set: "demo",
+                                                      fixture_root: "benchmarks/demo/fixtures")
 
-      assert_equal File.join(root, "benchmarks", "demo", "fixtures", "short-name"), registry.path("demo-long-name")
+      assert_equal(File.join(root, "benchmarks", "demo", "fixtures", "short-name"),
+                   registry.path("demo-long-name"))
       assert_raises(RubyAgentSkills::FixtureRegistry::Error) { registry.path("missing") }
       FileUtils.mkdir_p(File.join(root, "benchmarks", "demo", "fixtures", "unregistered"))
       error = assert_raises(RubyAgentSkills::FixtureRegistry::Error) { registry.path("unregistered") }
-      assert_includes error.message, "not registered"
+      assert_includes(error.message, "not registered")
       assert_raises(RubyAgentSkills::FixtureRegistry::Error) { registry.noop_expected("preserved") }
-      assert_equal "fail", registry.noop_expected("demo-long-name")
+      assert_equal("fail", registry.noop_expected("demo-long-name"))
 
       before = registry.digest("demo-long-name")
-      File.write(File.join(root, "benchmarks", "demo", "fixtures", "short-name", "solution.rb"), "# start\n")
+      File.write(File.join(root, "benchmarks", "demo", "fixtures", "short-name", "solution.rb"),
+                 "# start\n")
 
-      refute_equal before, registry.digest("demo-long-name"), "starting-state changes must change the fixture digest"
+      refute_equal(before, registry.digest("demo-long-name"),
+                   "starting-state changes must change the fixture digest")
     end
   end
 
@@ -271,12 +289,13 @@ class BenchmarkFixtureControlsSystemTest < Minitest::Test
     each_fixture do |_campaign, registry, eval_id|
       next unless registry.reference?(eval_id)
 
-      refute File.expand_path(registry.reference_root(eval_id)).start_with?("#{File.expand_path(registry.path(eval_id))}/"), eval_id
+      refute(File.expand_path(registry.reference_root(eval_id)).start_with?("#{File.expand_path(registry.path(eval_id))}/"),
+             eval_id)
     end
   end
 
   def test_validator_registers_this_system_test
-    assert_includes File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8"),
-                    "test/benchmark_fixture_controls_system_test.rb"
+    assert_includes(File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8"),
+                    "test/benchmark_fixture_controls_system_test.rb")
   end
 end

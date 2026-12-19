@@ -15,7 +15,7 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
     "stack-minimality-audit" => "stack-minimality-review",
     "stack-minimality-debt" => "stack-minimality",
     "stack-minimality-evidence" => "stack-minimality",
-    "stack-minimality-help" => "stack-minimality"
+    "stack-minimality-help" => "stack-minimality",
   }.freeze
 
   PATTERN_FAMILY = "stack-minimality"
@@ -25,7 +25,7 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
     YAML.safe_load(
       File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     )
   end
 
@@ -34,9 +34,9 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
 
     SKILLS.each do |skill|
-      assert File.file?(File.join(ROOT, "skills", skill, "SKILL.md"))
-      assert data.fetch("skills").key?(skill)
-      assert_includes routing, skill
+      assert(File.file?(File.join(ROOT, "skills", skill, "SKILL.md")))
+      assert(data.fetch("skills").key?(skill))
+      assert_includes(routing, skill)
     end
   end
 
@@ -45,9 +45,9 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
     retired = data.fetch("retired_skills")
 
     RETIRED_MINIMALITY_SKILLS.each do |old_id, owner|
-      assert_equal owner, retired.fetch(old_id)
-      refute data.fetch("skills").key?(old_id)
-      refute_path_exists File.join(ROOT, "skills", old_id)
+      assert_equal(owner, retired.fetch(old_id))
+      refute(data.fetch("skills").key?(old_id))
+      refute_path_exists(File.join(ROOT, "skills", old_id))
     end
   end
 
@@ -55,7 +55,7 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
     SKILLS.each do |skill|
       content = File.read(File.join(ROOT, "skills", skill, "SKILL.md"), encoding: "UTF-8")
 
-      [
+      required_sections = [
         "Purpose",
         "Activate when",
         "Repository inspection",
@@ -64,9 +64,11 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
         "Anti-patterns / failure modes",
         "Agent review checklist",
         "Verification",
-        "Source foundation"
-      ].each do |section|
-        assert_includes content, "## #{section}", "#{skill} missing #{section}"
+        "Source foundation",
+      ]
+
+      required_sections.each do |section|
+        assert_includes(content, "## #{section}", "#{skill} missing #{section}")
       end
     end
   end
@@ -74,35 +76,36 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
   def test_stack_minimality_patterns_are_registered
     paths = manifest.fetch("patterns").fetch(PATTERN_FAMILY).fetch("paths")
 
-    assert_operator paths.length, :>=, 12
-    paths.each { |path| assert File.file?(File.join(ROOT, path)) }
+    assert_operator(paths.length, :>=, 12)
+    paths.each { |path| assert(File.file?(File.join(ROOT, path))) }
   end
 
   def test_stack_minimality_evaluations_are_registered
     entry = manifest.fetch("evaluations").fetch("stack-minimality")
     paths = Array(entry.fetch("paths"))
 
-    assert_equal 23, paths.length
-    paths.each { |path| assert File.file?(File.join(ROOT, path)) }
+    assert_equal(23, paths.length)
+    paths.each { |path| assert(File.file?(File.join(ROOT, path))) }
   end
 
   def test_all_stack_minimality_evaluations_have_required_contract_shape
     Dir[File.join(ROOT, "evals", "stack-minimality", "*.yml")].each do |path|
-      data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+      data = YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [],
+                                                                aliases: false)
 
       # Versions increase when an evaluation's contract changes.
-      assert_operator data.fetch("version"), :>=, 1
-      assert_equal "stack-minimality", data.fetch("category")
-      assert_operator data.fetch("skills").length, :>=, 1
-      assert_operator data.fetch("cases").length, :>=, 2
-      assert_equal %w[functional tests contract scope_control], data.fetch("checks")
+      assert_operator(data.fetch("version"), :>=, 1)
+      assert_equal("stack-minimality", data.fetch("category"))
+      assert_operator(data.fetch("skills").length, :>=, 1)
+      assert_operator(data.fetch("cases").length, :>=, 2)
+      assert_equal(%w[functional tests contract scope_control], data.fetch("checks"))
     end
   end
 
   def test_project_minimality_contract_is_explicit
     content = File.read(
       File.join(ROOT, "skills", "stack-minimality", "SKILL.md"),
-      encoding: "UTF-8"
+      encoding: "UTF-8",
     )
 
     %w[
@@ -116,13 +119,13 @@ class StackMinimalitySkillPackSystemTest < Minitest::Test
       accessibility
       tests
     ].each do |term|
-      assert_includes content, term
+      assert_includes(content, term)
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/stack_minimality_system_test.rb"
+    assert_includes(validator, "test/stack_minimality_system_test.rb")
   end
 end

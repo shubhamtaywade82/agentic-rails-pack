@@ -21,7 +21,7 @@ class RailsI18nSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -29,49 +29,50 @@ class RailsI18nSystemTest < Minitest::Test
     manifest = YAML.safe_load(File.read(File.join(ROOT, "skill-manifest.yml"), encoding: "UTF-8"))
     skill = manifest.fetch("skills").fetch("rails-i18n")
 
-    assert_equal "skills/rails-i18n/SKILL.md", skill.fetch("path")
-    assert_includes skill.fetch("triggers"), "I18n"
-    assert_includes skill.fetch("triggers"), "locale negotiation"
-    assert_includes skill.fetch("triggers"), "pluralization"
-    assert_includes skill.fetch("triggers"), "missing translation"
+    assert_equal("skills/rails-i18n/SKILL.md", skill.fetch("path"))
+    assert_includes(skill.fetch("triggers"), "I18n")
+    assert_includes(skill.fetch("triggers"), "locale negotiation")
+    assert_includes(skill.fetch("triggers"), "pluralization")
+    assert_includes(skill.fetch("triggers"), "missing translation")
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
-    %w[i18n-locale-resolution i18n-translation-key-contract i18n-pluralization-formatting i18n-localized-routing i18n-context-propagation i18n-cache-identity i18n-security-boundary].each do |name|
-      assert_includes rails_patterns, "patterns/rails/#{name}.md"
+    %w[i18n-locale-resolution i18n-translation-key-contract i18n-pluralization-formatting
+       i18n-localized-routing i18n-context-propagation i18n-cache-identity i18n-security-boundary].each do |name|
+      assert_includes(rails_patterns, "patterns/rails/#{name}.md")
     end
 
     testing_patterns = manifest.fetch("patterns").fetch("testing").fetch("paths")
 
-    assert_includes testing_patterns, "patterns/rails/i18n-testing.md"
+    assert_includes(testing_patterns, "patterns/rails/i18n-testing.md")
 
     evaluation_paths = manifest.fetch("evaluations").fetch("rails-i18n").fetch("paths")
 
-    assert_includes evaluation_paths, "evals/rails/i18n-contract.yml"
+    assert_includes(evaluation_paths, "evals/rails/i18n-contract.yml")
   end
 
   def test_router_and_agent_contract_include_i18n
     routing = File.read(File.join(ROOT, "router/ROUTING.md"), encoding: "UTF-8")
     change_contract = File.read(File.join(ROOT, "skills/rails-i18n/SKILL.md"), encoding: "UTF-8")
 
-    assert_includes routing, "Rails I18n"
-    assert_includes routing, "rails-i18n"
-    assert_includes routing, "i18n-cache-identity"
-    assert_includes change_contract, "Rails I18n changes"
-    assert_includes change_contract, "I18n.with_locale"
-    assert_includes change_contract, "locale is presentation context, not authorization"
+    assert_includes(routing, "Rails I18n")
+    assert_includes(routing, "rails-i18n")
+    assert_includes(routing, "i18n-cache-identity")
+    assert_includes(change_contract, "Rails I18n changes")
+    assert_includes(change_contract, "I18n.with_locale")
+    assert_includes(change_contract, "locale is presentation context, not authorization")
   end
 
   def test_evaluation_activates_expected_skills_and_patterns
     evaluation = YAML.safe_load(
-      File.read(File.join(ROOT, "evals/rails/i18n-contract.yml"), encoding: "UTF-8")
+      File.read(File.join(ROOT, "evals/rails/i18n-contract.yml"), encoding: "UTF-8"),
     )
 
-    assert_includes evaluation.fetch("skills"), "rails-i18n"
-    assert_includes evaluation.fetch("skills"), "rails-security"
-    assert_includes evaluation.fetch("patterns"), "i18n-locale-resolution"
-    assert_includes evaluation.fetch("patterns"), "i18n-context-propagation"
-    assert_includes evaluation.fetch("patterns"), "i18n-cache-identity"
+    assert_includes(evaluation.fetch("skills"), "rails-i18n")
+    assert_includes(evaluation.fetch("skills"), "rails-security")
+    assert_includes(evaluation.fetch("patterns"), "i18n-locale-resolution")
+    assert_includes(evaluation.fetch("patterns"), "i18n-context-propagation")
+    assert_includes(evaluation.fetch("patterns"), "i18n-cache-identity")
   end
 
   def test_skill_covers_i18n_lifecycle
@@ -98,12 +99,12 @@ class RailsI18nSystemTest < Minitest::Test
       "Fallback behavior",
       "Custom backends",
       "Security and privacy",
-      "Testing"
-    ].each { |section| assert_includes skill, section }
+      "Testing",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill, "Do not use locale as a substitute for timezone."
-    assert_includes skill, "A locale is presentation context, not authorization."
-    assert_includes skill, "Do not make frontend logic depend on exact translated English text."
-    assert_includes skill, "Do not let arbitrary request input become a locale"
+    assert_includes(skill, "Do not use locale as a substitute for timezone.")
+    assert_includes(skill, "A locale is presentation context, not authorization.")
+    assert_includes(skill, "Do not make frontend logic depend on exact translated English text.")
+    assert_includes(skill, "Do not let arbitrary request input become a locale")
   end
 end

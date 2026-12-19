@@ -10,13 +10,13 @@ module HeadlessAdapterFixture
   DECISION = {
     "primary_skill" => "rails-authentication",
     "secondary_skills" => ["rails-security"],
-    "reason" => "password recovery owns authentication"
+    "reason" => "password recovery owns authentication",
   }.freeze
   ADAPTERS = {
     cursor: %w[coding-agent-cursor routing-agent-cursor CURSOR_AGENT_MODEL
                CURSOR_AGENT_BIN],
     antigravity: %w[coding-agent-antigravity routing-agent-antigravity AGY_MODEL AGY_BIN],
-    opencode: %w[coding-agent-opencode routing-agent-opencode OPENCODE_MODEL OPENCODE_BIN]
+    opencode: %w[coding-agent-opencode routing-agent-opencode OPENCODE_MODEL OPENCODE_BIN],
   }.freeze
 
   OPT_IN = { "RUBY_AGENT_UNSANDBOXED_CODING" => "1" }.freeze
@@ -41,7 +41,7 @@ module HeadlessAdapterFixture
       "FAKE_ARGV" => File.join(dir, "argv.json"),
       "FAKE_STDIN" => File.join(dir, "stdin.txt"),
       "FAKE_STDOUT" => fake_stdout(script),
-      "RUBY_AGENT_WORKSPACE" => dir
+      "RUBY_AGENT_WORKSPACE" => dir,
     }
   end
 
@@ -53,7 +53,7 @@ module HeadlessAdapterFixture
       "RUBY_AGENT_ROUTING_RESULT_FILE" => File.join(dir, "result.json"),
       "RUBY_AGENT_ROUTING_MANIFEST_FILE" => manifest_file(dir),
       "RUBY_AGENT_ROUTING_ROUTER_FILE" => write_file(dir, "router.md", "routing contract\n"),
-      "RUBY_AGENT_CONTEXT_FILE" => write_file(dir, "context.md", "implement the task")
+      "RUBY_AGENT_CONTEXT_FILE" => write_file(dir, "context.md", "implement the task"),
     }
   end
 
@@ -70,8 +70,8 @@ module HeadlessAdapterFixture
 
   def capture(provider, kind, stdout: nil, env: {})
     Dir.mktmpdir do |dir|
-      out, err, status = run_adapter(dir, provider, kind, stdout: stdout, env: env)
-      yield dir, out, err, status
+      out, err, status = run_adapter(dir, provider, kind, stdout:, env:)
+      yield(dir, out, err, status)
     end
   end
 
@@ -140,9 +140,9 @@ class HeadlessRoutingAdapterSystemTest < Minitest::Test
       capture(provider, :routing) do |dir, _out, err, status|
         result = JSON.parse(File.read(File.join(dir, "result.json"), encoding: "UTF-8"))
 
-        assert_predicate status, :success?, err
-        assert_equal provider.to_s, result.dig("metadata", "provider")
-        assert_equal DECISION["primary_skill"], result.fetch("primary_skill")
+        assert_predicate(status, :success?, err)
+        assert_equal(provider.to_s, result.dig("metadata", "provider"))
+        assert_equal(DECISION["primary_skill"], result.fetch("primary_skill"))
       end
     end
   end
@@ -150,8 +150,8 @@ class HeadlessRoutingAdapterSystemTest < Minitest::Test
   def test_cursor_routing_rejects_an_unknown_skill
     decision = DECISION.merge("primary_skill" => "not-a-skill")
     capture(:cursor, :routing, stdout: cursor_stdout(decision)) do |_dir, _out, err, status|
-      refute_predicate status, :success?
-      assert_includes err, "primary_skill must be registered"
+      refute_predicate(status, :success?)
+      assert_includes(err, "primary_skill must be registered")
     end
   end
 
@@ -159,9 +159,9 @@ class HeadlessRoutingAdapterSystemTest < Minitest::Test
     capture(:cursor, :routing) do |dir, _out, err, status|
       argv, stdin = recorded(dir)
 
-      assert_predicate status, :success?, err
-      assert_includes argv, "ask"
-      assert_includes stdin, "Task:"
+      assert_predicate(status, :success?, err)
+      assert_includes(argv, "ask")
+      assert_includes(stdin, "Task:")
     end
   end
 
@@ -169,9 +169,9 @@ class HeadlessRoutingAdapterSystemTest < Minitest::Test
     capture(:antigravity, :routing) do |dir, _out, _err, status|
       argv, = recorded(dir)
 
-      assert_predicate status, :success?
-      assert_includes argv, "--disable-slash-commands"
-      refute_includes argv, "--dangerously-skip-permissions"
+      assert_predicate(status, :success?)
+      assert_includes(argv, "--disable-slash-commands")
+      refute_includes(argv, "--dangerously-skip-permissions")
     end
   end
 
@@ -179,9 +179,9 @@ class HeadlessRoutingAdapterSystemTest < Minitest::Test
     capture(:opencode, :routing) do |dir, _out, _err, status|
       argv, = recorded(dir)
 
-      assert_predicate status, :success?
-      assert_includes argv, "--standalone"
-      refute_includes argv, "--auto"
+      assert_predicate(status, :success?)
+      assert_includes(argv, "--standalone")
+      refute_includes(argv, "--auto")
     end
   end
 
@@ -194,16 +194,16 @@ class HeadlessRoutingAdapterSystemTest < Minitest::Test
     "non-string secondary entry" => DECISION.merge("secondary_skills" => [7]),
     "primary repeated as secondary" =>
       DECISION.merge("secondary_skills" => [DECISION.fetch("primary_skill")]),
-    "unregistered secondary skill" => DECISION.merge("secondary_skills" => ["not-a-skill"])
+    "unregistered secondary skill" => DECISION.merge("secondary_skills" => ["not-a-skill"]),
   }.freeze
 
   def test_every_provider_rejects_malformed_routing_responses
     HeadlessAdapterFixture::ADAPTERS.each_key do |provider|
       MALFORMED_DECISIONS.each do |label, decision|
         stdout = stdout_for(provider, decision)
-        capture(provider, :routing, stdout: stdout) do |dir, _out, _err, status|
-          refute_predicate status, :success?, "#{provider} accepted #{label}"
-          refute File.file?(File.join(dir, "result.json")), "#{provider} wrote a result: #{label}"
+        capture(provider, :routing, stdout:) do |dir, _out, _err, status|
+          refute_predicate(status, :success?, "#{provider} accepted #{label}")
+          refute(File.file?(File.join(dir, "result.json")), "#{provider} wrote a result: #{label}")
         end
       end
     end
@@ -215,9 +215,9 @@ class HeadlessRoutingAdapterSystemTest < Minitest::Test
     Dir.mktmpdir do |dir|
       _out, err, status = run_adapter(dir, provider, :routing, model: nil)
 
-      refute_predicate status, :success?
-      assert_includes err, "must be set"
-      refute File.file?(File.join(dir, "argv.json"))
+      refute_predicate(status, :success?)
+      assert_includes(err, "must be set")
+      refute(File.file?(File.join(dir, "argv.json")))
     end
   end
 end
@@ -228,10 +228,10 @@ class HeadlessCodingAdapterSystemTest < Minitest::Test
   def test_each_coding_adapter_refuses_to_start_without_the_opt_in
     HeadlessAdapterFixture::ADAPTERS.each_key do |provider|
       capture(provider, :coding) do |dir, _out, err, status|
-        refute_predicate status, :success?
-        assert_includes err, "RUBY_AGENT_UNSANDBOXED_CODING=1"
-        refute File.file?(File.join(dir, "argv.json")),
-               "#{provider} started its CLI without the opt-in"
+        refute_predicate(status, :success?)
+        assert_includes(err, "RUBY_AGENT_UNSANDBOXED_CODING=1")
+        refute(File.file?(File.join(dir, "argv.json")),
+               "#{provider} started its CLI without the opt-in")
       end
     end
   end
@@ -239,9 +239,9 @@ class HeadlessCodingAdapterSystemTest < Minitest::Test
   def test_coding_opt_in_must_be_exactly_one
     ["true", "0", "yes", ""].each do |value|
       env = { "RUBY_AGENT_UNSANDBOXED_CODING" => value }
-      capture(:cursor, :coding, env: env) do |dir, _out, _err, status|
-        refute_predicate status, :success?, "accepted opt-in value #{value.inspect}"
-        refute File.file?(File.join(dir, "argv.json"))
+      capture(:cursor, :coding, env:) do |dir, _out, _err, status|
+        refute_predicate(status, :success?, "accepted opt-in value #{value.inspect}")
+        refute(File.file?(File.join(dir, "argv.json")))
       end
     end
   end
@@ -250,9 +250,9 @@ class HeadlessCodingAdapterSystemTest < Minitest::Test
     capture(:cursor, :coding, env: OPT_IN) do |dir, _out, err, status|
       argv, stdin = recorded(dir)
 
-      assert_predicate status, :success?, err
-      assert_includes argv, "--force"
-      assert_equal "implement the task", stdin
+      assert_predicate(status, :success?, err)
+      assert_includes(argv, "--force")
+      assert_equal("implement the task", stdin)
     end
   end
 
@@ -260,9 +260,9 @@ class HeadlessCodingAdapterSystemTest < Minitest::Test
     capture(:antigravity, :coding, env: OPT_IN) do |dir, _out, _err, status|
       argv, = recorded(dir)
 
-      assert_predicate status, :success?
-      assert_includes argv, "accept-edits"
-      assert_includes argv, "--disable-slash-commands"
+      assert_predicate(status, :success?)
+      assert_includes(argv, "accept-edits")
+      assert_includes(argv, "--disable-slash-commands")
     end
   end
 
@@ -270,9 +270,9 @@ class HeadlessCodingAdapterSystemTest < Minitest::Test
     capture(:opencode, :coding, env: OPT_IN) do |dir, _out, _err, status|
       argv, = recorded(dir)
 
-      assert_predicate status, :success?
-      assert_includes argv, "--auto"
-      assert_includes argv, "--standalone"
+      assert_predicate(status, :success?)
+      assert_includes(argv, "--auto")
+      assert_includes(argv, "--standalone")
     end
   end
 end

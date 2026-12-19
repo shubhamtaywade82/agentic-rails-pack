@@ -16,12 +16,14 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
       "routing_case_count" => 1,
       "requested_repetitions" => 1,
       "complete" => true,
-      "routing_contract" => File.join(File.dirname(path), "#{File.basename(path, ".json")}-router.md"),
-      "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil, "tool_mode" => "test" },
+      "routing_contract" => File.join(File.dirname(path),
+                                      "#{File.basename(path, '.json')}-router.md"),
+      "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil,
+                   "tool_mode" => "test" },
       "metrics" => {
         "primary_accuracy" => observed_skill == primary_skill ? 1.0 : 0.0,
         "secondary_recall" => 1.0,
-        "average_unexpected_secondary_count" => 0.0
+        "average_unexpected_secondary_count" => 0.0,
       },
       "cases" => {
         "case-a" => {
@@ -29,12 +31,12 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
           "runs" => [{
             "status" => "completed",
             "expected" => { "primary_skill" => primary_skill, "secondary_skills" => [] },
-            "observed" => { "primary_skill" => observed_skill, "secondary_skills" => [] }
-          }]
-        }
-      }
+            "observed" => { "primary_skill" => observed_skill, "secondary_skills" => [] },
+          }],
+        },
+      },
     }
-    File.write(path, JSON.pretty_generate(campaign) + "\n", encoding: "UTF-8")
+    File.write(path, "#{JSON.pretty_generate(campaign)}\n", encoding: "UTF-8")
     File.write(campaign.fetch("routing_contract"), "# routing contract\n", encoding: "UTF-8")
   end
 
@@ -42,8 +44,10 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
     baseline = File.join(dir, "baseline.json")
     candidate = File.join(dir, "candidate.json")
     report = File.join(dir, "comparison.json")
-    write_campaign(baseline, primary_skill: "rails-authorization", observed_skill: "rails-authorization")
-    write_campaign(candidate, primary_skill: "rails-authorization", observed_skill: "rails-authorization")
+    write_campaign(baseline, primary_skill: "rails-authorization",
+                             observed_skill: "rails-authorization")
+    write_campaign(candidate, primary_skill: "rails-authorization",
+                              observed_skill: "rails-authorization")
 
     stdout, stderr, status = Open3.capture3(
       RbConfig.ruby,
@@ -54,7 +58,7 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
       chdir: ROOT
     )
 
-    assert status.success?, "#{stdout}\n#{stderr}"
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
     report
   end
 
@@ -64,8 +68,10 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
       report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
       provenance = report.fetch("provenance")
 
-      assert_equal File.expand_path(File.join(dir, "baseline.json")), provenance.fetch("baseline").fetch("path")
-      assert_equal File.expand_path(File.join(dir, "candidate.json")), provenance.fetch("candidate").fetch("path")
+      assert_equal(File.expand_path(File.join(dir, "baseline.json")),
+                   provenance.fetch("baseline").fetch("path"))
+      assert_equal(File.expand_path(File.join(dir, "candidate.json")),
+                   provenance.fetch("candidate").fetch("path"))
       assert_match(/\A[0-9a-f]{64}\z/, provenance.fetch("baseline").fetch("sha256"))
       assert_match(/\A[0-9a-f]{64}\z/, provenance.fetch("candidate").fetch("sha256"))
       assert_match(/\A[0-9a-f]{64}\z/, provenance.fetch("remediation_policy").fetch("sha256"))
@@ -82,24 +88,24 @@ class RoutingComparisonProvenanceSystemTest < Minitest::Test
         RbConfig.ruby, verifier, report_path, "--check-files", chdir: ROOT
       )
 
-      assert status.success?, "#{stdout}\n#{stderr}"
+      assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
 
       report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
       report["deltas"]["primary_accuracy"] = 123.0
-      File.write(report_path, JSON.pretty_generate(report) + "\n", encoding: "UTF-8")
+      File.write(report_path, "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8")
 
       _stdout, mismatch_stderr, mismatch_status = Open3.capture3(
         RbConfig.ruby, verifier, report_path, "--check-files", chdir: ROOT
       )
 
-      refute mismatch_status.success?
-      assert_includes mismatch_stderr, "does not match recomputed comparison"
+      refute_predicate(mismatch_status, :success?)
+      assert_includes(mismatch_stderr, "does not match recomputed comparison")
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_comparison_provenance_system_test.rb"
+    assert_includes(validator, "test/routing_comparison_provenance_system_test.rb")
   end
 end

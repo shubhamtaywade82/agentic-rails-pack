@@ -7,23 +7,23 @@ class McpPreflightAvailabilitySystemTest < McpPreflightTestCase
     config_path = File.join(@tmpdir, "invalid-mcp.json")
     File.write(config_path, JSON.generate("mcpServers" => []), encoding: "UTF-8")
     probe = RubyAgentSkills::MCPPreflight::ServerProbe.new(
-      config_path: config_path,
+      config_path:,
       server: "rails",
       cwd: nil,
-      timeout: 1
+      timeout: 1,
     )
 
     error = assert_raises(RubyAgentSkills::MCPPreflight::Error) { probe.call }
 
-    assert_equal "invalid_client_config", error.code
+    assert_equal("invalid_client_config", error.code)
   end
 
   def test_server_registration_rejects_ambiguous_transports
     registration = { "command" => "ruby", "url" => "https://example.com/mcp" }
     result = probe_server_registration(registration)
 
-    assert_equal "unavailable", result[:status]
-    assert_equal "unknown", result[:transport]
+    assert_equal("unavailable", result[:status])
+    assert_equal("unknown", result[:transport])
   end
 
   def test_missing_server_registration_is_distinct_from_an_unhealthy_server
@@ -31,11 +31,11 @@ class McpPreflightAvailabilitySystemTest < McpPreflightTestCase
       server: "ask-rails-harness",
       tool: "schema_graph",
       tools: %w[schema_graph],
-      omit_server_config: true
+      omit_server_config: true,
     )
 
-    assert_equal "unavailable", result.dig(:health, :status)
-    refute result.dig(:health, :configured)
+    assert_equal("unavailable", result.dig(:health, :status))
+    refute(result.dig(:health, :configured))
   end
 
   def test_unresponsive_stdio_server_is_reported_unavailable
@@ -43,11 +43,11 @@ class McpPreflightAvailabilitySystemTest < McpPreflightTestCase
       server: "ask-rails-harness",
       tool: "schema_graph",
       tools: %w[schema_graph],
-      exit_early: true
+      exit_early: true,
     )
 
-    assert_equal "unavailable", result.dig(:health, :status)
-    assert result.dig(:health, :configured)
+    assert_equal("unavailable", result.dig(:health, :status))
+    assert(result.dig(:health, :configured))
     assert_match(/server_exited/, result.dig(:health, :reason))
   end
 
@@ -55,11 +55,11 @@ class McpPreflightAvailabilitySystemTest < McpPreflightTestCase
     result = run_preflight(
       server: "ask-rails-harness",
       tool: "query_database",
-      tools: %w[schema_graph]
+      tools: %w[schema_graph],
     )
 
-    assert_equal "unavailable", result[:decision]
-    assert_equal "healthy", result.dig(:health, :status)
+    assert_equal("unavailable", result[:decision])
+    assert_equal("healthy", result.dig(:health, :status))
   end
 
   def test_production_is_denied_even_for_read_only_capabilities
@@ -67,11 +67,11 @@ class McpPreflightAvailabilitySystemTest < McpPreflightTestCase
       server: "ask-rails-harness",
       tool: "schema_graph",
       tools: %w[schema_graph],
-      environment: "production"
+      environment: "production",
     )
 
-    assert_equal "not_checked", result.dig(:health, :status)
-    assert_equal "denied", result[:decision]
+    assert_equal("not_checked", result.dig(:health, :status))
+    assert_equal("denied", result[:decision])
     assert_match(/production environment/, result[:reason])
   end
 
@@ -81,11 +81,11 @@ class McpPreflightAvailabilitySystemTest < McpPreflightTestCase
         server: "ask-rails-harness",
         tool: "schema_graph",
         tools: %w[schema_graph],
-        probe: false
+        probe: false,
       )
     end
 
-    assert_equal "probe_confirmation_required", error.code
+    assert_equal("probe_confirmation_required", error.code)
   end
 
   def test_invalid_environment_is_rejected
@@ -94,11 +94,11 @@ class McpPreflightAvailabilitySystemTest < McpPreflightTestCase
         server: "rails",
         tool: "schema_graph",
         tools: %w[schema_graph],
-        environment: "prodution"
+        environment: "prodution",
       )
     end
 
-    assert_equal "unknown_environment", error.code
+    assert_equal("unknown_environment", error.code)
   end
 
   private
@@ -108,7 +108,7 @@ class McpPreflightAvailabilitySystemTest < McpPreflightTestCase
     config = { "mcpServers" => { "rails" => registration } }
     File.write(path, JSON.generate(config))
     RubyAgentSkills::MCPPreflight::ServerProbe.new(
-      config_path: path, server: "rails", cwd: nil, timeout: 1
+      config_path: path, server: "rails", cwd: nil, timeout: 1,
     ).call
   end
 end

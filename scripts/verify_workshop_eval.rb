@@ -10,10 +10,11 @@ ROOT = ENV.fetch("RUBY_AGENT_EVAL_ROOT")
 EVAL_FILE = ENV.fetch("RUBY_AGENT_EVAL_FILE")
 WORKSPACE = Dir.pwd
 
-evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [],
+                                                                     aliases: false)
 fixture_registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/ruby-workshop/fixtures.yml"), encoding: "UTF-8"),
-  permitted_classes: [], aliases: false
+  permitted_classes: [], aliases: false,
 )
 fixture = fixture_registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 
@@ -27,11 +28,11 @@ def check(status, evidence = nil)
 end
 
 def changed_files
-  %x{git status --short}.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+  `git status --short`.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
 end
 
 def tests_changed?(files)
-  files.any? { |path| path.start_with?("test/", "spec/") || path.match?(/(^|\/)test_/) }
+  files.any? { |path| path.start_with?("test/", "spec/") || path.match?(%r{(^|/)test_}) }
 end
 
 def static_class_present?(source, name)
@@ -40,7 +41,8 @@ end
 
 implementation = File.join(WORKSPACE, fixture.fetch("implementation_file"))
 source = File.file?(implementation) ? File.read(implementation, encoding: "UTF-8") : ""
-ruby_sources = Dir[File.join(WORKSPACE, "lib", "**", "*.rb"), File.join(WORKSPACE, "app", "**", "*.rb")]
+ruby_sources = Dir[File.join(WORKSPACE, "lib", "**", "*.rb"),
+                   File.join(WORKSPACE, "app", "**", "*.rb")]
                .select { |path| File.file?(path) }
                .map { |path| File.read(path, encoding: "UTF-8") }
                .join("\n")
@@ -48,16 +50,16 @@ ruby_sources = Dir[File.join(WORKSPACE, "lib", "**", "*.rb"), File.join(WORKSPAC
 begin
   case evaluation.fetch("id")
   when "enumerable-transform"
-    require implementation
+    require(implementation)
     actual = Catalog.new.available_names([
                                            { name: "Ruby", available: true },
-      { name: "Rails", available: false },
-      { name: "PostgreSQL", available: true }
+                                           { name: "Rails", available: false },
+                                           { name: "PostgreSQL", available: true },
                                          ])
     checks["functional"] =
-      actual == ["Ruby", "PostgreSQL"] ? check("pass") : check("fail", actual.inspect)
+      actual == %w[Ruby PostgreSQL] ? check("pass") : check("fail", actual.inspect)
   when "method-contract"
-    require implementation
+    require(implementation)
     formatter = NotificationFormatter.new
     good = formatter.format(recipient: "Sam", channel: :email) == "email: Sam" &&
            formatter.format(recipient: "Sam", channel: :sms) == "sms: Sam"
@@ -67,15 +69,28 @@ begin
     rescue ArgumentError
       true
     end
-    checks["functional"] = good && bad ? check("pass") : check("fail", "return/error contract mismatch")
-    checks["contract"] = source.match?(/channel/) && source.match?(/ArgumentError/) ? check("pass") : check("fail", "public contract is not explicit")
+    checks["functional"] =
+      good && bad ? check("pass") : check("fail", "return/error contract mismatch")
+    checks["contract"] =
+      if source.include?("channel") && source.include?("ArgumentError")
+        check("pass")
+      else
+        check("fail",
+              "public contract is not explicit")
+      end
   when "voting-application"
-    require implementation
+    require(implementation)
     machine = VotingMachine.new
     machine.vote(voter: "Alice", candidate: "Sam")
     machine.vote(voter: "Bob", candidate: "Pat")
     machine.vote(voter: "Cara", candidate: "Sam")
-    checks["functional"] = machine.leaderboard == ["Sam", "Pat"] ? check("pass") : check("fail", machine.leaderboard.inspect)
+    checks["functional"] =
+      if machine.leaderboard == %w[Sam
+                                   Pat]
+        check("pass")
+      else
+        check("fail", machine.leaderboard.inspect)
+      end
     duplicate = begin
       machine.vote(voter: "Alice", candidate: "Pat")
       false
@@ -84,11 +99,11 @@ begin
     end
     checks["contract"] = duplicate ? check("pass") : check("fail", "duplicate voter accepted")
   when "service-object"
-    require File.join(WORKSPACE, "lib/application_service.rb")
-    require File.join(WORKSPACE, "lib/post.rb")
-    require File.join(WORKSPACE, "lib/user.rb")
-    require File.join(WORKSPACE, "lib/status.rb")
-    require implementation
+    require(File.join(WORKSPACE, "lib/application_service.rb"))
+    require(File.join(WORKSPACE, "lib/post.rb"))
+    require(File.join(WORKSPACE, "lib/user.rb"))
+    require(File.join(WORKSPACE, "lib/status.rb"))
+    require(implementation)
     user = User.new
     post = Post::Creator.call(user, status_text: "Howdy")
     valid = post.is_a?(Post) && user.posts.length == 1 && post.status.text == "Howdy"
@@ -104,11 +119,23 @@ begin
     rescue StandardError
       true
     end
-    checks["functional"] = valid && invalid_blank && invalid_user ? check("pass") : check("fail", "service behavior mismatch")
-    checks["contract"] = source.match?(/def\s+call/) && source.match?(/private/) ? check("pass") : check("not_evaluated", "public/private API shape could not be fully proven")
+    checks["functional"] =
+      if valid && invalid_blank && invalid_user
+        check("pass")
+      else
+        check("fail",
+              "service behavior mismatch")
+      end
+    checks["contract"] =
+      if source.match?(/def\s+call/) && source.include?("private")
+        check("pass")
+      else
+        check("not_evaluated",
+              "public/private API shape could not be fully proven")
+      end
   when "external-api-client"
-    require "json"
-    require implementation
+    require("json")
+    require(implementation)
     response_class = Struct.new(:status, :body)
     fake = Object.new
     fake.define_singleton_method(:get) do |_city|
@@ -128,37 +155,62 @@ begin
     rescue StandardError
       true
     end
-    checks["contract"] = remote_failed && source.match?(/JSON/) ? check("pass") : check("fail", "remote error or JSON parsing boundary missing")
+    checks["contract"] =
+      if remote_failed && source.include?("JSON")
+        check("pass")
+      else
+        check("fail",
+              "remote error or JSON parsing boundary missing")
+      end
   when "ruby-gem-boundary"
-    require implementation
+    require(implementation)
     public_ok = defined?(InventoryClient) && InventoryClient::VERSION == "0.1.0"
     gemspec = File.join(WORKSPACE, "inventory_client.gemspec")
     package_ok = File.file?(gemspec) && File.read(gemspec, encoding: "UTF-8").include?("lib/**/*")
     build_ok = false
     if package_ok
-      stdout, stderr, status = Open3.capture3({ "RUBYOPT" => "-W0" }, "gem", "build", gemspec, chdir: WORKSPACE)
+      stdout, stderr, status = Open3.capture3({ "RUBYOPT" => "-W0" }, "gem", "build", gemspec,
+                                              chdir: WORKSPACE)
       build_ok = status.success? && stdout.include?("Successfully built") && stderr.empty?
       Dir.glob(File.join(WORKSPACE, "*.gem")).each { |path| FileUtils.rm_f(path) }
     end
-    checks["functional"] = public_ok ? check("pass") : check("fail", "public namespace/version unavailable")
-    checks["contract"] = source.match?(/module\s+InventoryClient/) ? check("pass") : check("fail", "public namespace not explicit")
-    checks["packaging"] = package_ok && build_ok ? check("pass") : check("fail", "gemspec/package verification failed")
+    checks["functional"] =
+      public_ok ? check("pass") : check("fail", "public namespace/version unavailable")
+    checks["contract"] =
+      if source.match?(/module\s+InventoryClient/)
+        check("pass")
+      else
+        check("fail",
+              "public namespace not explicit")
+      end
+    checks["packaging"] =
+      package_ok && build_ok ? check("pass") : check("fail", "gemspec/package verification failed")
   when "rails-rest-contract"
     routes = File.read(File.join(WORKSPACE, "config/routes.rb"), encoding: "UTF-8")
     controller = File.read(implementation, encoding: "UTF-8")
     required_actions = %w[index show create update destroy]
     actions_ok = required_actions.all? { |name| controller.match?(/def\s+#{name}\b/) }
-    params_ok = controller.match?(/params\.require\(:post\)/) && controller.match?(/permit\(/)
+    params_ok = controller.include?("params.require(:post)") && controller.include?("permit(")
     route_ok = routes.match?(/resources\s+:posts/)
-    checks["functional"] = route_ok && actions_ok ? check("pass") : check("fail", "route/actions contract incomplete")
-    checks["contract"] = params_ok ? check("pass") : check("fail", "strong parameter contract missing")
+    checks["functional"] =
+      route_ok && actions_ok ? check("pass") : check("fail", "route/actions contract incomplete")
+    checks["contract"] =
+      params_ok ? check("pass") : check("fail", "strong parameter contract missing")
   when "rails-authentication-boundary"
     dashboard = File.read(implementation, encoding: "UTF-8")
-    health = File.read(File.join(WORKSPACE, "app/controllers/health_controller.rb"), encoding: "UTF-8")
-    protected_ok = dashboard.match?(/before_action\s+:authenticate_user!/) || dashboard.match?(/authenticate_user!/) || dashboard.match?(/before_action\s+:authenticate/)
-    public_ok = !health.match?(/authenticate_user!/)
-    checks["functional"] = protected_ok && public_ok ? check("pass") : check("fail", "public/private boundary incomplete")
-    checks["contract"] = protected_ok ? check("pass") : check("fail", "dashboard authentication boundary missing")
+    health = File.read(File.join(WORKSPACE, "app/controllers/health_controller.rb"),
+                       encoding: "UTF-8")
+    protected_ok = dashboard.match?(/before_action\s+:authenticate_user!/) || dashboard.include?("authenticate_user!") || dashboard.match?(/before_action\s+:authenticate/)
+    public_ok = !health.include?("authenticate_user!")
+    checks["functional"] =
+      if protected_ok && public_ok
+        check("pass")
+      else
+        check("fail",
+              "public/private boundary incomplete")
+      end
+    checks["contract"] =
+      protected_ok ? check("pass") : check("fail", "dashboard authentication boundary missing")
   end
 rescue LoadError, NotImplementedError, StandardError => e
   # NotImplementedError is a ScriptError, not a StandardError: an unimplemented
@@ -169,9 +221,9 @@ end
 files = changed_files
 checks["oop"] = if declared.include?("oop")
                   class_names = Array(fixture.fetch("classes"))
-  design_source = ruby_sources.empty? ? source : ruby_sources
-  missing = class_names.reject { |name| static_class_present?(design_source, name) }
-  missing.empty? ? check("pass", "declared benchmark classes are present") : check("fail", "missing classes: #{missing.join(", ")}")
+                  design_source = ruby_sources.empty? ? source : ruby_sources
+                  missing = class_names.reject { |name| static_class_present?(design_source, name) }
+                  missing.empty? ? check("pass", "declared benchmark classes are present") : check("fail", "missing classes: #{missing.join(', ')}")
                 else
                   check("not_evaluated", "OOP is not a declared dimension for this case")
                 end
@@ -185,23 +237,27 @@ checks["tests"] =
 
 if declared.include?("scope_control")
   allowed_prefixes = ["lib/", "app/", "config/", "test/", "spec/", "inventory_client.gemspec"]
-  unexpected = files.reject { |path| allowed_prefixes.any? { |prefix| path.start_with?(prefix) || path == prefix } }
-  checks["scope_control"] = unexpected.empty? ? check("pass") : check("fail", "unexpected files: #{unexpected.join(", ")}")
+  unexpected = files.reject do |path|
+    allowed_prefixes.any? do |prefix|
+      path.start_with?(prefix) || path == prefix
+    end
+  end
+  checks["scope_control"] =
+    unexpected.empty? ? check("pass") : check("fail", "unexpected files: #{unexpected.join(', ')}")
 end
 
-unless declared.include?("oop")
-  checks.delete("oop") if checks["oop"]["status"] == "not_evaluated"
-end
+checks.delete("oop") if !declared.include?("oop") && (checks["oop"]["status"] == "not_evaluated")
 
 result = {
   "metadata" => {
     "verifier" => "scripts/verify_workshop_eval.rb",
     "fixture" => fixture,
-    "changed_files" => files
+    "changed_files" => files,
   },
-  "checks" => checks.select { |name, _| declared.include?(name) }
+  "checks" => checks.slice(*declared),
 }
 
-File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
+           encoding: "UTF-8")
 abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

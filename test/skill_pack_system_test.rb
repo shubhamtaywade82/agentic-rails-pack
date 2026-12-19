@@ -13,7 +13,7 @@ class SkillPackSystemTest < Minitest::Test
     data = YAML.safe_load(
       File.read(manifest, encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     )
     data.fetch("skills").fetch("demo")["compatibility"] = { "ruby" => requirement }
     File.write(manifest, YAML.dump(data), encoding: "UTF-8")
@@ -25,14 +25,15 @@ class SkillPackSystemTest < Minitest::Test
     FileUtils.mkdir_p(File.join(root, "patterns", "one"))
     FileUtils.mkdir_p(File.join(root, "patterns", "two"))
 
-    File.write(File.join(root, "skills", "demo", "SKILL.md"), "---\nname: demo\ndescription: Demo.\n---\n\n# Demo\n")
+    File.write(File.join(root, "skills", "demo", "SKILL.md"),
+               "---\nname: demo\ndescription: Demo.\n---\n\n# Demo\n")
     FileUtils.mkdir_p(File.join(root, "skills", "demo", "references"))
     File.write(File.join(root, "skills", "demo", "references", "detail.md"), "# Detail\n")
     File.write(File.join(root, "patterns", "one", "shared.md"), "# One\n")
     File.write(File.join(root, "patterns", "two", "shared.md"), "# Two\n")
     File.write(
       File.join(root, "skill-manifest.yml"),
-      <<~YAML
+      <<~YAML,
         version: 2
         patterns:
           ruby:
@@ -54,41 +55,49 @@ class SkillPackSystemTest < Minitest::Test
   def test_materialized_manifest_records_skill_manifest_digest
     root = build_pack
     workspace = Dir.mktmpdir("workspace")
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
     result = pack.materialize(
-      evaluation: { "prompt" => "Demo", "skills" => ["demo"], "patterns" => ["pattern:patterns/one/shared"] },
-      workspace: workspace
+      evaluation: { "prompt" => "Demo", "skills" => ["demo"],
+                    "patterns" => ["pattern:patterns/one/shared"] },
+      workspace:,
     )
 
     manifest = JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8"))
 
-    assert_equal Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest, manifest.fetch("skill_manifest_sha256")
-    assert File.directory?(result.fetch("skills_dir"))
-    assert File.directory?(result.fetch("patterns_dir"))
+    assert_equal(Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest,
+                 manifest.fetch("skill_manifest_sha256"))
+    assert(File.directory?(result.fetch("skills_dir")))
+    assert(File.directory?(result.fetch("patterns_dir")))
   end
 
   def test_materialized_skill_carries_its_references
     root = build_pack
     workspace = Dir.mktmpdir("workspace")
-    pack = RubyAgentSkills::SkillPack.new(root: root)
-    result = pack.materialize(evaluation: { "prompt" => "Demo", "skills" => ["demo"], "patterns" => [] }, workspace: workspace)
+    pack = RubyAgentSkills::SkillPack.new(root:)
+    result = pack.materialize(
+      evaluation: { "prompt" => "Demo", "skills" => ["demo"],
+                    "patterns" => [] }, workspace:
+    )
 
     reference = File.join(result.fetch("skills_dir"), "demo", "references", "detail.md")
 
-    assert_equal "# Detail\n", File.read(reference, encoding: "UTF-8")
+    assert_equal("# Detail\n", File.read(reference, encoding: "UTF-8"))
 
     entry = JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8")).fetch("skills").first
 
-    assert_equal([".ruby-agent-eval/skill-pack/skills/demo/references/detail.md"], entry.fetch("references").map { |ref| ref.fetch("path") })
-    assert_equal Digest::SHA256.file(File.join(root, "skills", "demo", "references", "detail.md")).hexdigest,
-                 entry.fetch("references").first.fetch("sha256")
-    assert_includes File.read(result.fetch("context"), encoding: "UTF-8"), "References for demo load on demand"
+    assert_equal([".ruby-agent-eval/skill-pack/skills/demo/references/detail.md"], entry.fetch("references").map do |ref|
+      ref.fetch("path")
+    end)
+    assert_equal(Digest::SHA256.file(File.join(root, "skills", "demo", "references", "detail.md")).hexdigest,
+                 entry.fetch("references").first.fetch("sha256"))
+    assert_includes(File.read(result.fetch("context"), encoding: "UTF-8"),
+                    "References for demo load on demand")
   end
 
   def test_materialized_patterns_preserve_relative_paths
     root = build_pack
     workspace = Dir.mktmpdir("workspace")
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
 
     result = pack.materialize(
       evaluation: {
@@ -96,34 +105,35 @@ class SkillPackSystemTest < Minitest::Test
         "skills" => ["demo"],
         "patterns" => [
           "pattern:patterns/one/shared",
-          "pattern:patterns/two/shared"
-        ]
+          "pattern:patterns/two/shared",
+        ],
       },
-      workspace: workspace
+      workspace:,
     )
 
     one = File.join(result.fetch("patterns_dir"), "one", "shared.md")
     two = File.join(result.fetch("patterns_dir"), "two", "shared.md")
 
-    assert_equal "# One\n", File.read(one, encoding: "UTF-8")
-    assert_equal "# Two\n", File.read(two, encoding: "UTF-8")
+    assert_equal("# One\n", File.read(one, encoding: "UTF-8"))
+    assert_equal("# Two\n", File.read(two, encoding: "UTF-8"))
   end
 
   def test_baseline_materialization_creates_empty_skill_and_pattern_directories
     root = build_pack
     workspace = Dir.mktmpdir("workspace")
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
     result = pack.write_baseline_context(
       evaluation: { "prompt" => "Demo" },
-      workspace: workspace
+      workspace:,
     )
 
-    assert File.directory?(result.fetch("skills_dir"))
-    assert File.directory?(result.fetch("patterns_dir"))
+    assert(File.directory?(result.fetch("skills_dir")))
+    assert(File.directory?(result.fetch("patterns_dir")))
     manifest = JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8"))
 
-    assert_equal false, manifest.fetch("skills_enabled")
-    assert_equal Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest, manifest.fetch("skill_manifest_sha256")
+    refute(manifest.fetch("skills_enabled"))
+    assert_equal(Digest::SHA256.file(File.join(root, "skill-manifest.yml")).hexdigest,
+                 manifest.fetch("skill_manifest_sha256"))
   end
 
   def test_materialize_rejects_known_incompatible_skill
@@ -132,21 +142,21 @@ class SkillPackSystemTest < Minitest::Test
     set_skill_compatibility(manifest, ">= 4.0")
 
     workspace = Dir.mktmpdir("workspace")
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
     runtime_profile = {
-      "ruby" => { "resolved" => "3.3.12", "status" => "resolved" }
+      "ruby" => { "resolved" => "3.3.12", "status" => "resolved" },
     }
 
     error = assert_raises(RubyAgentSkills::SkillPack::IncompatibleError) do
       pack.materialize(
         evaluation: { "prompt" => "Demo", "skills" => ["demo"], "patterns" => [] },
-        workspace: workspace,
-        runtime_profile: runtime_profile
+        workspace:,
+        runtime_profile:,
       )
     end
 
-    assert_includes error.message, "demo"
-    assert_includes error.message, "ruby"
+    assert_includes(error.message, "demo")
+    assert_includes(error.message, "ruby")
   end
 
   def test_materialize_allows_unknown_runtime_without_strict_mode
@@ -155,14 +165,16 @@ class SkillPackSystemTest < Minitest::Test
     set_skill_compatibility(manifest, ">= 4.0")
 
     workspace = Dir.mktmpdir("workspace")
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
     result = pack.materialize(
       evaluation: { "prompt" => "Demo", "skills" => ["demo"], "patterns" => [] },
-      workspace: workspace,
-      runtime_profile: { "ruby" => { "resolved" => nil, "status" => "unknown" } }
+      workspace:,
+      runtime_profile: { "ruby" => { "resolved" => nil, "status" => "unknown" } },
     )
 
-    assert_equal "unknown", JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8")).dig("compatibility", "requirements", "demo", "requirements", "ruby", "status")
+    assert_equal("unknown",
+                 JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8")).dig("compatibility",
+                                                                                        "requirements", "demo", "requirements", "ruby", "status"))
   end
 
   def test_strict_materialize_rejects_unknown_runtime
@@ -171,14 +183,14 @@ class SkillPackSystemTest < Minitest::Test
     set_skill_compatibility(manifest, ">= 4.0")
 
     workspace = Dir.mktmpdir("workspace")
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
 
     assert_raises(RubyAgentSkills::SkillPack::IncompatibleError) do
       pack.materialize(
         evaluation: { "prompt" => "Demo", "skills" => ["demo"], "patterns" => [] },
-        workspace: workspace,
+        workspace:,
         runtime_profile: { "ruby" => { "resolved" => nil, "status" => "unknown" } },
-        strict_compatibility: true
+        strict_compatibility: true,
       )
     end
   end
@@ -188,15 +200,15 @@ class SkillPackSystemTest < Minitest::Test
     manifest = File.join(root, "skill-manifest.yml")
     set_skill_compatibility(manifest, ">= 3.2")
 
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
     report = pack.compatibility_report(
       evaluation: { "skills" => ["demo"], "patterns" => [] },
-      runtime_profile: { "ruby" => { "resolved" => "3.3.12", "status" => "resolved" } }
+      runtime_profile: { "ruby" => { "resolved" => "3.3.12", "status" => "resolved" } },
     )
 
-    assert_equal "supported", report.fetch("status")
-    assert_equal "supported",
-                 report.dig("requirements", "demo", "requirements", "ruby", "status")
+    assert_equal("supported", report.fetch("status"))
+    assert_equal("supported",
+                 report.dig("requirements", "demo", "requirements", "ruby", "status"))
   end
 
   def test_compatible_version_bound_pattern_materializes
@@ -204,7 +216,7 @@ class SkillPackSystemTest < Minitest::Test
     pattern = File.join(root, "patterns/one/shared.md")
     File.write(
       pattern,
-      File.read(pattern, encoding: "UTF-8").sub("# One", <<~MARKDOWN.chomp)
+      File.read(pattern, encoding: "UTF-8").sub("# One", <<~MARKDOWN.chomp),
         ---
         name: shared
         description: Version-bound pattern
@@ -217,26 +229,26 @@ class SkillPackSystemTest < Minitest::Test
     )
 
     workspace = Dir.mktmpdir("workspace")
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
     result = pack.materialize(
       evaluation: { "prompt" => "Demo", "skills" => [], "patterns" => ["patterns/one/shared"] },
-      workspace: workspace,
-      runtime_profile: { "rails" => { "resolved" => "8.1.4", "status" => "resolved" } }
+      workspace:,
+      runtime_profile: { "rails" => { "resolved" => "8.1.4", "status" => "resolved" } },
     )
 
     manifest = JSON.parse(File.read(result.fetch("manifest"), encoding: "UTF-8"))
 
-    assert_equal "supported", manifest.dig("compatibility", "status")
+    assert_equal("supported", manifest.dig("compatibility", "status"))
   end
 
   def test_ambiguous_basename_pattern_is_rejected
     root = build_pack
-    pack = RubyAgentSkills::SkillPack.new(root: root)
+    pack = RubyAgentSkills::SkillPack.new(root:)
 
     error = assert_raises(RubyAgentSkills::SkillPack::Error) do
-      pack.send(:resolve_pattern, "shared")
+      pack.__send__(:resolve_pattern, "shared")
     end
-    assert_includes error.message, "ambiguous pattern"
+    assert_includes(error.message, "ambiguous pattern")
   end
   # rubocop:enable Metrics/ClassLength
 end

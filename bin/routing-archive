@@ -13,13 +13,17 @@ VERIFYER = File.join(ROOT, "bin", "routing-evidence-verify")
 ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 
 options = { destination: nil, label: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-archive EVIDENCE_JSON --destination DIR"
-  opts.on("--destination DIR", "Archive root directory") { |value| options[:destination] = File.expand_path(value) }
-  opts.on("--label NAME", "Optional human-readable archive label") { |value| options[:label] = value }
-end.parse!
+  opts.on("--destination DIR", "Archive root directory") do |value|
+    options[:destination] = File.expand_path(value)
+  end
+  opts.on("--label NAME", "Optional human-readable archive label") do |value|
+    options[:label] = value
+  end
+}.parse!
 
-evidence_path = File.expand_path(ARGV.fetch(0) { abort "evidence JSON is required" })
+evidence_path = File.expand_path(ARGV.fetch(0) { abort("evidence JSON is required") })
 abort "evidence JSON not found: #{evidence_path}" unless File.file?(evidence_path)
 abort "--destination is required" unless options[:destination]
 
@@ -31,13 +35,13 @@ evidence_type = evidence.fetch("evidence").to_s
 if evidence_type == "skill-routing-experiment-v1"
   verify_args = [RbConfig.ruby, VERIFYER, evidence_path, "--check-files"]
   verify_args << "--allow-dirty" if evidence.dig("repository", "worktree_clean") == false
-  verify_out, verify_err, verify_status = Open3.capture3(*verify_args, chdir: ROOT)
+  _, verify_err, verify_status = Open3.capture3(*verify_args, chdir: ROOT)
   warn verify_err unless verify_err.empty?
   abort "evidence verification failed" unless verify_status.success?
 elsif evidence_type == "skill-routing-campaign-v1"
   campaign_verifier = File.join(ROOT, "bin", "routing-campaign-evidence-verify")
   verify_args = [RbConfig.ruby, campaign_verifier, evidence_path, "--check-files"]
-  verify_out, verify_err, verify_status = Open3.capture3(*verify_args, chdir: ROOT)
+  _, verify_err, verify_status = Open3.capture3(*verify_args, chdir: ROOT)
   warn verify_err unless verify_err.empty?
   abort "campaign evidence verification failed" unless verify_status.success?
 else
@@ -45,7 +49,9 @@ else
 end
 
 def safe_component(value)
-  value.to_s.strip.downcase.gsub(/[^a-z0-9._-]+/, "-").gsub(/\A-+|-+\z/, "").yield_self { |v| v.empty? ? "unknown" : v }
+  value.to_s.strip.downcase.gsub(/[^a-z0-9._-]+/, "-").gsub(/\A-+|-+\z/, "").then do |v|
+    v.empty? ? "unknown" : v
+  end
 end
 
 campaign = safe_component(evidence.fetch("campaign"))
@@ -72,7 +78,7 @@ evidence.fetch("artifacts").each do |key, metadata|
     "source_path" => source,
     "archive_path" => File.join("artifacts", destination_name),
     "sha256" => digest,
-    "bytes" => File.size(target)
+    "bytes" => File.size(target),
   }
 end
 
@@ -86,7 +92,7 @@ manifest = {
   "source_evidence" => {
     "path" => evidence_path,
     "sha256" => evidence_sha,
-    "archive_path" => "evidence.json"
+    "archive_path" => "evidence.json",
   },
   "repository" => evidence.fetch("repository"),
   "agent" => evidence.fetch("agent"),
@@ -98,16 +104,14 @@ manifest = {
   "requested_runs" => evidence["requested_runs"],
   "completed_runs" => evidence["completed_runs"],
   "analysis" => evidence["analysis"],
-  "artifacts" => archive_artifacts
+  "artifacts" => archive_artifacts,
 }
-if evidence.key?("analysis_provenance")
-  manifest["analysis_provenance"] = evidence["analysis_provenance"]
-end
+manifest["analysis_provenance"] = evidence["analysis_provenance"] if evidence.key?("analysis_provenance")
 
 manifest_path = File.join(archive_dir, "ARCHIVE_MANIFEST.json")
-File.write(manifest_path, JSON.pretty_generate(manifest) + "\n", encoding: "UTF-8")
+File.write(manifest_path, "#{JSON.pretty_generate(manifest)}\n", encoding: "UTF-8")
 
-verify_out, verify_err, verify_status = Open3.capture3(
+_, verify_err, verify_status = Open3.capture3(
   RbConfig.ruby, ARCHIVE_VERIFIER, archive_dir, chdir: ROOT
 )
 warn verify_err unless verify_err.empty?

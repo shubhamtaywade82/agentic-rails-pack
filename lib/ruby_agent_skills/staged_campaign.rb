@@ -29,7 +29,7 @@ module RubyAgentSkills
       report["overall"] = @failures.any? ? "failed" : "passed"
       report["failures"] = @failures
       write_report(report)
-      abort "staged campaign failed" if @failures.any?
+      abort("staged campaign failed") if @failures.any?
     end
 
     private
@@ -55,13 +55,13 @@ module RubyAgentSkills
 
     def fixture_for(campaign, eval_id)
       fixture = File.join(@root, campaign.fetch("fixture_root"), eval_id.to_s)
-      abort "missing fixture #{fixture}" unless File.directory?(fixture)
+      abort("missing fixture #{fixture}") unless File.directory?(fixture)
       fixture
     end
 
     def tickets_for(campaign, eval_id)
       ticket_list = Array(campaign.fetch("tickets", {}).fetch(eval_id.to_s, []))
-      abort "#{eval_id} has no tickets" if ticket_list.empty?
+      abort("#{eval_id} has no tickets") if ticket_list.empty?
       ticket_list
     end
 
@@ -80,7 +80,7 @@ module RubyAgentSkills
       path = Dir[File.join(@root, "evals", "staged", "*.yml")].find do |candidate|
         eval_entry_id(candidate) == eval_id.to_s
       end
-      abort "no public evaluation for #{eval_id}" unless path
+      abort("no public evaluation for #{eval_id}") unless path
       path
     end
 
@@ -95,8 +95,8 @@ module RubyAgentSkills
       run_root = Dir.mktmpdir("staged-campaign")
       report_path = File.join(run_root, "campaign.json")
       File.write(report_path, "#{JSON.pretty_generate(report)}\n", encoding: "UTF-8")
-      puts JSON.pretty_generate(report)
-      puts "report: #{report_path}"
+      puts(JSON.pretty_generate(report))
+      puts("report: #{report_path}")
     end
   end
 end

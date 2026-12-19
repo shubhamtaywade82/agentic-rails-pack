@@ -13,7 +13,7 @@ class ChangeReviewSystemTest < Minitest::Test
   REQUIRED_TEXT = {
     "router/ROUTING.md" => [
       "| Branch/PR/diff review for standards and spec fidelity | change-review |",
-      "### Change review"
+      "### Change review",
     ],
     "skills/change-review/SKILL.md" => [
       "**Standards**", "**Spec**", "git rev-parse", "main...HEAD", "no spec available",
@@ -28,12 +28,12 @@ class ChangeReviewSystemTest < Minitest::Test
     "skills/ruby-tdd-refactoring/references/test-quality.md" => ["## Tautological tests"],
     "skills/ruby-domain-modeling/SKILL.md" => ["## Domain language and decisions"],
     "skills/ruby-domain-modeling/references/context-and-adrs.md" => [
-      "## What qualifies as a decision record"
+      "## What qualifies as a decision record",
     ],
     "skills/ruby-api-design/SKILL.md" => ["**Deletion test**"],
     "skills/ruby-api-design/references/deep-modules.md" => ["## Dependency categories"],
     "skills/agent-workflow/SKILL.md" => ["## Implementation loop"],
-    "bin/validate" => ["test/change_review_system_test.rb"]
+    "bin/validate" => ["test/change_review_system_test.rb"],
   }.freeze
 
   ADAPTED_SKILLS = %w[
@@ -55,11 +55,11 @@ class ChangeReviewSystemTest < Minitest::Test
     manifest = load_yaml("skill-manifest.yml")
     skill = manifest.fetch("skills").fetch("change-review")
 
-    assert_equal "skills/change-review/SKILL.md", skill.fetch("path")
-    refute_includes skill.fetch("triggers"), "code review",
-                    "code review already belongs to ruby-clean-code"
-    assert_equal [EVALUATION, SMELL_NOT_FINDING_EVALUATION],
-                 manifest.fetch("evaluations").fetch("change-review").fetch("paths")
+    assert_equal("skills/change-review/SKILL.md", skill.fetch("path"))
+    refute_includes(skill.fetch("triggers"), "code review",
+                    "code review already belongs to ruby-clean-code")
+    assert_equal([EVALUATION, SMELL_NOT_FINDING_EVALUATION],
+                 manifest.fetch("evaluations").fetch("change-review").fetch("paths"))
   end
 
   def test_routing_cases_separate_change_review_from_minimality_review
@@ -70,14 +70,14 @@ class ChangeReviewSystemTest < Minitest::Test
       by_id.fetch(id).fetch("primary_skills")
     end
 
-    assert_equal [["change-review"], ["stack-minimality-review"]], primaries
+    assert_equal([["change-review"], ["stack-minimality-review"]], primaries)
   end
 
   def test_required_text_is_present
     REQUIRED_TEXT.each do |relative, snippets|
       text = read(relative)
 
-      snippets.each { |snippet| assert_includes text, snippet, relative }
+      snippets.each { |snippet| assert_includes(text, snippet, relative) }
     end
   end
 
@@ -87,15 +87,15 @@ class ChangeReviewSystemTest < Minitest::Test
     expected = %w[spec-gap-behind-clean-standards contract-breach-behind-met-spec no-spec
                   smell-overridden-by-repository]
 
-    assert_equal "static-only", evaluation.fetch("coverage")
-    assert_equal expected, names
+    assert_equal("static-only", evaluation.fetch("coverage"))
+    assert_equal(expected, names)
   end
 
   def test_adaptations_credit_the_mit_licensed_source
     ADAPTED_SKILLS.each do |name|
       source = read("skills/#{name}/SKILL.md")
 
-      CREDIT.each { |credit| assert_includes source, credit, name }
+      CREDIT.each { |credit| assert_includes(source, credit, name) }
     end
   end
 
@@ -105,8 +105,8 @@ class ChangeReviewSystemTest < Minitest::Test
     ai_triggers = skills.fetch("ai-code-review").fetch("triggers")
     ai_text = read("skills/ai-code-review/SKILL.md")
 
-    assert_empty cr_triggers & ai_triggers
-    assert_includes read("skills/change-review/SKILL.md"), "ai-code-review"
+    assert_empty(cr_triggers & ai_triggers)
+    assert_includes(read("skills/change-review/SKILL.md"), "ai-code-review")
     assert(%w[single-file whole-repository].all? { |mode| ai_text.include?(mode) })
   end
 
@@ -119,7 +119,7 @@ class ChangeReviewSystemTest < Minitest::Test
 
     assert_equal(
       [%w[change-review], %w[ai-code-review], %w[stack-minimality-review]],
-      ids.map { |id| by_id.fetch(id).fetch("primary_skills") }
+      ids.map { |id| by_id.fetch(id).fetch("primary_skills") },
     )
   end
 end

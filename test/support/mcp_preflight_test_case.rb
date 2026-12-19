@@ -35,8 +35,8 @@ class McpPreflightTestCase < Minitest::Test
       "args" => [File.join(ROOT, "test", "fixtures", "mcp_preflight_fake_server.rb")],
       "env" => {
         "MCP_PREFLIGHT_CALLS" => counter_path,
-        "MCP_PREFLIGHT_FAKE_SERVER_OPTIONS" => JSON.generate(fake_options(options))
-      }
+        "MCP_PREFLIGHT_FAKE_SERVER_OPTIONS" => JSON.generate(fake_options(options)),
+      },
     }
   end
 
@@ -59,18 +59,18 @@ class McpPreflightTestCase < Minitest::Test
     defaults = { profile: "inspect", environment: "development", isolated: false, probe: true }
     options = defaults.merge(options)
     options.slice(:server, :tool, :profile, :environment, :isolated, :probe).merge(
-      config_path: config_path, policy_path: POLICY, timeout: 2
+      config_path:, policy_path: POLICY, timeout: 2,
     )
   end
 
   def assert_modern_probe_result(result)
-    assert_equal "healthy", result.dig(:health, :status)
-    assert result.dig(:health, :configured)
-    assert_equal "2026-07-28", result.dig(:health, :protocol_version)
-    assert_equal "test-server", result.dig(:health, :server_info, :name)
-    assert_includes result.dig(:health, :tools), "schema_graph"
-    assert_equal "allowed", result[:decision]
-    refute result[:tool_invoked]
+    assert_equal("healthy", result.dig(:health, :status))
+    assert(result.dig(:health, :configured))
+    assert_equal("2026-07-28", result.dig(:health, :protocol_version))
+    assert_equal("test-server", result.dig(:health, :server_info, :name))
+    assert_includes(result.dig(:health, :tools), "schema_graph")
+    assert_equal("allowed", result[:decision])
+    refute(result[:tool_invoked])
   end
 
   def write_hard_deny_policy(path)

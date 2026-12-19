@@ -6,7 +6,6 @@ require "fileutils"
 require "json"
 require "open3"
 require "optparse"
-require "set"
 require "time"
 require "yaml"
 
@@ -41,15 +40,13 @@ def execute_agent(env, command, workdir, timeout)
     out_thread = Thread.new { out.read }
     err_thread = Thread.new { err.read }
 
-    if wait_thr.join(timeout)
-      exit_code = wait_thr.value.exitstatus
-    else
+    unless wait_thr.join(timeout)
       timed_out = true
       Process.kill("TERM", wait_thr.pid)
       wait_thr.join(5)
       Process.kill("KILL", wait_thr.pid) if wait_thr.alive?
-      exit_code = wait_thr.value.exitstatus
     end
+    exit_code = wait_thr.value.exitstatus
 
     stdout = out_thread.value
     stderr = err_thread.value
@@ -62,7 +59,7 @@ def execute_agent(env, command, workdir, timeout)
     "timed_out" => timed_out,
     "stdout" => stdout,
     "stderr" => stderr,
-    "duration_seconds" => (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(4)
+    "duration_seconds" => (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(4),
   }
 rescue Errno::ESRCH
   {
@@ -72,12 +69,17 @@ rescue Errno::ESRCH
     "timed_out" => true,
     "stdout" => stdout,
     "stderr" => stderr,
-    "duration_seconds" => (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(4)
+    "duration_seconds" => (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(4),
   }
 end
 
-def run_checkpoint(path, results:, selected_count:, campaign:, campaign_version:, routing_contract:, agent:, requested_repetitions:, routing_inputs:, mode:)
-  completed = results.values.sum { |entry| entry.fetch("runs").count { |run| run["status"] == "completed" } }
+def run_checkpoint(path, results:, selected_count:, campaign:, campaign_version:,
+                   routing_contract:, agent:, requested_repetitions:, routing_inputs:, mode:)
+  completed = results.values.sum do |entry|
+    entry.fetch("runs").count do |run|
+      run["status"] == "completed"
+    end
+  end
 
   primary_matches = 0
   valid_runs = 0
@@ -119,29 +121,32 @@ def run_checkpoint(path, results:, selected_count:, campaign:, campaign_version:
     "complete" => complete,
     "execution" => {
       "checkpointed" => true,
-      "mode" => mode
+      "mode" => mode,
     },
     "routing_inputs" => routing_inputs,
     "metrics" => {
       "primary_accuracy" => valid_runs.zero? ? 0.0 : primary_matches.fdiv(valid_runs),
       "secondary_recall" => secondary_expected.zero? ? 1.0 : secondary_matched.fdiv(secondary_expected),
-      "average_unexpected_secondary_count" => valid_runs.zero? ? 0.0 : unexpected_secondary_total.fdiv(valid_runs)
+      "average_unexpected_secondary_count" => valid_runs.zero? ? 0.0 : unexpected_secondary_total.fdiv(valid_runs),
     },
     "confusion_matrix" => confusion_matrix,
-    "cases" => results
+    "cases" => results,
   }
 
-  atomic_write(path, JSON.pretty_generate(payload) + "\n")
+  atomic_write(path, "#{JSON.pretty_generate(payload)}\n")
   payload
 end
 
-def validate_existing_campaign!(campaign, campaign_version:, selected_count:, repetitions:, routing_contract:, provider:, model:, model_version:, tool_mode:, routing_inputs:)
+def validate_existing_campaign!(campaign, campaign_version:, selected_count:, repetitions:,
+                                routing_contract:, provider:, model:, model_version:, tool_mode:, routing_inputs:)
   errors = []
   errors << "campaign identity mismatch" unless campaign["campaign"] == "skill-routing-public-v1"
   errors << "campaign version mismatch" unless campaign["campaign_version"].to_i == campaign_version.to_i
   errors << "routing case count mismatch" unless campaign["routing_case_count"].to_i == selected_count
   errors << "repetition count mismatch" unless campaign["requested_repetitions"].to_i == repetitions
-  errors << "routing contract mismatch" unless File.expand_path(campaign["routing_contract"].to_s) == File.expand_path(routing_contract)
+  unless File.expand_path(campaign["routing_contract"].to_s) == File.expand_path(routing_contract)
+    errors << "routing contract mismatch"
+  end
   existing_inputs = campaign.fetch("routing_inputs", {})
   routing_inputs.each do |key, expected|
     errors << "routing input #{key} mismatch" unless existing_inputs[key].to_s == expected
@@ -153,10 +158,11 @@ def validate_existing_campaign!(campaign, campaign_version:, selected_count:, re
   errors << "model version mismatch" if model_version && existing_agent["model_version"].to_s != model_version.to_s
   errors << "tool mode mismatch" if tool_mode && existing_agent["tool_mode"].to_s != tool_mode.to_s
 
-  abort "cannot resume incompatible campaign: #{errors.join("; ")}" unless errors.empty?
+  abort("cannot resume incompatible campaign: #{errors.join('; ')}") unless errors.empty?
 end
 
-def recover_run(run_dir:, case_id:, run_number:, expected_primary:, expected_secondary:, boundary:, skills:)
+def recover_run(run_dir:, case_id:, run_number:, expected_primary:, expected_secondary:, boundary:,
+                skills:)
   result_file = File.join(run_dir, "result.json")
   receipt_file = File.join(run_dir, "run.json")
   return nil unless File.file?(result_file) && File.file?(receipt_file)
@@ -184,23 +190,23 @@ def recover_run(run_dir:, case_id:, run_number:, expected_primary:, expected_sec
     "expected" => {
       "primary_skill" => expected_primary,
       "secondary_skills" => expected_secondary,
-      "boundary" => boundary
+      "boundary" => boundary,
     },
     "observed" => {
       "primary_skill" => observed_primary,
       "secondary_skills" => observed_secondary,
-      "reason" => observed["reason"]
+      "reason" => observed["reason"],
     },
     "scoring" => {
       "primary_accuracy" => observed_primary == expected_primary,
       "secondary_recall" => expected_secondary.empty? ? 1.0 : (expected_secondary & observed_secondary).length.fdiv(expected_secondary.length),
-      "unexpected_secondary_count" => (observed_secondary - expected_secondary).length
+      "unexpected_secondary_count" => (observed_secondary - expected_secondary).length,
     },
     "validation_errors" => [],
     "agent" => receipt.fetch("execution"),
     "raw_result_file" => result_file,
     "run_receipt_file" => receipt_file,
-    "resumed" => true
+    "resumed" => true,
   }
 rescue JSON::ParserError, KeyError
   nil
@@ -212,27 +218,41 @@ options = {
   runs: nil,
   timeout: 300,
   router: File.join(ROOT, "router", "ROUTING.md"),
-  provider: ENV["RUBY_AGENT_PROVIDER"],
-  model: ENV["RUBY_AGENT_MODEL"],
-  model_version: ENV["RUBY_AGENT_MODEL_VERSION"],
-  tool_mode: ENV["RUBY_AGENT_TOOL_MODE"],
-  resume: false
+  provider: ENV.fetch("RUBY_AGENT_PROVIDER", nil),
+  model: ENV.fetch("RUBY_AGENT_MODEL", nil),
+  model_version: ENV.fetch("RUBY_AGENT_MODEL_VERSION", nil),
+  tool_mode: ENV.fetch("RUBY_AGENT_TOOL_MODE", nil),
+  resume: false,
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-eval --command COMMAND [options]"
-  opts.on("--command COMMAND", "Trusted command that selects skills and writes result JSON") { |value| options[:command] = value }
+  opts.on("--command COMMAND",
+          "Trusted command that selects skills and writes result JSON") do |value|
+    options[:command] = value
+  end
   opts.on("--case ID", "Run one routing case") { |value| options[:case_id] = value }
-  opts.on("--runs COUNT", Integer, "Repetitions per case; campaign default is used when omitted") { |value| options[:runs] = value }
-  opts.on("--output DIR_OR_FILE", "Output directory or campaign JSON path") { |value| options[:output] = value }
-  opts.on("--timeout SECONDS", Integer, "Maximum agent runtime per case repetition") { |value| options[:timeout] = value }
-  opts.on("--router PATH", "Routing contract to expose to the agent") { |value| options[:router] = File.expand_path(value) }
+  opts.on("--runs COUNT", Integer,
+          "Repetitions per case; campaign default is used when omitted") do |value|
+    options[:runs] = value
+  end
+  opts.on("--output DIR_OR_FILE", "Output directory or campaign JSON path") do |value|
+    options[:output] = value
+  end
+  opts.on("--timeout SECONDS", Integer, "Maximum agent runtime per case repetition") do |value|
+    options[:timeout] = value
+  end
+  opts.on("--router PATH", "Routing contract to expose to the agent") do |value|
+    options[:router] = File.expand_path(value)
+  end
   opts.on("--provider NAME") { |value| options[:provider] = value }
   opts.on("--model NAME") { |value| options[:model] = value }
   opts.on("--model-version VALUE") { |value| options[:model_version] = value }
   opts.on("--tool-mode VALUE") { |value| options[:tool_mode] = value }
-  opts.on("--resume", "Resume completed runs from verified run receipts in the existing output") { options[:resume] = true }
-end.parse!
+  opts.on("--resume", "Resume completed runs from verified run receipts in the existing output") do
+    options[:resume] = true
+  end
+}.parse!
 
 abort "usage: ruby bin/routing-eval --command COMMAND [options]" unless options[:command]
 
@@ -261,7 +281,7 @@ routing_inputs = {
   "manifest_sha256" => Digest::SHA256.file(MANIFEST_PATH).hexdigest,
   "campaign_manifest_sha256" => Digest::SHA256.file(CAMPAIGN_PATH).hexdigest,
   "routing_cases_sha256" => Digest::SHA256.file(CASES_PATH).hexdigest,
-  "routing_contract_sha256" => Digest::SHA256.file(options[:router]).hexdigest
+  "routing_contract_sha256" => Digest::SHA256.file(options[:router]).hexdigest,
 }
 
 if options[:resume]
@@ -271,13 +291,13 @@ if options[:resume]
     existing_campaign,
     campaign_version: campaign_config.fetch("version"),
     selected_count: selected.length,
-    repetitions: repetitions,
+    repetitions:,
     routing_contract: options[:router],
     provider: options[:provider],
     model: options[:model],
     model_version: options[:model_version],
     tool_mode: options[:tool_mode],
-    routing_inputs: routing_inputs
+    routing_inputs:,
   )
 end
 
@@ -296,13 +316,13 @@ selected.each do |entry|
 
     if options[:resume]
       recovered = recover_run(
-        run_dir: run_dir,
-        case_id: case_id,
-        run_number: run_number,
-        expected_primary: expected_primary,
-        expected_secondary: expected_secondary,
+        run_dir:,
+        case_id:,
+        run_number:,
+        expected_primary:,
+        expected_secondary:,
         boundary: entry.fetch("boundary"),
-        skills: skills
+        skills:,
       )
       if recovered
         case_runs << recovered
@@ -311,13 +331,15 @@ selected.each do |entry|
           "case_id" => case_id,
           "requested_repetitions" => repetitions,
           "completed_repetitions" => case_runs.count { |run| run["status"] == "completed" },
-          "complete" => case_runs.length == repetitions && case_runs.all? { |run| run["status"] == "completed" },
+          "complete" => case_runs.length == repetitions && case_runs.all? do |run|
+            run["status"] == "completed"
+          end,
           "expected_primary_skill" => expected_primary,
-          "runs" => case_runs
+          "runs" => case_runs,
         }
         run_checkpoint(
           campaign_path,
-          results: results,
+          results:,
           selected_count: selected.length,
           campaign: campaign_config.fetch("id"),
           campaign_version: campaign_config.fetch("version"),
@@ -326,11 +348,11 @@ selected.each do |entry|
             "provider" => options[:provider],
             "model" => options[:model],
             "model_version" => options[:model_version],
-            "tool_mode" => options[:tool_mode]
+            "tool_mode" => options[:tool_mode],
           },
           requested_repetitions: repetitions,
-          routing_inputs: routing_inputs,
-          mode: "resumed"
+          routing_inputs:,
+          mode: "resumed",
         )
         next
       end
@@ -343,11 +365,11 @@ selected.each do |entry|
     case_file = File.join(run_dir, "case.yml")
     result_file = File.join(run_dir, "result.json")
 
-    File.write(prompt_file, entry.fetch("prompt").to_s + "\n", encoding: "UTF-8")
+    File.write(prompt_file, "#{entry.fetch('prompt')}\n", encoding: "UTF-8")
     public_case = {
       "protocol_version" => 1,
       "case_id" => case_id,
-      "prompt" => entry.fetch("prompt").to_s
+      "prompt" => entry.fetch("prompt").to_s,
     }
     File.write(case_file, YAML.dump(public_case), encoding: "UTF-8")
 
@@ -359,13 +381,13 @@ selected.each do |entry|
       "RUBY_AGENT_ROUTING_CASE_FILE" => case_file,
       "RUBY_AGENT_ROUTING_RESULT_FILE" => result_file,
       "RUBY_AGENT_ROUTING_MANIFEST_FILE" => MANIFEST_PATH,
-      "RUBY_AGENT_ROUTING_ROUTER_FILE" => options[:router]
+      "RUBY_AGENT_ROUTING_ROUTER_FILE" => options[:router],
     }
 
     execution = execute_agent(env, options[:command], run_dir, options[:timeout])
     validation_errors = []
 
-    unless execution["exit_code"] == 0 && !execution["timed_out"]
+    unless execution["exit_code"].zero? && !execution["timed_out"]
       validation_errors << "agent process did not exit successfully"
     end
 
@@ -388,7 +410,7 @@ selected.each do |entry|
         validation_errors << "primary skill #{primary} is not registered" unless skills.include?(primary)
         validation_errors << "secondary skills contain the primary skill" if secondary.include?(primary)
         unknown_secondary = secondary.reject { |skill| skills.include?(skill) }
-        validation_errors << "unknown secondary skills: #{unknown_secondary.join(", ")}" unless unknown_secondary.empty?
+        validation_errors << "unknown secondary skills: #{unknown_secondary.join(', ')}" unless unknown_secondary.empty?
 
         matched_secondary = expected_secondary & secondary
         unexpected_secondary = secondary - expected_secondary
@@ -401,35 +423,35 @@ selected.each do |entry|
           "expected" => {
             "primary_skill" => expected_primary,
             "secondary_skills" => expected_secondary,
-            "boundary" => entry.fetch("boundary")
+            "boundary" => entry.fetch("boundary"),
           },
           "observed" => {
             "primary_skill" => primary,
             "secondary_skills" => secondary,
-            "reason" => observed["reason"]
+            "reason" => observed["reason"],
           },
           "scoring" => {
             "primary_accuracy" => primary_match,
             "secondary_recall" => secondary_recall,
-            "unexpected_secondary_count" => unexpected_secondary.length
+            "unexpected_secondary_count" => unexpected_secondary.length,
           },
           "validation_errors" => validation_errors,
           "agent" => execution,
-          "raw_result_file" => result_file
+          "raw_result_file" => result_file,
         }
         case_runs << case_run
 
         if validation_errors.empty?
           atomic_write(
             File.join(run_dir, "run.json"),
-            JSON.pretty_generate(
-              "protocol_version" => 1,
-              "case_id" => case_id,
-              "run_number" => run_number,
-              "status" => "completed",
-              "result_sha256" => Digest::SHA256.file(result_file).hexdigest,
-              "execution" => execution
-            ) + "\n"
+            "#{JSON.pretty_generate(
+              'protocol_version' => 1,
+              'case_id' => case_id,
+              'run_number' => run_number,
+              'status' => 'completed',
+              'result_sha256' => Digest::SHA256.file(result_file).hexdigest,
+              'execution' => execution,
+            )}\n",
           )
           case_runs.last["run_receipt_file"] = File.join(run_dir, "run.json")
         end
@@ -438,13 +460,13 @@ selected.each do |entry|
       end
     end
 
-    if case_runs.empty? || case_runs.last.fetch("status") == "invalid" && !case_runs.last.key?("observed")
+    if case_runs.empty? || (case_runs.last.fetch("status") == "invalid" && !case_runs.last.key?("observed"))
       case_runs << {
         "run_number" => run_number,
         "status" => "invalid",
         "validation_errors" => validation_errors,
         "agent" => execution,
-        "raw_result_file" => result_file
+        "raw_result_file" => result_file,
       }
     end
 
@@ -452,14 +474,16 @@ selected.each do |entry|
       "case_id" => case_id,
       "requested_repetitions" => repetitions,
       "completed_repetitions" => case_runs.count { |run| run["status"] == "completed" },
-      "complete" => case_runs.length == repetitions && case_runs.all? { |run| run["status"] == "completed" },
+      "complete" => case_runs.length == repetitions && case_runs.all? do |run|
+        run["status"] == "completed"
+      end,
       "expected_primary_skill" => expected_primary,
-      "runs" => case_runs
+      "runs" => case_runs,
     }
 
     run_checkpoint(
       campaign_path,
-      results: results,
+      results:,
       selected_count: selected.length,
       campaign: campaign_config.fetch("id"),
       campaign_version: campaign_config.fetch("version"),
@@ -468,11 +492,11 @@ selected.each do |entry|
         "provider" => options[:provider],
         "model" => options[:model],
         "model_version" => options[:model_version],
-        "tool_mode" => options[:tool_mode]
+        "tool_mode" => options[:tool_mode],
       },
       requested_repetitions: repetitions,
-      routing_inputs: routing_inputs,
-      mode: options[:resume] ? "resumed" : "fresh"
+      routing_inputs:,
+      mode: options[:resume] ? "resumed" : "fresh",
     )
   end
 end
@@ -481,7 +505,7 @@ checkpoint = JSON.parse(File.read(campaign_path, encoding: "UTF-8"))
 checkpoint["execution"]["mode"] = options[:resume] ? "resumed" : "fresh"
 checkpoint["execution"]["checkpointed"] = true
 checkpoint["routing_inputs"] = routing_inputs
-atomic_write(campaign_path, JSON.pretty_generate(checkpoint) + "\n")
+atomic_write(campaign_path, "#{JSON.pretty_generate(checkpoint)}\n")
 
 puts JSON.pretty_generate(checkpoint)
 exit(1) unless checkpoint.fetch("complete")

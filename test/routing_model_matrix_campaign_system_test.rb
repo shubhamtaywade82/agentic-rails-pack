@@ -11,17 +11,20 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   RUNNER = File.join(ROOT, "bin", "routing-model-matrix-campaign")
 
-  def run_runner(*args)
-    Open3.capture3(RbConfig.ruby, RUNNER, *args, chdir: ROOT)
+  def run_runner(*)
+    Open3.capture3(RbConfig.ruby, RUNNER, *, chdir: ROOT)
   end
 
   def test_matrix_contract_is_explicit_and_non_ranking
-    matrix = YAML.safe_load(File.read(File.join(ROOT, "router", "ROUTING_MODEL_MATRIX.yml"), encoding: "UTF-8"), permitted_classes: [], aliases: false)
+    matrix = YAML.safe_load(
+      File.read(File.join(ROOT, "router", "ROUTING_MODEL_MATRIX.yml"),
+                encoding: "UTF-8"), permitted_classes: [], aliases: false
+    )
 
-    assert_equal 2, matrix.fetch("version")
-    assert_equal "ollama", matrix.fetch("execution").fetch("provider")
-    assert_equal true, matrix.fetch("controls").fetch("descriptive_comparison_only")
-    assert_equal true, matrix.fetch("controls").fetch("no_synthetic_results")
+    assert_equal(2, matrix.fetch("version"))
+    assert_equal("ollama", matrix.fetch("execution").fetch("provider"))
+    assert(matrix.fetch("controls").fetch("descriptive_comparison_only"))
+    assert(matrix.fetch("controls").fetch("no_synthetic_results"))
   end
 
   def test_plan_mode_is_deterministic_and_does_not_require_runtime
@@ -32,28 +35,29 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
         "--output", dir
       )
 
-      assert status.success?, "#{out}
-#{err}"
+      assert_predicate(status, :success?, "#{out}
+#{err}")
 
       plan = JSON.parse(File.read(File.join(dir, "matrix-plan.json"), encoding: "UTF-8"))
 
-      assert_equal "plan", plan.fetch("mode")
-      assert_equal ["model-a", "model-b"], plan.fetch("models").map { |m| m.fetch("name") }
+      assert_equal("plan", plan.fetch("mode"))
+      assert_equal(%w[model-a model-b], plan.fetch("models").map { |m| m.fetch("name") })
       cases = YAML.safe_load(
         File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"),
         permitted_classes: [],
-        aliases: false
+        aliases: false,
       ).fetch("cases")
       campaign = YAML.safe_load(
         File.read(File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml"), encoding: "UTF-8"),
         permitted_classes: [],
-        aliases: false
+        aliases: false,
       )
       repetitions = campaign.fetch("execution").fetch("repetitions").to_i
 
-      assert_equal cases.length * repetitions, plan.fetch("campaign").fetch("expected_runs_per_model")
-      assert plan.fetch("controls").fetch("descriptive_comparison_only")
-      assert plan.fetch("controls").fetch("no_synthetic_results")
+      assert_equal(cases.length * repetitions,
+                   plan.fetch("campaign").fetch("expected_runs_per_model"))
+      assert(plan.fetch("controls").fetch("descriptive_comparison_only"))
+      assert(plan.fetch("controls").fetch("no_synthetic_results"))
     end
   end
 
@@ -61,8 +65,8 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
     Dir.mktmpdir("routing-model-matrix") do |dir|
       _out, err, status = run_runner("--output", dir)
 
-      refute status.success?
-      assert_includes err, "no models supplied"
+      refute_predicate(status, :success?)
+      assert_includes(err, "no models supplied")
     end
   end
 
@@ -70,8 +74,8 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
     Dir.mktmpdir("routing-model-matrix") do |dir|
       _out, err, status = run_runner("--model", "model-a", "--execute", "--output", dir)
 
-      refute status.success?
-      assert_includes err, "--archive is required"
+      refute_predicate(status, :success?)
+      assert_includes(err, "--archive is required")
     end
   end
 
@@ -85,16 +89,16 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
         "--resume"
       )
 
-      refute status.success?
-      assert_includes err, "cannot resume without an existing matrix checkpoint"
+      refute_predicate(status, :success?)
+      assert_includes(err, "cannot resume without an existing matrix checkpoint")
     end
   end
 
   def test_resume_flag_is_exposed
     source = File.read(RUNNER, encoding: "UTF-8")
 
-    assert_includes source, "--resume"
-    assert_includes source, "matrix checkpoint"
+    assert_includes(source, "--resume")
+    assert_includes(source, "matrix checkpoint")
   end
 
   def test_resume_rejects_incompatible_checkpoint
@@ -105,17 +109,17 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
           "id" => "skill-routing-public-v1",
           "version" => 1,
           "repetitions" => 99,
-          "expected_runs_per_model" => 1386
+          "expected_runs_per_model" => 1386,
         },
         "provenance" => {},
         "runtime" => {
           "provider" => "ollama",
           "url" => "http://127.0.0.1:11434",
-          "timeout_seconds" => 300
+          "timeout_seconds" => 300,
         },
         "models" => [{ "provider" => "ollama", "name" => "model-a", "status" => "failed" }],
         "controls" => {},
-        "results" => []
+        "results" => [],
       }
       File.write(File.join(dir, "matrix-plan.json"), JSON.pretty_generate(checkpoint))
 
@@ -128,15 +132,15 @@ class RoutingModelMatrixCampaignSystemTest < Minitest::Test
         "--resume"
       )
 
-      refute status.success?
-      assert_includes err, "repetition mismatch"
+      refute_predicate(status, :success?)
+      assert_includes(err, "repetition mismatch")
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_model_matrix_campaign_system_test.rb"
+    assert_includes(validator, "test/routing_model_matrix_campaign_system_test.rb")
   end
   # rubocop:enable Metrics/ClassLength
 end

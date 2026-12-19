@@ -22,7 +22,7 @@ options = {
   continue_on_failure: false
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/recorded-agent-benchmark --recordings SET_ID [options]"
 
   opts.on("--recordings SET_ID", "Recording set under agent-recordings/") do |value|
@@ -41,7 +41,7 @@ OptionParser.new do |opts|
   opts.on("--continue-on-failure", "Keep running after a failed evaluation") do
     options[:continue_on_failure] = true
   end
-end.parse!
+}.parse!
 
 def read_yaml(path)
   YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
@@ -49,21 +49,21 @@ end
 
 def load_recording_set(recordings_root, set_id)
   set_dir = File.join(recordings_root, set_id)
-  abort "unknown recording set: #{set_id}" unless Dir.exist?(set_dir)
+  abort("unknown recording set: #{set_id}") unless Dir.exist?(set_dir)
 
   config = read_yaml(File.join(set_dir, "recording-set.yml"))
-  abort "recording-set.yml id mismatch" unless config.fetch("id") == set_id
+  abort("recording-set.yml id mismatch") unless config.fetch("id") == set_id
   [set_dir, config]
 end
 
 def validate_recording_entry(root, set_dir, entry)
   manifest = File.join(root, entry.fetch("manifest"))
-  abort "campaign manifest not found: #{manifest}" unless File.file?(manifest)
+  abort("campaign manifest not found: #{manifest}") unless File.file?(manifest)
 
   recording_dir = File.join(set_dir, entry.fetch("evaluation"))
   %w[baseline skills].each do |configuration|
     path = File.join(recording_dir, configuration, "recording.json")
-    abort "missing #{configuration} recording: #{path}" unless File.file?(path)
+    abort("missing #{configuration} recording: #{path}") unless File.file?(path)
   end
 end
 
@@ -98,16 +98,12 @@ end
 root = File.expand_path("..", __dir__)
 recordings_root = File.join(root, "agent-recordings")
 
-if options[:recordings].to_s.empty?
-  abort "usage: ruby bin/recorded-agent-benchmark --recordings SET_ID [options]"
-end
+abort "usage: ruby bin/recorded-agent-benchmark --recordings SET_ID [options]" if options[:recordings].to_s.empty?
 
 set_id = options.fetch(:recordings)
 set_dir, set_config = load_recording_set(recordings_root, set_id)
 entries = set_config.fetch("recordings")
-if options[:evaluation]
-  entries = entries.select { |entry| entry.fetch("evaluation") == options[:evaluation] }
-end
+entries = entries.select { |entry| entry.fetch("evaluation") == options[:evaluation] } if options[:evaluation]
 abort "no recorded evaluations selected" if entries.empty?
 
 entries.each { |entry| validate_recording_entry(root, set_dir, entry) }
@@ -123,7 +119,7 @@ summary = {
   "recorded_agent_transport" => true,
   "agent" => set_config.fetch("agent"),
   "provenance" => set_config.fetch("provenance"),
-  "evaluations" => {}
+  "evaluations" => {},
 }
 
 failed = []
@@ -131,12 +127,12 @@ entries.each do |entry|
   evaluation_id = entry.fetch("evaluation")
   evaluation_output = File.join(output_dir, evaluation_id)
   arguments = campaign_arguments(
-    root: root, entry: entry, agent_command: agent_command,
-    output: evaluation_output, options: options
+    root:, entry:, agent_command:,
+    output: evaluation_output, options:
   )
   failed << evaluation_id unless system(*arguments)
   summary["evaluations"][evaluation_id] =
-    summarize_entry(entry: entry, evaluation_output: evaluation_output)
+    summarize_entry(entry:, evaluation_output:)
 end
 
 summary_path = File.join(output_dir, "summary.json")

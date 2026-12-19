@@ -17,17 +17,17 @@ class RoutingCampaignEvidenceSystemTest < Minitest::Test
         RbConfig.ruby,
         File.join(ROOT, "bin", "routing-campaign-evidence"),
         dir,
-        chdir: ROOT
+        chdir: ROOT,
       )
 
-      refute status.success?
-      assert_includes stderr, "campaign intake verification failed"
+      refute_predicate(status, :success?)
+      assert_includes(stderr, "campaign intake verification failed")
     end
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_campaign_evidence_system_test.rb"
+    assert_includes(validator, "test/routing_campaign_evidence_system_test.rb")
   end
 end

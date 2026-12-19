@@ -17,7 +17,7 @@ module RubyAgentSkills
 
         unless @probe
           message = "pass --probe to start or contact the MCP server"
-          raise Error.new("probe_confirmation_required", message)
+          raise(Error.new("probe_confirmation_required", message))
         end
 
         health = @server_probe.call
@@ -34,7 +34,7 @@ module RubyAgentSkills
           config_path: options.fetch(:config_path),
           server: @server,
           cwd: options[:cwd],
-          timeout: options.fetch(:timeout, DEFAULT_TIMEOUT)
+          timeout: options.fetch(:timeout, DEFAULT_TIMEOUT),
         )
       end
 
@@ -44,7 +44,7 @@ module RubyAgentSkills
           tool: @tool,
           profile: @profile,
           environment: @environment,
-          isolated: @isolated
+          isolated: @isolated,
         )
       end
 
@@ -53,7 +53,7 @@ module RubyAgentSkills
           status: "not_checked",
           configured: nil,
           reason: "permission was denied before starting or contacting the MCP server",
-          tools: []
+          tools: [],
         }
       end
 
@@ -64,12 +64,12 @@ module RubyAgentSkills
       def missing_tool
         {
           decision: "unavailable",
-          reason: "requested tool is absent from the live tools/list response"
+          reason: "requested tool is absent from the live tools/list response",
         }
       end
 
       def report(health, permission)
-        base_report.merge(health: health, **permission.slice(:decision, :capability, :reason))
+        base_report.merge(health:, **permission.slice(:decision, :capability, :reason))
       end
 
       def base_report
@@ -80,7 +80,7 @@ module RubyAgentSkills
           profile: @profile,
           environment: @environment,
           isolated: @isolated,
-          tool_invoked: false
+          tool_invoked: false,
         }
       end
     end

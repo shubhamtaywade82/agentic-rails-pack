@@ -15,45 +15,52 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
     Dir.mktmpdir("routing-archive") do |dir|
       router = File.join(dir, "ROUTING.md")
       File.write(router, "# Test routing contract\n")
-      baseline = { "protocol_version" => 1, "campaign" => "skill-routing-public-v1", "campaign_version" => 1, "routing_case_count" => 1, "requested_repetitions" => 1, "complete" => true, "routing_contract" => router, "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil, "tool_mode" => "test" }, "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0, "average_unexpected_secondary_count" => 0.0 } }
+      baseline = { "protocol_version" => 1, "campaign" => "skill-routing-public-v1",
+                   "campaign_version" => 1, "routing_case_count" => 1, "requested_repetitions" => 1, "complete" => true, "routing_contract" => router, "agent" => { "provider" => "test", "model" => "test-model", "model_version" => nil, "tool_mode" => "test" }, "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0, "average_unexpected_secondary_count" => 0.0 } }
       candidate = baseline.dup
-      comparison = { "deltas" => { "primary_accuracy" => 0.0, "secondary_recall" => 0.0, "average_unexpected_secondary_count" => 0.0 }, "gate" => { "passed" => true, "errors" => [] } }
+      comparison = {
+        "deltas" => { "primary_accuracy" => 0.0, "secondary_recall" => 0.0,
+                      "average_unexpected_secondary_count" => 0.0 }, "gate" => { "passed" => true, "errors" => [] }
+      }
       File.write(File.join(dir, "baseline.json"), JSON.pretty_generate(baseline))
       File.write(File.join(dir, "candidate.json"), JSON.pretty_generate(candidate))
       File.write(File.join(dir, "comparison.json"), JSON.pretty_generate(comparison))
       evidence_path = File.join(dir, "evidence.json")
-      _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-evidence"), dir, "--output", evidence_path, chdir: ROOT)
+      _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-evidence"),
+                                         dir, "--output", evidence_path, chdir: ROOT)
 
-      assert status.success?, err
+      assert_predicate(status, :success?, err)
       archive_root = File.join(dir, "archive")
-      out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-archive"), evidence_path, "--destination", archive_root, chdir: ROOT)
+      out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-archive"),
+                                        evidence_path, "--destination", archive_root, chdir: ROOT)
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate(status, :success?, "#{out}\n#{err}")
       manifests = Dir[File.join(archive_root, "**", "ARCHIVE_MANIFEST.json")]
 
-      assert_equal 1, manifests.length
+      assert_equal(1, manifests.length)
       manifest = JSON.parse(File.read(manifests.first, encoding: "UTF-8"))
 
-      assert_equal "skill-routing-evidence-archive-v1", manifest.fetch("archive")
-      assert_equal 10, manifest.fetch("artifacts").length
-      assert_equal true, manifest.fetch("gate").fetch("passed")
-      assert File.file?(File.join(File.dirname(manifests.first), "evidence.json"))
-      _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-archive"), evidence_path, "--destination", archive_root, chdir: ROOT)
+      assert_equal("skill-routing-evidence-archive-v1", manifest.fetch("archive"))
+      assert_equal(10, manifest.fetch("artifacts").length)
+      assert(manifest.fetch("gate").fetch("passed"))
+      assert(File.file?(File.join(File.dirname(manifests.first), "evidence.json")))
+      _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "routing-archive"),
+                                         evidence_path, "--destination", archive_root, chdir: ROOT)
 
-      refute status.success?
-      assert_includes err, "archive already exists"
+      refute_predicate(status, :success?)
+      assert_includes(err, "archive already exists")
     end
   end
 
   def test_archive_accepts_verified_single_campaign_evidence
-    require "digest"
-    require "yaml"
+    require("digest")
+    require("yaml")
 
     Dir.mktmpdir("routing-campaign-archive") do |dir|
       campaign_path = File.join(dir, "campaign.json")
       report_path = File.join(dir, "routing-report.json")
       campaign = build_complete_campaign(dir)
-      File.write(campaign_path, JSON.pretty_generate(campaign) + "\n", encoding: "UTF-8")
+      File.write(campaign_path, "#{JSON.pretty_generate(campaign)}\n", encoding: "UTF-8")
 
       out, err, status = Open3.capture3(
         RbConfig.ruby,
@@ -63,17 +70,17 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate(status, :success?, "#{out}\n#{err}")
 
       campaign_config = YAML.safe_load(
         File.read(File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml"), encoding: "UTF-8"),
         permitted_classes: [],
-        aliases: false
+        aliases: false,
       )
       case_count = YAML.safe_load(
         File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"),
         permitted_classes: [],
-        aliases: false
+        aliases: false,
       ).fetch("cases").length
       repetitions = campaign_config.fetch("execution").fetch("repetitions").to_i
 
@@ -88,13 +95,13 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
                when "routing_report" then report_path
                else
                  path = File.join(dir, "#{name}.txt")
-          File.write(path, name)
-          path
+                 File.write(path, name)
+                 path
                end
         artifacts[name] = {
           "path" => path,
           "sha256" => Digest::SHA256.file(path).hexdigest,
-          "bytes" => File.size(path)
+          "bytes" => File.size(path),
         }
       end
 
@@ -104,7 +111,7 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         artifacts["raw_case_#{index + 1}"] = {
           "path" => path,
           "sha256" => Digest::SHA256.file(path).hexdigest,
-          "bytes" => File.size(path)
+          "bytes" => File.size(path),
         }
       end
 
@@ -124,7 +131,7 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         "analysis" => report.fetch("summary"),
         "artifacts" => artifacts,
         "intake" => { "verified" => true },
-        "replay" => { "campaign_runner" => "bin/routing-campaign" }
+        "replay" => { "campaign_runner" => "bin/routing-campaign" },
       }
       evidence_path = File.join(dir, "evidence.json")
       File.write(evidence_path, JSON.pretty_generate(evidence))
@@ -137,13 +144,13 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         chdir: ROOT
       )
 
-      assert status.success?, "#{out}\n#{err}"
+      assert_predicate(status, :success?, "#{out}\n#{err}")
       manifest_path = Dir[File.join(archive_root, "**", "ARCHIVE_MANIFEST.json")].first
       manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
 
-      assert_equal "skill-routing-campaign-v1", manifest.fetch("evidence_type")
-      assert_equal true, manifest.fetch("intake").fetch("verified")
-      assert_equal case_count * repetitions, manifest.fetch("completed_runs")
+      assert_equal("skill-routing-campaign-v1", manifest.fetch("evidence_type"))
+      assert(manifest.fetch("intake").fetch("verified"))
+      assert_equal(case_count * repetitions, manifest.fetch("completed_runs"))
     end
   end
 
@@ -153,39 +160,42 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
     cases = YAML.safe_load(
       File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     ).fetch("cases")
     campaign = YAML.safe_load(
       File.read(File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml"), encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     )
 
     repetitions = campaign.fetch("execution").fetch("repetitions").to_i
     runs = {}
     cases.each do |entry|
       primary = entry.fetch("primary_skills").first
-      case_runs = repetitions.times.map do |index|
+      case_runs = Array.new(repetitions) do |index|
         run_dir = File.join(dir, entry.fetch("id"), "run-#{index + 1}")
         FileUtils.mkdir_p(run_dir)
         raw_path = File.join(run_dir, "result.json")
         File.write(
           raw_path,
-          JSON.pretty_generate(
-            "primary_skill" => primary,
-            "secondary_skills" => [],
-            "reason" => "fixture"
-          ) + "\n",
-          encoding: "UTF-8"
+          "#{JSON.pretty_generate(
+            'primary_skill' => primary,
+            'secondary_skills' => [],
+            'reason' => 'fixture',
+          )}\n",
+          encoding: "UTF-8",
         )
         {
           "run_number" => index + 1,
           "status" => "completed",
-          "expected" => { "primary_skill" => primary, "secondary_skills" => [], "boundary" => entry.fetch("boundary") },
-          "observed" => { "primary_skill" => primary, "secondary_skills" => [], "reason" => "fixture" },
-          "scoring" => { "primary_accuracy" => true, "secondary_recall" => 1.0, "unexpected_secondary_count" => 0 },
+          "expected" => { "primary_skill" => primary, "secondary_skills" => [],
+                          "boundary" => entry.fetch("boundary") },
+          "observed" => { "primary_skill" => primary, "secondary_skills" => [],
+                          "reason" => "fixture" },
+          "scoring" => { "primary_accuracy" => true, "secondary_recall" => 1.0,
+                         "unexpected_secondary_count" => 0 },
           "validation_errors" => [],
-          "raw_result_file" => raw_path
+          "raw_result_file" => raw_path,
         }
       end
       runs[entry.fetch("id")] = {
@@ -194,7 +204,7 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         "completed_repetitions" => repetitions,
         "complete" => true,
         "expected_primary_skill" => primary,
-        "runs" => case_runs
+        "runs" => case_runs,
       }
     end
 
@@ -204,7 +214,8 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
       "campaign" => campaign.fetch("id"),
       "campaign_version" => campaign.fetch("version"),
       "routing_contract" => File.join(ROOT, "router", "ROUTING.md"),
-      "agent" => { "provider" => "ollama", "model" => "fixture-model", "model_version" => "fixture-digest", "tool_mode" => "local-filesystem" },
+      "agent" => { "provider" => "ollama", "model" => "fixture-model",
+                   "model_version" => "fixture-digest", "tool_mode" => "local-filesystem" },
       "routing_case_count" => cases.length,
       "requested_repetitions" => repetitions,
       "requested_runs" => cases.length * repetitions,
@@ -212,15 +223,18 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
       "complete" => true,
       "execution" => { "checkpointed" => true, "mode" => "fixture" },
       "routing_inputs" => {},
-      "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0, "average_unexpected_secondary_count" => 0.0 },
+      "metrics" => { "primary_accuracy" => 1.0, "secondary_recall" => 1.0,
+                     "average_unexpected_secondary_count" => 0.0 },
       "confusion_matrix" => {},
-      "cases" => runs
+      "cases" => runs,
     }
   end
+
+  public
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/routing_evidence_archive_system_test.rb"
+    assert_includes(validator, "test/routing_evidence_archive_system_test.rb")
   end
 end

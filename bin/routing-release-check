@@ -15,26 +15,41 @@ HIDDEN_PATH = File.join(ROOT, "router", "ROUTING_HIDDEN_BENCHMARK.yml")
 BUNDLE_VERIFIER = File.join(ROOT, "bin", "routing-release-bundle-verify")
 
 options = { evidence: nil, archive: nil, bundle: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-release-check [options]"
-  opts.on("--evidence PATH", "Completed public campaign evidence JSON") { |v| options[:evidence] = File.expand_path(v) }
-  opts.on("--archive DIR", "Immutable archive root containing the campaign evidence") { |v| options[:archive] = File.expand_path(v) }
-  opts.on("--bundle DIR", "Verified release evidence bundle") { |v| options[:bundle] = File.expand_path(v) }
-end.parse!
+  opts.on("--evidence PATH", "Completed public campaign evidence JSON") do |v|
+    options[:evidence] = File.expand_path(v)
+  end
+  opts.on("--archive DIR", "Immutable archive root containing the campaign evidence") do |v|
+    options[:archive] = File.expand_path(v)
+  end
+  opts.on("--bundle DIR", "Verified release evidence bundle") do |v|
+    options[:bundle] = File.expand_path(v)
+  end
+}.parse!
 
-config = YAML.safe_load(File.read(CONFIG_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-hidden = YAML.safe_load(File.read(HIDDEN_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+config = YAML.safe_load(File.read(CONFIG_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                   aliases: false)
+hidden = YAML.safe_load(File.read(HIDDEN_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                   aliases: false)
 errors = []
 
 campaign = config.fetch("campaign")
-errors << "hidden benchmark is not external-only" unless config.dig("gates", "hidden_benchmark_external_only") == true && hidden["source"] == "external-only"
-errors << "synthetic result generation is prohibited by release policy" unless config.dig("controls", "no_synthetic_results") == true
-errors << "unverified results are prohibited by release policy" unless config.dig("controls", "no_unverified_results") == true
+unless config.dig("gates",
+                  "hidden_benchmark_external_only") == true && hidden["source"] == "external-only"
+  errors << "hidden benchmark is not external-only"
+end
+unless config.dig("controls", "no_synthetic_results") == true
+  errors << "synthetic result generation is prohibited by release policy"
+end
+unless config.dig("controls", "no_unverified_results") == true
+  errors << "unverified results are prohibited by release policy"
+end
 errors << "quality ranking is prohibited by release policy" unless config.dig("controls", "no_quality_ranking") == true
 
 if options[:bundle]
   abort "release bundle not found: #{options[:bundle]}" unless Dir.exist?(options[:bundle])
-  stdout, stderr, status = Open3.capture3(
+  _, stderr, status = Open3.capture3(
     RbConfig.ruby, BUNDLE_VERIFIER, options[:bundle], "--check-files", chdir: ROOT
   )
   warn stderr unless stderr.empty?
@@ -55,7 +70,7 @@ end
 evidence = File.expand_path(options[:evidence])
 abort "campaign evidence not found: #{evidence}" unless File.file?(evidence)
 
-stdout, stderr, status = Open3.capture3(
+_, stderr, status = Open3.capture3(
   RbConfig.ruby, CAMPAIGN_EVIDENCE_VERIFY, evidence, "--check-files", chdir: ROOT
 )
 warn stderr unless stderr.empty?
@@ -67,7 +82,9 @@ errors << "case count mismatch" unless data["routing_case_count"].to_i == campai
 errors << "repetition mismatch" unless data["requested_repetitions"].to_i == campaign["expected_repetitions"].to_i
 errors << "completed run count mismatch" unless data["completed_runs"].to_i == campaign["expected_runs"].to_i
 errors << "requested run count mismatch" unless data["requested_runs"].to_i == campaign["expected_runs"].to_i
-errors << "immutable archive is required" if config.dig("gates", "immutable_archive_required") && options[:archive].to_s.empty?
+if config.dig("gates", "immutable_archive_required") && options[:archive].to_s.empty?
+  errors << "immutable archive is required"
+end
 errors << "archive directory not found" if options[:archive] && !Dir.exist?(options[:archive])
 if options[:archive]
   matching_manifests = Dir[File.join(options[:archive], "**", "ARCHIVE_MANIFEST.json")]
@@ -83,7 +100,7 @@ if options[:archive]
 
     if archive_match
       archive_dir = File.dirname(archive_match)
-      archive_out, archive_err, archive_status = Open3.capture3(
+      _, archive_err, archive_status = Open3.capture3(
         RbConfig.ruby, ARCHIVE_VERIFIER, archive_dir, chdir: ROOT
       )
       warn archive_err unless archive_err.empty?
@@ -98,7 +115,7 @@ if errors.any?
 end
 
 puts "Routing release readiness passed"
-puts "  campaign: #{data.fetch("campaign")}"
-puts "  runs: #{data.fetch("completed_runs")}/#{campaign.fetch("expected_runs")}"
+puts "  campaign: #{data.fetch('campaign')}"
+puts "  runs: #{data.fetch('completed_runs')}/#{campaign.fetch('expected_runs')}"
 puts "  evidence: verified"
 puts "  archive: supplied"

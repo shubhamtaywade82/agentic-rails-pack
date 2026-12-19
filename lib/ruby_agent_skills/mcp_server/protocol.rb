@@ -9,7 +9,7 @@ module RubyAgentSkills
       INVALID_PARAMS = -32_602
       METHOD_NOT_FOUND = -32_601
 
-      module_function
+      extend self
 
       def run(server, input: $stdin, output: $stdout)
         input.each_line do |line|
@@ -59,8 +59,8 @@ module RubyAgentSkills
           result: {
             protocolVersion: PROTOCOL_VERSION,
             serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
-            capabilities: { tools: {} }
-          }
+            capabilities: { tools: {} },
+          },
         }
       end
 
@@ -76,7 +76,7 @@ module RubyAgentSkills
       end
 
       def error_response(id, code, message)
-        { jsonrpc: "2.0", id: id, error: { code: code, message: message } }
+        { jsonrpc: "2.0", id:, error: { code:, message: } }
       end
 
       def request_id(line)

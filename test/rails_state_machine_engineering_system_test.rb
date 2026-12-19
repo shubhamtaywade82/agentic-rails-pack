@@ -32,69 +32,69 @@ class RailsStateMachineEngineeringSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
   def test_manifest_registers_skill_with_state_triggers
     skill = manifest.fetch("skills").fetch("rails-state-machine-engineering")
 
-    assert_equal "skills/rails-state-machine-engineering/SKILL.md", skill.fetch("path")
-    STATE_MACHINE_TRIGGERS.each { |trigger| assert_includes skill.fetch("triggers"), trigger }
+    assert_equal("skills/rails-state-machine-engineering/SKILL.md", skill.fetch("path"))
+    STATE_MACHINE_TRIGGERS.each { |trigger| assert_includes(skill.fetch("triggers"), trigger) }
   end
 
   def test_manifest_registers_state_patterns
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
     testing_patterns = manifest.fetch("patterns").fetch("testing").fetch("paths")
 
-    assert_includes rails_patterns, "patterns/rails/state-transition-guard.md"
-    assert_includes testing_patterns, "patterns/testing/state-machine-testing.md"
+    assert_includes(rails_patterns, "patterns/rails/state-transition-guard.md")
+    assert_includes(testing_patterns, "patterns/testing/state-machine-testing.md")
   end
 
   def test_manifest_registers_state_evaluations
     evaluation = manifest.fetch("evaluations").fetch("state-machine-engineering")
 
-    assert_equal EVALUATION_PATHS, evaluation.fetch("paths")
+    assert_equal(EVALUATION_PATHS, evaluation.fetch("paths"))
   end
 
   def test_router_routes_state_machines
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
 
-    assert_includes routing, "Domain state machines"
-    assert_includes routing, "rails-state-machine-engineering"
-    assert_includes routing, "AASM declaration is one implementation choice, not the contract"
+    assert_includes(routing, "Domain state machines")
+    assert_includes(routing, "rails-state-machine-engineering")
+    assert_includes(routing, "AASM declaration is one implementation choice, not the contract")
   end
 
   def test_order_routing_case_routes_to_state_machine_skill
     entry = routing_case("order-state-machine-not-aasm-trivia")
 
-    assert_equal ["rails-state-machine-engineering"], entry.fetch("primary_skills")
+    assert_equal(["rails-state-machine-engineering"], entry.fetch("primary_skills"))
   end
 
   def test_webhook_routing_case_routes_to_state_machine_skill
     entry = routing_case("webhook-transition-out-of-order")
 
-    assert_equal ["rails-state-machine-engineering"], entry.fetch("primary_skills")
+    assert_equal(["rails-state-machine-engineering"], entry.fetch("primary_skills"))
   end
 
   def test_skill_covers_state_contract_sections
     skill = File.read(File.join(ROOT, "skills/rails-state-machine-engineering/SKILL.md"),
                       encoding: "UTF-8")
 
-    SKILL_CONTRACT_SECTIONS.each { |section| assert_includes skill, section }
-    assert_includes skill, "Never write the state column outside the transition entry point."
-    assert_includes skill, "Domain state machine changes"
+    SKILL_CONTRACT_SECTIONS.each { |section| assert_includes(skill, section) }
+    assert_includes(skill, "Never write the state column outside the transition entry point.")
+    assert_includes(skill, "Domain state machine changes")
   end
 
   def test_recovery_reference_covers_side_effect_contract
     reference = File.read(
       File.join(ROOT,
                 "skills/rails-state-machine-engineering/references/side-effects-and-recovery.md"),
-      encoding: "UTF-8"
+      encoding: "UTF-8",
     )
 
-    RECOVERY_REFERENCE_SECTIONS.each { |section| assert_includes reference, section }
-    assert_includes reference, "intent before effect"
+    RECOVERY_REFERENCE_SECTIONS.each { |section| assert_includes(reference, section) }
+    assert_includes(reference, "intent before effect")
   end
 
   def test_patterns_declare_state_contract
@@ -103,8 +103,8 @@ class RailsStateMachineEngineeringSystemTest < Minitest::Test
     testing = File.read(File.join(ROOT, "patterns/testing/state-machine-testing.md"),
                         encoding: "UTF-8")
 
-    assert_includes guard, "## Failure modes"
-    assert_includes testing, "## Failure modes"
+    assert_includes(guard, "## Failure modes")
+    assert_includes(testing, "## Failure modes")
   end
 
   def test_evaluations_declare_state_machine_contract
@@ -112,9 +112,9 @@ class RailsStateMachineEngineeringSystemTest < Minitest::Test
       data = YAML.safe_load(File.read(File.join(ROOT, relative), encoding: "UTF-8"))
       checks = Array(data.fetch("checks"))
 
-      assert_equal "rails-state-machine-engineering", Array(data.fetch("skills")).first
-      assert_includes checks, "functional"
-      assert_includes checks, "tests"
+      assert_equal("rails-state-machine-engineering", Array(data.fetch("skills")).first)
+      assert_includes(checks, "functional")
+      assert_includes(checks, "tests")
     end
   end
 
@@ -129,7 +129,7 @@ class RailsStateMachineEngineeringSystemTest < Minitest::Test
     cases = YAML.safe_load(
       File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"),
       permitted_classes: [],
-      aliases: false
+      aliases: false,
     ).fetch("cases")
     cases.find { |entry| entry["id"] == id } || flunk("missing routing case #{id}")
   end

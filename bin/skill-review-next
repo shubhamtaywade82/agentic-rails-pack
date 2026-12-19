@@ -9,7 +9,7 @@ require "optparse"
 require_relative "../lib/ruby_agent_skills/skill_review_queue"
 
 options = { root: File.expand_path("..", __dir__), ledger: nil, skill_id: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/skill-review-next [--root PATH] [--ledger PATH] [--skill-id ID]"
   opts.on("--root PATH", "Repository root (default: this checkout)") do |value|
     options[:root] = File.expand_path(value)
@@ -20,7 +20,7 @@ OptionParser.new do |opts|
   opts.on("--skill-id ID", "Review this registered skill instead of selecting one") do |value|
     options[:skill_id] = value
   end
-end.parse!
+}.parse!
 
 def load_ledger(path)
   return RubyAgentSkills::SkillReviewLedger.empty if path.nil?
@@ -36,8 +36,8 @@ begin
     else
       queue.select(load_ledger(options[:ledger]))
     end
-  puts JSON.pretty_generate(selection.to_h)
+  puts(JSON.pretty_generate(selection.to_h))
 rescue RubyAgentSkills::SkillReviewQueue::Error, JSON::ParserError, Errno::ENOENT => e
-  warn "ERROR: #{e.message}"
-  exit 1
+  warn("ERROR: #{e.message}")
+  exit(1)
 end

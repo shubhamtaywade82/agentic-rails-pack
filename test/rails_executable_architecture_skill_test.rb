@@ -7,18 +7,18 @@ class RailsExecutableArchitectureSkillTest < Minitest::Test
   SKILL_PATH = File.expand_path("../skills/rails-executable-architecture/SKILL.md", __dir__)
 
   def test_skill_file_exists
-    assert File.file?(SKILL_PATH)
+    assert(File.file?(SKILL_PATH))
   end
 
   def test_skill_has_correct_name
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/^name:\s*rails-executable-architecture$/, content)
   end
 
   def test_description_covers_trigger_keywords
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     %w[ArchSpec Packwerk architecture specification layer boundar domain boundar].each do |kw|
@@ -27,7 +27,7 @@ class RailsExecutableArchitectureSkillTest < Minitest::Test
   end
 
   def test_names_four_archspec_rule_types
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     %w[cannot_use must_be_empty cannot_reference_constants can_only_use].each do |rule|
@@ -36,7 +36,7 @@ class RailsExecutableArchitectureSkillTest < Minitest::Test
   end
 
   def test_describes_archspec_todo_ratchet
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/archspec_todo/, content)
@@ -44,7 +44,7 @@ class RailsExecutableArchitectureSkillTest < Minitest::Test
   end
 
   def test_describes_packwerk_boundaries
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/Packwerk/i, content)
@@ -53,7 +53,7 @@ class RailsExecutableArchitectureSkillTest < Minitest::Test
   end
 
   def test_states_vertical_vs_horizontal
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/vertical/i, content)
@@ -70,7 +70,7 @@ class RailsExecutableArchitectureSkillTest < Minitest::Test
     path = File.expand_path("../evals/stack-minimality/rails-executable-architecture-contract.yml",
                             __dir__)
 
-    assert File.file?(path)
+    assert(File.file?(path))
   end
 
   def test_routing_row_exists

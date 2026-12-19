@@ -27,9 +27,9 @@ module RubyAgentSkills
 
     def self.for_campaign(root:, campaign:)
       new(
-        root: root,
+        root:,
         evaluation_set: campaign.fetch("evaluation_set"),
-        fixture_root: File.expand_path(campaign.fetch("fixture_root"), root)
+        fixture_root: File.expand_path(campaign.fetch("fixture_root"), root),
       )
     end
 
@@ -55,11 +55,12 @@ module RubyAgentSkills
     # never falls back to a conventional directory.
     def entry(eval_id)
       unless @fixtures.key?(eval_id.to_s)
-        raise Error, "fixture #{eval_id} is not registered in #{registry_path.delete_prefix("#{root}/")}"
+        raise(Error,
+              "fixture #{eval_id} is not registered in #{registry_path.delete_prefix("#{root}/")}")
       end
 
       value = @fixtures.fetch(eval_id.to_s)
-      raise Error, "fixture #{eval_id} must be a mapping" unless value.is_a?(Hash)
+      raise(Error, "fixture #{eval_id} must be a mapping") unless value.is_a?(Hash)
 
       value
     end
@@ -71,7 +72,7 @@ module RubyAgentSkills
 
     def path(eval_id)
       resolved = declared_root(eval_id)
-      raise Error, "fixture not found: #{eval_id} (#{resolved.delete_prefix("#{root}/")})" unless Dir.exist?(resolved)
+      raise(Error, "fixture not found: #{eval_id} (#{resolved.delete_prefix("#{root}/")})") unless Dir.exist?(resolved)
 
       resolved
     end
@@ -81,10 +82,12 @@ module RubyAgentSkills
     # against different starting states are not silently compared.
     def digest(eval_id)
       base = path(eval_id)
-      files = Dir.glob(File.join(base, "**", "*"), File::FNM_DOTMATCH).select { |p| File.file?(p) }.sort
-      files.each_with_object(Digest::SHA256.new) do |file, sha|
+      files = Dir.glob(File.join(base, "**", "*"), File::FNM_DOTMATCH).select { |p|
+        File.file?(p)
+      }.sort
+      files.each_with_object(Digest::SHA256.new) { |file, sha|
         sha << file.delete_prefix("#{base}/") << "\0" << File.binread(file) << "\0"
-      end.hexdigest
+      }.hexdigest
     end
 
     def reference_root(eval_id)
@@ -97,9 +100,12 @@ module RubyAgentSkills
 
     def noop_expected(eval_id)
       value = entry(eval_id).fetch("noop_expected", "fail").to_s
-      raise Error, "fixture #{eval_id}: noop_expected must be one of #{NOOP_EXPECTATIONS.join(", ")}" unless NOOP_EXPECTATIONS.include?(value)
+      unless NOOP_EXPECTATIONS.include?(value)
+        raise(Error,
+              "fixture #{eval_id}: noop_expected must be one of #{NOOP_EXPECTATIONS.join(', ')}")
+      end
       if value == "pass" && entry(eval_id)["noop_rationale"].to_s.strip.empty?
-        raise Error, "fixture #{eval_id}: noop_expected: pass requires a noop_rationale"
+        raise(Error, "fixture #{eval_id}: noop_expected: pass requires a noop_rationale")
       end
 
       value
@@ -129,12 +135,11 @@ module RubyAgentSkills
     def load_fixtures
       return {} unless registered?
 
-      data = YAML.safe_load(File.read(registry_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-      if data.is_a?(Hash) && data.key?("execution_model")
-        @execution_model_default = data.fetch("execution_model").to_s
-      end
+      data = YAML.safe_load(File.read(registry_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                         aliases: false)
+      @execution_model_default = data.fetch("execution_model").to_s if data.is_a?(Hash) && data.key?("execution_model")
       fixtures = data.is_a?(Hash) ? data.fetch("fixtures", {}) : {}
-      raise Error, "#{registry_path}: fixtures must be a mapping" unless fixtures.is_a?(Hash)
+      raise(Error, "#{registry_path}: fixtures must be a mapping") unless fixtures.is_a?(Hash)
 
       fixtures.transform_keys(&:to_s)
     end

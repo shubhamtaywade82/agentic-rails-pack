@@ -19,14 +19,14 @@ module CodeReviewToolFixtures
     "violated_contract" => "Users access only orders owned by their tenant.",
     "evidence" => "Order.find(params[:id]) has no later policy check.",
     "action" => "Scope the lookup and add a cross-tenant request test.",
-    "status" => "confirmed"
+    "status" => "confirmed",
   }.freeze
   METADATA = {
     "scope" => "PR #123",
     "standards_assessment" => "One confirmed standards violation.",
     "specification_assessment" => "Acceptance criteria are met.",
     "remaining_uncertainty" => ["Production database was unavailable."],
-    "commands_executed" => [{ "command" => "bundle exec rails test", "output" => "passed" }]
+    "commands_executed" => [{ "command" => "bundle exec rails test", "output" => "passed" }],
   }.freeze
 end
 
@@ -39,7 +39,7 @@ class AiCodeReviewToolsSystemTest < Minitest::Test
   def setup
     @python = ENV.fetch("PYTHON", "python3")
     _out, _err, status = Open3.capture3(@python, "--version")
-    skip "python3 is required for report tool tests" unless status.success?
+    skip("python3 is required for report tool tests") unless status.success?
 
     @tmpdir = Dir.mktmpdir("ai-review")
   end
@@ -66,7 +66,7 @@ class AiCodeReviewToolsSystemTest < Minitest::Test
     stdout, stderr, status = invoke(
       "format_findings.py", input, "--output-dir", output, "--metadata", meta
     )
-    raise "#{stdout}\n#{stderr}" unless status.success?
+    raise("#{stdout}\n#{stderr}") unless status.success?
 
     output
   end
@@ -76,13 +76,13 @@ class AiCodeReviewToolsSystemTest < Minitest::Test
     data = JSON.parse(File.read(File.join(output, "findings.json")))
     report = File.read(File.join(output, "report.md"))
 
-    assert_equal ["F-001", true, true, true, true], [
-      data.fetch("findings").first.fetch("id"),
-      report.include?("Standards assessment"),
-      report.include?("Specification assessment"),
-      report.include?("Production database was unavailable."),
-      report.include?("Order lookup is not tenant-scoped")
-    ]
+    assert_equal(["F-001", true, true, true, true], [
+                   data.fetch("findings").first.fetch("id"),
+                   report.include?("Standards assessment"),
+                   report.include?("Specification assessment"),
+                   report.include?("Production database was unavailable."),
+                   report.include?("Order lookup is not tenant-scoped"),
+                 ])
   end
 
   def test_formatter_rejects_duplicate_ids_and_invalid_values
@@ -92,10 +92,10 @@ class AiCodeReviewToolsSystemTest < Minitest::Test
       "format_findings.py", input, "--output-dir", File.join(@tmpdir, "out")
     )
 
-    assert_equal [false, true, true, true], [
-      status.success?, err.include?("invalid severity"),
-      err.include?("invalid status"), err.include?("duplicate id")
-    ]
+    assert_equal([false, true, true, true], [
+                   status.success?, err.include?("invalid severity"),
+                   err.include?("invalid status"), err.include?("duplicate id")
+                 ])
   end
 
   def test_audit_rejects_systemic_claim_with_fewer_than_three_instances
@@ -105,7 +105,7 @@ class AiCodeReviewToolsSystemTest < Minitest::Test
       "audit_findings.py", input, "--output-dir", File.join(@tmpdir, "out")
     )
 
-    assert_equal [false, true], [status.success?, err.include?("at least three concrete instances")]
+    assert_equal([false, true], [status.success?, err.include?("at least three concrete instances")])
   end
 
   def audit_report(item, zones)
@@ -115,7 +115,7 @@ class AiCodeReviewToolsSystemTest < Minitest::Test
     stdout, stderr, status = invoke(
       "audit_findings.py", input, "--output-dir", output, "--metadata", meta
     )
-    raise "#{stdout}\n#{stderr}" unless status.success?
+    raise("#{stdout}\n#{stderr}") unless status.success?
 
     File.read(File.join(output, "report.md"))
   end
@@ -124,11 +124,11 @@ class AiCodeReviewToolsSystemTest < Minitest::Test
     item = FINDING.merge("zone" => "authorization", "systemic" => true, "instances" => %w[a b c])
     report = audit_report(item, %w[authorization persistence])
 
-    assert_equal [true, true, true], [
-      report.include?("Risk-zone coverage"),
-      report.include?("authorization"),
-      report.include?("Instances")
-    ]
+    assert_equal([true, true, true], [
+                   report.include?("Risk-zone coverage"),
+                   report.include?("authorization"),
+                   report.include?("Instances"),
+                 ])
   end
 
   def test_helper_shell_scripts_have_valid_bash_syntax
@@ -137,6 +137,6 @@ class AiCodeReviewToolsSystemTest < Minitest::Test
       [status.success?, name, err]
     end
 
-    assert_equal [true, true, true], results.map(&:first)
+    assert_equal([true, true, true], results.map(&:first))
   end
 end

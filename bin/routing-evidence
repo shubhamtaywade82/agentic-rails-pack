@@ -12,13 +12,17 @@ COMPARISON_VERIFIER = File.join(ROOT, "bin", "routing-compare-verify")
 
 options = { output: nil, allow_dirty: false }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-evidence EXPERIMENT_DIR [options]"
-  opts.on("--output PATH", "Write evidence JSON to PATH") { |value| options[:output] = File.expand_path(value) }
-  opts.on("--allow-dirty", "Allow packaging evidence from a dirty Git worktree") { options[:allow_dirty] = true }
-end.parse!
+  opts.on("--output PATH", "Write evidence JSON to PATH") do |value|
+    options[:output] = File.expand_path(value)
+  end
+  opts.on("--allow-dirty", "Allow packaging evidence from a dirty Git worktree") do
+    options[:allow_dirty] = true
+  end
+}.parse!
 
-experiment_dir = File.expand_path(ARGV.fetch(0) { abort "experiment directory is required" })
+experiment_dir = File.expand_path(ARGV.fetch(0) { abort("experiment directory is required") })
 baseline_path = File.join(experiment_dir, "baseline.json")
 candidate_path = File.join(experiment_dir, "candidate.json")
 comparison_path = File.join(experiment_dir, "comparison.json")
@@ -48,7 +52,7 @@ def contract_metadata(campaign)
   {
     "path" => path,
     "sha256" => sha256(path),
-    "bytes" => File.size(path)
+    "bytes" => File.size(path),
   }
 end
 
@@ -59,11 +63,14 @@ git_branch = git_branch_status.success? ? git_branch_stdout.strip : ""
 git_branch = ENV["GITHUB_HEAD_REF"].to_s.strip if git_branch.empty?
 git_branch = ENV["GITHUB_REF_NAME"].to_s.strip if git_branch.empty?
 git_branch = "detached" if git_branch.empty?
-git_status_stdout, git_status_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all")
+git_status_stdout, git_status_status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain",
+                                                      "--untracked-files=all")
 abort "unable to inspect repository worktree" unless git_status_status.success?
 worktree_entries = git_status_stdout.lines.map(&:strip).reject(&:empty?)
 worktree_clean = worktree_entries.empty?
-abort "repository worktree is dirty; use --allow-dirty only when intentionally capturing non-clean evidence" unless worktree_clean || options[:allow_dirty]
+unless worktree_clean || options[:allow_dirty]
+  abort "repository worktree is dirty; use --allow-dirty only when intentionally capturing non-clean evidence"
+end
 manifest_path = File.join(ROOT, "skill-manifest.yml")
 campaign_manifest_path = File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml")
 result_schema_path = File.join(ROOT, "docs", "ROUTING_EVAL_RESULT_SCHEMA.md")
@@ -82,7 +89,7 @@ evidence = {
     "git_branch" => git_branch,
     "git_status" => worktree_clean ? "clean" : "dirty-allowed",
     "worktree_clean" => worktree_clean,
-    "status_entries" => worktree_entries
+    "status_entries" => worktree_entries,
   },
   "agent" => baseline.fetch("agent"),
   "compatibility" => {
@@ -90,7 +97,7 @@ evidence = {
     "same_campaign" => baseline.fetch("campaign") == candidate.fetch("campaign"),
     "same_campaign_version" => baseline.fetch("campaign_version") == candidate.fetch("campaign_version"),
     "same_routing_case_count" => baseline.fetch("routing_case_count") == candidate.fetch("routing_case_count"),
-    "same_repetition_count" => baseline.fetch("requested_repetitions") == candidate.fetch("requested_repetitions")
+    "same_repetition_count" => baseline.fetch("requested_repetitions") == candidate.fetch("requested_repetitions"),
   },
   "artifacts" => {
     "baseline" => { "path" => baseline_path, "sha256" => sha256(baseline_path) },
@@ -99,29 +106,30 @@ evidence = {
     "baseline_routing_contract" => contract_metadata(baseline),
     "candidate_routing_contract" => contract_metadata(candidate),
     "skill_manifest" => { "path" => manifest_path, "sha256" => sha256(manifest_path) },
-    "campaign_manifest" => { "path" => campaign_manifest_path, "sha256" => sha256(campaign_manifest_path) },
+    "campaign_manifest" => { "path" => campaign_manifest_path,
+                             "sha256" => sha256(campaign_manifest_path) },
     "result_schema" => { "path" => result_schema_path, "sha256" => sha256(result_schema_path) },
-    "remediation_policy" => { "path" => remediation_policy_path, "sha256" => sha256(remediation_policy_path) },
-    "evidence_schema" => { "path" => evidence_schema_path, "sha256" => sha256(evidence_schema_path) }
+    "remediation_policy" => { "path" => remediation_policy_path,
+                              "sha256" => sha256(remediation_policy_path) },
+    "evidence_schema" => { "path" => evidence_schema_path,
+                           "sha256" => sha256(evidence_schema_path) },
   },
   "metrics" => {
     "baseline" => baseline.fetch("metrics"),
     "candidate" => candidate.fetch("metrics"),
-    "comparison" => comparison.fetch("deltas")
+    "comparison" => comparison.fetch("deltas"),
   },
   "gate" => comparison.fetch("gate"),
   "replay" => {
     "campaign_runner" => "bin/routing-experiment",
     "comparator" => "bin/routing-compare",
-    "command" => "ruby bin/routing-experiment --command '<same-agent-command>' --baseline-router '<baseline-router>' --candidate-router '<candidate-router>'"
-  }
+    "command" => "ruby bin/routing-experiment --command '<same-agent-command>' --baseline-router '<baseline-router>' --candidate-router '<candidate-router>'",
+  },
 }
 
 evidence["comparison_provenance"] = comparison.fetch("provenance") if comparison["provenance"]
 
 abort "baseline/candidate compatibility mismatch" unless evidence.fetch("compatibility").values.all?
-if options[:output]
-  File.write(options[:output], JSON.pretty_generate(evidence) + "\n", encoding: "UTF-8")
-end
+File.write(options[:output], "#{JSON.pretty_generate(evidence)}\n", encoding: "UTF-8") if options[:output]
 
 puts JSON.pretty_generate(evidence)

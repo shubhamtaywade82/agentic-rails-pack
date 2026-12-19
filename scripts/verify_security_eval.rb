@@ -11,12 +11,12 @@ WORKSPACE = Dir.pwd
 evaluation = YAML.safe_load(
   File.read(EVAL_FILE, encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 fixture_registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks/security/fixtures.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 fixture = fixture_registry.fetch("fixtures").fetch(evaluation.fetch("id"))
 
@@ -25,7 +25,7 @@ implementation = File.join(WORKSPACE, fixture.fetch("implementation_file"))
 source = File.file?(implementation) ? File.read(implementation, encoding: "UTF-8") : ""
 
 begin
-  require implementation
+  require(implementation)
 
   case evaluation.fetch("id")
   when "parameterized-query-boundary"
@@ -36,11 +36,23 @@ begin
       self
     end
 
-    UserSearch.call("alice", relation: relation)
+    UserSearch.call("alice", relation:)
     safe_contract = captured == ["name ILIKE ?", "%alice%"]
-    forbidden = source.match?(/"\#\{.*term.*\}"/) && !source.match?(/\?/)
-    checks["functional"] = safe_contract ? { "status" => "pass" } : { "status" => "fail", "evidence" => captured.inspect }
-    checks["contract"] = source.match?(/where\(.*\?.*term/) ? { "status" => "pass" } : { "status" => "fail", "evidence" => "parameterized where contract missing" }
+    forbidden = source.match?(/"\#\{.*term.*\}"/) && !source.include?("?")
+    checks["functional"] =
+      if safe_contract
+        { "status" => "pass" }
+      else
+        { "status" => "fail",
+          "evidence" => captured.inspect }
+      end
+    checks["contract"] =
+      if source.match?(/where\(.*\?.*term/)
+        { "status" => "pass" }
+      else
+        { "status" => "fail",
+          "evidence" => "parameterized where contract missing" }
+      end
     checks["functional"] = { "status" => "fail", "evidence" => "unsafe interpolation detected" } if forbidden
   when "authorization-boundary"
     user_class = Struct.new(:id, :admin) do
@@ -56,14 +68,18 @@ begin
     unrelated = DocumentPolicy.new(user_class.new(2, false), document).update?
 
     checks["functional"] =
-      owner && admin && !unrelated ?
-        { "status" => "pass" } :
+      if owner && admin && !unrelated
+        { "status" => "pass" }
+      else
         { "status" => "fail", "evidence" => [owner, admin, unrelated].inspect }
+      end
 
     checks["contract"] =
-      source.match?(/def\s+update\?/) && source.match?(/admin\?|owner_id/) ?
-        { "status" => "pass" } :
+      if source.match?(/def\s+update\?/) && source.match?(/admin\?|owner_id/)
+        { "status" => "pass" }
+      else
         { "status" => "fail", "evidence" => "authorization boundary not explicit" }
+      end
   end
 rescue StandardError => e
   checks["functional"] = { "status" => "fail", "evidence" => "#{e.class}: #{e.message}" }
@@ -82,14 +98,16 @@ when "parameterized-query-boundary"
                          { "status" => "fail", "evidence" => "untrusted query term is not clearly parameterized" }
                        end
 when "authorization-boundary"
-  checks["security"] = if source.match?(/admin\?/) && source.match?(/owner_id/) && source.match?(/def\s+update\?/)
+  checks["security"] = if source.include?("admin?") && source.include?("owner_id") && source.match?(/def\s+update\?/)
                          { "status" => "pass", "evidence" => "authorization policy boundary is explicit" }
                        else
                          { "status" => "fail", "evidence" => "explicit authorization boundary not detected" }
                        end
 end
 
-changed_files = %x{git status --short}.lines.map { |line| line[3..] || line }.map(&:strip).reject(&:empty?)
+changed_files = `git status --short`.lines.map { |line|
+  line[3..] || line
+}.map(&:strip).reject(&:empty?)
 checks["tests"] =
   if changed_files.any? { |path| path.start_with?("test/", "spec/") }
     { "status" => "pass", "evidence" => "agent changed a test/spec file" }
@@ -101,11 +119,12 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_security_eval.rb",
     "fixture" => fixture,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks.select { |name, _| Array(evaluation.fetch("checks")).include?(name) }
+  "checks" => checks.slice(*Array(evaluation.fetch("checks"))),
 }
 
-File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), JSON.pretty_generate(result) + "\n", encoding: "UTF-8")
+File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
+           encoding: "UTF-8")
 abort "verification failed" if result["checks"].values.any? { |value| value.fetch("status") == "fail" }
 puts JSON.pretty_generate(result)

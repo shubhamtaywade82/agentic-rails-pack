@@ -10,16 +10,16 @@ class ReleaseReadinessSystemTest < Minitest::Test
     stdout, stderr, status = Open3.capture3(
       RbConfig.ruby,
       File.join(ROOT, "scripts", "audit_release_readiness.rb"),
-      chdir: ROOT
+      chdir: ROOT,
     )
 
-    assert status.success?, "#{stdout}\n#{stderr}"
-    assert_includes stdout, "Release readiness audit passed."
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    assert_includes(stdout, "Release readiness audit passed.")
   end
 
   def test_public_release_files_exist
     %w[CONTRIBUTING.md SECURITY.md CHANGELOG.md].each do |path|
-      assert File.file?(File.join(ROOT, path)), "missing #{path}"
+      assert(File.file?(File.join(ROOT, path)), "missing #{path}")
     end
   end
 end

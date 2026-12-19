@@ -10,7 +10,7 @@ module RubyAgentSkills
     CLIENT_META = {
       "io.modelcontextprotocol/protocolVersion" => MODERN_PROTOCOL,
       "io.modelcontextprotocol/clientCapabilities" => {},
-      "io.modelcontextprotocol/clientInfo" => CLIENT_INFO
+      "io.modelcontextprotocol/clientInfo" => CLIENT_INFO,
     }.freeze
 
     class Error < StandardError

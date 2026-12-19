@@ -8,12 +8,12 @@ module RubyAgentSkills
         valid = tools.is_a?(Array) && tools.all? do |tool|
           tool.is_a?(Hash) && tool["name"].is_a?(String)
         end
-        raise Error.new("invalid_tools_list", "tools/list must contain named tools") unless valid
+        raise(Error.new("invalid_tools_list", "tools/list must contain named tools")) unless valid
 
         {
           protocol_version: version,
           server_info: safe_server_info(server_info),
-          tools: tools.map { |tool| tool["name"] }.uniq.sort
+          tools: tools.map { |tool| tool["name"] }.uniq.sort,
         }
       end
 

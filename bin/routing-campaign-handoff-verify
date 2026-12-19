@@ -10,21 +10,24 @@ require "yaml"
 ROOT = File.expand_path("..", __dir__)
 
 options = { allow_git_sha_drift: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign-handoff-verify HANDOFF_JSON"
-  opts.on("--allow-git-sha-drift", "Allow Git SHA drift only when all content hashes still match") do
+  opts.on("--allow-git-sha-drift",
+          "Allow Git SHA drift only when all content hashes still match") do
     options[:allow_git_sha_drift] = true
   end
-end.parse!
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "handoff JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("handoff JSON is required") })
 abort "handoff JSON not found: #{path}" unless File.file?(path)
 
 handoff = JSON.parse(File.read(path, encoding: "UTF-8"))
 errors = []
 
 errors << "protocol_version must be 1" unless handoff["protocol_version"].to_i == 1
-errors << "handoff type must be skill-routing-external-run-v1" unless handoff["handoff"] == "skill-routing-external-run-v1"
+unless handoff["handoff"] == "skill-routing-external-run-v1"
+  errors << "handoff type must be skill-routing-external-run-v1"
+end
 
 campaign = handoff.fetch("campaign", {})
 runtime = handoff.fetch("runtime", {})
@@ -42,12 +45,12 @@ errors << "handoff repository git_sha is missing" if repository["git_sha"].to_s.
 campaign_config = YAML.safe_load(
   File.read(File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 )
 cases = YAML.safe_load(
   File.read(File.join(ROOT, "router", "ROUTING_CASES.yml"), encoding: "UTF-8"),
   permitted_classes: [],
-  aliases: false
+  aliases: false,
 ).fetch("cases")
 
 expected_repetitions = campaign_config.fetch("execution").fetch("repetitions").to_i
@@ -66,7 +69,7 @@ abort "unable to resolve repository HEAD" unless git_status.success?
 current_git_sha = current_git_sha.strip
 
 if current_git_sha != repository["git_sha"].to_s
-  message = "repository Git SHA mismatch: handoff=#{repository["git_sha"]} current=#{current_git_sha}"
+  message = "repository Git SHA mismatch: handoff=#{repository['git_sha']} current=#{current_git_sha}"
   options[:allow_git_sha_drift] ? warn("WARN: #{message}") : errors << message
 end
 
@@ -74,7 +77,7 @@ paths = {
   "skill_manifest_sha256" => File.join(ROOT, "skill-manifest.yml"),
   "campaign_manifest_sha256" => File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml"),
   "routing_cases_sha256" => File.join(ROOT, "router", "ROUTING_CASES.yml"),
-  "result_schema_sha256" => File.join(ROOT, "docs", "ROUTING_EVAL_RESULT_SCHEMA.md")
+  "result_schema_sha256" => File.join(ROOT, "docs", "ROUTING_EVAL_RESULT_SCHEMA.md"),
 }
 
 paths.each do |key, path_value|
@@ -84,7 +87,8 @@ paths.each do |key, path_value|
   errors << "#{key} mismatch: handoff=#{expected} current=#{actual}" unless actual == expected
 end
 
-status_output, status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all")
+status_output, status = Open3.capture2("git", "-C", ROOT, "status", "--porcelain",
+                                       "--untracked-files=all")
 abort "unable to inspect repository worktree" unless status.success?
 errors << "repository worktree is dirty" unless status_output.strip.empty?
 
@@ -94,8 +98,8 @@ if errors.any?
 end
 
 puts "Routing campaign handoff verification passed"
-puts "  campaign: #{campaign.fetch("id")}"
-puts "  cases: #{campaign.fetch("case_count")}"
-puts "  repetitions: #{campaign.fetch("repetitions")}"
-puts "  expected runs: #{campaign.fetch("expected_runs")}"
+puts "  campaign: #{campaign.fetch('id')}"
+puts "  cases: #{campaign.fetch('case_count')}"
+puts "  repetitions: #{campaign.fetch('repetitions')}"
+puts "  expected runs: #{campaign.fetch('expected_runs')}"
 puts "  repository content hashes: matched"

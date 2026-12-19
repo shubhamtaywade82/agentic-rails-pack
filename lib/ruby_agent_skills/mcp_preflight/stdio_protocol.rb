@@ -7,7 +7,7 @@ module RubyAgentSkills
   module MCPPreflight
     class StdioProtocol
       def initialize(stdin, reader, timeout:)
-        @client = StdioClient.new(stdin, reader, timeout: timeout)
+        @client = StdioClient.new(stdin, reader, timeout:)
       end
 
       def call
@@ -17,9 +17,7 @@ module RubyAgentSkills
         result = result_or_raise(discovery, "server/discover")
         negotiated = DiscoveryResult.new(result)
         return legacy_initialize unless negotiated.modern?
-        unless negotiated.supports_tools?
-          return empty_tool_list(MODERN_PROTOCOL, negotiated.server_info)
-        end
+        return empty_tool_list(MODERN_PROTOCOL, negotiated.server_info) unless negotiated.supports_tools?
 
         list_tools(2, { "_meta" => CLIENT_META }, MODERN_PROTOCOL, negotiated.server_info)
       end
@@ -35,7 +33,7 @@ module RubyAgentSkills
       rescue Error => e
         raise unless %w[timeout server_exited].include?(e.code)
 
-        raise Error.new("legacy_probe_required", e.message)
+        raise(Error.new("legacy_probe_required", e.message))
       end
 
       def method_not_found?(error)
@@ -45,9 +43,7 @@ module RubyAgentSkills
       def legacy_initialize
         result = legacy_initialize_result
         @client.notify_initialized
-        unless legacy_tools_supported?(result)
-          return empty_tool_list(LEGACY_PROTOCOL, result["serverInfo"])
-        end
+        return empty_tool_list(LEGACY_PROTOCOL, result["serverInfo"]) unless legacy_tools_supported?(result)
 
         list_tools(3, {}, LEGACY_PROTOCOL, result["serverInfo"])
       end
@@ -59,23 +55,23 @@ module RubyAgentSkills
           {
             "protocolVersion" => LEGACY_PROTOCOL,
             "capabilities" => {},
-            "clientInfo" => CLIENT_INFO
-          }
+            "clientInfo" => CLIENT_INFO,
+          },
         )
         validate_legacy_initialize!(result_or_raise(response, "initialize"))
       end
 
       def validate_legacy_initialize!(result)
         unless result["protocolVersion"] == LEGACY_PROTOCOL
-          raise Error.new(
-            "protocol_incompatible",
-            "legacy server did not negotiate the requested protocol version"
-          )
+          raise(Error.new(
+                  "protocol_incompatible",
+                  "legacy server did not negotiate the requested protocol version",
+                ))
         end
         return result if result["capabilities"].is_a?(Hash)
 
         message = "legacy initialize response has no capabilities object"
-        raise Error.new("invalid_initialize", message)
+        raise(Error.new("invalid_initialize", message))
       end
 
       def legacy_tools_supported?(result)
@@ -83,7 +79,7 @@ module RubyAgentSkills
       end
 
       def empty_tool_list(version, server_info)
-        StdioToolList.build({ "tools" => [] }, version, server_info: server_info)
+        StdioToolList.build({ "tools" => [] }, version, server_info:)
       end
 
       def list_tools(id, params, version, server_info)
@@ -92,18 +88,14 @@ module RubyAgentSkills
           listed = @client.request(id + page - 1, "tools/list", page_params)
           result_or_raise(listed, "tools/list")
         end
-        StdioToolList.build({ "tools" => tools }, version, server_info: server_info)
+        StdioToolList.build({ "tools" => tools }, version, server_info:)
       end
 
       def result_or_raise(response, method)
-        if response[:error]
-          raise Error.new("request_failed", "#{method} failed: #{error_code(response[:error])}")
-        end
+        raise(Error.new("request_failed", "#{method} failed: #{error_code(response[:error])}")) if response[:error]
 
         result = response[:result]
-        unless result.is_a?(Hash)
-          raise Error.new("invalid_response", "#{method} result must be an object")
-        end
+        raise(Error.new("invalid_response", "#{method} result must be an object")) unless result.is_a?(Hash)
 
         result
       end

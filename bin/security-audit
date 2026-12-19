@@ -13,12 +13,12 @@ def run_command(command, args, root)
     "status" => status.success? ? "pass" : "fail",
     "exit_code" => status.exitstatus,
     "stdout" => stdout,
-    "stderr" => stderr
+    "stderr" => stderr,
   }
 rescue Errno::ENOENT
   {
     "status" => "skipped",
-    "reason" => "#{command} is not installed"
+    "reason" => "#{command} is not installed",
   }
 end
 
@@ -38,15 +38,15 @@ results["bundler-audit"] = run_command(audit_command, audit_args, root)
 results["summary"] = {
   "pass" => results.values.count { |value| value.is_a?(Hash) && value["status"] == "pass" },
   "fail" => results.values.count { |value| value.is_a?(Hash) && value["status"] == "fail" },
-  "skipped" => results.values.count { |value| value.is_a?(Hash) && value["status"] == "skipped" }
+  "skipped" => results.values.count { |value| value.is_a?(Hash) && value["status"] == "skipped" },
 }
 
 puts JSON.pretty_generate(
   {
     "schema_version" => 1,
     "repository" => root,
-    "checks" => results
-  }
+    "checks" => results,
+  },
 )
 
 exit 1 if results.values.any? { |value| value.is_a?(Hash) && value["status"] == "fail" }

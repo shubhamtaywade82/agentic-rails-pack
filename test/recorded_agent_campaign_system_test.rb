@@ -25,7 +25,7 @@ class RecordedAgentCampaignSystemTest < Minitest::Test
   def test_recording_set_registration_matches_its_recordings
     registered = ENTRIES.map { |entry| entry.fetch("evaluation") }
 
-    assert_equal registered.uniq.sort, Dir.children(SET_DIR).grep_v(/\.yml\z/).sort
+    assert_equal(registered.uniq.sort, Dir.children(SET_DIR).grep_v(/\.yml\z/).sort)
     assert_empty(registered.tally.select { |_evaluation, count| count > 1 })
     assert_empty(ENTRIES.reject { |entry| File.file?(File.join(ROOT, entry.fetch("manifest"))) })
   end
@@ -34,45 +34,45 @@ class RecordedAgentCampaignSystemTest < Minitest::Test
     ENTRIES.each do |entry|
       evaluation = entry.fetch("evaluation")
 
-      assert_empty recording_errors(File.join(SET_DIR, evaluation), evaluation)
+      assert_empty(recording_errors(File.join(SET_DIR, evaluation), evaluation))
     end
   end
 
   def test_every_recording_passes_its_verifier_dimensions
     Dir.mktmpdir("recorded-campaign") do |output|
-      assert_predicate run_set(output), :success?
+      assert_predicate(run_set(output), :success?)
 
       ENTRIES.each do |entry|
         evaluation = entry.fetch("evaluation")
         dimensions = campaign_result(output, evaluation).fetch("dimensions")
 
-        assert dimension_tallies_pass(dimensions), "#{evaluation} dimensions all pass"
+        assert(dimension_tallies_pass(dimensions), "#{evaluation} dimensions all pass")
       end
     end
   end
 
   def test_toolchain_recording_completes_a_paired_run
     Dir.mktmpdir("recorded-campaign") do |output|
-      assert_predicate run_set(output, "ruby-toolchain-contract"), :success?
+      assert_predicate(run_set(output, "ruby-toolchain-contract"), :success?)
       assert(campaign_result(output, "ruby-toolchain-contract").fetch("complete"))
     end
   end
 
   def test_database_recording_completes_a_paired_run
     Dir.mktmpdir("recorded-campaign") do |output|
-      assert_predicate run_set(output, "transaction-lock"), :success?
+      assert_predicate(run_set(output, "transaction-lock"), :success?)
       assert(campaign_result(output, "transaction-lock").fetch("complete"))
     end
   end
 
   def test_gem_recording_writes_solution_and_extended_tests
     Dir.mktmpdir("recorded-campaign") do |output|
-      assert_predicate run_set(output, "ruby-gem-development-contract"), :success?
+      assert_predicate(run_set(output, "ruby-gem-development-contract"), :success?)
       baseline, = pair_results(output, "ruby-gem-development-contract")
       written = baseline.dig("agent", "metadata", "recorded_agent", "files_written")
 
-      assert_includes written, "test/test_solution.rb"
-      assert_includes written, "lib/solution.rb"
+      assert_includes(written, "test/test_solution.rb")
+      assert_includes(written, "lib/solution.rb")
     end
   end
 
@@ -81,11 +81,11 @@ class RecordedAgentCampaignSystemTest < Minitest::Test
       run_set(output, "ruby-toolchain-contract")
       baseline, skills = pair_results(output, "ruby-toolchain-contract")
 
-      assert_equal "z.ai", baseline.dig("agent", "metadata", "provider")
+      assert_equal("z.ai", baseline.dig("agent", "metadata", "provider"))
       integrity = skills.dig("agent", "metadata", "recorded_agent", "integrity")
 
-      assert integrity.fetch("skill_selection_verified")
-      refute_empty baseline.dig("patch", "diff")
+      assert(integrity.fetch("skill_selection_verified"))
+      refute_empty(baseline.dig("patch", "diff"))
     end
   end
 
@@ -94,7 +94,7 @@ class RecordedAgentCampaignSystemTest < Minitest::Test
       workspace = tampered_workspace(sandbox)
       _out, err, status = replay(sandbox, workspace)
 
-      refute_predicate status, :success?
+      refute_predicate(status, :success?)
       assert_match(/workspace does not match/, err)
     end
   end
@@ -102,7 +102,7 @@ class RecordedAgentCampaignSystemTest < Minitest::Test
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/recorded_agent_campaign_system_test.rb"
+    assert_includes(validator, "test/recorded_agent_campaign_system_test.rb")
   end
 
   private
@@ -205,7 +205,7 @@ class RecordedAgentCampaignSystemTest < Minitest::Test
       "RUBY_AGENT_EVAL_PROMPT" => prompt_path,
       "RUBY_AGENT_SKILL_MANIFEST" => File.join(sandbox, "manifest.json"),
       "RUBY_AGENT_SKILLS_ENABLED" => "false",
-      "RUBY_AGENT_METADATA_FILE" => File.join(sandbox, "metadata.json")
+      "RUBY_AGENT_METADATA_FILE" => File.join(sandbox, "metadata.json"),
     }
   end
 end

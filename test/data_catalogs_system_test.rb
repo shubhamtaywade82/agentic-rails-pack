@@ -47,15 +47,15 @@ class DataCatalogsSystemTest < Minitest::Test
   def test_repository_passes_data_catalog_audit
     stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT)
 
-    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
-    assert_includes stdout, "Data catalog audit passed."
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    assert_includes(stdout, "Data catalog audit passed.")
   end
 
   def test_audit_rejects_an_owner_that_is_not_an_installed_skill
     with_fixture do |dir|
       make_catalog(dir, "alpha", catalog(owner: "missing-skill"))
 
-      refute_predicate audit_status(dir), :success?, "an owner with no SKILL.md must fail"
+      refute_predicate(audit_status(dir), :success?, "an owner with no SKILL.md must fail")
     end
   end
 
@@ -63,7 +63,7 @@ class DataCatalogsSystemTest < Minitest::Test
     with_fixture do |dir|
       make_catalog(dir, "alpha", catalog(owner: "alpha").sub(/^selection:.*\z/m, ""))
 
-      refute_predicate audit_status(dir), :success?, "a missing top-level key must fail"
+      refute_predicate(audit_status(dir), :success?, "a missing top-level key must fail")
     end
   end
 
@@ -71,7 +71,7 @@ class DataCatalogsSystemTest < Minitest::Test
     with_fixture do |dir|
       make_catalog(dir, "alpha", catalog(owner: "alpha").sub(/^    category: cat_one$\n/, ""))
 
-      refute_predicate audit_status(dir), :success?, "a tool with no category must fail"
+      refute_predicate(audit_status(dir), :success?, "a tool with no category must fail")
     end
   end
 
@@ -81,8 +81,8 @@ class DataCatalogsSystemTest < Minitest::Test
 
       _stdout, stderr, status = audit(dir)
 
-      refute_predicate status, :success?, "a duplicate key must fail even though YAML hides it"
-      assert_includes stderr, "duplicate key(s)"
+      refute_predicate(status, :success?, "a duplicate key must fail even though YAML hides it")
+      assert_includes(stderr, "duplicate key(s)")
     end
   end
 
@@ -92,8 +92,8 @@ class DataCatalogsSystemTest < Minitest::Test
 
       _stdout, stderr, status = audit(dir)
 
-      refute_predicate status, :success?, "the same key with two identifiers must fail"
-      assert_includes stderr, "conflicting identifiers"
+      refute_predicate(status, :success?, "the same key with two identifiers must fail")
+      assert_includes(stderr, "conflicting identifiers")
     end
   end
 
@@ -103,8 +103,8 @@ class DataCatalogsSystemTest < Minitest::Test
 
       _stdout, stderr, status = audit(dir)
 
-      refute_predicate status, :success?, "one gem registered in two catalogs must fail"
-      assert_includes stderr, "gem \"gem-a\" registered in"
+      refute_predicate(status, :success?, "one gem registered in two catalogs must fail")
+      assert_includes(stderr, "gem \"gem-a\" registered in")
     end
   end
 
@@ -128,7 +128,7 @@ class DataCatalogsSystemTest < Minitest::Test
 
       make_catalog(dir, "alpha", catalog(owner: "alpha"))
       make_catalog(dir, "beta", catalog(owner: "beta", tool: "tool-b", command: "bin/run-b"))
-      yield dir
+      yield(dir)
     end
   end
 
@@ -139,6 +139,6 @@ class DataCatalogsSystemTest < Minitest::Test
 
   def catalog(owner:, tool: "tool-a", gem: "gem-a", command: nil, category: "cat_one")
     identifier = command ? "command: #{command}" : "gem: #{gem}"
-    format(CATALOG_TEMPLATE, owner: owner, tool: tool, category: category, identifier: identifier)
+    format(CATALOG_TEMPLATE, owner:, tool:, category:, identifier:)
   end
 end

@@ -7,7 +7,7 @@ class McpPreflightSafetySystemTest < McpPreflightTestCase
     policy = hard_deny_policy
 
     %w[open_production export_credentials].each do |tool|
-      assert_equal "denied", hard_deny_decision(policy, tool)
+      assert_equal("denied", hard_deny_decision(policy, tool))
     end
   end
 
@@ -20,10 +20,10 @@ class McpPreflightSafetySystemTest < McpPreflightTestCase
   def hard_deny_decision(policy, tool)
     policy.evaluate(
       server: "example",
-      tool: tool,
+      tool:,
       profile: "maintenance",
       environment: "development",
-      isolated: true
+      isolated: true,
     ).fetch(:decision)
   end
 
@@ -31,11 +31,11 @@ class McpPreflightSafetySystemTest < McpPreflightTestCase
     error = assert_raises(RubyAgentSkills::MCPPreflight::Error) do
       http_probe("http://example.com/mcp").call
     end
-    assert_equal "unsafe_url", error.code
+    assert_equal("unsafe_url", error.code)
   end
 
   def test_ipv6_loopback_plain_http_is_allowed
-    assert_nil http_probe("http://[::1]:3000/mcp").send(:validate_url!)
+    assert_nil(http_probe("http://[::1]:3000/mcp").__send__(:validate_url!))
   end
 
   def test_policy_rejects_a_non_deny_unknown_tool_default
@@ -47,12 +47,12 @@ class McpPreflightSafetySystemTest < McpPreflightTestCase
       RubyAgentSkills::MCPPreflight::Policy.new(policy_path)
     end
 
-    assert_equal "invalid_policy", error.code
+    assert_equal("invalid_policy", error.code)
   end
 
   def test_validator_executes_this_system_test
     validate = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validate, "test/mcp_preflight_system_test.rb"
+    assert_includes(validate, "test/mcp_preflight_system_test.rb")
   end
 end

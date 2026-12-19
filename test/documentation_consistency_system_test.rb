@@ -53,24 +53,24 @@ class DocumentationConsistencySystemTest < Minitest::Test
   def test_documentation_audit_is_registered_and_executable
     script = source("scripts/audit_documentation_consistency.rb")
 
-    assert_includes script, "CHANGELOG.md"
-    assert_includes script, "IMPLEMENTATION_HANDOFF.md"
-    assert_includes script, "evaluation_count"
-    assert_includes script, "Current milestone"
-    assert_includes script, "ITERATIONS.md"
-    assert_includes script, "docs/INSTALLATION.md"
-    assert_includes script, "canonical_release"
+    assert_includes(script, "CHANGELOG.md")
+    assert_includes(script, "IMPLEMENTATION_HANDOFF.md")
+    assert_includes(script, "evaluation_count")
+    assert_includes(script, "Current milestone")
+    assert_includes(script, "ITERATIONS.md")
+    assert_includes(script, "docs/INSTALLATION.md")
+    assert_includes(script, "canonical_release")
   end
 
   def test_documentation_audit_passes_current_repository_state
     stdout, stderr, status = Open3.capture3(RbConfig.ruby, AUDIT, chdir: ROOT)
 
-    assert_predicate status, :success?, "#{stdout}\n#{stderr}"
-    assert_includes stdout, "Documentation consistency audit passed."
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    assert_includes(stdout, "Documentation consistency audit passed.")
   end
 
   def test_validator_invokes_this_system_test
-    assert_includes source("bin/validate"), "test/documentation_consistency_system_test.rb"
+    assert_includes(source("bin/validate"), "test/documentation_consistency_system_test.rb")
   end
 end
 
@@ -87,27 +87,31 @@ class DocumentationDriftSystemTest < Minitest::Test
           stale = Regexp.last_match(1).to_i + 1
           "#{stale} public cases × 3 repetitions = #{stale * 3}"
         end
-      end
+      end,
     )
 
-    refute_predicate status, :success?
-    assert_includes stderr, "public routing campaign run-count documentation drift"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "public routing campaign run-count documentation drift")
   end
 
   def test_documentation_audit_detects_stale_handoff_inventory
     stderr, status = audit_with(
-      "docs/IMPLEMENTATION_HANDOFF.md" => ->(text) { text.sub(/\d+ evaluation cases/, "1 evaluation cases") }
+      "docs/IMPLEMENTATION_HANDOFF.md" => lambda { |text|
+        text.sub(/\d+ evaluation cases/, "1 evaluation cases")
+      },
     )
 
-    refute_predicate status, :success?
-    assert_includes stderr, "IMPLEMENTATION_HANDOFF.md"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "IMPLEMENTATION_HANDOFF.md")
   end
 
   def test_documentation_audit_rejects_iteration_history_in_readme
-    stderr, status = audit_with("README.md" => ->(text) { "#{text}\n## Iteration 131 — Something\n" })
+    stderr, status = audit_with("README.md" => lambda { |text|
+      "#{text}\n## Iteration 131 — Something\n"
+    })
 
-    refute_predicate status, :success?
-    assert_includes stderr, "README.md mentions iterations"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "README.md mentions iterations")
   end
 
   def test_documentation_audit_requires_ordered_iterations_with_latest_section
@@ -115,70 +119,74 @@ class DocumentationDriftSystemTest < Minitest::Test
       "docs/ITERATIONS.md" => lambda do |text|
         text.sub(/^## Iteration 41 — /, "## Iteration 999 — ")
             .sub(/^## Iteration (\d+) — (?!.*^## Iteration)/m, "## Iteration 0 — ")
-      end
+      end,
     )
 
-    refute_predicate status, :success?
-    assert_includes stderr, "not in ascending order"
-    assert_includes stderr, "has no section for Iteration"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "not in ascending order")
+    assert_includes(stderr, "has no section for Iteration")
   end
 
   def test_documentation_audit_detects_stale_release_inventory
     stderr, status = audit_with(
-      "RELEASE.md" => ->(text) { text.sub(/\d+ agent-executable skills/, "91 agent-executable skills") }
+      "RELEASE.md" => lambda { |text|
+        text.sub(/\d+ agent-executable skills/, "91 agent-executable skills")
+      },
     )
 
-    refute_predicate status, :success?
-    assert_includes stderr, "RELEASE.md skills count drift"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "RELEASE.md skills count drift")
   end
 
   def test_documentation_audit_detects_stale_quick_start_release
     stderr, status = audit_with("README.md" => ->(text) { text.gsub(/v\d+\.\d+\.\d+/, "v1.1.0") })
 
-    refute_predicate status, :success?
-    assert_includes stderr, "README.md references stale release v1.1.0"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "README.md references stale release v1.1.0")
   end
 
   def test_documentation_audit_detects_stale_installation_ref
     stderr, status = audit_with(
-      "docs/INSTALLATION.md" => ->(text) { text.sub(/--ref v\d+\.\d+\.\d+/, "--ref v1.0.0") }
+      "docs/INSTALLATION.md" => ->(text) { text.sub(/--ref v\d+\.\d+\.\d+/, "--ref v1.0.0") },
     )
 
-    refute_predicate status, :success?
-    assert_includes stderr, "docs/INSTALLATION.md references stale release v1.0.0"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "docs/INSTALLATION.md references stale release v1.0.0")
   end
 
   def test_documentation_audit_requires_a_release_reference
     stderr, status = audit_with("README.md" => ->(text) { text.gsub(/v\d+\.\d+\.\d+/, "vX.Y.Z") })
 
-    refute_predicate status, :success?
-    assert_includes stderr, "README.md names no release version"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "README.md names no release version")
   end
 
   def test_documentation_audit_detects_stale_pattern_count_in_current_docs
     stderr, status = audit_with(
-      "docs/PUBLISHING.md" => ->(text) { text.sub("430-pattern catalog", "446-pattern catalog") }
+      "docs/PUBLISHING.md" => ->(text) { text.sub("430-pattern catalog", "446-pattern catalog") },
     )
 
-    refute_predicate status, :success?
-    assert_includes stderr, "docs/PUBLISHING.md states [446] for implementation patterns"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "docs/PUBLISHING.md states [446] for implementation patterns")
   end
 
   def test_documentation_audit_detects_stale_rails_campaign_inventory
     stderr, status = audit_with(
-      "docs/RAILS_BENCHMARK_COVERAGE.md" => ->(text) { text.sub("**280 cases**", "**268 cases**") }
+      "docs/RAILS_BENCHMARK_COVERAGE.md" => ->(text) { text.sub("**280 cases**", "**268 cases**") },
     )
 
-    refute_predicate status, :success?
-    assert_includes stderr, "docs/RAILS_BENCHMARK_COVERAGE.md states [268] for Rails cases"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "docs/RAILS_BENCHMARK_COVERAGE.md states [268] for Rails cases")
   end
 
   def test_documentation_audit_detects_stale_routing_inventory_in_publishing_guide
     stderr, status = audit_with(
-      "docs/PUBLISHING.md" => ->(text) { text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99") }
+      "docs/PUBLISHING.md" => lambda { |text|
+        text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99")
+      },
     )
 
-    refute_predicate status, :success?
-    assert_includes stderr, "docs/PUBLISHING.md states [33, 3, 99] for routing campaign"
+    refute_predicate(status, :success?)
+    assert_includes(stderr, "docs/PUBLISHING.md states [33, 3, 99] for routing campaign")
   end
 end

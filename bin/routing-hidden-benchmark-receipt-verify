@@ -6,19 +6,23 @@ require "json"
 require "optparse"
 
 options = { check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-hidden-benchmark-receipt-verify RECEIPT_JSON [options]"
-  opts.on("--check-files", "Verify the recorded external artifact SHA-256 and byte size") { options[:check_files] = true }
-end.parse!
+  opts.on("--check-files", "Verify the recorded external artifact SHA-256 and byte size") do
+    options[:check_files] = true
+  end
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "hidden benchmark receipt JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("hidden benchmark receipt JSON is required") })
 abort "hidden benchmark receipt not found: #{path}" unless File.file?(path)
 
 receipt = JSON.parse(File.read(path, encoding: "UTF-8"))
 errors = []
 
 errors << "protocol_version must be 1" unless receipt["protocol_version"].to_i == 1
-errors << "receipt type must be skill-routing-hidden-benchmark-intake-v1" unless receipt["receipt"] == "skill-routing-hidden-benchmark-intake-v1"
+unless receipt["receipt"] == "skill-routing-hidden-benchmark-intake-v1"
+  errors << "receipt type must be skill-routing-hidden-benchmark-intake-v1"
+end
 
 verification = receipt["verification"]
 errors << "verification must be a mapping" unless verification.is_a?(Hash)
@@ -50,8 +54,9 @@ if artifact.is_a?(Hash)
     if artifact_path.empty? || !File.file?(artifact_path)
       errors << "external benchmark artifact unavailable at #{artifact_path}"
     else
-      errors << "artifact SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
-      errors << "artifact byte size mismatch" unless File.size(artifact_path) == artifact["bytes"].to_i
+      actual_digest = Digest::SHA256.file(artifact_path).hexdigest
+      errors << "artifact SHA-256 mismatch" if actual_digest != digest
+      errors << "artifact byte size mismatch" if File.size(artifact_path) != artifact["bytes"].to_i
     end
   end
 end
@@ -68,5 +73,5 @@ puts "Hidden benchmark receipt verification"
 puts "  receipt: #{path}"
 puts "  source: external-only"
 puts "  hidden payload: absent"
-puts "  artifact integrity: #{options[:check_files] ? "checked" : "not checked"}"
+puts "  artifact integrity: #{options[:check_files] ? 'checked' : 'not checked'}"
 puts "Hidden benchmark receipt verification passed."

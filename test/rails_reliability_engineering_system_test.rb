@@ -20,7 +20,7 @@ class RailsReliabilityEngineeringSystemTest < Minitest::Test
 
   def test_required_artifacts_exist
     REQUIRED_PATHS.each do |relative|
-      assert File.file?(File.join(ROOT, relative)), "missing #{relative}"
+      assert(File.file?(File.join(ROOT, relative)), "missing #{relative}")
     end
   end
 
@@ -29,34 +29,36 @@ class RailsReliabilityEngineeringSystemTest < Minitest::Test
 
     skill = manifest.fetch("skills").fetch("rails-reliability-engineering")
 
-    assert_equal "skills/rails-reliability-engineering/SKILL.md", skill.fetch("path")
-    assert_includes skill.fetch("triggers"), "SLO"
-    assert_includes skill.fetch("triggers"), "error budget"
-    assert_includes skill.fetch("triggers"), "circuit breaker"
-    assert_includes skill.fetch("triggers"), "load shedding"
-    assert_includes skill.fetch("triggers"), "RTO"
-    assert_includes skill.fetch("triggers"), "resilience testing"
+    assert_equal("skills/rails-reliability-engineering/SKILL.md", skill.fetch("path"))
+    assert_includes(skill.fetch("triggers"), "SLO")
+    assert_includes(skill.fetch("triggers"), "error budget")
+    assert_includes(skill.fetch("triggers"), "circuit breaker")
+    assert_includes(skill.fetch("triggers"), "load shedding")
+    assert_includes(skill.fetch("triggers"), "RTO")
+    assert_includes(skill.fetch("triggers"), "resilience testing")
 
     rails_patterns = manifest.fetch("patterns").fetch("rails").fetch("paths")
 
     REQUIRED_PATHS.drop(1).each do |relative|
-      assert_includes rails_patterns, relative
+      assert_includes(rails_patterns, relative)
     end
   end
 
   def test_router_and_agent_contract_include_reliability_guidance
     routing = File.read(File.join(ROOT, "router", "ROUTING.md"), encoding: "UTF-8")
-    change_contract = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"), encoding: "UTF-8")
+    change_contract = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"),
+                                encoding: "UTF-8")
 
-    assert_includes routing, "Reliability engineering and resilience"
-    assert_includes routing, "rails-reliability-engineering"
-    assert_includes change_contract, "Reliability engineering changes"
-    assert_includes change_contract, "critical user journey"
-    assert_includes change_contract, "RTO/RPO"
+    assert_includes(routing, "Reliability engineering and resilience")
+    assert_includes(routing, "rails-reliability-engineering")
+    assert_includes(change_contract, "Reliability engineering changes")
+    assert_includes(change_contract, "critical user journey")
+    assert_includes(change_contract, "RTO/RPO")
   end
 
   def test_skill_covers_reliability_control_plane
-    skill = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"), encoding: "UTF-8")
+    skill = File.read(File.join(ROOT, "skills/rails-reliability-engineering/SKILL.md"),
+                      encoding: "UTF-8")
 
     [
       "Reliability objectives",
@@ -72,11 +74,11 @@ class RailsReliabilityEngineeringSystemTest < Minitest::Test
       "Disaster recovery and reconciliation",
       "Resilience testing",
       "Observability",
-      "Change and rollout safety"
-    ].each { |section| assert_includes skill, section }
+      "Change and rollout safety",
+    ].each { |section| assert_includes(skill, section) }
 
-    assert_includes skill, "Do not treat every technical metric as an SLO."
-    assert_includes skill, "Retries can amplify an incident."
-    assert_includes skill, "Backups are only useful when restore is tested."
+    assert_includes(skill, "Do not treat every technical metric as an SLO.")
+    assert_includes(skill, "Retries can amplify an incident.")
+    assert_includes(skill, "Backups are only useful when restore is tested.")
   end
 end

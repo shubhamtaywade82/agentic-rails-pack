@@ -30,8 +30,8 @@ class PublishReadinessSystemTest < Minitest::Test
     _out, err, status = Open3.capture3({ "PATH" => @tool_dir },
                                        File.join(ROOT, "bin", "skills-spec-check"))
 
-    assert_equal 3, status.exitstatus
-    assert_includes err, "skills-ref unavailable"
+    assert_equal(3, status.exitstatus)
+    assert_includes(err, "skills-ref unavailable")
   end
 
   def test_readiness_never_reports_missing_tools_as_ready
@@ -39,8 +39,8 @@ class PublishReadinessSystemTest < Minitest::Test
                                        File.join(ROOT, "bin", "publish-readiness"),
                                        "--only", "spec,cli_list,cli_install")
 
-    refute_predicate status, :success?
-    assert_includes out, "| spec | unavailable |"
+    refute_predicate(status, :success?)
+    assert_includes(out, "| spec | unavailable |")
     assert_match(/\| cli_list \| unavailable \| npx not found \|.*Result: NOT READY/m, out)
   end
 
@@ -48,8 +48,8 @@ class PublishReadinessSystemTest < Minitest::Test
     _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "bin", "publish-readiness"),
                                        "--only", "publish")
 
-    refute_predicate status, :success?
-    assert_includes err, "unknown checks: publish"
+    refute_predicate(status, :success?)
+    assert_includes(err, "unknown checks: publish")
   end
 
   def test_every_skill_declares_the_repository_license
@@ -58,7 +58,7 @@ class PublishReadinessSystemTest < Minitest::Test
     Dir[File.join(ROOT, "skills", "*", "SKILL.md")].each do |path|
       frontmatter = File.read(path, encoding: "UTF-8")[/\A---\n(.*?)\n---\n/m, 1]
 
-      assert_equal "MIT", YAML.safe_load(frontmatter)["license"], path
+      assert_equal("MIT", YAML.safe_load(frontmatter)["license"], path)
     end
   end
 
@@ -71,14 +71,14 @@ class PublishReadinessSystemTest < Minitest::Test
     reusable = File.read(File.join(ROOT, ".github", "workflows", "reusable-ruby-ci.yml"),
                          encoding: "UTF-8")
 
-    assert workflow.include?("bin/skills-spec-check") || reusable.include?("bin/skills-spec-check"),
+    assert(workflow.include?("bin/skills-spec-check") || reusable.include?("bin/skills-spec-check"),
            "the official Agent Skills spec check must run in CI " \
-           "(validate.yml or the reusable workflow it calls)"
+           "(validate.yml or the reusable workflow it calls)")
   end
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
 
-    assert_includes validator, "test/publish_readiness_system_test.rb"
+    assert_includes(validator, "test/publish_readiness_system_test.rb")
   end
 end

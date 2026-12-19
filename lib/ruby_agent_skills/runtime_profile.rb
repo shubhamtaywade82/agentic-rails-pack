@@ -2,7 +2,7 @@
 
 module RubyAgentSkills
   module RuntimeProfile
-    module_function
+    extend self
 
     def call(root)
       root = File.expand_path(root)
@@ -15,7 +15,7 @@ module RubyAgentSkills
         "bundler" => resolve_bundler(root),
         "ci" => resolve_ci_versions(root),
         "evidence_files" => evidence_files(root),
-        "warnings" => warnings(root)
+        "warnings" => warnings(root),
       }
     end
 
@@ -32,23 +32,25 @@ module RubyAgentSkills
       end
 
       gemfile = read(root, "Gemfile")
-      if gemfile
-        gemfile.scan(/^\s*ruby\s+(.+)$/).each do |match|
-          add_candidate(candidates, match.first.strip, "Gemfile:ruby", "ruby_constraint")
-        end
+      gemfile&.scan(/^\s*ruby\s+(.+)$/)&.each do |match|
+        add_candidate(candidates, match.first.strip, "Gemfile:ruby", "ruby_constraint")
       end
 
-      Dir[File.join(root, "*.gemspec")].sort.each do |path|
+      Dir[File.join(root, "*.gemspec")].each do |path|
         content = File.read(path, encoding: "UTF-8")
         content.scan(/required_ruby_version\s*=\s*([^\n]+)/).each do |match|
-          add_candidate(candidates, match.first.strip, relative(root, path) + ":required_ruby_version", "gemspec_constraint")
+          add_candidate(candidates, match.first.strip,
+                        "#{relative(root, path)}:required_ruby_version", "gemspec_constraint")
         end
       end
 
       tool_versions = read(root, ".tool-versions")
       if tool_versions
         line = tool_versions.lines.find { |entry| entry.match?(/^ruby\s+/) }
-        add_candidate(candidates, line.split.drop(1).join(" "), ".tool-versions:ruby", "tool_version") if line
+        if line
+          add_candidate(candidates, line.split.drop(1).join(" "), ".tool-versions:ruby",
+                        "tool_version")
+        end
       end
 
       [".mise.toml", "mise.toml"].each do |name|
@@ -56,7 +58,7 @@ module RubyAgentSkills
         next unless content
 
         content.scan(/ruby\s*=\s*["']([^"']+)["']/).flatten.each do |version|
-          add_candidate(candidates, version, name + ":ruby", "tool_version")
+          add_candidate(candidates, version, "#{name}:ruby", "tool_version")
         end
       end
 
@@ -74,10 +76,9 @@ module RubyAgentSkills
       end
 
       gemfile = read(root, "Gemfile")
-      if gemfile
-        gemfile.scan(/^\s*gem\s+["']rails["']\s*(?:,\s*(.+))?$/).each do |match|
-          add_candidate(candidates, (match.first || "any").strip, "Gemfile:rails", "rails_constraint")
-        end
+      gemfile&.scan(/^\s*gem\s+["']rails["']\s*(?:,\s*(.+))?$/)&.each do |match|
+        add_candidate(candidates, (match.first || "any").strip, "Gemfile:rails",
+                      "rails_constraint")
       end
 
       resolved = resolution(candidates, %w[lockfile_rails])
@@ -91,14 +92,14 @@ module RubyAgentSkills
       {
         "resolved" => candidate,
         "source" => candidate ? "Gemfile.lock:BUNDLED WITH" : nil,
-        "status" => candidate ? "resolved" : "unknown"
+        "status" => candidate ? "resolved" : "unknown",
       }
     end
 
     def resolve_ci_versions(root)
       files = Dir[
         File.join(root, ".github/workflows/**/*.{yml,yaml}"),
-        File.join(root, ".gitlab-ci.yml")
+        File.join(root, ".gitlab-ci.yml"),
       ].uniq.sort
 
       ruby_versions = []
@@ -120,8 +121,12 @@ module RubyAgentSkills
       end
 
       {
-        "ruby_versions" => ruby_versions.uniq.map { |version, source| { "version" => version, "source" => source } },
-        "rails_versions" => rails_versions.uniq.map { |version, source| { "version" => version, "source" => source } }
+        "ruby_versions" => ruby_versions.uniq.map do |version, source|
+          { "version" => version, "source" => source }
+        end,
+        "rails_versions" => rails_versions.uniq.map do |version, source|
+          { "version" => version, "source" => source }
+        end,
       }
     end
 
@@ -134,8 +139,10 @@ module RubyAgentSkills
         ".mise.toml",
         "mise.toml",
         *Dir[File.join(root, "*.gemspec")].map { |path| relative(root, path) },
-        *Dir[File.join(root, ".github/workflows/**/*.{yml,yaml}")].map { |path| relative(root, path) },
-        ".gitlab-ci.yml"
+        *Dir[File.join(root, ".github/workflows/**/*.{yml,yaml}")].map do |path|
+          relative(root, path)
+        end,
+        ".gitlab-ci.yml",
       ]
 
       candidates.select { |path| File.file?(File.join(root, path)) }.uniq.sort
@@ -143,8 +150,12 @@ module RubyAgentSkills
 
     def warnings(root)
       warnings = []
-      warnings << "Gemfile.lock is missing; concrete dependency versions cannot be resolved." unless File.file?(File.join(root, "Gemfile.lock"))
-      warnings << ".ruby-version is missing; inspect other runtime sources before choosing Ruby APIs." unless File.file?(File.join(root, ".ruby-version"))
+      unless File.file?(File.join(root, "Gemfile.lock"))
+        warnings << "Gemfile.lock is missing; concrete dependency versions cannot be resolved."
+      end
+      unless File.file?(File.join(root, ".ruby-version"))
+        warnings << ".ruby-version is missing; inspect other runtime sources before choosing Ruby APIs."
+      end
       warnings
     end
 
@@ -154,7 +165,7 @@ module RubyAgentSkills
     end
 
     def relative(root, path)
-      path.delete_prefix(root + "/")
+      path.delete_prefix("#{root}/")
     end
 
     def add_candidate(collection, value, source, type)
@@ -165,7 +176,7 @@ module RubyAgentSkills
         "value" => normalized,
         "source" => source,
         "type" => type,
-        "comparison_value" => ruby_comparison_value(normalized)
+        "comparison_value" => ruby_comparison_value(normalized),
       }
     end
 
@@ -183,17 +194,21 @@ module RubyAgentSkills
       end
       return nil if preferred.empty?
 
-      comparison_values = preferred.map { |candidate| candidate.fetch("comparison_value", candidate.fetch("value")) }.uniq
+      comparison_values = preferred.map { |candidate|
+        candidate.fetch("comparison_value", candidate.fetch("value"))
+      }.uniq
       return nil if comparison_values.length > 1
 
       preferred.first.fetch("value")
     end
 
     def build_version_result(resolved, candidates, preferred_conflict_types:)
-      preferred = candidates.select { |candidate| preferred_conflict_types.include?(candidate["type"]) }
-      comparison_values = preferred.map do |candidate|
+      preferred = candidates.select do |candidate|
+        preferred_conflict_types.include?(candidate["type"])
+      end
+      comparison_values = preferred.map { |candidate|
         candidate.fetch("comparison_value", candidate.fetch("value"))
-      end.uniq
+      }.uniq
       conflict = comparison_values.length > 1
 
       {
@@ -208,7 +223,7 @@ module RubyAgentSkills
                       "unknown"
                     else
                       "constrained"
-                    end
+                    end,
       }
     end
   end

@@ -10,7 +10,7 @@ module RubyAgentSkills
 
     LOWER_BOUND_OPERATORS = %w[>= > = ~>].freeze
 
-    module_function
+    extend self
 
     def satisfies?(version, requirement)
       validate(requirement).satisfied_by?(normalized_version(version))
@@ -27,17 +27,17 @@ module RubyAgentSkills
 
       {
         "status" => aggregate_status(results),
-        "requirements" => results
+        "requirements" => results,
       }
     end
 
     def validate(requirement)
       requirements = requirement.to_s.split(",").map(&:strip).reject(&:empty?)
-      raise InvalidRequirement, "requirement must not be empty" if requirements.empty?
+      raise(InvalidRequirement, "requirement must not be empty") if requirements.empty?
 
       Gem::Requirement.new(*requirements)
     rescue ArgumentError => e
-      raise InvalidRequirement, e.message
+      raise(InvalidRequirement, e.message)
     end
 
     # The lowest version a requirement admits, or nil when it sets no lower bound
@@ -52,11 +52,11 @@ module RubyAgentSkills
 
     def normalized_version(value)
       raw = value.to_s.strip.sub(/^ruby-/, "").sub(/p\d+.*$/, "")
-      raise InvalidVersion, "version must be a non-empty string" if raw.empty?
+      raise(InvalidVersion, "version must be a non-empty string") if raw.empty?
 
       Gem::Version.new(raw)
     rescue ArgumentError => e
-      raise InvalidVersion, e.message
+      raise(InvalidVersion, e.message)
     end
 
     def evaluate_requirement(runtime, requirement, profile)
@@ -81,7 +81,7 @@ module RubyAgentSkills
       {
         "status" => status,
         "constraint" => requirement,
-        "version" => version
+        "version" => version,
       }.compact
     end
 

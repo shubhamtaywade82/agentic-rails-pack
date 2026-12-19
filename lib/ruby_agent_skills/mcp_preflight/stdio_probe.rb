@@ -20,9 +20,9 @@ module RubyAgentSkills
 
         run_protocol(force_legacy: true)
       rescue Errno::ENOENT
-        raise Error.new("command_not_found", "configured MCP command could not be started")
+        raise(Error.new("command_not_found", "configured MCP command could not be started"))
       rescue Errno::EACCES
-        raise Error.new("command_not_executable", "configured MCP command is not executable")
+        raise(Error.new("command_not_executable", "configured MCP command is not executable"))
       end
 
       private
@@ -56,7 +56,7 @@ module RubyAgentSkills
           status: "healthy",
           configured: true,
           transport: "stdio",
-          checked_at: Time.now.utc.iso8601
+          checked_at: Time.now.utc.iso8601,
         )
       end
 
@@ -78,19 +78,19 @@ module RubyAgentSkills
         valid = command.is_a?(String) && !command.strip.empty?
         return if valid
 
-        raise Error.new("invalid_server_config", "STDIO command must be a non-empty string")
+        raise(Error.new("invalid_server_config", "STDIO command must be a non-empty string"))
       end
 
       def validate_arguments!
         return if valid_args?(@config.fetch("args", []))
 
-        raise Error.new("invalid_server_config", "STDIO args must be an array of strings")
+        raise(Error.new("invalid_server_config", "STDIO args must be an array of strings"))
       end
 
       def validate_working_directory!
         return if Dir.exist?(@cwd)
 
-        raise Error.new("invalid_working_directory", "MCP working directory does not exist")
+        raise(Error.new("invalid_working_directory", "MCP working directory does not exist"))
       end
 
       def child_environment

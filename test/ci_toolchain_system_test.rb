@@ -10,11 +10,11 @@ class CiToolchainSystemTest < Minitest::Test
     stdout, stderr, status = Open3.capture3(
       RbConfig.ruby,
       File.join(ROOT, "scripts", "audit_ci_toolchain.rb"),
-      chdir: ROOT
+      chdir: ROOT,
     )
 
-    assert status.success?, "#{stdout}\n#{stderr}"
-    assert_includes stdout, "CI toolchain audit passed."
+    assert_predicate(status, :success?, "#{stdout}\n#{stderr}")
+    assert_includes(stdout, "CI toolchain audit passed.")
   end
 
   def test_validate_workflow_uses_node24_compatible_checkout
@@ -27,6 +27,6 @@ class CiToolchainSystemTest < Minitest::Test
     combined = workflow + reusable
 
     assert_match(%r{actions/checkout@(?:v7|[0-9a-f]{40}\s+#\s*v7)}, combined)
-    refute_includes combined, "actions/checkout@v4"
+    refute_includes(combined, "actions/checkout@v4")
   end
 end

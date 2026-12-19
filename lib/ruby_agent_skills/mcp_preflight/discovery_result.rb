@@ -33,7 +33,7 @@ module RubyAgentSkills
         return version if version
 
         message = "server advertises no protocol version supported by this client"
-        raise Error.new("protocol_incompatible", message)
+        raise(Error.new("protocol_incompatible", message))
       end
 
       def validate_shape!(result)
@@ -45,19 +45,17 @@ module RubyAgentSkills
       def validate_object!(result)
         return if result.is_a?(Hash)
 
-        raise Error.new("invalid_discovery", "server/discover result must be an object")
+        raise(Error.new("invalid_discovery", "server/discover result must be an object"))
       end
 
       def validate_result_type!(result)
         type = result["resultType"]
         valid = type.is_a?(String) && !type.empty?
-        unless valid
-          raise Error.new("invalid_discovery", "server/discover resultType must be a string")
-        end
+        raise(Error.new("invalid_discovery", "server/discover resultType must be a string")) unless valid
         return if type == "complete"
 
         message = "partial or cached discovery results are not supported"
-        raise Error.new("incomplete_discovery", message)
+        raise(Error.new("incomplete_discovery", message))
       end
 
       def validate_result_fields!(result)
@@ -72,28 +70,28 @@ module RubyAgentSkills
                 versions.all? { |version| version.is_a?(String) && !version.empty? }
         return if valid
 
-        raise Error.new(
-          "invalid_discovery",
-          "supportedVersions must contain protocol version strings"
-        )
+        raise(Error.new(
+                "invalid_discovery",
+                "supportedVersions must contain protocol version strings",
+              ))
       end
 
       def validate_capabilities!(capabilities)
         return if capabilities.is_a?(Hash)
 
-        raise Error.new("invalid_discovery", "capabilities must be an object")
+        raise(Error.new("invalid_discovery", "capabilities must be an object"))
       end
 
       def validate_cache_scope!(scope)
         return if CACHE_SCOPES.include?(scope)
 
-        raise Error.new("invalid_discovery", "cacheScope must be public or private")
+        raise(Error.new("invalid_discovery", "cacheScope must be public or private"))
       end
 
       def validate_ttl!(ttl)
         return if ttl.is_a?(Integer) && ttl >= 0
 
-        raise Error.new("invalid_discovery", "ttlMs must be a non-negative integer")
+        raise(Error.new("invalid_discovery", "ttlMs must be a non-negative integer"))
       end
 
       def normalized_server_info(info)

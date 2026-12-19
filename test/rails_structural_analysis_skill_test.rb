@@ -7,17 +7,17 @@ class RailsStructuralAnalysisSkillTest < Minitest::Test
   SKILL_PATH = File.expand_path("../skills/rails-structural-analysis/SKILL.md", __dir__)
 
   def test_skill_file_exists
-    assert File.file?(SKILL_PATH)
+    assert(File.file?(SKILL_PATH))
   end
 
   def test_skill_has_correct_name
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
 
     assert_match(/^name:\s*rails-structural-analysis$/, File.read(SKILL_PATH))
   end
 
   def test_names_three_tools_with_failure_modes
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     %w[Flay Reek Flog].each { |tool| assert_match(/#{tool}/, content) }
@@ -26,7 +26,7 @@ class RailsStructuralAnalysisSkillTest < Minitest::Test
   end
 
   def test_describes_rubycritic_branch_delta
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/RubyCritic/i, content)
@@ -34,7 +34,7 @@ class RailsStructuralAnalysisSkillTest < Minitest::Test
   end
 
   def test_provides_reek_rails_config
-    skip "skill file missing" unless File.file?(SKILL_PATH)
+    skip("skill file missing") unless File.file?(SKILL_PATH)
     content = File.read(SKILL_PATH)
 
     assert_match(/reek/i, content)
@@ -51,7 +51,7 @@ class RailsStructuralAnalysisSkillTest < Minitest::Test
     path = File.expand_path("../evals/stack-minimality/rails-structural-analysis-contract.yml",
                             __dir__)
 
-    assert File.file?(path)
+    assert(File.file?(path))
   end
 
   def test_routing_row_exists

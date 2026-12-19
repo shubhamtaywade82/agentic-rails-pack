@@ -12,12 +12,14 @@ ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 
 options = { check_files: false }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-evidence-verify MATRIX_EVIDENCE_JSON [options]"
-  opts.on("--check-files", "Recalculate the plan, evidence, and archive hashes") { options[:check_files] = true }
-end.parse!
+  opts.on("--check-files", "Recalculate the plan, evidence, and archive hashes") do
+    options[:check_files] = true
+  end
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "matrix evidence JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("matrix evidence JSON is required") })
 abort "matrix evidence JSON not found: #{path}" unless File.file?(path)
 
 def sha256(path)
@@ -25,18 +27,19 @@ def sha256(path)
 end
 
 def archive_tree(path)
-  abort "archive directory not found: #{path}" unless Dir.exist?(path)
+  abort("archive directory not found: #{path}") unless Dir.exist?(path)
   files = {}
   Dir.glob(File.join(path, "**", "*"), File::FNM_DOTMATCH).sort.each do |entry|
-    next if [".", ".."].include?(File.basename(entry))
+    parent_entries = [".", ".."]
+    next if parent_entries.include?(File.basename(entry))
 
-    abort "archive contains a symlink: #{entry}" if File.symlink?(entry)
+    abort("archive contains a symlink: #{entry}") if File.symlink?(entry)
     next unless File.file?(entry)
 
-    relative = entry.delete_prefix(File.expand_path(path) + "/")
+    relative = entry.delete_prefix("#{File.expand_path(path)}/")
     files[relative] = {
       "sha256" => sha256(entry),
-      "bytes" => File.size(entry)
+      "bytes" => File.size(entry),
     }
   end
   canonical = files.sort.to_h
@@ -46,13 +49,13 @@ end
 evidence = JSON.parse(File.read(path, encoding: "UTF-8"))
 errors = []
 errors << "protocol_version must be 1" unless evidence["protocol_version"].to_i == 1
-errors << "execution must be skill-routing-model-matrix-evidence-v1" unless evidence["execution"] == "skill-routing-model-matrix-evidence-v1"
+unless evidence["execution"] == "skill-routing-model-matrix-evidence-v1"
+  errors << "execution must be skill-routing-model-matrix-evidence-v1"
+end
 errors << "complete must be true" unless evidence["complete"] == true
 
 source_plan = evidence["source_plan"]
-unless source_plan.is_a?(Hash)
-  errors << "source_plan must be a mapping"
-else
+if source_plan.is_a?(Hash)
   plan_path = source_plan["path"].to_s
   errors << "source plan path is empty" if plan_path.empty?
   if options[:check_files] && File.file?(plan_path)
@@ -74,6 +77,8 @@ else
       errors << "matrix plan is invalid: #{e.message}"
     end
   end
+else
+  errors << "source_plan must be a mapping"
 end
 
 models = Array(evidence["models"])
@@ -82,16 +87,14 @@ errors << "matrix evidence must contain at least one model" if models.empty?
 models.each do |model|
   model_name = model["model"].to_s
   errors << "matrix evidence model name is empty" if model_name.empty?
-  errors << "model #{model_name} status is not completed_and_archived" unless model["status"] == "completed_and_archived"
+  unless model["status"] == "completed_and_archived"
+    errors << "model #{model_name} status is not completed_and_archived"
+  end
 
   evidence_meta = model["evidence"]
   archive_meta = model["archive"]
-  unless evidence_meta.is_a?(Hash)
-    errors << "model #{model_name} evidence metadata must be a mapping"
-  end
-  unless archive_meta.is_a?(Hash)
-    errors << "model #{model_name} archive metadata must be a mapping"
-  end
+  errors << "model #{model_name} evidence metadata must be a mapping" unless evidence_meta.is_a?(Hash)
+  errors << "model #{model_name} archive metadata must be a mapping" unless archive_meta.is_a?(Hash)
   next unless evidence_meta.is_a?(Hash) && archive_meta.is_a?(Hash)
 
   evidence_path = evidence_meta["path"].to_s
@@ -99,8 +102,12 @@ models.each do |model|
     if evidence_path.empty? || !File.file?(evidence_path)
       errors << "model #{model_name} evidence unavailable at #{evidence_path}"
     else
-      errors << "model #{model_name} evidence SHA-256 mismatch" unless sha256(evidence_path) == evidence_meta["sha256"].to_s
-      errors << "model #{model_name} evidence byte size mismatch" unless File.size(evidence_path) == evidence_meta["bytes"].to_i
+      unless sha256(evidence_path) == evidence_meta["sha256"].to_s
+        errors << "model #{model_name} evidence SHA-256 mismatch"
+      end
+      unless File.size(evidence_path) == evidence_meta["bytes"].to_i
+        errors << "model #{model_name} evidence byte size mismatch"
+      end
     end
   end
 
@@ -121,22 +128,22 @@ models.each do |model|
       CAMPAIGN_EVIDENCE_VERIFIER,
       evidence_path,
       "--check-files",
-      chdir: ROOT
+      chdir: ROOT,
     )
     warn stderr unless stderr.empty?
     errors << "model #{model_name} campaign evidence verification failed" unless status.success?
   end
 
-  if options[:check_files] && Dir.exist?(archive_path)
-    _stdout, stderr, status = Open3.capture3(
-      RbConfig.ruby,
-      ARCHIVE_VERIFIER,
-      archive_path,
-      chdir: ROOT
-    )
-    warn stderr unless stderr.empty?
-    errors << "model #{model_name} archive verification failed" unless status.success?
-  end
+  next unless options[:check_files] && Dir.exist?(archive_path)
+
+  _stdout, stderr, status = Open3.capture3(
+    RbConfig.ruby,
+    ARCHIVE_VERIFIER,
+    archive_path,
+    chdir: ROOT,
+  )
+  warn stderr unless stderr.empty?
+  errors << "model #{model_name} archive verification failed" unless status.success?
 end
 
 if errors.any?
@@ -147,5 +154,5 @@ end
 puts "Routing model matrix evidence verification"
 puts "  evidence: #{path}"
 puts "  models: #{models.length}"
-puts "  integrity: #{options[:check_files] ? "checked" : "schema-only"}"
+puts "  integrity: #{options[:check_files] ? 'checked' : 'schema-only'}"
 puts "Routing model matrix evidence verification passed."

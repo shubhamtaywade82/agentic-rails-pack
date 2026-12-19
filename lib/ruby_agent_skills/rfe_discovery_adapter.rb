@@ -43,7 +43,7 @@ module RubyAgentSkills
       end
 
       def introspect_tools
-        raise "rfe-mcp not available" unless available?
+        raise("rfe-mcp not available") unless available?
 
         Open3.popen3(command) do |stdin, stdout, _stderr, wait|
           send_mcp_requests(stdin)

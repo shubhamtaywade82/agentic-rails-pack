@@ -18,13 +18,15 @@ options = {
   model: nil,
   model_version: nil,
   tool_mode: nil,
-  temperature: nil
+  temperature: nil,
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/agent-benchmark --command COMMAND [options]"
 
-  opts.on("--command COMMAND", "Trusted command that drives the coding agent") { |value| options[:command] = value }
+  opts.on("--command COMMAND", "Trusted command that drives the coding agent") do |value|
+    options[:command] = value
+  end
   opts.on("--provider NAME") { |value| options[:provider] = value }
   opts.on("--model NAME") { |value| options[:model] = value }
   opts.on("--model-version VALUE") { |value| options[:model_version] = value }
@@ -36,7 +38,7 @@ OptionParser.new do |opts|
   opts.on("--timeout SECONDS", Integer) { |value| options[:timeout] = value }
   opts.on("--output DIR") { |value| options[:output] = value }
   opts.on("--continue-on-failure") { options[:continue_on_failure] = true }
-end.parse!
+}.parse!
 
 abort "usage: ruby bin/agent-benchmark --command COMMAND [options]" unless options[:command]
 
