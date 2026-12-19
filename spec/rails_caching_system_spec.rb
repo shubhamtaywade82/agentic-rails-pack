@@ -85,7 +85,11 @@ RSpec.describe "RailsCachingSystem" do
 
     expect(skill).to include("A cache key is part of the data contract.")
     expect(skill).to include("A short TTL is not a substitute for correct invalidation")
-    expect(skill).to include("Never cache exceptions or authorization failures as successful values.")
-    expect(skill).to include("Do not add distributed locks because stampede is theoretically possible.")
+    expect(skill).to include(
+      "Never cache exceptions or authorization failures as successful values."
+    )
+    expect(skill).to include(
+      "Do not add distributed locks because stampede is theoretically possible."
+    )
   end
 end

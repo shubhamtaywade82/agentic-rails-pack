@@ -44,7 +44,9 @@ RSpec.describe "RailsRackMiddlewareSystem" do
     testing = manifest.fetch("patterns").fetch("testing").fetch("paths")
 
     expect(testing).to include("patterns/rails/middleware-testing.md")
-    expect(manifest.fetch("evaluations").fetch("rails-rack-middleware-engineering").fetch("paths")).to include("evals/rails/rack-middleware-contract.yml")
+    eval_paths = manifest.fetch("evaluations")
+                         .fetch("rails-rack-middleware-engineering").fetch("paths")
+    expect(eval_paths).to include("evals/rails/rack-middleware-contract.yml")
   end
 
   it "router and agents contract" do
@@ -63,7 +65,8 @@ RSpec.describe "RailsRackMiddlewareSystem" do
   it "evaluation contract" do
     evaluation = YAML.safe_load(File.read(
                                   File.join(ROOT_DIR,
-                                            "evals/rails/rack-middleware-contract.yml"), encoding: "UTF-8"
+                                            "evals/rails/rack-middleware-contract.yml"),
+                                  encoding: "UTF-8"
                                 ))
 
     expect(evaluation.fetch("skills")).to include("rails-rack-middleware-engineering")
@@ -81,6 +84,8 @@ RSpec.describe "RailsRackMiddlewareSystem" do
       "Exceptions and failure propagation", "Request context and observability",
       "Security boundaries", "Concurrency and lifecycle", "Testing strategy"
     ].each { |section| expect(skill).to include(section) }
-    expect(skill).to include("Do not use middleware to compensate for a missing application-layer abstraction")
+    expect(skill).to include(
+      "Do not use middleware to compensate for a missing application-layer abstraction"
+    )
   end
 end

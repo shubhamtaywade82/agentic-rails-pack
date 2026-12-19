@@ -35,7 +35,9 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
-    expect(m.fetch("evaluations").fetch("rails-serialization-globalid-engineering").fetch("paths")).to include("evals/rails/serialization-globalid-contract.yml")
+    eval_paths = m.fetch("evaluations")
+                  .fetch("rails-serialization-globalid-engineering").fetch("paths")
+    expect(eval_paths).to include("evals/rails/serialization-globalid-contract.yml")
   end
 
   it "router agents validator" do
@@ -56,7 +58,8 @@ RSpec.describe "RailsSerializationGlobalidSystem" do
   it "evaluation contract" do
     e = YAML.safe_load(File.read(
                          File.join(ROOT_DIR,
-                                   "evals/rails/serialization-globalid-contract.yml"), encoding: "UTF-8"
+                                   "evals/rails/serialization-globalid-contract.yml"),
+                         encoding: "UTF-8"
                        ))
 
     expect(e.fetch("skills")).to include("rails-serialization-globalid-engineering")

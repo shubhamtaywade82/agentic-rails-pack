@@ -39,7 +39,9 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
-    expect(m.fetch("evaluations").fetch("rails-operational-tasks-maintenance").fetch("paths")).to include("evals/rails/operational-tasks-maintenance-contract.yml")
+    eval_paths = m.fetch("evaluations")
+                  .fetch("rails-operational-tasks-maintenance").fetch("paths")
+    expect(eval_paths).to include("evals/rails/operational-tasks-maintenance-contract.yml")
   end
 
   it "router agents validator" do
@@ -60,7 +62,8 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
   it "evaluation contract" do
     e = YAML.safe_load(File.read(
                          File.join(ROOT_DIR,
-                                   "evals/rails/operational-tasks-maintenance-contract.yml"), encoding: "UTF-8"
+                                   "evals/rails/operational-tasks-maintenance-contract.yml"),
+                         encoding: "UTF-8"
                        ))
 
     expect(e.fetch("skills")).to include("rails-operational-tasks-maintenance")
@@ -74,11 +77,15 @@ RSpec.describe "RailsOperationalTasksMaintenanceSystem" do
                   encoding: "UTF-8")
 
     [
-      "Task ownership and naming", "Preconditions and environment gates", "Idempotency and resumability",
+      "Task ownership and naming", "Preconditions and environment gates",
+      "Idempotency and resumability",
       "Transactions and batch boundaries", "Concurrency and locking", "Mutation safety",
-      "Dry run and operator feedback", "Failure handling and recovery", "Scheduling and recurring operations",
+      "Dry run and operator feedback", "Failure handling and recovery",
+      "Scheduling and recurring operations",
       "Data repair and backfills", "Testing strategy"
     ].each { |x| expect(s).to include(x) }
-    expect(s).to include("Prefer a task or runner workflow that can be inspected, tested, and rerun safely")
+    expect(s).to include(
+      "Prefer a task or runner workflow that can be inspected, tested, and rerun safely"
+    )
   end
 end

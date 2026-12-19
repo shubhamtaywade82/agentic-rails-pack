@@ -9,21 +9,22 @@ require "fileutils"
 RSpec.describe "PublishReadinessSystem" do
   let(:required_tools) { %w[bash dirname git] }
 
+  let(:tool_dir) { Dir.mktmpdir("toolless-path") }
+
   before do
-    @tool_dir = Dir.mktmpdir("toolless-path")
     required_tools.each do |tool|
       path = ENV.fetch("PATH").split(File::PATH_SEPARATOR).map { |dir| File.join(dir, tool) }
                 .find { |candidate| File.executable?(candidate) }
-      File.symlink(path, File.join(@tool_dir, tool))
+      File.symlink(path, File.join(tool_dir, tool))
     end
   end
 
   after do
-    FileUtils.remove_entry(@tool_dir)
+    FileUtils.remove_entry(tool_dir)
   end
 
   it "spec check reports unavailable without skills ref" do
-    _out, err, status = Open3.capture3({ "PATH" => @tool_dir },
+    _out, err, status = Open3.capture3({ "PATH" => tool_dir },
                                        File.join(ROOT_DIR, "bin", "skills-spec-check"))
 
     expect(status.exitstatus).to eq(3)
@@ -31,7 +32,7 @@ RSpec.describe "PublishReadinessSystem" do
   end
 
   it "readiness never reports missing tools as ready" do
-    out, _err, status = Open3.capture3({ "PATH" => @tool_dir }, RbConfig.ruby,
+    out, _err, status = Open3.capture3({ "PATH" => tool_dir }, RbConfig.ruby,
                                        File.join(ROOT_DIR, "bin", "publish-readiness"),
                                        "--only", "spec,cli_list,cli_install")
 
@@ -41,7 +42,8 @@ RSpec.describe "PublishReadinessSystem" do
   end
 
   it "readiness rejects unknown checks" do
-    _out, err, status = Open3.capture3(RbConfig.ruby, File.join(ROOT_DIR, "bin", "publish-readiness"),
+    _out, err, status = Open3.capture3(RbConfig.ruby,
+                                       File.join(ROOT_DIR, "bin", "publish-readiness"),
                                        "--only", "publish")
 
     expect(status).not_to be_success
@@ -65,7 +67,9 @@ RSpec.describe "PublishReadinessSystem" do
     reusable = File.read(File.join(ROOT_DIR, ".github", "workflows", "reusable-ruby-ci.yml"),
                          encoding: "UTF-8")
 
-    expect(workflow.include?("bin/skills-spec-check") || reusable.include?("bin/skills-spec-check")).to be true
+    has_check = workflow.include?("bin/skills-spec-check") ||
+                reusable.include?("bin/skills-spec-check")
+    expect(has_check).to be true
   end
 
   it "validator executes this system test" do

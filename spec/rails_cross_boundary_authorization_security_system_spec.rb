@@ -36,7 +36,8 @@ RSpec.describe "RailsCrossBoundaryAuthorizationSecuritySystem" do
 
     expect(retired).to eq("rails-authorization")
     expect(s.fetch("path")).to eq("skills/rails-authorization/SKILL.md")
-    expect(m.fetch("evaluations").fetch("rails-authorization").fetch("paths")).to include("evals/rails/cross-boundary-authorization-contract.yml")
+    evals = m.fetch("evaluations").fetch("rails-authorization").fetch("paths")
+    expect(evals).to include("evals/rails/cross-boundary-authorization-contract.yml")
   end
 
   it "manifest registers cross boundary patterns" do

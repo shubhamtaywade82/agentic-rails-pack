@@ -44,12 +44,15 @@ RSpec.describe "RoutingCampaignProvenanceBindingSystem" do
       repository = {
         "git_sha" => sha,
         "manifest_sha256" => "0" * 64,
-        "campaign_manifest_sha256" => Digest::SHA256.file(File.join(ROOT_DIR,
-                                                                    "router/ROUTING_CAMPAIGN.yml")).hexdigest,
-        "routing_cases_sha256" => Digest::SHA256.file(File.join(ROOT_DIR,
-                                                                "router/ROUTING_CASES.yml")).hexdigest,
-        "routing_contract_sha256" => Digest::SHA256.file(File.join(ROOT_DIR,
-                                                                   "router/ROUTING.md")).hexdigest
+        "campaign_manifest_sha256" => Digest::SHA256.file(
+          File.join(ROOT_DIR, "router/ROUTING_CAMPAIGN.yml")
+        ).hexdigest,
+        "routing_cases_sha256" => Digest::SHA256.file(
+          File.join(ROOT_DIR, "router/ROUTING_CASES.yml")
+        ).hexdigest,
+        "routing_contract_sha256" => Digest::SHA256.file(
+          File.join(ROOT_DIR, "router/ROUTING.md")
+        ).hexdigest
       }
       File.write(File.join(dir, "preflight.json"),
                  JSON.pretty_generate({ "repository" => repository }))

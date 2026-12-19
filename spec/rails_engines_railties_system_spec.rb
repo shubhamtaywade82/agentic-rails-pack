@@ -35,8 +35,10 @@ RSpec.describe "RailsEnginesRailtiesSystem" do
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
-    expect(m.fetch("patterns").fetch("testing").fetch("paths")).to include("patterns/rails/engine-dummy-app-testing.md")
-    expect(m.fetch("evaluations").fetch("rails-engines-railties-engineering").fetch("paths")).to include("evals/rails/engines-railties-contract.yml")
+    expect(m.fetch("patterns").fetch("testing").fetch("paths"))
+      .to include("patterns/rails/engine-dummy-app-testing.md")
+    eval_paths = m.fetch("evaluations").fetch("rails-engines-railties-engineering").fetch("paths")
+    expect(eval_paths).to include("evals/rails/engines-railties-contract.yml")
   end
 
   it "router agents validator" do
@@ -69,10 +71,13 @@ RSpec.describe "RailsEnginesRailtiesSystem" do
                   encoding: "UTF-8")
 
     [
-      "Core contract", "Repository inspection", "Engine boundary and isolation", "Mounting and routing",
+      "Core contract", "Repository inspection", "Engine boundary and isolation",
+      "Mounting and routing",
       "Engine configuration", "Railtie and initialization", "Dependencies and compatibility",
       "Autoloading and load order", "Generators, tasks, and migrations", "Testing strategy"
     ].each { |x| expect(s).to include(x) }
-    expect(s).to include("Do not claim engine compatibility or isolation from static structure alone.")
+    expect(s).to include(
+      "Do not claim engine compatibility or isolation from static structure alone."
+    )
   end
 end

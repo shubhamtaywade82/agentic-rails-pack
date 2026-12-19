@@ -9,25 +9,25 @@ require "yaml"
 
 RSpec.describe "ActiveJobTransactionalEnqueueVerifier" do
   let(:verifier) { File.join(ROOT_DIR, "scripts", "verify_active_job_eval.rb") }
-  let(:removed_config) { "Rails.application.config.active_job.enqueue_after_transaction_commit = true" }
+  let(:removed_config) do
+    "Rails.application.config.active_job.enqueue_after_transaction_commit = true"
+  end
+
+  def write_functional_fixture(workspace, source)
+    FileUtils.mkdir_p(File.join(workspace, "app", "jobs"))
+    File.write(File.join(workspace, "app", "jobs", "publish_account_job.rb"), source)
+    eval_file = File.join(workspace, "evaluation.yml")
+    File.write(eval_file, YAML.dump("id" => "transactional-enqueue", "checks" => ["functional"]))
+    [eval_file, File.join(workspace, "result.json")]
+  end
 
   def run_functional(source)
     Dir.mktmpdir do |workspace|
-      FileUtils.mkdir_p(File.join(workspace, "app", "jobs"))
-      File.write(File.join(workspace, "app", "jobs", "publish_account_job.rb"), source)
-      eval_file = File.join(workspace, "evaluation.yml")
-      File.write(eval_file, YAML.dump("id" => "transactional-enqueue", "checks" => ["functional"]))
-      result_file = File.join(workspace, "result.json")
+      eval_file, result_file = write_functional_fixture(workspace, source)
+      env = { "RUBY_AGENT_EVAL_ROOT" => ROOT_DIR, "RUBY_AGENT_EVAL_FILE" => eval_file,
+              "RUBY_AGENT_EVAL_RESULT_FILE" => result_file }
 
-      Open3.capture3(
-        {
-          "RUBY_AGENT_EVAL_ROOT" => ROOT_DIR,
-          "RUBY_AGENT_EVAL_FILE" => eval_file,
-          "RUBY_AGENT_EVAL_RESULT_FILE" => result_file
-        },
-        RbConfig.ruby, verifier,
-        chdir: workspace
-      )
+      Open3.capture3(env, RbConfig.ruby, verifier, chdir: workspace)
       JSON.parse(File.read(result_file, encoding: "UTF-8")).dig("checks", "functional")
     end
   end

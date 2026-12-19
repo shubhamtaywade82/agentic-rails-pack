@@ -93,8 +93,12 @@ RSpec.describe "RailsActionMailerSystem" do
       "Testing"
     ].each { |section| expect(skill).to include(section) }
 
-    expect(skill).to include("Do not use synchronous delivery from request paths merely because it is simpler.")
-    expect(skill).to include("Do not assume a failed SMTP/API call means the provider definitely did not send.")
+    expect(skill).to include(
+      "Do not use synchronous delivery from request paths merely because it is simpler."
+    )
+    expect(skill).to include(
+      "Do not assume a failed SMTP/API call means the provider definitely did not send."
+    )
     expect(skill).to include("Never print SMTP credentials")
   end
 end

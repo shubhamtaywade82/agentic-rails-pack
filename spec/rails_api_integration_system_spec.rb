@@ -33,10 +33,13 @@ RSpec.describe "RailsApiIntegrationSystem" do
     expect(skill.fetch("triggers")).to include("webhook")
     expect(skill.fetch("triggers")).to include("idempotency key")
 
-    expect(manifest.fetch("patterns").fetch("rails").fetch("paths")).to include("patterns/rails/api-contract-versioning.md")
-    expect(manifest.fetch("patterns").fetch("rails").fetch("paths")).to include("patterns/rails/webhook-ingestion.md")
-    expect(manifest.fetch("patterns").fetch("rails").fetch("paths")).to include("patterns/rails/idempotent-request.md")
-    expect(manifest.fetch("patterns").fetch("ruby-design").fetch("paths")).to include("patterns/ruby-design/resilient-http-client.md")
+    rails_paths = manifest.fetch("patterns").fetch("rails").fetch("paths")
+    design_paths = manifest.fetch("patterns").fetch("ruby-design").fetch("paths")
+
+    expect(rails_paths).to include("patterns/rails/api-contract-versioning.md")
+    expect(rails_paths).to include("patterns/rails/webhook-ingestion.md")
+    expect(rails_paths).to include("patterns/rails/idempotent-request.md")
+    expect(design_paths).to include("patterns/ruby-design/resilient-http-client.md")
   end
 
   it "api evaluations activate skill" do

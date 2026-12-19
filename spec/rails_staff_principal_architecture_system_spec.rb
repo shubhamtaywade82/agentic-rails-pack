@@ -35,7 +35,8 @@ RSpec.describe "RailsStaffPrincipalArchitectureSystem" do
     s = m.fetch("skills").fetch("rails-architecture")
     eval_paths = m.fetch("evaluations").fetch("rails-architecture").fetch("paths")
 
-    expect(m.fetch("retired_skills").fetch("rails-staff-principal-architecture")).to eq("rails-architecture")
+    retired = m.fetch("retired_skills").fetch("rails-staff-principal-architecture")
+    expect(retired).to eq("rails-architecture")
     expect(s.fetch("path")).to eq("skills/rails-architecture/SKILL.md")
     expect(eval_paths).to include("evals/rails/staff-principal-architecture-contract.yml")
   end

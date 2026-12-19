@@ -42,7 +42,7 @@ RSpec.describe "RfeDiscoveryAdapterSystem" do
     graph = { "nodes" => [{ "file" => "app/models/user.rb" }] }
     report = adapter.map_to_task_impact(task_id: "NEM-001", stack: "agentic-rails", graph: graph)
 
-    expect(%w[R0 R1 R2 R3 R4]).to include(report["risk"])
+    expect(report["risk"]).to match(/\AR[0-4]\z/)
     expect(report["provenance"]).to be_a(Array)
   end
 

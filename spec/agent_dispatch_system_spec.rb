@@ -17,7 +17,7 @@ require "json"
 #   - audit trail: every attempt appends a JSON line with role, exit code, duration
 #   - malformed payload: escalation, not retry
 module AgentDispatchHarness
-  DISPATCHER = File.join(ROOT_DIR, "scripts", "agent_dispatch.rb")
+  DISPATCHER_adbe8b = File.join(ROOT_DIR, "scripts", "agent_dispatch.rb")
 
   private
 
@@ -33,7 +33,7 @@ module AgentDispatchHarness
   end
 
   def run_dispatcher(env, *, chdir: Dir.pwd)
-    Open3.capture3(env, RbConfig.ruby, DISPATCHER, *, chdir: chdir)
+    Open3.capture3(env, RbConfig.ruby, DISPATCHER_adbe8b, *, chdir: chdir)
   end
 
   def read_audit(path)
@@ -64,132 +64,135 @@ module AgentDispatchHarness
   end
 end
 
-RSpec.describe "AgentDispatchSystemTest" do
+RSpec.describe "AgentDispatch" do
   include AgentDispatchHarness
 
-  it "test_skips_failsafe_when_agent_command_is_unset" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
+  describe "AgentDispatchSystemTest" do
+    it "test_skips_failsafe_when_agent_command_is_unset" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        payload = write_payload(dir, "issue" => 1)
+        env = base_env.merge("AGENT_COMMAND" => "")
+        stdout, _stderr, status = run_dispatcher(env, "--role", "issue-triage",
+                                                 "--payload", payload)
+
+        expect(status).to be_success,
+                          "unset AGENT_COMMAND must exit 0 (fail-safe), " \
+                          "got exit #{status.exitstatus}"
+        expect(stdout).to include("skipped")
+        expect(stdout).to include("fail-safe")
+      end
+    end
+
+    it "test_sanitizes_secret_shaped_strings_from_payload" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        secret = "ghp_#{'a' * 36}"
+        status, captured = capture_prompt(dir, "token was #{secret}")
+
+        expect(status).to be_success
+        expect(captured).not_to include(secret, "the PAT-shaped string must never reach the prompt")
+        expect(captured).to include("[REDACTED]")
+      end
+    end
+
+    it "test_successful_agent_run_passes_through" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        payload = write_payload(dir, "issue" => 1)
+        env = base_env.merge("AGENT_COMMAND" => "echo agent-ok")
+        stdout, _stderr, status = run_dispatcher(env, "--role", "pr-reviewer", "--payload", payload)
+
+        expect(status).to be_success
+        expect(stdout).to include("agent-ok")
+      end
+    end
+
+    it "test_malformed_payload_escalates_without_retry" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        bad_payload = File.join(dir, "bad.json")
+        File.write(bad_payload, "{not valid json")
+
+        ran_file = File.join(dir, "ran")
+        env = base_env.merge("AGENT_COMMAND" => "touch #{ran_file}")
+        _out, stderr, status = run_dispatcher(env, "--role", "issue-triage",
+                                              "--payload", bad_payload)
+
+        expect(status).not_to be_success, "malformed payload is an escalation, not a retry"
+        expect(stderr).to include("not valid JSON")
+        expect(File.exist?(ran_file)).to be false
+      end
+    end
+
+    it "test_rejects_unknown_role" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        payload = write_payload(dir, "issue" => 1)
+        env = base_env.merge("AGENT_COMMAND" => "echo should-not-run")
+        _out, stderr, status = run_dispatcher(env, "--role", "not-a-role", "--payload", payload)
+
+        expect(status).not_to be_success
+        expect(stderr).to match(/role|usage/i)
+      end
+    end
+  end
+
+  describe "AgentDispatchBoundedAutonomyTest" do
+    it "test_failing_agent_escalates_after_bounded_attempts" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        stderr, status, _entries = run_failing_agent(dir)
+
+        expect(status).not_to be_success,
+                              "a persistently failing agent must escalate (non-zero exit)"
+        expect(stderr).to include("exhausted 2 attempts")
+      end
+    end
+
+    it "test_failing_agent_audit_records_exactly_the_bounded_attempts_and_escalation" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        _stderr, _status, entries = run_failing_agent(dir)
+        attempts = entries.select { |e| e["event"] == "attempt" }
+
+        expect(attempts.length).to eq(2)
+        expect(entries.find { |e| e["event"] == "escalated" }).not_to be_nil
+      end
+    end
+
+    it "test_audit_log_records_every_attempt" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        status, entries = run_passing_agent(dir)
+
+        expect(status).to be_success
+        expect(entries.length).to be >= 1
+        expect(entries.last.values_at("event", "role")).to eq(%w[attempt pr-reviewer])
+      end
+    end
+
+    it "test_audit_entry_records_exit_code_and_duration" do
+      Dir.mktmpdir("agent-dispatch-") do |dir|
+        _status, entries = run_passing_agent(dir)
+
+        expect(entries.length).to be >= 1
+        expect(entries.last).to include("exit_code")
+        expect(entries.last).to include("duration_seconds")
+      end
+    end
+
+    private
+
+    def run_failing_agent(dir)
       payload = write_payload(dir, "issue" => 1)
-      env = base_env.merge("AGENT_COMMAND" => "")
-      stdout, _stderr, status = run_dispatcher(env, "--role", "issue-triage", "--payload", payload)
-
-      expect(status).to be_success,
-                        "unset AGENT_COMMAND must exit 0 (fail-safe), got exit #{status.exitstatus}"
-      expect(stdout).to include("skipped")
-      expect(stdout).to include("fail-safe")
+      audit_log = File.join(dir, "audit.jsonl")
+      # Fail immediately; keep backoff short so the test is fast.
+      env = base_env.merge("AGENT_COMMAND" => "exit 7", "AGENT_MAX_ATTEMPTS" => "2")
+      _out, stderr, status = run_dispatcher(env, "--role", "ci-investigator",
+                                            "--payload", payload, "--audit-log", audit_log)
+      [stderr, status, read_audit(audit_log)]
     end
-  end
 
-  it "test_sanitizes_secret_shaped_strings_from_payload" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
-      secret = "ghp_#{'a' * 36}"
-      status, captured = capture_prompt(dir, "token was #{secret}")
-
-      expect(status).to be_success
-      expect(captured).not_to include(secret, "the PAT-shaped string must never reach the prompt")
-      expect(captured).to include("[REDACTED]")
-    end
-  end
-
-  it "test_successful_agent_run_passes_through" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
+    def run_passing_agent(dir)
       payload = write_payload(dir, "issue" => 1)
-      env = base_env.merge("AGENT_COMMAND" => "echo agent-ok")
-      stdout, _stderr, status = run_dispatcher(env, "--role", "pr-reviewer", "--payload", payload)
-
-      expect(status).to be_success
-      expect(stdout).to include("agent-ok")
-    end
-  end
-
-  it "test_malformed_payload_escalates_without_retry" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
-      bad_payload = File.join(dir, "bad.json")
-      File.write(bad_payload, "{not valid json")
-
-      ran_file = File.join(dir, "ran")
-      env = base_env.merge("AGENT_COMMAND" => "touch #{ran_file}")
-      _out, stderr, status = run_dispatcher(env, "--role", "issue-triage", "--payload", bad_payload)
-
-      expect(status).not_to be_success, "malformed payload is an escalation, not a retry"
-      expect(stderr).to include("not valid JSON")
-      expect(File.exist?(ran_file)).to be false
-    end
-  end
-
-  it "test_rejects_unknown_role" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
-      payload = write_payload(dir, "issue" => 1)
-      env = base_env.merge("AGENT_COMMAND" => "echo should-not-run")
-      _out, stderr, status = run_dispatcher(env, "--role", "not-a-role", "--payload", payload)
-
-      expect(status).not_to be_success
-      expect(stderr).to match(/role|usage/i)
-    end
-  end
-end
-
-RSpec.describe "AgentDispatchBoundedAutonomyTest" do
-  include AgentDispatchHarness
-
-  it "test_failing_agent_escalates_after_bounded_attempts" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
-      stderr, status, _entries = run_failing_agent(dir)
-
-      expect(status).not_to be_success,
-                            "a persistently failing agent must escalate (non-zero exit)"
-      expect(stderr).to include("exhausted 2 attempts")
-    end
-  end
-
-  it "test_failing_agent_audit_records_exactly_the_bounded_attempts_and_escalation" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
-      _stderr, _status, entries = run_failing_agent(dir)
-      attempts = entries.select { |e| e["event"] == "attempt" }
-
-      expect(attempts.length).to eq(2)
-      expect(entries.find { |e| e["event"] == "escalated" }).not_to be_nil
-    end
-  end
-
-  it "test_audit_log_records_every_attempt" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
-      status, entries = run_passing_agent(dir)
-
-      expect(status).to be_success
-      expect(entries.length).to be >= 1
-      expect(entries.last.values_at("event", "role")).to eq(%w[attempt pr-reviewer])
-    end
-  end
-
-  it "test_audit_entry_records_exit_code_and_duration" do
-    Dir.mktmpdir("agent-dispatch-") do |dir|
-      _status, entries = run_passing_agent(dir)
-
-      expect(entries.length).to be >= 1
-      expect(entries.last).to include("exit_code")
-      expect(entries.last).to include("duration_seconds")
-    end
-  end
-
-  private
-
-  def run_failing_agent(dir)
-    payload = write_payload(dir, "issue" => 1)
-    audit_log = File.join(dir, "audit.jsonl")
-    # Fail immediately; keep backoff short so the test is fast.
-    env = base_env.merge("AGENT_COMMAND" => "exit 7", "AGENT_MAX_ATTEMPTS" => "2")
-    _out, stderr, status = run_dispatcher(env, "--role", "ci-investigator",
+      audit_log = File.join(dir, "audit.jsonl")
+      env = base_env.merge("AGENT_COMMAND" => "echo ok")
+      _out, _err, status = run_dispatcher(env, "--role", "pr-reviewer",
                                           "--payload", payload, "--audit-log", audit_log)
-    [stderr, status, read_audit(audit_log)]
-  end
-
-  def run_passing_agent(dir)
-    payload = write_payload(dir, "issue" => 1)
-    audit_log = File.join(dir, "audit.jsonl")
-    env = base_env.merge("AGENT_COMMAND" => "echo ok")
-    _out, _err, status = run_dispatcher(env, "--role", "pr-reviewer",
-                                        "--payload", payload, "--audit-log", audit_log)
-    [status, read_audit(audit_log)]
+      [status, read_audit(audit_log)]
+    end
   end
 end

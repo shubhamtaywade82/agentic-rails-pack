@@ -16,7 +16,17 @@ RSpec.describe "RoutingExperimentSystem" do
       File.write(baseline_router, "# Routing contract\nBASELINE\n")
       File.write(candidate_router, "# Routing contract\nCANDIDATE\n")
 
-      command = "ruby -rjson -e 'router=ENV.fetch(%q[RUBY_AGENT_ROUTING_ROUTER_FILE]); result=ENV.fetch(%q[RUBY_AGENT_ROUTING_RESULT_FILE]); candidate=File.read(router).include?(%q[CANDIDATE]); case_id=ENV.fetch(%q[RUBY_AGENT_ROUTING_CASE_ID]); improved=(candidate && case_id == %q[password-recovery-not-authorization]); payload={protocol_version:1,case_id:case_id,primary_skill:(improved ? %q[rails-authentication] : %q[rails-active-record]),secondary_skills:[],reason:%q[test]}; File.write(result, JSON.generate(payload))'"
+      agent_script = <<~RUBY.tr("\n", " ")
+        router=ENV.fetch(%q[RUBY_AGENT_ROUTING_ROUTER_FILE]);
+        result=ENV.fetch(%q[RUBY_AGENT_ROUTING_RESULT_FILE]);
+        candidate=File.read(router).include?(%q[CANDIDATE]);
+        case_id=ENV.fetch(%q[RUBY_AGENT_ROUTING_CASE_ID]);
+        improved=(candidate && case_id == %q[password-recovery-not-authorization]);
+        skill=improved ? %q[rails-authentication] : %q[rails-active-record];
+        payload={protocol_version:1,case_id:case_id,primary_skill:skill,secondary_skills:[],reason:%q[test]};
+        File.write(result, JSON.generate(payload))
+      RUBY
+      command = "ruby -rjson -e '#{agent_script.strip}'"
 
       stdout, stderr, status = Open3.capture3(
         RbConfig.ruby,
@@ -38,17 +48,22 @@ RSpec.describe "RoutingExperimentSystem" do
       comparison = JSON.parse(File.read(File.join(output, "comparison.json"), encoding: "UTF-8"))
       evidence = JSON.parse(File.read(File.join(output, "evidence.json"), encoding: "UTF-8"))
 
-      expect(baseline.fetch("metrics").fetch("primary_accuracy") == 1.0).to be false
+      expect(baseline.fetch("metrics").fetch("primary_accuracy")).to be < 1.0
       cases = YAML.safe_load(
         File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"),
                   encoding: "UTF-8"), permitted_classes: [], aliases: false
       ).fetch("cases")
       correct = cases.count do |routing_case|
-        answer = routing_case.fetch("id") == "password-recovery-not-authorization" ? "rails-authentication" : "rails-active-record"
+        answer = if routing_case.fetch("id") == "password-recovery-not-authorization"
+                   "rails-authentication"
+                 else
+                   "rails-active-record"
+                 end
         Array(routing_case.fetch("primary_skills")).include?(answer)
       end
 
-      expect(candidate.fetch("metrics").fetch("primary_accuracy")).to be_within(0.0001).of(correct.fdiv(cases.length))
+      expect(candidate.fetch("metrics").fetch("primary_accuracy"))
+        .to be_within(0.0001).of(correct.fdiv(cases.length))
       expect(comparison.fetch("gate").fetch("passed")).to be true
       expect(baseline.fetch("agent").fetch("model")).to eq("test-model")
       expect(candidate.fetch("agent").fetch("model")).to eq("test-model")

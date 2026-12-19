@@ -32,8 +32,10 @@ RSpec.describe "RailsSecurityEngineeringSystem" do
 
     expect(retired).to eq("rails-security")
     expect(skill.fetch("path")).to eq("skills/rails-security/SKILL.md")
-    expect(["threat model", "tenant isolation", "secret management", "SSRF architecture",
-            "dependency supply chain", "security regression"].all? { |t| skill.fetch("triggers").include?(t) }).to be true
+    triggers = skill.fetch("triggers")
+    expected_triggers = ["threat model", "tenant isolation", "secret management",
+                         "SSRF architecture", "dependency supply chain", "security regression"]
+    expect(expected_triggers.all? { |t| triggers.include?(t) }).to be true
   end
 
   it "manifest registers security patterns" do

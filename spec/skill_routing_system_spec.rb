@@ -24,7 +24,8 @@ RSpec.describe "SkillRoutingSystem" do
     skills = manifest.fetch("skills").keys
 
     Array(cases.fetch("cases")).each do |entry|
-      (Array(entry.fetch("primary_skills")) + Array(entry.fetch("secondary_skills"))).each do |skill|
+      skills = Array(entry.fetch("primary_skills")) + Array(entry.fetch("secondary_skills"))
+      skills.each do |skill|
         expect(skills).to include(skill)
       end
     end

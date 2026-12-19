@@ -32,14 +32,19 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
 
     expect(s.fetch("path")).to eq("skills/rails-encryption-credentials-engineering/SKILL.md")
     %w[credentials config/credentials.yml.enc config/credentials master.key RAILS_MASTER_KEY
-       credentials:edit credentials:show secret_key_base Active Record Encryption ActiveRecord::Encryption encrypts deterministic encryption encrypted attribute key rotation db:encryption:init].each do |t|
+       credentials:edit credentials:show secret_key_base Active Record Encryption
+       ActiveRecord::Encryption encrypts deterministic encryption encrypted attribute
+       key rotation db:encryption:init].each do |t|
       expect(s.fetch("triggers")).to include(t)
     end
     rails = m.fetch("patterns").fetch("rails").fetch("paths")
 
     required_paths.grep(%r{^patterns/rails/}).each { |p| expect(rails).to include(p) }
-    expect(m.fetch("patterns").fetch("testing").fetch("paths")).to include("patterns/rails/credentials-testing-contract.md")
-    expect(m.fetch("evaluations").fetch("rails-encryption-credentials-engineering").fetch("paths")).to include("evals/rails/encryption-credentials-contract.yml")
+    expect(m.fetch("patterns").fetch("testing").fetch("paths"))
+      .to include("patterns/rails/credentials-testing-contract.md")
+    eval_paths = m.fetch("evaluations")
+                  .fetch("rails-encryption-credentials-engineering").fetch("paths")
+    expect(eval_paths).to include("evals/rails/encryption-credentials-contract.yml")
   end
 
   it "router agents validator" do
@@ -60,7 +65,8 @@ RSpec.describe "RailsEncryptionCredentialsSystem" do
   it "evaluation contract" do
     e = YAML.safe_load(File.read(
                          File.join(ROOT_DIR,
-                                   "evals/rails/encryption-credentials-contract.yml"), encoding: "UTF-8"
+                                   "evals/rails/encryption-credentials-contract.yml"),
+                         encoding: "UTF-8"
                        ))
 
     expect(e.fetch("skills")).to include("rails-encryption-credentials-engineering")

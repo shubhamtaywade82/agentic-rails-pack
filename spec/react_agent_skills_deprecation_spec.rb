@@ -11,7 +11,8 @@ RSpec.describe "ReactAgentSkillsDeprecation" do
       "react-component-engineering" => "react-agent-skills / react-component-engineering",
       "react-state-effects" => "react-agent-skills / react-hooks-effects + react-state-management",
       "react-data-fetching" => "react-agent-skills / react-data-fetching",
-      "react-testing-engineering" => "react-agent-skills / react-testing-engineering + frontend-e2e",
+      "react-testing-engineering" =>
+        "react-agent-skills / react-testing-engineering + frontend-e2e",
       "react-accessibility-performance" =>
         "react-agent-skills / react-accessibility + react-performance",
       "react-architecture" => "react-agent-skills / react-architecture"

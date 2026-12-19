@@ -80,7 +80,9 @@ RSpec.describe "RailsIncidentEngineeringSystem" do
       "Incident-to-engineering feedback loop"
     ].each { |section| expect(skill).to include(section) }
 
-    expect(skill).to include("Do not close an incident solely because error logs stopped increasing.")
+    expect(skill).to include(
+      "Do not close an incident solely because error logs stopped increasing."
+    )
     expect(skill).to include("Never execute destructive SQL")
     expect(skill).to include("Never add credentials")
   end

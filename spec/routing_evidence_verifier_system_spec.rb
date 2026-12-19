@@ -6,8 +6,10 @@ require "rbconfig"
 RSpec.describe "RoutingEvidenceVerifierSystem" do
   it "verifier rejects non json input" do
     verifier = File.join(ROOT_DIR, "bin", "routing-evidence-verify")
-    _stdout, stderr, status = Open3.capture3(RbConfig.ruby, verifier,
-                                             File.join(ROOT_DIR, "docs", "ROUTING_EVIDENCE_SCHEMA.md"), chdir: ROOT_DIR)
+    _stdout, stderr, status = Open3.capture3(
+      RbConfig.ruby, verifier, File.join(ROOT_DIR, "docs", "ROUTING_EVIDENCE_SCHEMA.md"),
+      chdir: ROOT_DIR
+    )
 
     expect(status).not_to be_success
     expect(stderr).not_to be_empty
