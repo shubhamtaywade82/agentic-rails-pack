@@ -456,12 +456,6 @@ Minitest/MultipleAssertions:
     - 'test/stack_minimality_system_test.rb'
     - 'test/stack_minimality_tools_system_test.rb'
 
-# Offense count: 2
-Minitest/NonPublicTestMethod:
-  Exclude:
-    - 'test/routing_campaign_evidence_integrity_system_test.rb'
-    - 'test/routing_evidence_archive_system_test.rb'
-
 # Offense count: 15
 # Configuration parameters: MinSize.
 Performance/CollectionLiteralInLoop:

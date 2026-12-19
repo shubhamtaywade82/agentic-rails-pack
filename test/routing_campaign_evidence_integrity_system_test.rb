@@ -196,9 +196,9 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
         File.write(
           raw_result_file,
           "#{JSON.pretty_generate(
-            "primary_skill" => primary,
-            "secondary_skills" => secondary,
-            "reason" => "fixture"
+            'primary_skill' => primary,
+            'secondary_skills' => secondary,
+            'reason' => 'fixture'
           )}\n",
           encoding: "UTF-8"
         )
@@ -319,6 +319,8 @@ class RoutingCampaignEvidenceIntegritySystemTest < Minitest::Test
       }
     }
   end
+
+  public
 
   def test_validator_executes_this_system_test
     source = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")

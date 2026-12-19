@@ -179,9 +179,9 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         File.write(
           raw_path,
           "#{JSON.pretty_generate(
-            "primary_skill" => primary,
-            "secondary_skills" => [],
-            "reason" => "fixture"
+            'primary_skill' => primary,
+            'secondary_skills' => [],
+            'reason' => 'fixture'
           )}\n",
           encoding: "UTF-8"
         )
@@ -229,6 +229,8 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
       "cases" => runs
     }
   end
+
+  public
 
   def test_validator_executes_this_system_test
     validator = File.read(File.join(ROOT, "bin", "validate"), encoding: "UTF-8")
