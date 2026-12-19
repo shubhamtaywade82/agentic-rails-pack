@@ -50,11 +50,22 @@ RSpec.describe "DataCatalogsSystemTest" do
     expect(stdout).to include("Data catalog audit passed.")
   end
 
+  it "test_audit_accepts_the_untouched_fixture" do
+    with_fixture do |dir|
+      _stdout, stderr, status = audit(dir)
+
+      expect(status).to be_success, stderr.to_s
+    end
+  end
+
   it "test_audit_rejects_an_owner_that_is_not_an_installed_skill" do
     with_fixture do |dir|
       make_catalog(dir, "alpha", catalog(owner: "missing-skill"))
 
-      expect(audit_status(dir)).not_to be_success, "an owner with no SKILL.md must fail"
+      _stdout, stderr, status = audit(dir)
+
+      expect(status).not_to be_success, "an owner with no SKILL.md must fail"
+      expect(stderr).to include("has no skills/")
     end
   end
 
@@ -62,7 +73,10 @@ RSpec.describe "DataCatalogsSystemTest" do
     with_fixture do |dir|
       make_catalog(dir, "alpha", catalog(owner: "alpha").sub(/^selection:.*\z/m, ""))
 
-      expect(audit_status(dir)).not_to be_success, "a missing top-level key must fail"
+      _stdout, stderr, status = audit(dir)
+
+      expect(status).not_to be_success, "a missing top-level key must fail"
+      expect(stderr).to include("missing top-level key(s)")
     end
   end
 
@@ -70,7 +84,10 @@ RSpec.describe "DataCatalogsSystemTest" do
     with_fixture do |dir|
       make_catalog(dir, "alpha", catalog(owner: "alpha").sub(/^    category: cat_one$\n/, ""))
 
-      expect(audit_status(dir)).not_to be_success, "a tool with no category must fail"
+      _stdout, stderr, status = audit(dir)
+
+      expect(status).not_to be_success, "a tool with no category must fail"
+      expect(stderr).to include("has no category")
     end
   end
 

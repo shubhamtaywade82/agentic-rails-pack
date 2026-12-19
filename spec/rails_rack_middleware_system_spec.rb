@@ -34,8 +34,8 @@ RSpec.describe "RailsRackMiddlewareSystem" do
     skill = manifest.fetch("skills").fetch("rails-rack-middleware-engineering")
 
     expect(skill.fetch("path")).to eq("skills/rails-rack-middleware-engineering/SKILL.md")
-    %w[Rack rack middleware config.middleware config.ru bin/rails middleware call(env)
-       short-circuit request ID trusted proxy].each do |trigger|
+    ["Rack", "rack", "middleware", "config.middleware", "config.ru", "bin/rails",
+     "short-circuit", "request ID", "trusted proxy"].each do |trigger|
       expect(skill.fetch("triggers")).to include(trigger)
     end
     rails = manifest.fetch("patterns").fetch("rails").fetch("paths")

@@ -21,12 +21,12 @@ RSpec.describe "SkillRoutingSystem" do
                                         encoding: "UTF-8"))
     cases = YAML.safe_load(File.read(File.join(ROOT_DIR, "router", "ROUTING_CASES.yml"),
                                      encoding: "UTF-8"))
-    skills = manifest.fetch("skills").keys
+    registered = manifest.fetch("skills").keys
 
     Array(cases.fetch("cases")).each do |entry|
-      skills = Array(entry.fetch("primary_skills")) + Array(entry.fetch("secondary_skills"))
-      skills.each do |skill|
-        expect(skills).to include(skill)
+      case_skills = Array(entry.fetch("primary_skills")) + Array(entry.fetch("secondary_skills"))
+      case_skills.each do |skill|
+        expect(registered).to include(skill)
       end
     end
   end
