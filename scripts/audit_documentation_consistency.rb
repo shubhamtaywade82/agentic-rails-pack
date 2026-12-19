@@ -109,12 +109,13 @@ expected_inventory.each do |label, count|
   errors << "README #{label} documentation is missing" if matches.empty?
   errors << "README #{label} count drift: #{matches.inspect} != #{count}" unless matches.all?(count)
 
-  handoff_pattern = case label
-                    when "Skills" then /- (\d+) skills/
-                    when "Implementation patterns" then /- (\d+) implementation patterns/
-                    when "Evaluation cases" then /- (\d+) evaluation cases/
-                    when "Dedicated system/contract tests" then %r{- (\d+) system/contract tests}
-                    end
+  handoff_patterns = {
+    "Skills" => /- (\d+) skills/,
+    "Implementation patterns" => /- (\d+) implementation patterns/,
+    "Evaluation cases" => /- (\d+) evaluation cases/,
+    "Dedicated system/contract tests" => %r{- (\d+) system/contract tests}
+  }
+  handoff_pattern = handoff_patterns.fetch(label)
   handoff_matches = handoff.scan(handoff_pattern).flatten.map(&:to_i)
   unless handoff_matches.all?(count) && !handoff_matches.empty?
     errors << "IMPLEMENTATION_HANDOFF.md #{label} count drift: #{handoff_matches.inspect} != #{count}"

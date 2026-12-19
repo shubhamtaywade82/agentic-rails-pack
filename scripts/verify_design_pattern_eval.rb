@@ -132,8 +132,7 @@ result = {
 
 File.write(
   ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"),
-  JSON.pretty_generate(result) + "
-",
+  "#{JSON.pretty_generate(result)}\n",
   encoding: "UTF-8"
 )
 

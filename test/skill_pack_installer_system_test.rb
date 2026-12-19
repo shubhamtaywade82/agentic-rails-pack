@@ -51,8 +51,8 @@ class SkillPackInstallerSystemTest < Minitest::Test
       <<~YAML
         version: 2
         name: test-pack
-        #{"retired_skills:\n" + retired.map { |old, new_name| "  #{old}: #{new_name}" }.join("\n") unless retired.empty?}
-        #{"relocated_skills:\n" + relocated.map { |old, target| "  #{old}: #{target}" }.join("\n") unless relocated.empty?}
+        #{"retired_skills:\n#{retired.map { |old, new_name| "  #{old}: #{new_name}" }.join("\n")}" unless retired.empty?}
+        #{"relocated_skills:\n#{relocated.map { |old, target| "  #{old}: #{target}" }.join("\n")}" unless relocated.empty?}
         patterns:
           testing:
             paths: []

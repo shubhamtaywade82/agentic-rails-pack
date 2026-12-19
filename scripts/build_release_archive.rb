@@ -111,11 +111,9 @@ pattern_count = Dir[File.join(ROOT, "patterns", "**", "*.md")].count do |p|
   !p.end_with?("/README.md")
 end
 
-git_sha = Dir.chdir(ROOT) do
-  out, _err, status = Open3.capture3("git", "rev-parse", "HEAD")
-  abort "unable to resolve git HEAD" unless status.success?
-  out.strip
-end
+out, _err, status = Open3.capture3("git", "rev-parse", "HEAD", chdir: ROOT)
+abort "unable to resolve git HEAD" unless status.success?
+git_sha = out.strip
 
 inventory = {
   "protocol_version" => 1,

@@ -178,11 +178,11 @@ class RoutingEvidenceArchiveSystemTest < Minitest::Test
         raw_path = File.join(run_dir, "result.json")
         File.write(
           raw_path,
-          JSON.pretty_generate(
+          "#{JSON.pretty_generate(
             "primary_skill" => primary,
             "secondary_skills" => [],
             "reason" => "fixture"
-          ) + "\n",
+          )}\n",
           encoding: "UTF-8"
         )
         {

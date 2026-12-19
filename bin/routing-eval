@@ -458,14 +458,14 @@ selected.each do |entry|
         if validation_errors.empty?
           atomic_write(
             File.join(run_dir, "run.json"),
-            JSON.pretty_generate(
+            "#{JSON.pretty_generate(
               "protocol_version" => 1,
               "case_id" => case_id,
               "run_number" => run_number,
               "status" => "completed",
               "result_sha256" => Digest::SHA256.file(result_file).hexdigest,
               "execution" => execution
-            ) + "\n"
+            )}\n"
           )
           case_runs.last["run_receipt_file"] = File.join(run_dir, "run.json")
         end

@@ -611,12 +611,6 @@ RSpec/MultipleExpectations:
     - 'spec/version_constraint_spec.rb'
     - 'spec/zeitwerk_check_spec.rb'
 
-# Offense count: 1
-# Configuration parameters: MinBranchesCount.
-Style/HashLikeCase:
-  Exclude:
-    - 'scripts/audit_documentation_consistency.rb'
-
 # Offense count: 10
 Style/MultilineBlockChain:
   Exclude:
@@ -629,24 +623,6 @@ Style/MultilineBlockChain:
     - 'scripts/verify_release_archive.rb'
     - 'scripts/verify_training_eval.rb'
     - 'scripts/verify_workshop_eval.rb'
-
-# Offense count: 7
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: Mode.
-Style/StringConcatenation:
-  Exclude:
-    - 'bin/routing-eval'
-    - 'scripts/verify_design_pattern_eval.rb'
-    - 'scripts/verify_rails_eval.rb'
-    - 'test/routing_campaign_evidence_integrity_system_test.rb'
-    - 'test/routing_evidence_archive_system_test.rb'
-    - 'test/skill_pack_installer_system_test.rb'
-
-# Offense count: 1
-# Configuration parameters: AllowCallWithBlock.
-ThreadSafety/DirChdir:
-  Exclude:
-    - 'scripts/build_release_archive.rb'
 
 # Offense count: 4
 ThreadSafety/NewThread:
