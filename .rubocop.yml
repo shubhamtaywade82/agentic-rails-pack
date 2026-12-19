@@ -124,6 +124,7 @@ Layout/HeredocArgumentClosingParenthesis:
 Style/TopLevelMethodDefinition:
   Enabled: true
   Exclude:
+    - adapters/**/*
     - bin/**/*
     - scripts/**/*
 
