@@ -3,6 +3,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
+# Every ruby below reads UTF-8 files (SKILL.md, manifests, docs). Under a C or
+# POSIX locale, the default in many containers and CI images, Ruby would read
+# them as US-ASCII and matching their content raises "invalid byte sequence".
+export RUBYOPT="${RUBYOPT:+$RUBYOPT }-EUTF-8"
+
 ruby "$ROOT/scripts/validate_skills.rb"
 ruby "$ROOT/scripts/validate_patterns.rb"
 ruby "$ROOT/scripts/validate_evals.rb"
