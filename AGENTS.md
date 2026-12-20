@@ -144,3 +144,16 @@ For changes to the skill repository itself:
 - resolve current Rails behavior from the supported Rails version before adding triggers or guidance;
 - treat Rails 8/8.1 additions such as ActiveJob::Continuable, structured Event Reporting, Local CI, Solid Cache/Cable, Kamal, and CLI credential fetching as version-sensitive framework concerns;
 - do not claim repository completeness from counts alone; verify executable registration, routing, evaluation coverage, and regression tests.
+
+## Universal Engineering Orchestration work
+
+For UEO assignments, first read
+`docs/integrations/universal-engineering-orchestration.md`.
+
+Resolve and follow the canonical README identified there. Work only on the
+assigned central work package. If the canonical documents or current acceptance
+records are inaccessible, stop and report the access limitation rather than
+inferring the architecture.
+
+Preserve existing developer work and keep this repository within its audited
+authority boundary.
