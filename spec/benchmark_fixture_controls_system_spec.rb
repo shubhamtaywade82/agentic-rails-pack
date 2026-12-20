@@ -16,7 +16,6 @@ module BenchmarkFixtureControlsSupport
   # A reference's own tests must pass against the reference. Tests that need a
   # Rails application cannot load in these workspaces and are covered by the
   # verifier's static checks instead.
-  UNBUNDLED_ENV_KEYS = %w[RUBYOPT RUBYLIB].freeze
   RAILS_TEST_MARKERS = [
     /require\s+"test_helper"/, /require\s+"application_system_test_case"/,
     /ActiveSupport::TestCase|ActionDispatch::IntegrationTest|ApplicationSystemTestCase/
@@ -45,15 +44,10 @@ module BenchmarkFixtureControlsSupport
 
   # Fixture subprocesses run under their own load path; the repo's bundle env
   # hides gems such as minitest that the fixture commands expect to find.
-  def with_unbundled_env
-    keys = ENV.keys.select do |key|
-      key.start_with?("BUNDLE", "BUNDLER") || UNBUNDLED_ENV_KEYS.include?(key)
-    end
-    saved = keys.to_h { |key| [key, ENV.fetch(key, nil)] }
-    keys.each { |key| ENV.delete(key) }
-    yield
-  ensure
-    saved.each { |key, value| ENV[key] = value }
+  def with_unbundled_env(&)
+    return yield unless defined?(Bundler)
+
+    Bundler.with_unbundled_env(&)
   end
 
   # Bootable fixtures boot a Bundler environment that needs network installs,
