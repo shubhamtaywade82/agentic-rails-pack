@@ -10,6 +10,13 @@ on:
       version:
         description: "Existing release tag to build and publish (e.g. v1.2.0)"
         required: true
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        description: "Release tag to build and publish"
+        required: true
+        type: string
 
 permissions:
   contents: write
