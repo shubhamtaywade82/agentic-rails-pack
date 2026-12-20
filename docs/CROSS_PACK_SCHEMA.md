@@ -66,6 +66,7 @@ v3 closes that gap with a **strict superset**: every v1 and v2 manifest remains 
 | `runtime` | `string` | yes | e.g. `MRI 3.2`, `Node.js 20.x`, `Bun 1.x`. |
 | `homepage` | `string` (URL) | optional | Repository URL. |
 | `license` | `string` (SPDX) | optional | e.g. `MIT`, `Apache-2.0`. |
+| `stacks` | `list[string]` | optional | Stack ids, as agentic-sdlc-kit detects them (`ruby`, `ruby-rails`, `node`, `node-typescript`, `react-typescript`, `nextjs`, ...), that this pack serves. The Kit's work router (`kit work route`, ADR-0052 in agentic-sdlc-kit) only offers a pack's skills on a repository with one of these stacks; without it the router falls back to `language`. |
 
 ### Per-skill entry (v3 superset)
 
@@ -84,6 +85,7 @@ A v3-aware loader accepts **all** of the following fields on each skill entry. E
 | `schema_version` | `int` | optional | NEW v3 | Per-skill v3 marker. If `3`, the entry is v3-aware. |
 | `description` | `string` | optional | NEW v3 | Prose summary. Recommended for v3 entries (mirrors SKILL.md frontmatter). |
 | `companion_owners` | `list[string]` | optional | NEW v3 | Companion-pack skill names that own related territory. e.g. ruby's `rails-active-record` might list `node-postgresql-persistence` as a companion owner for shared database concepts. |
+| `work_kinds` | `list[string]` | optional | NEW v3 | The kinds of work this skill serves, from agentic-sdlc-kit's `WORK_KINDS` (`explore`, `explain`, `research`, `spike`, `poc`, `design`, `architecture-review`, `feature`, `extend`, `fix`, `debug`, `refactor`, `cleanup`, `optimize`, `upgrade`, `migrate`, `test-improve`, `document`, `review`, `ci-fix`, `release`, `incident`, `chore`). The Kit's work router ranks a skill higher when the request is that kind of work, so activity skills (debugging, refactoring, review, performance) are found without the developer naming them. Unknown values are ignored. Set it only on skills whose subject is an activity. Also valid on `adapter_skills` entries. |
 
 ### `cross_pack:` section (NEW in v3)
 
