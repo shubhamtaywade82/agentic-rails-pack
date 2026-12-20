@@ -79,6 +79,6 @@ RSpec.describe("McpServerSystem") do
   it "validator executes this system test" do
     validate = File.read(File.join(ROOT_DIR, "bin", "validate"))
 
-    expect(validate).to(include("test/mcp_server_system_test.rb"))
+    expect(validate).to(include("bundle exec rspec"))
   end
 end

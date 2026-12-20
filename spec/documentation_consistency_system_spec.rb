@@ -34,7 +34,7 @@ module DocumentationAuditSupport
   end
 
   def copy_repository_inputs(dir)
-    %w[skills patterns evals test router].each do |path|
+    %w[skills patterns evals spec router].each do |path|
       FileUtils.cp_r(File.join(ROOT_DIR, path), dir)
     end
     FileUtils.mkdir_p(File.join(dir, "docs"))
@@ -78,7 +78,7 @@ RSpec.describe("DocumentationConsistency") do
     end
 
     it "test_validator_invokes_this_system_test" do
-      expect(source("bin/validate")).to(include("test/documentation_consistency_system_test.rb"))
+      expect(source("bin/validate")).to(include("bundle exec rspec"))
     end
   end
 

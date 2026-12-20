@@ -76,6 +76,6 @@ RSpec.describe("RubyRailsMcpToolsReferenceSystem") do
   end
 
   it "validator executes this system test" do
-    expect(source("bin/validate")).to(include("test/ruby_rails_mcp_tools_reference_system_test.rb"))
+    expect(source("bin/validate")).to(include("bundle exec rspec"))
   end
 end

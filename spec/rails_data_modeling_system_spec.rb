@@ -49,7 +49,7 @@ module RailsDataModelingContract
       "rails-data-modeling         -> decide the relationship",
     ],
     "skills/ruby-domain-modeling/SKILL.md" => ["use `rails-data-modeling`"],
-    "bin/validate" => ["test/rails_data_modeling_system_test.rb"],
+    "bin/validate" => ["bundle exec rspec"],
   }.freeze
 end
 

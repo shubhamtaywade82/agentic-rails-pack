@@ -32,7 +32,7 @@ RSpec.describe("ChangeReviewSystem") do
       "skills/ruby-api-design/SKILL.md" => ["**Deletion test**"],
       "skills/ruby-api-design/references/deep-modules.md" => ["## Dependency categories"],
       "skills/agent-workflow/SKILL.md" => ["## Implementation loop"],
-      "bin/validate" => ["test/change_review_system_test.rb"],
+      "bin/validate" => ["bundle exec rspec"],
     }.freeze
   end
 

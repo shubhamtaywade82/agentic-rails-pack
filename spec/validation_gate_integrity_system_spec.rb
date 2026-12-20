@@ -21,21 +21,25 @@ RSpec.describe("ValidationGateIntegritySystem") do
   end
 
   it "validation gate uses repository root for all ruby paths" do
-    ruby_lines = validate_script.lines.select { |line| line.start_with?("ruby ") }
-    unrooted = ruby_lines.reject { |line| line.include?("$ROOT/") }
+    commands = validate_script.lines.select do |line|
+      line.start_with?("ruby ") || line.include?("bundle exec rspec")
+    end
+    unrooted = commands.reject { |line| line.include?("$ROOT") }
 
     expect(unrooted).to(be_empty)
   end
 
-  it "validation gate invokes the framework drift check and test" do
+  it "validation gate invokes the framework drift check and RSpec suite" do
     script = validate_script
 
     expect(script).to(include('ruby "$ROOT/scripts/audit_framework_drift.rb"'))
-    expect(script).to(include('ruby -I"$ROOT/test" "$ROOT/test/framework_drift_system_test.rb"'))
+    expect(script).to(include('(cd "$ROOT" && bundle exec rspec)'))
   end
 
   it "validation gate has no unexplained duplicate commands" do
-    commands = validate_script.lines.map(&:strip).select { |line| line.start_with?("ruby ") }
+    commands = validate_script.lines.map(&:strip).select do |line|
+      line.start_with?("ruby ") || line.include?("bundle exec rspec")
+    end
     repeated = commands.tally.select { |_command, count| count > 1 }.keys
 
     expect(repeated - intentional_repeats.keys).to(be_empty)

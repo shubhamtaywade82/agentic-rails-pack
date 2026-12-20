@@ -1,7 +1,7 @@
 # Staged Evaluation (RFC 0001, Phase 4)
 
 **Status**: implemented — the smoke campaign runs end to end.
-**Scope**: `evals/staged/` (two public staged evaluations), `benchmarks/staged/` (campaign manifest, fixture registry, fixtures, references), `bin/staged-campaign` (the harness), `scripts/verify_staged_eval.rb` (the verifier), `agent-recordings/staged-smoke-v1/` (the smoke recording set), `test/staged_harness_system_test.rb` (integrity tests).
+**Scope**: `evals/staged/` (two public staged evaluations), `benchmarks/staged/` (campaign manifest, fixture registry, fixtures, references), `bin/staged-campaign` (the harness), `scripts/verify_staged_eval.rb` (the verifier), `agent-recordings/staged-smoke-v1/` (the smoke recording set), `spec/staged_harness_system_spec.rb` (integrity tests).
 
 ---
 

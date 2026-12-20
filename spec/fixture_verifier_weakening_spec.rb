@@ -11,7 +11,7 @@ require "yaml"
 # copy of the fixture test drops or alters an original assertion, and must pass
 # the same check when the original assertions are left in place. One fixture
 # per family is exercised here, with its reference implementation. The string
-# comparison itself is pinned by test/fixture_test_run_test.rb.
+# comparison itself is pinned by spec/fixture_test_run_spec.rb.
 RSpec.describe("FixtureVerifierWeakening") do
   around do |example|
     if defined?(Bundler)

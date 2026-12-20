@@ -39,6 +39,6 @@ RSpec.describe("RailsFlowExplorerRfeMcpSystem") do
   end
 
   it "validator executes this system test" do
-    expect(source("bin/validate")).to(include("test/rails_flow_explorer_rfe_mcp_system_test.rb"))
+    expect(source("bin/validate")).to(include("bundle exec rspec"))
   end
 end

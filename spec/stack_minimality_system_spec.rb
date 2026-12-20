@@ -118,6 +118,6 @@ RSpec.describe("StackMinimalitySkillPackSystem") do
   it "validator executes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to(include("test/stack_minimality_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 end

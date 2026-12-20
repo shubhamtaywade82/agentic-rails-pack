@@ -140,6 +140,6 @@ RSpec.describe("SkillSizePolicySystem") do
     validate = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
     expect(validate).to(include("scripts/validate_skills.rb"))
-    expect(validate).to(include("test/skill_size_policy_system_test.rb"))
+    expect(validate).to(include("bundle exec rspec"))
   end
 end

@@ -51,7 +51,7 @@ if File.file?(codeowners_path)
     evals/
     bin/
     scripts/
-    test/
+    spec/
     skill-manifest.yml
   ]
   missing_owners = protected_paths.reject { |path| codeowners.match?(/^#{Regexp.escape(path)}/) }

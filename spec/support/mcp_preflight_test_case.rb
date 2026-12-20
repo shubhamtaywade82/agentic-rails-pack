@@ -29,7 +29,7 @@ module McpPreflightTestCase
   def fake_registration(options, counter_path)
     {
       "command" => RbConfig.ruby,
-      "args" => [File.join(ROOT_DIR, "test", "fixtures", "mcp_preflight_fake_server.rb")],
+      "args" => [File.join(ROOT_DIR, "spec", "fixtures", "mcp_preflight_fake_server.rb")],
       "env" => {
         "MCP_PREFLIGHT_CALLS" => counter_path,
         "MCP_PREFLIGHT_FAKE_SERVER_OPTIONS" => JSON.generate(fake_options(options)),
@@ -86,7 +86,7 @@ module McpPreflightTestCase
   end
 
   def write_hard_deny_policy(path)
-    fixture = File.join(ROOT_DIR, "test", "fixtures", "mcp_preflight_hard_deny.yml")
+    fixture = File.join(ROOT_DIR, "spec", "fixtures", "mcp_preflight_hard_deny.yml")
     FileUtils.cp(fixture, path)
   end
 

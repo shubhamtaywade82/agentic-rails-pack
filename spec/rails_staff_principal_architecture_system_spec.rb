@@ -56,7 +56,7 @@ RSpec.describe("RailsStaffPrincipalArchitectureSystem") do
 
     expect(routing).to(include("Rails Staff and Principal Architecture"))
     expect(skill).to(include("staff-principal-tradeoffs.md"))
-    expect(validator).to(include("rails_staff_principal_architecture_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 
   it "evaluation contract" do

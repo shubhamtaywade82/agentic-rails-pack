@@ -43,6 +43,6 @@ RSpec.describe("RoutingReleaseReadinessSystem") do
   it "validator executes this system test" do
     source = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(source).to(include("test/routing_release_readiness_system_test.rb"))
+    expect(source).to(include("bundle exec rspec"))
   end
 end

@@ -53,7 +53,7 @@ RSpec.describe("RailsEnginesRailtiesSystem") do
     expect(routing).to(include("rails-engines-railties-engineering"))
     expect(change_contract).to(include("Rails Engine/Railtie changes"))
     expect(change_contract).to(include("isolate_namespace"))
-    expect(validator).to(include("rails_engines_railties_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 
   it "evaluation contract" do

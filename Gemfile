@@ -14,7 +14,6 @@ group :lint do
   # the lint bundle stays capped below 2.2.
   gem "parallel", "< 2.2", require: false
   gem "rubocop", "~> 1.90", require: false
-  gem "rubocop-minitest", require: false
   gem "rubocop-performance", require: false
   gem "rubocop-rspec", require: false
   gem "rubocop-thread_safety", require: false

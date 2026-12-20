@@ -24,7 +24,7 @@ The audit reports exact measurements rather than estimates for:
 - benchmark-backed versus explicitly static-only evaluation coverage;
 - routing trigger collisions and stale manifest skill paths.
 
-The public evaluation corpus has 150 evaluation files / 557 cases. Campaigns provide controlled benchmark coverage for 122 evaluation files — the entire campaign-eligible corpus, including the four event-driven messaging contracts promoted from static-only in Iteration 184, the seven distributed-systems and reliability contracts promoted in Iteration 185, and the transaction-isolation contract promoted in Iteration 186; the remaining non-campaign corpus is explicitly classified `coverage: static-only` (28 files / 66 cases), so no evaluation file is left unclassified. The existing corpus-quality audit and `test/corpus_quality_system_test.rb` remain authoritative for the exact static-only and unbenchmarked totals. A campaign defines the measurement protocol with independent fixture references and verifiers; actual model results remain separate empirical evidence, and the first real-model campaign evidence now exists through the recorded-agent transport (Iteration 187: seven evaluations in both paired configurations, graded by the real verifiers, with integrity guards and maintainer-model provenance documented in `agent-recordings/recorded-model-campaign-v1/recording-set.yml`).
+The public evaluation corpus has 150 evaluation files / 557 cases. Campaigns provide controlled benchmark coverage for 122 evaluation files — the entire campaign-eligible corpus, including the four event-driven messaging contracts promoted from static-only in Iteration 184, the seven distributed-systems and reliability contracts promoted in Iteration 185, and the transaction-isolation contract promoted in Iteration 186; the remaining non-campaign corpus is explicitly classified `coverage: static-only` (28 files / 66 cases), so no evaluation file is left unclassified. The existing corpus-quality audit and `spec/corpus_quality_system_spec.rb` remain authoritative for the exact static-only and unbenchmarked totals. A campaign defines the measurement protocol with independent fixture references and verifiers; actual model results remain separate empirical evidence, and the first real-model campaign evidence now exists through the recorded-agent transport (Iteration 187: seven evaluations in both paired configurations, graded by the real verifiers, with integrity guards and maintainer-model provenance documented in `agent-recordings/recorded-model-campaign-v1/recording-set.yml`).
 
 ## Iteration 152 — Action Controller Resource-Loading Evidence
 
@@ -38,7 +38,7 @@ This iteration makes the controller resource-loading policy explicit and regress
 
 ## Iteration 153 — RSpec Method Naming, Aggregate Failures, and HTTP Stubbing
 
-The RSpec reference in `rails-test-engineering` now covers `#method` / `.method` describe naming, `:aggregate_failures` for expensive multi-assertion specs, and WebMock/VCR HTTP stubbing with `disable_net_connect!`. These are regression-checked in `test/test_engineering_system_test.rb`.
+The RSpec reference in `rails-test-engineering` now covers `#method` / `.method` describe naming, `:aggregate_failures` for expensive multi-assertion specs, and WebMock/VCR HTTP stubbing with `disable_net_connect!`. These are regression-checked in `spec/test_engineering_system_spec.rb`.
 
 ## Iteration 154 — Review Remediation: Deprecation Visibility, Drift Detection, and Benchmark Honesty
 
@@ -56,7 +56,7 @@ The RSpec reference in `rails-test-engineering` now covers `#method` / `.method`
 
 ## Iteration 156 — Verification Gates in Owning Skills and GraphQL
 
-- The new gates live in their owning skills; `test/engineering_gates_system_test.rb` pins them.
+- The new gates live in their owning skills; `spec/engineering_gates_system_spec.rb` pins them.
 - GraphQL work routes to `rails-api-integration` (`references/graphql.md`), with the policy decision kept in `rails-authorization`.
 
 ## Iteration 157 — Agent Skills Specification Conformance and Publish Readiness

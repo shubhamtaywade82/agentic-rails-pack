@@ -102,6 +102,6 @@ RSpec.describe("RubyPlatformBenchmarkSystem") do
       expect(File.file?(File.join(ROOT_DIR, "scripts", verifier))).to(be(true))
     end
 
-    expect(validator).to(include("test/ruby_platform_benchmark_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 end

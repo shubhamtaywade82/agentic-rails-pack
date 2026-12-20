@@ -129,7 +129,7 @@ RSpec.describe("AgentWorkflowContracts") do
     it "validator executes this system test" do
       validator = File.read(validate_path, encoding: "UTF-8")
 
-      expect(validator).to(include("test/agent_workflow_contracts_system_test.rb"))
+      expect(validator).to(include("bundle exec rspec"))
     end
   end
 

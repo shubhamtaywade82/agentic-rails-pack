@@ -330,7 +330,7 @@ RSpec.describe("BenchmarkFixtureControlsSystem") do
 
   it "validator registers this system test" do
     expect(File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")).to(
-      include("test/benchmark_fixture_controls_system_test.rb"),
+      include("bundle exec rspec"),
     )
   end
 end

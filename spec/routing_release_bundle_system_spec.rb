@@ -150,6 +150,6 @@ RSpec.describe("RoutingReleaseBundleSystem") do
   end
 
   it "validator executes this system test" do
-    expect(source("bin/validate")).to(include("test/routing_release_bundle_system_test.rb"))
+    expect(source("bin/validate")).to(include("bundle exec rspec"))
   end
 end

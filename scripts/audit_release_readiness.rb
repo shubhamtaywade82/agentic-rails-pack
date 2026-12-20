@@ -63,7 +63,7 @@ actual_inventory = {
     !p.end_with?("/README.md")
   end,
   "Evaluation cases" => evaluation_case_count(ROOT),
-  "Dedicated system/contract tests" => Dir[File.join(ROOT, "test", "*_system_test.rb")].length,
+  "Dedicated system/contract tests" => Dir[File.join(ROOT, "spec", "*_system_spec.rb")].length,
 }
 actual_inventory.each do |label, expected|
   documented = readme[/\| #{Regexp.escape(label)} \| \*\*(\d+)\*\* \|/, 1]&.to_i

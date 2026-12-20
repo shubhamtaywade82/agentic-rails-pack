@@ -55,7 +55,7 @@ RSpec.describe("RailsCrossBoundaryAuthorizationSecuritySystem") do
 
     expect(routing).to(include("Rails Cross-Boundary Authorization and Security Composition"))
     expect(skill).to(include("cross-boundary-composition.md"))
-    expect(validator).to(include("rails_cross_boundary_authorization_security_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 
   it "evaluation contract" do

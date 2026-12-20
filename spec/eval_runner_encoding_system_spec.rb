@@ -126,7 +126,7 @@ RSpec.describe("EvalRunnerEncodingSystem") do
     it "validator registers this system test" do
       validate = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-      expect(validate).to(include("test/eval_runner_encoding_system_test.rb"))
+      expect(validate).to(include("bundle exec rspec"))
     end
   end
 

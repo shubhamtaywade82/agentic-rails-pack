@@ -61,7 +61,7 @@ RSpec.describe("RailsInitializationConfigurationSystem") do
     expect(routing).to(include("rails-initialization-configuration-engineering"))
     expect(change_contract).to(include("Rails initialization/configuration changes"))
     expect(change_contract).to(include("initializer"))
-    expect(validator).to(include("rails_initialization_configuration_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 
   it "evaluation contract" do

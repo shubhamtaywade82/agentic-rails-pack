@@ -103,6 +103,6 @@ RSpec.describe("RubyRailsFoundationsSystem") do
   it "validator invokes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to(include("test/ruby_rails_foundations_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 end

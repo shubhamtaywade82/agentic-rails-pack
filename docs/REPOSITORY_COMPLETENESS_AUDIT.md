@@ -11,7 +11,7 @@ The audit checks:
 - evaluation files versus manifest registration;
 - duplicate pattern registrations and intentional testing aliases;
 - routing coverage for every selectable skill;
-- execution coverage for every *_system_test.rb;
+- execution coverage for every *_system_spec.rb;
 - README inventory counts against repository-derived counts;
 - current Rails framework drift that should be routed into existing skills instead of creating unnecessary duplicate skills.
 

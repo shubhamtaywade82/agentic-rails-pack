@@ -51,6 +51,6 @@ RSpec.describe("CrossPackContractSystem") do
   it "validator invokes this system test" do
     validate = File.read(File.join(ROOT_DIR, "bin", "validate"))
 
-    expect(validate).to(include("test/cross_pack_contract_system_test.rb"))
+    expect(validate).to(include("bundle exec rspec"))
   end
 end

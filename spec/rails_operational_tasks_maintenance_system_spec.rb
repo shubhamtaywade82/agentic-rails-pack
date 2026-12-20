@@ -56,7 +56,7 @@ RSpec.describe("RailsOperationalTasksMaintenanceSystem") do
     expect(routing).to(include("rails-operational-tasks-maintenance"))
     expect(change_contract).to(include("Rails operational task/maintenance changes"))
     expect(change_contract).to(include("environment gates"))
-    expect(validator).to(include("rails_operational_tasks_maintenance_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 
   it "evaluation contract" do

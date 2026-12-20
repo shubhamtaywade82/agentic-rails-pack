@@ -58,7 +58,7 @@ Many of these are enabled by the extension's defaults and contain direct Style G
 
 ### Scope of enforcement
 
-The policy in this repository's `.rubocop.yml` lints no specs here: the only `*_spec.rb` files are benchmark fixtures under `benchmarks/`, which RuboCop excludes. It is the reference policy, and `bin/install` does not copy it into consuming projects. Enforcement in a consuming Rails project requires that project's own `.rubocop.yml` to load `rubocop-rspec`. The consumer snippet lives in `skills/rails-test-engineering/references/rspec.md`, and `test/test_engineering_system_test.rb` keeps it identical to this repository's policy.
+The policy in this repository's `.rubocop.yml` lints this repository's `spec/` directory; benchmark fixtures under `benchmarks/` are excluded. `bin/install` does not copy the policy into consuming projects. Enforcement in a consuming Rails project requires that project's own `.rubocop.yml` to load `rubocop-rspec`. The consumer snippet lives in `skills/rails-test-engineering/references/rspec.md`, and `spec/test_engineering_system_spec.rb` keeps it identical to this repository's policy.
 
 ## Agent rules
 

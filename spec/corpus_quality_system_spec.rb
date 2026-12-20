@@ -54,16 +54,17 @@ RSpec.describe("CorpusQualitySystem") do
   end
 
   it "release archive system test uses manifest derived skill count" do
-    test = File.read(File.join(ROOT_DIR, "test", "release_archive_system_test.rb"),
+    spec = File.read(File.join(ROOT_DIR, "spec", "release_archive_system_spec.rb"),
                      encoding: "UTF-8")
 
-    expect(test).not_to(include('assert_equal 91, release.fetch("skills")'))
-    expect(test).to(include("skill-manifest.yml"))
+    expect(spec).not_to(include('eq(91), release.fetch("skills")'))
+    expect(spec).to(include("skill-manifest.yml"))
+    expect(spec).to(include("expected_skill_count"))
   end
 
   it "validator executes this system test" do
     validator = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validator).to(include("test/corpus_quality_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 end

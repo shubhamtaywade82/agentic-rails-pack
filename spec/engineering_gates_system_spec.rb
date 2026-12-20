@@ -97,6 +97,6 @@ RSpec.describe("EngineeringGatesSystem") do
   end
 
   it "validator executes this system test" do
-    expect(read("bin/validate")).to(include("test/engineering_gates_system_test.rb"))
+    expect(read("bin/validate")).to(include("bundle exec rspec"))
   end
 end

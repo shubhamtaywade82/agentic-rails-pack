@@ -2,11 +2,11 @@
 # frozen_string_literal: true
 
 # Installs the Bundler environment of every rails_application benchmark fixture,
-# so the gated controls in test/benchmark_fixture_controls_system_test.rb can
+# so the gated controls in spec/benchmark_fixture_controls_system_spec.rb can
 # boot them. Plain fixtures need nothing installed.
 #
 #   ruby bin/rails-fixtures install
-#   RUBY_AGENT_RAILS_FIXTURES=1 ruby test/benchmark_fixture_controls_system_test.rb
+#   RUBY_AGENT_RAILS_FIXTURES=1 bundle exec rspec spec/benchmark_fixture_controls_system_spec.rb
 #
 # The install is frozen to each fixture's committed Gemfile.lock, so a missing
 # or stale lock fails here instead of resolving different gems in CI.

@@ -59,7 +59,7 @@ RSpec.describe("RailsEncryptionCredentialsSystem") do
     expect(routing).to(include("rails-encryption-credentials-engineering"))
     expect(change_contract).to(include("Rails encryption/credentials changes"))
     expect(change_contract).to(include("RAILS_MASTER_KEY"))
-    expect(validator).to(include("rails_encryption_credentials_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 
   it "evaluation contract" do

@@ -52,7 +52,7 @@ RSpec.describe("RailsSerializationGlobalidSystem") do
     expect(routing).to(include("rails-serialization-globalid-engineering"))
     expect(change_contract).to(include("Rails serialization/Global ID changes"))
     expect(change_contract).to(include("Signed Global ID"))
-    expect(validator).to(include("rails_serialization_globalid_system_test.rb"))
+    expect(validator).to(include("bundle exec rspec"))
   end
 
   it "evaluation contract" do

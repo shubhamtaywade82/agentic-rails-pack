@@ -4,7 +4,7 @@
 # skills/agent-workflow/references/ruby-rails-mcp-tools.md and the
 # extended capability vocabulary in mcp-governance-and-preflight.md.
 # The original seven-server surface lives in
-# test/ruby_rails_mcp_tools_reference_system_test.rb; this file owns the
+# spec/ruby_rails_mcp_tools_reference_system_spec.rb; this file owns the
 # broader companion ecosystem (rails-ai-context, coatepec, hitch-rails, etc.)
 # so the original class stays within its size budget.
 RSpec.describe("RubyRailsMcpCompanionEcosystemSystem") do
@@ -119,6 +119,6 @@ RSpec.describe("RubyRailsMcpCompanionEcosystemSystem") do
 
   it "validator executes this system test" do
     expect(source("bin/validate"))
-      .to(include("test/ruby_rails_mcp_companion_ecosystem_system_test.rb"))
+      .to(include("bundle exec rspec"))
   end
 end

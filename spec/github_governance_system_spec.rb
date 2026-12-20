@@ -12,11 +12,11 @@ require "open3"
 # when the rules are satisfied) and negative cases (the audit fails when
 # CODEOWNERS, dependabot, or a permissions: block is missing, or when
 # pull_request_target or contents: write appears in an unauthorized
-# workflow). Workflow fixtures live in test/fixtures/governance/ and are
+# workflow). Workflow fixtures live in spec/fixtures/governance/ and are
 # named after the workflow file they are copied to.
 module GovernanceAuditHarness
   AUDIT = File.join(ROOT_DIR, "scripts", "audit_github_governance.rb")
-  FIXTURES = File.join(ROOT_DIR, "test", "fixtures", "governance")
+  FIXTURES = File.join(ROOT_DIR, "spec", "fixtures", "governance")
 
   private
 

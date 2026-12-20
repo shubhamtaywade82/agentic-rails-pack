@@ -58,6 +58,6 @@ RSpec.describe("McpPreflightSafetySystem") do
   it "validator executes this system test" do
     validate = File.read(File.join(ROOT_DIR, "bin", "validate"), encoding: "UTF-8")
 
-    expect(validate).to(include("test/mcp_preflight_system_test.rb"))
+    expect(validate).to(include("bundle exec rspec"))
   end
 end

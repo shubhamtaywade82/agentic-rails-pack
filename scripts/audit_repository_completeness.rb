@@ -110,10 +110,15 @@ missing_routes = skill_names.reject { |name| routing.include?(name) }
 errors << "skills missing from router: #{missing_routes.join(', ')}" unless missing_routes.empty?
 
 validate = File.read(VALIDATE_PATH, encoding: "UTF-8")
-system_tests = Dir[File.join(ROOT, "test", "*_system_test.rb")]
+full_rspec_run = validate.match?(/^\s*\(cd "\$ROOT" && bundle exec rspec\)\s*$/)
+system_tests = Dir[File.join(ROOT, "spec", "*_system_spec.rb")]
                .map { |p| p.delete_prefix("#{ROOT}/") }
                .sort
-invoked_system_tests = validate.scan(%r{test/[^\s"']+_system_test\.rb}).uniq.sort
+invoked_system_tests = if full_rspec_run
+                         system_tests
+                       else
+                         validate.scan(%r{spec/[^\s"']+_system_spec\.rb}).uniq.sort
+                       end
 missing_system_tests = system_tests.reject { |path| invoked_system_tests.include?(path) }
 stale_system_tests = invoked_system_tests.reject { |path| File.file?(File.join(ROOT, path)) }
 unless missing_system_tests.empty?
@@ -121,11 +126,15 @@ unless missing_system_tests.empty?
 end
 errors << "bin/validate invokes missing system tests: #{stale_system_tests.join(', ')}" unless stale_system_tests.empty?
 
-# Every test file must run through the gate, not only *_system_test.rb files.
-all_test_files = Dir[File.join(ROOT, "test", "*_test.rb")].map { |p|
+# Every test file must run through the gate, not only *_system_spec.rb files.
+all_test_files = Dir[File.join(ROOT, "spec", "**", "*_spec.rb")].map { |p|
   p.delete_prefix("#{ROOT}/")
 }.sort
-invoked_test_files = validate.scan(%r{test/[^\s"']+_test\.rb}).uniq
+invoked_test_files = if full_rspec_run
+                       all_test_files
+                     else
+                       validate.scan(%r{spec/[^\s"']+_spec\.rb}).uniq
+                     end
 unscheduled_test_files = all_test_files.reject { |path| invoked_test_files.include?(path) }
 unless unscheduled_test_files.empty?
   errors << "test files not invoked by bin/validate: #{unscheduled_test_files.join(', ')}"

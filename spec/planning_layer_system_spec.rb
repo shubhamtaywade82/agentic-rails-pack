@@ -155,7 +155,7 @@ RSpec.describe("PlanningLayerSystem") do
   end
 
   it "validator executes this system test" do
-    expect(read("bin/validate")).to(include("test/planning_layer_system_test.rb"))
+    expect(read("bin/validate")).to(include("bundle exec rspec"))
   end
 
   it "planning spec names the regression surface" do

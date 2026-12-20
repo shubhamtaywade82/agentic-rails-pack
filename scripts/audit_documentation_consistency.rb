@@ -48,7 +48,7 @@ evaluation_count = Dir[File.join(root, "evals", "**", "*.yml")].sum do |path|
   cases_by_eval_id[data["id"].to_s] = cases if data["id"]
   cases
 end
-system_test_count = Dir[File.join(root, "test", "*_system_test.rb")].length
+system_test_count = Dir[File.join(root, "spec", "*_system_spec.rb")].length
 
 latest_changelog = changelog[/^## Iteration (\d+)/, 1].to_i
 milestone = iterations[/Current milestone:\*\* Iteration (\d+)/, 1].to_i
