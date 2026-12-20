@@ -9,6 +9,8 @@ name: agentic-rails-pack
 pack:
   name: agentic-rails-pack
   language: ruby
+  # Kit stack ids (agentic-sdlc-kit `kit inspect`) this pack serves; work routing reads it.
+  stacks: [ruby, ruby-rails]
   runtime: MRI 3.2+
   homepage: https://github.com/shubhamtaywade82/agentic-rails-pack
   license: MIT
@@ -129,6 +131,7 @@ skills:
     family: rails-quality
     path: skills/rails-test-engineering/SKILL.md
     triggers: [test engineering, Rails test suite, flaky test, flaky tests, parallel tests, parallelize, test isolation, test performance, slow tests, system tests, integration tests, request tests, job tests, test database, transactional tests, test helpers, fixtures, factories, deterministic tests, CI tests, config/ci.rb, bin/ci, local CI, request test, model test, system test, integration test, Rails test]
+    work_kinds: [test-improve]
     version: 1.0.0
     language: ruby
     category: testing
@@ -154,6 +157,7 @@ skills:
       ruby: ">= 3.2"
       rails: ">= 7.1"
     triggers: [database migration, Active Record migration, schema change, index, unique constraint, foreign key, check constraint, database constraint, backfill, transaction, isolation, row lock, pessimistic locking, deadlock, connection pool, pool exhaustion, query plan, EXPLAIN, zero downtime migration, expand contract, PostgreSQL, db:seed, seeds.rb, seed data, idempotent seeds]
+    work_kinds: [migrate]
   rails-observability:
     family: rails
     path: skills/rails-observability/SKILL.md
@@ -161,6 +165,7 @@ skills:
       ruby: ">= 3.2"
       rails: ">= 7.1"
     triggers: [observability, Rails.error, error reporting, ActiveSupport::Notifications, instrumentation, request ID, correlation ID, logging, log tags, health check, readiness, liveness, API error handling, rescue_from, Rails.event, Event Reporter, structured event reporting]
+    work_kinds: [incident]
   rails-active-job:
     family: rails
     path: skills/rails-active-job/SKILL.md
@@ -176,6 +181,7 @@ skills:
     family: performance
     path: skills/ruby-performance/SKILL.md
     triggers: [performance, profiling, benchmark, benchmarking, latency, throughput, allocations, memory, GC, YJIT, slow query, N+1, caching, performance regression]
+    work_kinds: [optimize]
   rails-api-integration:
     family: rails
     path: skills/rails-api-integration/SKILL.md
@@ -188,10 +194,12 @@ skills:
     family: operations
     path: skills/rails-incident-engineering/SKILL.md
     triggers: [incident engineering, incident response, production incident, incident triage, operational runbook, runbook, alert actionability, alert fatigue, diagnostic context, incident timeline, safe production debugging, mitigation, recovery verification, post-incident review, operational debugging]
+    work_kinds: [incident]
   rails-release-engineering:
     family: operations
     path: skills/rails-release-engineering/SKILL.md
     triggers: [release engineering, release management, release readiness, CI/CD release, artifact promotion, artifact provenance, deployment gate, release gate, progressive delivery, canary release, staged rollout, environment parity, rollback, roll-forward, release health, release evidence, deployment verification, deployment, hosting, production, environment, release, Kamal, Kamal 2, registry-free deploy, Thruster]
+    work_kinds: [release]
   rails-external-stream-ingestion:
     family: rails
     path: skills/rails-external-stream-ingestion/SKILL.md
@@ -228,6 +236,7 @@ skills:
     family: performance
     path: skills/rails-performance/SKILL.md
     triggers: [Rails performance, Rails performance regression, N+1, query plan, EXPLAIN, slow Rails endpoint, slow Active Record query, Active Record performance, cache stampede, cache key, connection pool, pool exhaustion, Puma capacity, web concurrency, job throughput, Rails allocations, Rails memory, query count, assert_queries_count, query-count regression]
+    work_kinds: [optimize]
   rails-caching:
     family: performance
     path: skills/rails-caching/SKILL.md
@@ -292,6 +301,7 @@ skills:
       ruby: ">= 3.2"
       rails: ">= 7.1"
     triggers: [Ruby version, Rails version, Bundler version, runtime compatibility, version compatibility, Ruby upgrade, Rails upgrade, deprecation compatibility]
+    work_kinds: [upgrade]
   ruby-toolchain:
     family: runtime
     path: skills/ruby-toolchain/SKILL.md
@@ -315,6 +325,7 @@ skills:
     family: quality
     path: skills/rails-quality-gate/SKILL.md
     triggers: [quality gate, lint gate, CI gate, verification entrypoint, RuboCop baseline, ratchet, rubocop_todo, .rubocop_todo.yml, exit code standardization, Brakeman compare, bundler-audit gate, one-gate rule, gate drift, RuboCop ratchet, quality-gate entrypoint, Rails CI]
+    work_kinds: [ci-fix]
   rails-agent-config-security:
     family: security
     path: skills/rails-agent-config-security/SKILL.md
@@ -327,10 +338,12 @@ skills:
     family: quality
     path: skills/rails-structural-analysis/SKILL.md
     triggers: [Flay, Reek, Flog, RubyCritic, structural analysis, AST duplication, code smell detection, OO smell, Feature Envy, Long Parameter List, Data Clump, ABC complexity, method pain score, duplicate code blocks, branch delta quality, reek.yml, structural duplication]
+    work_kinds: [explore, explain, architecture-review]
   rails-design-decision:
     family: meta
     path: skills/rails-design-decision/SKILL.md
     triggers: [scope tier, design decision, IDD report, Implementation Design Decision, rejected alternatives, S0 S1 S2 S3, scope classification, blast radius, cross-domain change, design review, mixed architecture tie-breaker, design escalation, architectural sign-off, scope gate]
+    work_kinds: [design, research]
   rails-host-adapters:
     family: meta
     path: skills/rails-host-adapters/SKILL.md
@@ -366,10 +379,12 @@ skills:
     family: meta
     path: skills/change-review/SKILL.md
     triggers: [change review, review diff, review branch, branch against, scope creep, conventions, review pull request, PR review, review since, spec fidelity, standards review, feature branch, coding standards, standards and spec]
+    work_kinds: [review]
   ai-code-review:
     family: meta
     path: skills/ai-code-review/SKILL.md
     triggers: [AI code review, automated code review, adversarial code review, single-file review, snippet review, repository audit, three-pass review, skeptical review, AI-generated Rails change, review an AI-generated, behavioral defects, test adequacy]
+    work_kinds: [review]
   planning-tracker:
     family: planning
     path: skills/planning-tracker/SKILL.md
@@ -378,10 +393,12 @@ skills:
     family: planning
     path: skills/planning-interview/SKILL.md
     triggers: [grill me, grill this plan, stress-test a plan, design interview, design tree, interview me]
+    work_kinds: [design]
   planning-spec:
     family: planning
     path: skills/planning-spec/SKILL.md
     triggers: [write a spec, feature spec, PRD, specification, spec from conversation, test seams]
+    work_kinds: [design, feature]
   acceptance-contracts:
     family: planning
     path: skills/acceptance-contracts/SKILL.md
@@ -402,6 +419,7 @@ skills:
     family: architecture-quality
     path: skills/stack-minimality-review/SKILL.md
     triggers: [minimality review, over-engineering review, simplify diff, delete list, unnecessary complexity, repo bloat audit, over-engineering audit, simplify repository, diff for over-engineering, unused flexibility, one-use abstractions, pass-through wrappers, deleted or simplified]
+    work_kinds: [architecture-review, review]
   ruby-core:
     family: ruby
     path: skills/ruby-core/SKILL.md
@@ -482,10 +500,12 @@ skills:
     family: debugging
     path: skills/ruby-debugging/SKILL.md
     triggers: [bug, exception, stack trace, logging, debugging, production issue]
+    work_kinds: [debug, fix]
   ruby-clean-code:
     family: quality
     path: skills/ruby-clean-code/SKILL.md
     triggers: [code review, refactor, readability, naming, simplicity, maintainability]
+    work_kinds: [cleanup, refactor]
     version: 1.0.0
     language: ruby
     category: quality
@@ -494,11 +514,13 @@ skills:
     family: quality
     path: skills/ruby-tdd-refactoring/SKILL.md
     triggers: [test, TDD, regression, refactor, behavior change]
+    work_kinds: [refactor, test-improve]
 
   rails-architecture:
     family: rails
     path: skills/rails-architecture/SKILL.md
     triggers: [Rails feature, MVC, resource, REST, application structure, Rails best practices, Rails code quality, rails_best_practices, Rails review, Rails maintainability, staff architecture, principal architecture, architectural decision, modular monolith, bounded context, dependency direction, data ownership, shared kernel, change coupling, service extraction, distributed boundary, architecture migration, architecture fitness, architecture tradeoff, architecture ownership]
+    work_kinds: [architecture-review, design]
   rails-routing:
     family: rails
     path: skills/rails-routing/SKILL.md
@@ -567,6 +589,7 @@ skills:
     family: rails
     path: skills/rails-operational-tasks-maintenance/SKILL.md
     triggers: [Rake, task, lib/tasks, bin/rails runner, runner, maintenance, cleanup, backfill, repair, reconciliation, data repair, dry-run, idempotent, checkpoint, batch, lock, runbook, operational task, bin/rails]
+    work_kinds: [chore]
   rails-initialization-configuration-engineering:
     family: rails
     path: skills/rails-initialization-configuration-engineering/SKILL.md
