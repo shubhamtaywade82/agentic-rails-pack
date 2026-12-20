@@ -19,7 +19,7 @@ module RubyAgentSkills
       @data = YAML.safe_load(
         File.read(path, encoding: "UTF-8"),
         permitted_classes: [],
-        aliases: false
+        aliases: false,
       )
     end
 
@@ -117,7 +117,7 @@ module RubyAgentSkills
       match = entry["match"].to_s
       if match.bytes.any? { |byte| byte <= 31 || byte == 127 }
         return [
-          "#{label} #{id} match contains control characters; quote regexes with YAML single quotes"
+          "#{label} #{id} match contains control characters; quote regexes with YAML single quotes",
         ]
       end
 
@@ -143,7 +143,7 @@ module RubyAgentSkills
     FINDING_FORMAT = [
       "%<relative>s:%<line>d: framework drift %<id>s",
       " (%<status>s %<framework>s %<version>s) uses %<symbol>s;",
-      " replace with %<replacement>s"
+      " replace with %<replacement>s",
     ].freeze
 
     def initialize(root:, entries:, scan_roots:)
@@ -235,10 +235,10 @@ module RubyAgentSkills
       format(
         FINDING_FORMAT.join,
         relative: path.delete_prefix("#{@root}/"),
-        line: line,
-        id: id,
+        line:,
+        id:,
         framework: FRAMEWORK_LABELS.fetch(framework, framework),
-        **finding_fields(entry)
+        **finding_fields(entry),
       )
     end
 
@@ -393,9 +393,9 @@ module RubyAgentSkills
   class FrameworkDriftAudit
     def initialize(root:, registry_path:)
       @registry = FrameworkDriftRegistry.new(registry_path)
-      @scanner = FrameworkDriftScanner.new(root: root, entries: @registry.entries,
+      @scanner = FrameworkDriftScanner.new(root:, entries: @registry.entries,
                                            scan_roots: @registry.roots)
-      @introduced = FrameworkIntroducedCheck.new(root: root, records: @registry.valid_introduced,
+      @introduced = FrameworkIntroducedCheck.new(root:, records: @registry.valid_introduced,
                                                  scan_roots: @registry.introduced_roots)
     end
 
@@ -407,8 +407,8 @@ module RubyAgentSkills
       findings = errors
       return success_message if findings.empty?
 
-      findings.each { |error| warn "ERROR: #{error}" }
-      abort "#{findings.length} framework drift finding(s)"
+      findings.each { |error| warn("ERROR: #{error}") }
+      abort("#{findings.length} framework drift finding(s)")
     end
 
     private
@@ -418,7 +418,7 @@ module RubyAgentSkills
       [
         "Framework drift audit passed: #{@registry.entries.length} registry entries",
         "and #{@registry.valid_introduced.length} introduced records",
-        "scanned across #{roots} roots."
+        "scanned across #{roots} roots.",
       ].join(" ")
     end
   end

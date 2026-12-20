@@ -47,9 +47,9 @@ end
 
 begin
   envelope = JSON.parse(utf8(stdout))
-  warn "claude coding run reported an error: #{envelope['result']}" if envelope["is_error"]
+  warn("claude coding run reported an error: #{envelope['result']}") if envelope["is_error"]
 rescue JSON::ParserError
-  warn "claude coding run produced non-JSON output"
+  warn("claude coding run produced non-JSON output")
 end
 
 exit(status.exitstatus)

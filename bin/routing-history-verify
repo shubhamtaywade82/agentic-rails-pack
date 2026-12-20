@@ -10,12 +10,14 @@ ROOT = File.expand_path("..", __dir__)
 ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 
 options = { check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-history-verify HISTORY_JSON [options]"
-  opts.on("--check-files", "Replay the archive verifier for every history entry") { options[:check_files] = true }
-end.parse!
+  opts.on("--check-files", "Replay the archive verifier for every history entry") do
+    options[:check_files] = true
+  end
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "history JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("history JSON is required") })
 abort "history JSON not found: #{path}" unless File.file?(path)
 
 history = JSON.parse(File.read(path, encoding: "UTF-8"))
@@ -28,10 +30,8 @@ entries = history["entries"]
 errors << "entries must be an array" unless entries.is_a?(Array)
 
 archive_root = history["archive_root"].to_s
-if options[:check_files]
-  if archive_root.empty? || !Dir.exist?(archive_root)
-    errors << "archive root unavailable at #{archive_root}"
-  end
+if options[:check_files] && (archive_root.empty? || !Dir.exist?(archive_root))
+  errors << "archive root unavailable at #{archive_root}"
 end
 
 if entries.is_a?(Array)
@@ -46,7 +46,11 @@ if entries.is_a?(Array)
       next
     end
 
-    %w[archive_id campaign evidence_type repository agent campaign_metrics requested_runs completed_runs analysis artifact_count archive_path].each do |key|
+    required_history_keys = %w[
+      archive_id campaign evidence_type repository agent campaign_metrics requested_runs
+      completed_runs analysis artifact_count archive_path
+    ]
+    required_history_keys.each do |key|
       errors << "history entry missing #{key}" unless entry.key?(key)
     end
 
@@ -65,10 +69,10 @@ if entries.is_a?(Array)
 
         if entry["archive_path_relative"]
           expected_relative = archive_real.delete_prefix(root_real + File::SEPARATOR)
-          errors << "archive relative path mismatch" unless entry["archive_path_relative"] == expected_relative
+          errors << "archive relative path mismatch" if entry["archive_path_relative"] != expected_relative
         end
       rescue SystemCallError => e
-        errors << "archive path cannot be resolved for #{entry["archive_id"]}: #{e.message}"
+        errors << "archive path cannot be resolved for #{entry['archive_id']}: #{e.message}"
       end
     end
 
@@ -78,24 +82,32 @@ if entries.is_a?(Array)
       RbConfig.ruby, ARCHIVE_VERIFIER, archive_path, chdir: ROOT
     )
     warn stderr unless stderr.empty?
-    errors << "archive verification failed for #{entry["archive_id"]}: #{stdout.strip}" unless status.success?
+    errors << "archive verification failed for #{entry['archive_id']}: #{stdout.strip}" unless status.success?
 
     begin
       manifest_path = File.join(archive_path, "ARCHIVE_MANIFEST.json")
       manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
       if entry["archive_manifest_sha256"]
         actual_manifest_sha = Digest::SHA256.file(manifest_path).hexdigest
-        errors << "archive manifest SHA-256 mismatch for #{entry["archive_id"]}" unless
+        errors << "archive manifest SHA-256 mismatch for #{entry['archive_id']}" unless
           entry["archive_manifest_sha256"] == actual_manifest_sha
       end
-      %w[archive_id captured_at evidence_type repository agent campaign_metrics requested_runs completed_runs analysis].each do |key|
-        errors << "#{key} does not match archive manifest for #{entry["archive_id"]}" unless entry[key] == manifest[key]
+      manifest_keys = %w[
+        archive_id captured_at evidence_type repository agent campaign_metrics requested_runs
+        completed_runs analysis
+      ]
+      manifest_keys.each do |key|
+        errors << "#{key} does not match archive manifest for #{entry['archive_id']}" unless entry[key] == manifest[key]
       end
       expected_campaign = manifest.fetch("archive_id").to_s.split("/").first
-      errors << "campaign does not match archive identity for #{entry["archive_id"]}" unless entry["campaign"] == expected_campaign
-      errors << "artifact_count does not match archive manifest for #{entry["archive_id"]}" unless entry["artifact_count"].to_i == manifest.fetch("artifacts").length
+      unless entry["campaign"] == expected_campaign
+        errors << "campaign does not match archive identity for #{entry['archive_id']}"
+      end
+      unless entry["artifact_count"].to_i == manifest.fetch("artifacts").length
+        errors << "artifact_count does not match archive manifest for #{entry['archive_id']}"
+      end
     rescue Errno::ENOENT, JSON::ParserError, KeyError => e
-      errors << "archive manifest invalid for #{entry["archive_id"]}: #{e.message}"
+      errors << "archive manifest invalid for #{entry['archive_id']}: #{e.message}"
     end
   end
 
@@ -104,9 +116,12 @@ if entries.is_a?(Array)
       {
         "archive_id" => entry["archive_id"],
         "archive_path_relative" => entry["archive_path_relative"],
-        "archive_manifest_sha256" => entry["archive_manifest_sha256"]
+        "archive_manifest_sha256" => entry["archive_manifest_sha256"],
       }
-    end.sort_by { |entry| [entry["archive_id"].to_s, entry["archive_path_relative"].to_s] }
+    end
+    archive_set = archive_set.sort_by do |entry|
+      [entry["archive_id"].to_s, entry["archive_path_relative"].to_s]
+    end
     actual_set_sha = Digest::SHA256.hexdigest(JSON.generate(archive_set))
     errors << "archive_set_sha256 mismatch" unless actual_set_sha == history["archive_set_sha256"]
   end
@@ -120,5 +135,5 @@ end
 puts "Routing history verification"
 puts "  history: #{path}"
 puts "  entries: #{entries.length}"
-puts "  archives: #{options[:check_files] ? "verified" : "not verified"}"
+puts "  archives: #{options[:check_files] ? 'verified' : 'not verified'}"
 puts "Routing history verification passed."

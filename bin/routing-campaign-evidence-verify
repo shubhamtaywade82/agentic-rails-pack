@@ -14,23 +14,28 @@ CASES_PATH = File.join(ROOT, "router", "ROUTING_CASES.yml")
 CAMPAIGN_PATH = File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml")
 
 options = { check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign-evidence-verify EVIDENCE_JSON [options]"
-  opts.on("--check-files", "Recalculate all recorded artifact hashes") { options[:check_files] = true }
-end.parse!
+  opts.on("--check-files", "Recalculate all recorded artifact hashes") do
+    options[:check_files] = true
+  end
+}.parse!
 
-path = File.expand_path(ARGV.fetch(0) { abort "campaign evidence JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("campaign evidence JSON is required") })
 abort "campaign evidence JSON not found: #{path}" unless File.file?(path)
 
 evidence = JSON.parse(File.read(path, encoding: "UTF-8"))
-campaign_config = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-routing_cases = YAML.safe_load(File.read(CASES_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("cases")
+campaign_config = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"),
+                                 permitted_classes: [], aliases: false)
+routing_cases = YAML.safe_load(File.read(CASES_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                         aliases: false).fetch("cases")
 
 errors = []
 errors << "protocol_version must be 1" unless evidence["protocol_version"].to_i == 1
 errors << "evidence type must be skill-routing-campaign-v1" unless evidence["evidence"] == "skill-routing-campaign-v1"
 
-%w[campaign campaign_version routing_case_count requested_repetitions requested_runs completed_runs repository agent campaign_metrics analysis artifacts intake replay].each do |key|
+%w[campaign campaign_version routing_case_count requested_repetitions requested_runs completed_runs
+   repository agent campaign_metrics analysis artifacts intake replay].each do |key|
   errors << "missing top-level field #{key}" unless evidence.key?(key)
 end
 
@@ -58,12 +63,15 @@ artifacts = evidence.fetch("artifacts", {})
 errors << "artifact map must not be empty" unless artifacts.is_a?(Hash) && !artifacts.empty?
 errors << "preflight artifact is required" unless artifacts.key?("preflight")
 
-%w[campaign routing_report routing_contract skill_manifest campaign_manifest routing_cases result_schema campaign_intake_schema preflight].each do |key|
+%w[campaign routing_report routing_contract skill_manifest campaign_manifest routing_cases
+   result_schema campaign_intake_schema preflight].each do |key|
   errors << "required artifact #{key} missing" unless artifacts[key].is_a?(Hash)
 end
 
 raw_artifact_keys = artifacts.keys.select { |key| key.start_with?("raw_") }
-errors << "raw artifact count #{raw_artifact_keys.length} != expected runs #{expected_runs}" unless raw_artifact_keys.length == expected_runs
+unless raw_artifact_keys.length == expected_runs
+  errors << "raw artifact count #{raw_artifact_keys.length} != expected runs #{expected_runs}"
+end
 
 artifacts.each do |key, metadata|
   unless metadata.is_a?(Hash)
@@ -75,16 +83,16 @@ artifacts.each do |key, metadata|
   errors << "artifact #{key} sha256 must be 64 hex characters" unless digest.match?(/\A[0-9a-f]{64}\z/)
   errors << "artifact #{key} bytes must be >= 0" unless metadata["bytes"].to_i >= 0
 
-  if options[:check_files]
-    artifact_path = metadata["path"].to_s
-    if artifact_path.empty?
-      errors << "artifact #{key} path is empty"
-    elsif !File.file?(artifact_path)
-      errors << "artifact #{key} unavailable at #{artifact_path}"
-    else
-      errors << "artifact #{key} SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
-      errors << "artifact #{key} byte size mismatch" unless File.size(artifact_path) == metadata["bytes"].to_i
-    end
+  next unless options[:check_files]
+
+  artifact_path = metadata["path"].to_s
+  if artifact_path.empty?
+    errors << "artifact #{key} path is empty"
+  elsif !File.file?(artifact_path)
+    errors << "artifact #{key} unavailable at #{artifact_path}"
+  else
+    errors << "artifact #{key} SHA-256 mismatch" unless Digest::SHA256.file(artifact_path).hexdigest == digest
+    errors << "artifact #{key} byte size mismatch" unless File.size(artifact_path) == metadata["bytes"].to_i
   end
 end
 
@@ -103,13 +111,19 @@ if options[:check_files] && errors.empty?
         "--output", temp.path,
         chdir: ROOT
       )
-      warn stderr unless stderr.empty?
+      warn(stderr) unless stderr.empty?
       errors << "routing analysis recomputation failed" unless status.success?
       if status.success?
         recomputed_report = JSON.parse(File.read(temp.path, encoding: "UTF-8"))
-        errors << "routing analysis report does not match recomputed campaign analysis" unless report == recomputed_report
-        errors << "evidence analysis does not match routing report summary" unless evidence["analysis"] == report.fetch("summary")
-        errors << "evidence campaign metrics do not match campaign artifact" unless evidence["campaign_metrics"] == campaign.fetch("metrics")
+        unless report == recomputed_report
+          errors << "routing analysis report does not match recomputed campaign analysis"
+        end
+        unless evidence["analysis"] == report.fetch("summary")
+          errors << "evidence analysis does not match routing report summary"
+        end
+        unless evidence["campaign_metrics"] == campaign.fetch("metrics")
+          errors << "evidence campaign metrics do not match campaign artifact"
+        end
       end
     end
   rescue KeyError, JSON::ParserError => e
@@ -123,10 +137,10 @@ if errors.any?
 end
 
 puts "Routing campaign evidence verification"
-puts "  campaign: #{evidence.fetch("campaign")}"
-puts "  cases: #{evidence.fetch("routing_case_count")}"
-puts "  repetitions: #{evidence.fetch("requested_repetitions")}"
-puts "  completed runs: #{evidence.fetch("completed_runs")}/#{expected_runs}"
+puts "  campaign: #{evidence.fetch('campaign')}"
+puts "  cases: #{evidence.fetch('routing_case_count')}"
+puts "  repetitions: #{evidence.fetch('requested_repetitions')}"
+puts "  completed runs: #{evidence.fetch('completed_runs')}/#{expected_runs}"
 puts "  raw artifacts: #{raw_artifact_keys.length}"
 puts "  preflight: present"
 puts "Routing campaign evidence verification passed."

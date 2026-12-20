@@ -82,7 +82,7 @@ def graded_checks(fixture_root, fixture, withheld)
     {
       "functional" => test_check(*run_test(scratch, fixture.fetch("test_file")),
                                  "visible fixture tests passed"),
-      "adversarial" => adversarial_check(*run_test(scratch, WITHHELD_TEST, "-v"))
+      "adversarial" => adversarial_check(*run_test(scratch, WITHHELD_TEST, "-v")),
     }
   end
 end
@@ -106,9 +106,7 @@ def scope_problems(touched, protected_files)
   modified = touched & protected_files
   problems = []
   problems << "unexpected files: #{outside.join(', ')}" unless outside.empty?
-  unless modified.empty?
-    problems << "modified files the task says not to change: #{modified.join(', ')}"
-  end
+  problems << "modified files the task says not to change: #{modified.join(', ')}" unless modified.empty?
   problems
 end
 
@@ -133,9 +131,9 @@ result = {
   "metadata" => {
     "verifier" => "scripts/verify_rails_adversarial_eval.rb",
     "fixture" => fixture,
-    "changed_files" => changed_files
+    "changed_files" => changed_files,
   },
-  "checks" => checks.slice(*evaluation.fetch("checks"))
+  "checks" => checks.slice(*evaluation.fetch("checks")),
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",

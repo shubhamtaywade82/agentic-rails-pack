@@ -11,10 +11,12 @@ CAMPAIGN_PATH = File.join(ROOT, "router", "ROUTING_CAMPAIGN.yml")
 MANIFEST_PATH = File.join(ROOT, "skill-manifest.yml")
 ROUTING_PATH = File.join(ROOT, "router", "ROUTING.md")
 
-path = File.expand_path(ARGV.fetch(0) { abort "preflight JSON is required" })
+path = File.expand_path(ARGV.fetch(0) { abort("preflight JSON is required") })
 abort "preflight JSON not found: #{path}" unless File.file?(path)
 
-load_yaml = ->(file) { YAML.safe_load(File.read(file, encoding: "UTF-8"), permitted_classes: [], aliases: false) }
+load_yaml = lambda { |file|
+  YAML.safe_load(File.read(file, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+}
 preflight = JSON.parse(File.read(path, encoding: "UTF-8"))
 campaign = load_yaml.call(CAMPAIGN_PATH)
 cases = Array(load_yaml.call(CASES_PATH).fetch("cases"))
@@ -47,7 +49,7 @@ expected_hashes = {
   "manifest_sha256" => MANIFEST_PATH,
   "campaign_manifest_sha256" => CAMPAIGN_PATH,
   "routing_cases_sha256" => CASES_PATH,
-  "routing_contract_sha256" => ROUTING_PATH
+  "routing_contract_sha256" => ROUTING_PATH,
 }
 expected_hashes.each do |key, file|
   actual = Digest::SHA256.file(file).hexdigest
@@ -60,9 +62,9 @@ if errors.any?
 end
 
 puts "Routing campaign preflight verification"
-puts "  campaign: #{pc.fetch("id")}"
-puts "  cases: #{pc.fetch("case_count")}"
-puts "  repetitions: #{pc.fetch("repetitions")}"
-puts "  expected runs: #{pc.fetch("expected_runs")}"
-puts "  model: #{model.fetch("name")}"
+puts "  campaign: #{pc.fetch('id')}"
+puts "  cases: #{pc.fetch('case_count')}"
+puts "  repetitions: #{pc.fetch('repetitions')}"
+puts "  expected runs: #{pc.fetch('expected_runs')}"
+puts "  model: #{model.fetch('name')}"
 puts "Routing campaign preflight verification passed."

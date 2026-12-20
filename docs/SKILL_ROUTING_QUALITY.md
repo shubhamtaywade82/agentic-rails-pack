@@ -70,7 +70,7 @@ See docs/ROUTING_EVAL_RESULT_SCHEMA.md for the result protocol.
 Run:
 
     ruby scripts/audit_skill_routing.rb
-    ruby -Itest test/skill_routing_system_test.rb
+    bundle exec rspec spec/skill_routing_system_spec.rb
 
 The canonical bin/validate command executes the routing system test as part of the repository-wide verification path.
 

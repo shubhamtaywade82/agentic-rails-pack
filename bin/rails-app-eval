@@ -22,17 +22,17 @@ evaluator = RubyAgentSkills::RailsAppEval.new
 case lane
 when "reference"
   report = evaluator.reference_lane
-  puts JSON.pretty_generate(lane: "reference", tickets: report)
+  puts(JSON.pretty_generate(lane: "reference", tickets: report))
   exit(report.all? { |entry| entry[:passed] } ? 0 : 1)
 when "recorded"
-  abort USAGE unless dir
+  abort(USAGE) unless dir
   results = evaluator.recorded_lane(dir).map do |result|
     { ticket: result.ticket_id, outcome: result.outcome,
       reasons: result.reasons, summary: result.summary }
   end
-  puts JSON.pretty_generate(lane: "recorded", dir: File.expand_path(dir), tickets: results)
+  puts(JSON.pretty_generate(lane: "recorded", dir: File.expand_path(dir), tickets: results))
   exit(results.all? { |entry| entry[:outcome] == :pass } ? 0 : 1)
 else
-  warn USAGE
-  exit 2
+  warn(USAGE)
+  exit(2)
 end

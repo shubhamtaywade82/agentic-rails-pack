@@ -63,6 +63,7 @@ jobs:
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: "3.3"
+          bundler-cache: true
 
       - name: Pin Bundler to the version the fixture lockfiles record
         run: |
@@ -76,7 +77,7 @@ jobs:
       - name: Run benchmark controls with the rails gate enabled
         env:
           RUBY_AGENT_RAILS_FIXTURES: "1"
-        run: ruby -Itest test/benchmark_fixture_controls_system_test.rb
+        run: bundle exec rspec spec/benchmark_fixture_controls_system_spec.rb
 
   # Pack-side structural conformance for the kit stack pack (stack-pack/agentic-rails-pack/pack.yml). It mirrors the
   # kit's strict schema so a drift fails here without a Node toolchain. The kit-pack-conformance job below is the

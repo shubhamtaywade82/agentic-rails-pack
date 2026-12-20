@@ -195,7 +195,7 @@ Four corpus rules have no cop and stay with review skills: intention-revealing s
 Derived material has repeatedly proposed building the corpus prose scaffolding inside this repository: a numbered `docs/01-ruby-fundamentals/…` tree, `.agent/AGENT_CONTEXT.md` and `.cursorrules`, a `agentic-rails-pack.gemspec` with `lib/`, `spec/`, `templates/`, a `Rakefile` and `.yardopts`, plus `lint`, `test` and `docs` GitHub workflows. **This was considered and rejected, and it remains rejected.** The proposal is recorded here so it is not re-litigated each time the same material arrives.
 
 - `docs/` already holds the unnumbered coverage documents that the sections above and `audit_release_readiness` index by name. A second numbered tree would compete with them and orphan those references.
-- This repository is not a gem: it has no `gemspec`, `lib/`, `spec/`, `Rakefile` or `.yardopts`. Its gate is `bin/validate` and `test/`, so the proposed `lint.yml`, `test.yml` and `docs.yml` would duplicate checks that already run.
+- This repository is published as a skill pack, not a gem: it has no `gemspec`, `Rakefile` or `.yardopts`. Its gate is `bin/validate` and the RSpec suite under `spec/`, so the proposed `lint.yml`, `test.yml` and `docs.yml` would duplicate checks that already run.
 - `.rubocop.yml` stays at this pack's four plugins on applicability grounds. Target-application rules belong in `data/rubocop/reference-config.yml`, not in an overwrite of this repository's config.
 - A generated `AGENT_CONTEXT.md` produced by a `sync-docs-to-agent-context.sh` script duplicates `AGENTS.md` and introduces exactly the documentation drift it claims to prevent.
 
@@ -349,7 +349,7 @@ Operational coverage:
 - `lib/ruby_agent_skills/runtime_profile.rb` — repository evidence detector
 - `bin/runtime-profile` — JSON CLI output
 - `docs/RUNTIME_PROFILE.md` — evidence model and agent workflow
-- `test/runtime_profile_test.rb` — deterministic resolution/conflict tests
+- `spec/runtime_profile_spec.rb` — deterministic resolution/conflict tests
 
 ## Change verification
 
@@ -359,7 +359,7 @@ Operational coverage:
 - `lib/ruby_agent_skills/change_verifier.rb` — change detection, checks, runner, evidence report, Markdown rendering
 - `bin/verify-change` — CLI and exit-code contract
 - `docs/VERIFY_CHANGE.md` — checks, statuses, report schema, CI wiring, limits
-- `test/change_verifier_system_test.rb` — detection, each check, failure and skip semantics, timeouts, CLI
+- `spec/change_verifier_system_spec.rb` — detection, each check, failure and skip semantics, timeouts, CLI
 
 ## Ruby concurrency
 
@@ -412,7 +412,7 @@ Operational artifacts:
 - `patterns/rails/zeitwerk-structure-review.md`
 - `data/zeitwerk/tools.yml`
 - `bin/zeitwerk-check`
-- `test/zeitwerk_check_test.rb`
+- `spec/zeitwerk_check_spec.rb`
 - `evals/zeitwerk/*`
 - `scripts/verify_zeitwerk_eval.rb`
 
@@ -482,7 +482,7 @@ Operational coverage:
 - patterns/rails/controller-exception-boundary.md
 - patterns/rails/action-controller-testing.md
 - evals/rails/action-controller-contract.yml
-- test/rails_action_controller_system_test.rb
+- spec/rails_action_controller_system_spec.rb
 
 Primary sources:
 - https://guides.rubyonrails.org/action_controller_overview.html
@@ -508,7 +508,7 @@ Operational coverage:
 - patterns/rails/association-loading-contract.md
 - patterns/rails/association-testing.md
 - evals/rails/associations-contract.yml
-- test/rails_associations_system_test.rb
+- spec/rails_associations_system_spec.rb
 
 Primary source:
 - https://guides.rubyonrails.org/association_basics.html
@@ -530,7 +530,7 @@ Operational coverage:
 - patterns/rails/active-record-deletion-contract.md
 - patterns/rails/active-record-testing.md
 - evals/rails/active-record-contract.yml
-- test/rails_active_record_system_test.rb
+- spec/rails_active_record_system_spec.rb
 
 Primary sources:
 - https://guides.rubyonrails.org/active_record_basics.html
@@ -728,7 +728,7 @@ Current Rails documentation provides a dedicated inbound-email framework separat
 - patterns/rails/action-mailbox-failure-quarantine.md
 - patterns/rails/action-mailbox-testing.md
 - evals/rails/action-mailbox-contract.yml
-- test/rails_action_mailbox_system_test.rb
+- spec/rails_action_mailbox_system_spec.rb
 
 Source foundation:
 
@@ -755,7 +755,7 @@ Current Rails Action View documentation provides a dedicated rendering layer aro
 - patterns/rails/action-view-localized-template.md
 - patterns/rails/action-view-testing.md
 - evals/rails/action-view-contract.yml
-- test/rails_action_view_system_test.rb
+- spec/rails_action_view_system_spec.rb
 
 Primary sources:
 - https://guides.rubyonrails.org/action_view_overview.html
@@ -780,7 +780,7 @@ Rails Active Model is the model-like layer for plain Ruby objects that need Rail
 - patterns/rails/active-model-serialization-contract.md
 - patterns/rails/active-model-testing.md
 - evals/rails/active-model-contract.yml
-- test/rails_active_model_system_test.rb
+- spec/rails_active_model_system_spec.rb
 
 Primary source: https://guides.rubyonrails.org/active_model_basics.html
 
@@ -802,7 +802,7 @@ Current Rails Active Support coverage is implemented as a cross-cutting framewor
 - patterns/rails/active-support-inflection-boundary.md
 - patterns/rails/active-support-testing.md
 - evals/rails/active-support-contract.yml
-- test/rails_active_support_system_test.rb
+- spec/rails_active_support_system_spec.rb
 
 Primary sources:
 - https://guides.rubyonrails.org/active_support_core_extensions.html
@@ -831,7 +831,7 @@ Artifacts:
 - patterns/rails/validation-bypass-audit.md
 - patterns/rails/validation-testing.md
 - evals/rails/validations-contract.yml
-- test/rails_validations_system_test.rb
+- spec/rails_validations_system_spec.rb
 
 Primary Rails references:
 - https://guides.rubyonrails.org/active_record_validations.html
@@ -887,7 +887,7 @@ Rails authentication is implemented as a full lifecycle/security boundary throug
 - patterns/rails/authentication-freshness-boundary.md
 - patterns/testing/authentication-testing.md
 - evals/rails/authentication-contract.yml
-- test/rails_authentication_system_test.rb
+- spec/rails_authentication_system_spec.rb
 
 Primary sources:
 - https://guides.rubyonrails.org/security.html

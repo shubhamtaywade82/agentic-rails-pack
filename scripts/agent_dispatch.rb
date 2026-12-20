@@ -56,7 +56,7 @@ ROLE_PROMPTS = {
     do not open pull requests, do not modify repository state: you propose,
     a human applies. If you cannot identify a root cause, say so plainly.
   PROMPT
-  "pr-reviewer" => <<~PROMPT
+  "pr-reviewer" => <<~PROMPT,
     You are the pr-reviewer agent for agentic-rails-pack.
     Review the diff for correctness, edge cases, and missing tests. Post
     advisory comments only. You never approve, never request changes
@@ -75,17 +75,17 @@ SANITIZE_PATTERNS = [
   /github_pat_[A-Za-z0-9_]{20,}/, # GitHub fine-grained PAT
   /AKIA[0-9A-Z]{16}/, # AWS access key id
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/, # private key material
-  /Bearer\s+[A-Za-z0-9\-_.]{20,}/ # bearer tokens
+  /Bearer\s+[A-Za-z0-9\-_.]{20,}/, # bearer tokens
 ].freeze
 
 options = { role: nil, payload: nil, audit_log: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby scripts/agent_dispatch.rb --role ROLE --payload PATH " \
                 "[--audit-log PATH]"
   opts.on("--role ROLE", ROLES, "agent role: #{ROLES.join(' | ')}") { |v| options[:role] = v }
   opts.on("--payload PATH", "path to the JSON event payload") { |v| options[:payload] = v }
   opts.on("--audit-log PATH", "append-only audit log (JSON lines)") { |v| options[:audit_log] = v }
-end.parse!
+}.parse!
 
 abort "usage: --role is required (#{ROLES.join(' | ')})" if options[:role].nil?
 abort "usage: --payload is required" if options[:payload].nil?
@@ -112,7 +112,7 @@ def audit_write(path, entry)
 rescue Errno::EACCES, Errno::ENOENT
   # The audit log location must be writable; if it is not, say so loudly
   # rather than silently losing the audit trail.
-  warn "agent_dispatch: audit log not writable: #{path}"
+  warn("agent_dispatch: audit log not writable: #{path}")
 end
 
 # Bounded spawn for one attempt, modelled on ChangeVerifier::CommandRunner:
@@ -197,7 +197,7 @@ rescue JSON::ParserError => e
   audit_write(options[:audit_log],
               "ts" => Time.now.utc.iso8601, "role" => role, "event" => "escalated",
               "reason" => "payload is not valid JSON: #{e.message}", "attempts" => 0)
-  abort "agent_dispatch: payload is not valid JSON: #{e.message}"
+  abort("agent_dispatch: payload is not valid JSON: #{e.message}")
 end
 
 prompt = "#{ROLE_PROMPTS.fetch(role)}\n--- sanitized payload ---\n#{sanitized_payload}\n"
@@ -207,7 +207,7 @@ started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
 begin
   attempt += 1
-  puts "agent_dispatch: #{role} attempt #{attempt}/#{max_attempts}"
+  puts("agent_dispatch: #{role} attempt #{attempt}/#{max_attempts}")
 
   # AGENT_COMMAND is a shell command line: run it through /bin/sh -c with
   # the sanitized prompt exported as AGENT_PROMPT, under a per-attempt
@@ -224,26 +224,26 @@ begin
               "stdout_bytes" => run.stdout.bytesize, "stderr_bytes" => run.stderr.bytesize)
 
   if run.timed_out
-    warn "agent_dispatch: attempt #{attempt} exceeded #{timeout_seconds}s wall clock; terminated"
-    raise "agent attempt #{attempt} timed out after #{timeout_seconds}s"
+    warn("agent_dispatch: attempt #{attempt} exceeded #{timeout_seconds}s wall clock; terminated")
+    raise("agent attempt #{attempt} timed out after #{timeout_seconds}s")
   end
 
   if run.status.success?
     # Cap the output the workflow exposes; an agent that emits megabytes is
     # a runaway, not a helper.
     if run.stdout.bytesize > 1_000_000
-      warn "agent_dispatch: output exceeds 1MB; truncated"
+      warn("agent_dispatch: output exceeds 1MB; truncated")
       run.stdout = run.stdout[0, 1_000_000]
     end
-    puts run.stdout
-    exit 0
+    puts(run.stdout)
+    exit(0)
   end
 
-  warn "agent_dispatch: attempt #{attempt} failed (exit #{exit_code})"
+  warn("agent_dispatch: attempt #{attempt} failed (exit #{exit_code})")
   # Always raise on failure so the rescue block owns the retry-or-escalate
   # decision. Without this, a failed attempt falls through the begin block
   # and the dispatcher would exit 0 — a silent failure.
-  raise "agent attempt #{attempt} failed with exit #{exit_code}"
+  raise("agent attempt #{attempt} failed with exit #{exit_code}")
 rescue StandardError => e
   duration = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at).round(3)
   if duration > timeout_seconds
@@ -251,17 +251,17 @@ rescue StandardError => e
                 "ts" => Time.now.utc.iso8601, "role" => role, "event" => "escalated",
                 "reason" => "timeout after #{duration}s (limit #{timeout_seconds}s)",
                 "attempts" => attempt)
-    abort "agent_dispatch: #{role} exceeded #{timeout_seconds}s wall clock; escalating"
+    abort("agent_dispatch: #{role} exceeded #{timeout_seconds}s wall clock; escalating")
   end
   if attempt >= max_attempts
     audit_write(options[:audit_log],
                 "ts" => Time.now.utc.iso8601, "role" => role, "event" => "escalated",
                 "reason" => e.message, "attempts" => attempt)
-    abort "agent_dispatch: #{role} exhausted #{max_attempts} attempts; escalating: #{e.message}"
+    abort("agent_dispatch: #{role} exhausted #{max_attempts} attempts; escalating: #{e.message}")
   end
   # Bounded backoff between attempts: 2^attempt seconds, capped at 30.
   backoff = [(2**attempt), 30].min
-  warn "agent_dispatch: retrying in #{backoff}s"
+  warn("agent_dispatch: retrying in #{backoff}s")
   sleep(backoff)
   retry
 end

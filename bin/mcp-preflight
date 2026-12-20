@@ -10,10 +10,10 @@ options = {
   policy: File.expand_path("../mcp/permissions.yml", __dir__),
   timeout: RubyAgentSkills::MCPPreflight::DEFAULT_TIMEOUT,
   isolated: false,
-  probe: false
+  probe: false,
 }
 
-OptionParser.new do |parser|
+OptionParser.new { |parser|
   parser.banner = <<~USAGE
     Usage:
       ruby bin/mcp-preflight --server NAME --tool NAME --profile PROFILE \
@@ -35,10 +35,10 @@ OptionParser.new do |parser|
   parser.on("--isolated", "Attest disposable environment") { options[:isolated] = true }
   parser.on("--probe", "Start or contact the configured MCP server") { options[:probe] = true }
   parser.on("-h", "--help", "Show this help") do
-    puts parser
-    exit 0
+    puts(parser)
+    exit(0)
   end
-end.parse!
+}.parse!
 
 required = %i[server tool profile environment]
 missing = required.reject { |key| options[key] }
@@ -63,18 +63,18 @@ begin
     isolated: options[:isolated],
     cwd: options[:cwd],
     timeout: options[:timeout],
-    probe: options[:probe]
+    probe: options[:probe],
   }
   runner = RubyAgentSkills::MCPPreflight::Runner.new(runner_options)
   result = runner.call
-  puts JSON.pretty_generate(result)
+  puts(JSON.pretty_generate(result))
   exit({
     "allowed" => 0,
     "approval_required" => 2,
     "denied" => 3,
-    "unavailable" => 4
+    "unavailable" => 4,
   }.fetch(result[:decision], 3))
 rescue RubyAgentSkills::MCPPreflight::Error => e
-  warn JSON.pretty_generate(error: e.code, message: e.message)
-  exit 64
+  warn(JSON.pretty_generate(error: e.code, message: e.message))
+  exit(64)
 end

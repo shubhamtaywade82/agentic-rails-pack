@@ -13,7 +13,7 @@ def run(command, args, root)
     "status" => status.success? ? "pass" : "fail",
     "exit_code" => status.exitstatus,
     "stdout" => stdout,
-    "stderr" => stderr
+    "stderr" => stderr,
   }
 rescue Errno::ENOENT
   { "status" => "skipped", "reason" => "#{command} is not installed" }
@@ -28,8 +28,8 @@ if File.file?(File.join(root, "bin/rails"))
       "schema_version" => 1,
       "repository" => root,
       "mode" => "rails",
-      "checks" => { "zeitwerk:check" => check }
-    }
+      "checks" => { "zeitwerk:check" => check },
+    },
   )
   exit 1 if check["status"] == "fail"
 else
@@ -40,9 +40,9 @@ else
     "checks" => {
       "rails_zeitwerk_check" => {
         "status" => "skipped",
-        "reason" => "bin/rails is not present; use the target Zeitwerk loader's version-specific check/eager-load API"
-      }
-    }
+        "reason" => "bin/rails is not present; use the target Zeitwerk loader's version-specific check/eager-load API",
+      },
+    },
   }
   puts JSON.pretty_generate(result)
 end

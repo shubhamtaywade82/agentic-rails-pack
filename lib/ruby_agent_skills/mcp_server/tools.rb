@@ -12,7 +12,7 @@ module RubyAgentSkills
       properties: { name: { type: "string",
                             description: "kebab-case skill name, e.g. rails-active-record" } },
       required: ["name"],
-      additionalProperties: false
+      additionalProperties: false,
     }.freeze
 
     ROUTE_SCHEMA = {
@@ -20,10 +20,10 @@ module RubyAgentSkills
       properties: {
         prompt: { type: "string" },
         file: { type: "string",
-                description: "active file path; boosts skills matching its language" }
+                description: "active file path; boosts skills matching its language" },
       },
       required: ["prompt"],
-      additionalProperties: false
+      additionalProperties: false,
     }.freeze
 
     CROSS_ROUTE_SCHEMA = {
@@ -33,10 +33,10 @@ module RubyAgentSkills
         file: { type: "string",
                 description: "active file path; boosts skills matching its language" },
         packs: { type: "array", items: { type: "string" },
-                 description: "companion pack roots to consult" }
+                 description: "companion pack roots to consult" },
       },
       required: ["prompt"],
-      additionalProperties: false
+      additionalProperties: false,
     }.freeze
 
     TOOLS_DESCRIPTIONS = {
@@ -49,15 +49,15 @@ module RubyAgentSkills
                        "from the cross_pack manifest section.",
       route_cross_pack: "Route a prompt across this pack and any installed companion packs " \
                         "(node-agent-skills, react-agent-skills), with language boosting " \
-                        "and seam recommendations."
+                        "and seam recommendations.",
     }.freeze
 
     class Server
       def self.tool_spec(name, description_key, schema)
         {
-          name: name,
+          name:,
           description: TOOLS_DESCRIPTIONS.fetch(description_key),
-          inputSchema: schema
+          inputSchema: schema,
         }
       end
 
@@ -66,7 +66,7 @@ module RubyAgentSkills
         tool_spec("get_skill", :get_skill, NAME_SCHEMA),
         tool_spec("route_prompt", :route_prompt, ROUTE_SCHEMA),
         tool_spec("list_companions", :list_companions, EMPTY_SCHEMA),
-        tool_spec("route_cross_pack", :route_cross_pack, CROSS_ROUTE_SCHEMA)
+        tool_spec("route_cross_pack", :route_cross_pack, CROSS_ROUTE_SCHEMA),
       ].freeze
     end
   end

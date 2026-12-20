@@ -328,7 +328,7 @@ This coverage deepens authentication from a shallow sign-in/sign-out reference i
 - `patterns/rails/authentication-freshness-boundary.md`
 - `patterns/testing/authentication-testing.md`
 - `evals/rails/authentication-contract.yml`
-- `test/rails_authentication_system_test.rb`
+- `spec/rails_authentication_system_spec.rb`
 
 Primary source: https://guides.rubyonrails.org/security.html
 
@@ -351,7 +351,7 @@ Artifacts:
 - `patterns/rails/asset-dependency-boundary.md`
 - `patterns/testing/asset-build-testing.md`
 - `evals/rails/asset-build-contract.yml`
-- `test/rails_asset_build_system_test.rb`
+- `spec/rails_asset_build_system_spec.rb`
 
 ## Rails Rack / Middleware Engineering
 
@@ -388,7 +388,7 @@ This coverage deepens the Rails request boundary into explicit Rack/middleware e
 - `patterns/rails/middleware-observability-boundary.md`
 - `patterns/rails/middleware-testing.md`
 - `evals/rails/rack-middleware-contract.yml`
-- `test/rails_rack_middleware_system_test.rb`
+- `spec/rails_rack_middleware_system_spec.rb`
 
 # React + TypeScript frontend migration
 

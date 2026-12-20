@@ -96,7 +96,7 @@ jobs:
         run: bundle exec rubocop
 
       - name: Audit validation gate integrity
-        run: ruby -Itest test/validation_gate_integrity_system_test.rb
+        run: bundle exec rspec spec/validation_gate_integrity_system_spec.rb
 
       - name: Audit GitHub governance
         run: ruby scripts/audit_github_governance.rb
@@ -131,4 +131,4 @@ jobs:
 
       - name: Smoke test runtime profile
         if: ${{ inputs.run-smoke-tests }}
-        run: ruby -Itest test/runtime_profile_test.rb
+        run: bundle exec rspec spec/runtime_profile_spec.rb

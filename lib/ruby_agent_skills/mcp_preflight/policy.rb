@@ -14,13 +14,13 @@ module RubyAgentSkills
         @data = YAML.safe_load(
           File.read(path, encoding: "UTF-8"),
           permitted_classes: [],
-          aliases: false
+          aliases: false,
         )
         PolicyValidator.new(@data).validate!
       rescue Psych::Exception => e
-        raise Error.new("invalid_policy", e.message)
+        raise(Error.new("invalid_policy", e.message))
       rescue Errno::ENOENT => e
-        raise Error.new("policy_not_found", e.message)
+        raise(Error.new("policy_not_found", e.message))
       end
 
       def evaluate(server:, tool:, profile:, environment:, isolated:)
@@ -28,7 +28,7 @@ module RubyAgentSkills
         return deny("production environment is blocked by policy") if environment == "production"
 
         selected = @data.fetch("profiles").fetch(profile) do
-          raise Error.new("unknown_profile", "unknown MCP permission profile: #{profile}")
+          raise(Error.new("unknown_profile", "unknown MCP permission profile: #{profile}"))
         end
         capability = capability_for(server, tool)
         return deny("tool is unclassified; add a trusted mapping") unless capability
@@ -61,7 +61,7 @@ module RubyAgentSkills
         return if ENVIRONMENTS.include?(environment)
 
         message = "environment must be development, test, staging, or production"
-        raise Error.new("unknown_environment", message)
+        raise(Error.new("unknown_environment", message))
       end
 
       def capability_for(server, tool)
@@ -82,9 +82,7 @@ module RubyAgentSkills
       end
 
       def profile_decision(capability, profile, name)
-        if profile_denies?(profile, capability)
-          return deny("#{capability} is denied by profile #{name}", capability)
-        end
+        return deny("#{capability} is denied by profile #{name}", capability) if profile_denies?(profile, capability)
         return approval(capability) if approval_required?(profile, capability)
         return allowed(capability, name) if profile_allows?(profile, capability)
 
@@ -109,22 +107,22 @@ module RubyAgentSkills
       end
 
       def deny(reason, capability = nil)
-        { decision: "denied", capability: capability, reason: reason }
+        { decision: "denied", capability:, reason: }
       end
 
       def approval(capability)
         {
           decision: "approval_required",
-          capability: capability,
-          reason: "#{capability} requires explicit human approval before invocation"
+          capability:,
+          reason: "#{capability} requires explicit human approval before invocation",
         }
       end
 
       def allowed(capability, profile)
         {
           decision: "allowed",
-          capability: capability,
-          reason: "#{capability} is allowed by profile #{profile}"
+          capability:,
+          reason: "#{capability} is allowed by profile #{profile}",
         }
       end
     end

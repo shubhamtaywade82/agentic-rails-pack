@@ -19,13 +19,13 @@ command = ARGV.shift
 
 def fixture_path(id, fixture_root = DEFAULT_FIXTURE_ROOT)
   path = File.join(fixture_root, id)
-  abort "fixture not found: #{id}" unless Dir.exist?(path)
+  abort("fixture not found: #{id}") unless Dir.exist?(path)
   path
 end
 
 def write_json(path, value)
   FileUtils.mkdir_p(File.dirname(File.expand_path(path)))
-  File.write(path, JSON.pretty_generate(value) + "\n", encoding: "UTF-8")
+  File.write(path, "#{JSON.pretty_generate(value)}\n", encoding: "UTF-8")
 end
 
 def status_value(result, name)
@@ -34,31 +34,31 @@ end
 
 case command
 when "list"
-  Dir.children(DEFAULT_FIXTURE_ROOT).sort.each { |id| puts id }
+  Dir.children(DEFAULT_FIXTURE_ROOT).sort.each { |id| puts(id) }
 when "prepare"
   id = ARGV.shift
   output = nil
   OptionParser.new { |opts| opts.on("--output PATH") { |value| output = value } }.parse!(ARGV)
-  abort "usage: ruby bin/benchmark prepare EVAL_ID --output PATH" unless id && output
+  abort("usage: ruby bin/benchmark prepare EVAL_ID --output PATH") unless id && output
   FileUtils.rm_rf(output)
   FileUtils.mkdir_p(output)
   FileUtils.cp_r(File.join(fixture_path(id, DEFAULT_FIXTURE_ROOT), "."), output)
-  puts output
+  puts(output)
 when "compare"
   id = ARGV.shift
   options = { output: File.join(ROOT, "benchmark-results", id), timeout: RubyAgentSkills::EvalRunner::DEFAULT_TIMEOUT }
-  OptionParser.new do |opts|
+  OptionParser.new { |opts|
     opts.on("--agent-command COMMAND") { |value| options[:agent] = value }
     opts.on("--baseline-command COMMAND") { |value| options[:baseline] = value }
     opts.on("--skills-command COMMAND") { |value| options[:skills] = value }
     opts.on("--output DIR") { |value| options[:output] = value }
     opts.on("--timeout SECONDS", Integer) { |value| options[:timeout] = value }
-  end.parse!(ARGV)
+  }.parse!(ARGV)
 
   options[:baseline] ||= options[:agent]
   options[:skills] ||= options[:agent]
   unless id && options[:baseline] && options[:skills]
-    abort "usage: ruby bin/benchmark compare EVAL_ID --agent-command COMMAND [or explicit --baseline-command/--skills-command] [options]"
+    abort("usage: ruby bin/benchmark compare EVAL_ID --agent-command COMMAND [or explicit --baseline-command/--skills-command] [options]")
   end
 
   fixture = fixture_path(id)
@@ -70,22 +70,22 @@ when "compare"
 
   verifier = "ruby #{Shellwords.escape(DEFAULT_VERIFY)}"
   baseline = runner.run(
-    id: id,
+    id:,
     workspace: fixture,
     agent_command: options.fetch(:baseline),
     verify_command: verifier,
     output: baseline_path,
     timeout: options.fetch(:timeout),
-    skills_enabled: false
+    skills_enabled: false,
   )
   skills = runner.run(
-    id: id,
+    id:,
     workspace: fixture,
     agent_command: options.fetch(:skills),
     verify_command: verifier,
     output: skills_path,
     timeout: options.fetch(:timeout),
-    skills_enabled: true
+    skills_enabled: true,
   )
 
   checks = runner.find(id).fetch("checks")
@@ -94,24 +94,24 @@ when "compare"
     "evaluation" => id,
     "baseline_result" => baseline_path,
     "skills_result" => skills_path,
-    "dimensions" => checks.to_h { |name|
+    "dimensions" => checks.to_h do |name|
       [name, {
         "baseline" => status_value(baseline, name),
-        "skills_enabled" => status_value(skills, name)
+        "skills_enabled" => status_value(skills, name),
       }]
-    },
+    end,
     "overall" => {
       "baseline" => baseline.fetch("overall"),
-      "skills_enabled" => skills.fetch("overall")
+      "skills_enabled" => skills.fetch("overall"),
     },
     "context_metrics" => {
       "baseline" => baseline.fetch("context_metrics", {}),
-      "skills_enabled" => skills.fetch("context_metrics", {})
-    }
+      "skills_enabled" => skills.fetch("context_metrics", {}),
+    },
   }
   comparison_path = File.join(output_dir, "comparison.json")
   write_json(comparison_path, comparison)
-  puts JSON.pretty_generate(comparison)
+  puts(JSON.pretty_generate(comparison))
 
 when "campaign"
   manifest_path = nil
@@ -120,10 +120,10 @@ when "campaign"
     timeout: RubyAgentSkills::EvalRunner::DEFAULT_TIMEOUT,
     runs: nil,
     evaluation: nil,
-    continue_on_failure: false
+    continue_on_failure: false,
   }
 
-  OptionParser.new do |opts|
+  OptionParser.new { |opts|
     opts.on("--manifest PATH") { |value| manifest_path = value }
     opts.on("--agent-command COMMAND") { |value| options[:agent] = value }
     opts.on("--baseline-command COMMAND") { |value| options[:baseline] = value }
@@ -133,19 +133,20 @@ when "campaign"
     opts.on("--runs COUNT", Integer) { |value| options[:runs] = value }
     opts.on("--evaluation ID") { |value| options[:evaluation] = value }
     opts.on("--continue-on-failure") { options[:continue_on_failure] = true }
-  end.parse!(ARGV)
+  }.parse!(ARGV)
 
   manifest_path ||= File.join(ROOT, "benchmarks", "ruby-training", "campaign.yml")
-  campaign = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+  campaign = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                         aliases: false)
   campaign_fixture_root = File.expand_path(campaign.fetch("fixture_root"), ROOT)
   campaign_verifier = File.expand_path(campaign.fetch("verifier"), ROOT)
-  abort "campaign fixture root not found: #{campaign_fixture_root}" unless Dir.exist?(campaign_fixture_root)
-  abort "campaign verifier not found: #{campaign_verifier}" unless File.file?(campaign_verifier)
+  abort("campaign fixture root not found: #{campaign_fixture_root}") unless Dir.exist?(campaign_fixture_root)
+  abort("campaign verifier not found: #{campaign_verifier}") unless File.file?(campaign_verifier)
 
   options[:baseline] ||= options[:agent]
   options[:skills] ||= options[:agent]
   unless options[:baseline] && options[:skills]
-    abort "usage: ruby bin/benchmark campaign --agent-command COMMAND [or explicit baseline/skills commands] [options]"
+    abort("usage: ruby bin/benchmark campaign --agent-command COMMAND [or explicit baseline/skills commands] [options]")
   end
 
   selected_ids = Array(campaign.fetch("evaluations"))
@@ -153,7 +154,7 @@ when "campaign"
 
   # Resolve every workspace before any agent runs so a registry/campaign
   # mismatch fails the whole campaign instead of aborting partway through.
-  fixtures = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+  fixtures = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign:)
   unresolved = []
   workspaces = selected_ids.to_h do |eval_id|
     [eval_id, fixtures.path(eval_id)]
@@ -161,9 +162,9 @@ when "campaign"
     unresolved << e.message
     [eval_id, nil]
   end
-  abort "campaign fixtures unresolved:\n  #{unresolved.join("\n  ")}" unless unresolved.empty?
+  abort("campaign fixtures unresolved:\n  #{unresolved.join("\n  ")}") unless unresolved.empty?
   repetitions = (options[:runs] || campaign.fetch("execution").fetch("repetitions", 1)).to_i
-  abort "repetitions must be >= 1" if repetitions < 1
+  abort("repetitions must be >= 1") if repetitions < 1
 
   output_dir = File.expand_path(options.fetch(:output))
   FileUtils.mkdir_p(output_dir)
@@ -189,22 +190,24 @@ when "campaign"
     "controls" => campaign.fetch("controls"),
     "selection" => {
       "mode" => options[:evaluation] ? "evaluation" : "campaign",
-      "evaluations" => selected_ids
+      "evaluations" => selected_ids,
     },
     "provenance" => {
       "manifest_sha256" => Digest::SHA256.file(File.expand_path(manifest_path)).hexdigest,
       "verifier_sha256" => Digest::SHA256.file(campaign_verifier).hexdigest,
       "fixture_registry_sha256" => File.file?(registry_path) ? Digest::SHA256.file(registry_path).hexdigest : nil,
-      "fixtures_sha256" => Digest::SHA256.hexdigest(selected_ids.map { |id| "#{id}:#{fixtures.digest(id)}" }.join("\n"))
+      "fixtures_sha256" => Digest::SHA256.hexdigest(selected_ids.map { |id|
+        "#{id}:#{fixtures.digest(id)}"
+      }.join("\n")),
     },
     "measurement" => {
       "requested_repetitions" => repetitions,
       "complete" => false,
       "evaluations_requested" => selected_ids.length,
-      "evaluations_complete" => 0
+      "evaluations_complete" => 0,
     },
     "repetitions" => repetitions,
-    "evaluations" => {}
+    "evaluations" => {},
   }
 
   selected_ids.each do |eval_id|
@@ -225,7 +228,7 @@ when "campaign"
         verify_command: "ruby #{Shellwords.escape(campaign_verifier)}",
         output: baseline_path,
         timeout: options.fetch(:timeout),
-        skills_enabled: false
+        skills_enabled: false,
       )
       baseline_runs << baseline_path
 
@@ -236,11 +239,13 @@ when "campaign"
         verify_command: "ruby #{Shellwords.escape(campaign_verifier)}",
         output: skills_path,
         timeout: options.fetch(:timeout),
-        skills_enabled: true
+        skills_enabled: true,
       )
       skills_runs << skills_path
 
-      if !options[:continue_on_failure] && [baseline, skills].any? { |result| result.fetch("overall") == "failed" }
+      if !options[:continue_on_failure] && [baseline, skills].any? do |result|
+        result.fetch("overall") == "failed"
+      end
         break
       end
     end
@@ -249,8 +254,12 @@ when "campaign"
     aggregate = {}
     checks.each do |name|
       aggregate[name] = {
-        "baseline" => baseline_runs.map { |path| status_value(JSON.parse(File.read(path, encoding: "UTF-8")), name) }.tally,
-        "skills_enabled" => skills_runs.map { |path| status_value(JSON.parse(File.read(path, encoding: "UTF-8")), name) }.tally
+        "baseline" => baseline_runs.map { |path|
+          status_value(JSON.parse(File.read(path, encoding: "UTF-8")), name)
+        }.tally,
+        "skills_enabled" => skills_runs.map { |path|
+          status_value(JSON.parse(File.read(path, encoding: "UTF-8")), name)
+        }.tally,
       }
     end
 
@@ -265,23 +274,30 @@ when "campaign"
       "skills_results" => skills_runs,
       "dimensions" => aggregate,
       "context_metrics" => {
-        "baseline" => JSON.parse(File.read(baseline_runs.first, encoding: "UTF-8")).fetch("context_metrics", {}),
-        "skills_enabled" => JSON.parse(File.read(skills_runs.first, encoding: "UTF-8")).fetch("context_metrics", {})
-      }
+        "baseline" => JSON.parse(File.read(baseline_runs.first, encoding: "UTF-8")).fetch(
+          "context_metrics", {}
+        ),
+        "skills_enabled" => JSON.parse(File.read(skills_runs.first, encoding: "UTF-8")).fetch(
+          "context_metrics", {}
+        ),
+      },
     }
   end
 
-  complete_evaluations = campaign_result["evaluations"].count { |_id, value| value.fetch("complete") }
+  complete_evaluations = campaign_result["evaluations"].count do |_id, value|
+    value.fetch("complete")
+  end
   campaign_result["measurement"]["evaluations_complete"] = complete_evaluations
   campaign_result["measurement"]["complete"] =
     campaign_result["evaluations"].length == selected_ids.length && complete_evaluations == selected_ids.length
 
   comparison_path = File.join(output_dir, "campaign.json")
   write_json(comparison_path, campaign_result)
-  puts JSON.pretty_generate(campaign_result)
+  puts(JSON.pretty_generate(campaign_result))
 
-  if campaign.fetch("controls", {}).fetch("require_complete_repetitions", false) && !campaign_result["measurement"]["complete"]
-    abort "campaign incomplete: one or more evaluations did not complete all requested paired repetitions"
+  if campaign.fetch("controls", {}).fetch("require_complete_repetitions",
+                                          false) && !campaign_result["measurement"]["complete"]
+    abort("campaign incomplete: one or more evaluations did not complete all requested paired repetitions")
   end
 
 when "report"
@@ -289,7 +305,9 @@ when "report"
   skills_path = ARGV.shift
   output = nil
   OptionParser.new { |opts| opts.on("--output PATH") { |value| output = value } }.parse!(ARGV)
-  abort "usage: ruby bin/benchmark report BASELINE_JSON SKILLS_JSON [--output PATH]" unless baseline_path && skills_path
+  unless baseline_path && skills_path
+    abort("usage: ruby bin/benchmark report BASELINE_JSON SKILLS_JSON [--output PATH]")
+  end
 
   baseline = JSON.parse(File.read(baseline_path, encoding: "UTF-8"))
   skills = JSON.parse(File.read(skills_path, encoding: "UTF-8"))
@@ -299,7 +317,7 @@ when "report"
   names.each do |name|
     dimensions[name] = {
       "baseline" => status_value(baseline, name),
-      "skills_enabled" => status_value(skills, name)
+      "skills_enabled" => status_value(skills, name),
     }
   end
 
@@ -308,22 +326,22 @@ when "report"
     "dimensions" => dimensions,
     "overall" => {
       "baseline" => baseline.fetch("overall"),
-      "skills_enabled" => skills.fetch("overall")
+      "skills_enabled" => skills.fetch("overall"),
     },
     "context_metrics" => {
       "baseline" => baseline.fetch("context_metrics", {}),
-      "skills_enabled" => skills.fetch("context_metrics", {})
-    }
+      "skills_enabled" => skills.fetch("context_metrics", {}),
+    },
   }
 
   if output
     write_json(output, report)
-    puts output
+    puts(output)
   else
-    puts JSON.pretty_generate(report)
+    puts(JSON.pretty_generate(report))
   end
 else
-  abort <<~USAGE
+  abort(<<~USAGE)
     usage:
       ruby bin/benchmark list
       ruby bin/benchmark prepare EVAL_ID --output PATH

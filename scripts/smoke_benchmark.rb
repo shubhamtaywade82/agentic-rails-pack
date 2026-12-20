@@ -8,9 +8,9 @@ require "tmpdir"
 require_relative "../lib/ruby_agent_skills/eval_runner"
 
 root = File.expand_path("..", __dir__)
-runner = RubyAgentSkills::EvalRunner.new(root: root)
+runner = RubyAgentSkills::EvalRunner.new(root:)
 fixture = File.join(root, "benchmarks/ruby-training/fixtures/selection-sort")
-verifier = "ruby #{Shellwords.escape(File.join(root, "scripts/verify_training_eval.rb"))}"
+verifier = "ruby #{Shellwords.escape(File.join(root, 'scripts/verify_training_eval.rb'))}"
 
 agent_script = <<~RUBY
   require "fileutils"
@@ -64,10 +64,10 @@ run_case = lambda do |skills_enabled|
   runner.run(
     id: "selection-sort",
     workspace: fixture,
-    agent_command: agent_command,
+    agent_command:,
     verify_command: verifier,
     timeout: 30,
-    skills_enabled: skills_enabled
+    skills_enabled:,
   )
 end
 
@@ -78,7 +78,7 @@ skills = run_case.call(true)
   next if result.fetch("overall") == "passed"
 
   warn JSON.pretty_generate(result)
-  abort "benchmark smoke failed: #{result.fetch("overall")}"
+  abort "benchmark smoke failed: #{result.fetch('overall')}"
 end
 
 abort "baseline did not disable skills" if baseline.fetch("configuration").fetch("skills_enabled")
@@ -100,7 +100,9 @@ Dir.mktmpdir("ruby-agent-campaign-smoke-") do |dir|
   abort "campaign version missing" unless campaign.fetch("campaign_version") == 2
   abort "evaluation set provenance missing" unless campaign.fetch("evaluation_set") == "ruby-training"
   abort "source provenance missing" unless campaign.fetch("source") == "allerin-ruby-set-2"
-  abort "fixture root provenance missing" unless campaign.fetch("fixture_root").include?("benchmarks/ruby-training/fixtures")
+  unless campaign.fetch("fixture_root").include?("benchmarks/ruby-training/fixtures")
+    abort "fixture root provenance missing"
+  end
   abort "verifier provenance missing" unless campaign.fetch("verifier").include?("scripts/verify_training_eval.rb")
   abort "execution provenance missing" unless campaign.fetch("execution").fetch("paired")
   abort "controls provenance missing" unless campaign.fetch("controls").fetch("hidden_cases") == "external-only"

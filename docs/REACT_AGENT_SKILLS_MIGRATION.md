@@ -24,7 +24,7 @@ All nine standalone frontend skill directories, `patterns/react-typescript/`, an
 
 New frontend implementations should load the dedicated React pack. Rails, Ruby, PostgreSQL, security, API, and cross-boundary backend concerns remain owned by this repository.
 
-rails-react-integration is retained as a cross-boundary integration skill. It is not removed by this migration because it covers the Rails + React integration surface rather than replacing either pack's standalone frontend/backend ownership. It belongs to the `rails` family. Its patterns live in `patterns/rails/`, its evaluation in `evals/rails-react-integration/`, and its "Composing with react-agent-skills" section assigns each side of a full-stack change. No retained skill, pattern, evaluation, or routing case depends on a relocated skill; `test/react_agent_skills_deprecation_test.rb` enforces this.
+rails-react-integration is retained as a cross-boundary integration skill. It is not removed by this migration because it covers the Rails + React integration surface rather than replacing either pack's standalone frontend/backend ownership. It belongs to the `rails` family. Its patterns live in `patterns/rails/`, its evaluation in `evals/rails-react-integration/`, and its "Composing with react-agent-skills" section assigns each side of a full-stack change. No retained skill, pattern, evaluation, or routing case depends on a relocated skill; `spec/react_agent_skills_deprecation_spec.rb` enforces this.
 
 ## Gate status (all satisfied)
 
@@ -33,5 +33,5 @@ rails-react-integration is retained as a cross-boundary integration skill. It is
 | 1. React pack merged and CI-verified | Done | `react-agent-skills` ships every replacement skill with passing `validate.yml` workflow |
 | 2. Pattern/evaluation inventory verified | Done | Verified all 24 `patterns/react-typescript/*` files and 9 evaluation families exist in `react-agent-skills` |
 | 3. Full-stack composition guidance | Done | `skills/rails-react-integration/SKILL.md` "Composing with react-agent-skills"; `router/ROUTING.md` cross-stack table |
-| 4. Release note with replacement paths | Done for v1.2.0 | `docs/releases/v1.2.0.md`, included in the generated GitHub release notes and checked by `test/release_archive_system_test.rb` |
-| 5. Downstream installation impact | Done | `relocated_skills` populated in `skill-manifest.yml`; `bin/install` removes relocated skills from existing installations and prints the destination (`test/skill_pack_installer_system_test.rb`) |
+| 4. Release note with replacement paths | Done for v1.2.0 | `docs/releases/v1.2.0.md`, included in the generated GitHub release notes and checked by `spec/release_archive_system_spec.rb` |
+| 5. Downstream installation impact | Done | `relocated_skills` populated in `skill-manifest.yml`; `bin/install` removes relocated skills from existing installations and prints the destination (`spec/skill_pack_installer_system_spec.rb`) |

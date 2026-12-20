@@ -7,10 +7,12 @@ require "optparse"
 require "yaml"
 
 options = { root: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/skill-pack-verify --root PATH"
-  opts.on("--root PATH", "Agent skills directory containing .ruby-agent-skills") { |v| options[:root] = File.expand_path(v) }
-end.parse!
+  opts.on("--root PATH", "Agent skills directory containing .ruby-agent-skills") do |v|
+    options[:root] = File.expand_path(v)
+  end
+}.parse!
 
 root = options[:root] || ENV["RUBY_AGENT_SKILLS_ROOT"].to_s
 abort "--root is required (or set RUBY_AGENT_SKILLS_ROOT)" if root.empty?
@@ -25,15 +27,22 @@ abort "installed manifest not found: #{manifest_path}" unless File.file?(manifes
 abort "installed routing contract not found: #{routing_path}" unless File.file?(routing_path)
 
 metadata = JSON.parse(File.read(metadata_path, encoding: "UTF-8"))
-manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+manifest = YAML.safe_load(File.read(manifest_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                       aliases: false)
 
 errors = []
 errors << "unsupported installation protocol" unless metadata["protocol_version"].to_i == 1
-errors << "manifest SHA-256 mismatch" unless Digest::SHA256.file(manifest_path).hexdigest == metadata.dig("integrity", "skill_manifest_sha256")
-errors << "routing contract SHA-256 mismatch" unless Digest::SHA256.file(routing_path).hexdigest == metadata.dig("integrity", "routing_contract_sha256")
+unless Digest::SHA256.file(manifest_path).hexdigest == metadata.dig("integrity",
+                                                                    "skill_manifest_sha256")
+  errors << "manifest SHA-256 mismatch"
+end
+unless Digest::SHA256.file(routing_path).hexdigest == metadata.dig("integrity",
+                                                                   "routing_contract_sha256")
+  errors << "routing contract SHA-256 mismatch"
+end
 
 expected_skills = manifest.fetch("skills")
-expected_skills.each do |name, entry|
+expected_skills.each_key do |name|
   skill_path = File.join(root, name, "SKILL.md")
   errors << "missing installed skill: #{name}" unless File.file?(skill_path)
 end
@@ -44,10 +53,14 @@ installed_skill_dirs = Dir.children(root)
 errors << "installed skill count mismatch" unless installed_skill_dirs.length == expected_skills.length
 errors << "installed skill set mismatch" unless installed_skill_dirs.sort == expected_skills.keys.sort
 
-expected_patterns = manifest.fetch("patterns").values.flat_map { |entry| Array(entry.fetch("paths")) }.uniq
-expected_pattern_files = expected_patterns.map { |relative| File.join(patterns_root, relative.delete_prefix("patterns/")) }.sort
+expected_patterns = manifest.fetch("patterns").values.flat_map { |entry|
+  Array(entry.fetch("paths"))
+}.uniq
+expected_pattern_files = expected_patterns.map { |relative|
+  File.join(patterns_root, relative.delete_prefix("patterns/"))
+}.sort
 expected_pattern_files.each do |path|
-  relative = path.delete_prefix(patterns_root + "/")
+  relative = path.delete_prefix("#{patterns_root}/")
   errors << "missing installed pattern: #{relative}" unless File.file?(path)
 end
 installed_pattern_files = Dir[File.join(patterns_root, "**", "*.md")]
@@ -82,8 +95,12 @@ unless tool_entries.empty?
     actual = Digest::SHA256.file(path).hexdigest
     errors << "tool SHA-256 mismatch: #{relative}" unless actual == entry["sha256"].to_s
   end
-  errors << "tool inventory missing stack-minimality" unless tool_entries.any? { |entry| entry["path"] == "bin/stack-minimality" }
-  errors << "tool inventory missing compatibility checker" unless tool_entries.any? { |entry| entry["path"] == "bin/skill-pack-compatibility" }
+  unless tool_entries.any? { |entry| entry["path"] == "bin/stack-minimality" }
+    errors << "tool inventory missing stack-minimality"
+  end
+  unless tool_entries.any? { |entry| entry["path"] == "bin/skill-pack-compatibility" }
+    errors << "tool inventory missing compatibility checker"
+  end
 end
 
 reported_skills = metadata.dig("inventory", "skills").to_i
@@ -101,30 +118,35 @@ def verify_file_hashes(metadata_entries, root:, label:)
   expected.each do |relative, digest|
     path = File.expand_path(File.join(root, relative))
     root_prefix = File.expand_path(root) + File::SEPARATOR
-    raise "invalid #{label} path: #{relative}" unless path.start_with?(root_prefix)
-    raise "missing #{label}: #{relative}" unless File.file?(path)
+    raise("invalid #{label} path: #{relative}") unless path.start_with?(root_prefix)
+    raise("missing #{label}: #{relative}") unless File.file?(path)
 
     actual[relative] = Digest::SHA256.file(path).hexdigest
-    raise "#{label} SHA-256 mismatch: #{relative}" unless actual[relative] == digest
+    raise("#{label} SHA-256 mismatch: #{relative}") unless actual[relative] == digest
   end
   actual
 rescue KeyError, TypeError
-  raise "invalid #{label} integrity metadata"
+  raise("invalid #{label} integrity metadata")
 end
 
 begin
-  skill_hashes = verify_file_hashes(metadata.dig("integrity", "skill_files"), root: root, label: "skill file")
+  skill_hashes = verify_file_hashes(metadata.dig("integrity", "skill_files"), root:,
+                                                                              label: "skill file")
   # Every file shipped in a skill directory (SKILL.md and its references) is
   # recorded, so a missing, altered, or injected reference fails verification.
-  installed_skill_files = expected_skills.keys.flat_map do |name|
+  installed_skill_files = expected_skills.keys.flat_map { |name|
     Dir.glob(File.join(root, name, "**", "*"), File::FNM_DOTMATCH)
        .select { |path| File.file?(path) }
        .map { |path| path.delete_prefix(File.join(root, "")) }
-  end.sort
+  }.sort
   required_skill_files = expected_skills.keys.map { |name| "#{name}/SKILL.md" }
   errors << "skill integrity set mismatch" unless (required_skill_files - skill_hashes.keys).empty?
-  (installed_skill_files - skill_hashes.keys).each { |relative| errors << "unrecorded skill file: #{relative}" }
-  (skill_hashes.keys - installed_skill_files).each { |relative| errors << "recorded skill file outside installed skills: #{relative}" }
+  (installed_skill_files - skill_hashes.keys).each do |relative|
+    errors << "unrecorded skill file: #{relative}"
+  end
+  (skill_hashes.keys - installed_skill_files).each do |relative|
+    errors << "recorded skill file outside installed skills: #{relative}"
+  end
 
   pattern_entries = Array(metadata.dig("integrity", "pattern_files")).map do |entry|
     entry.merge("path" => entry.fetch("path").delete_prefix("patterns/"))
@@ -142,8 +164,8 @@ if errors.any?
 end
 
 puts "Ruby Agent Skills installation verified"
-puts "  source: #{metadata.dig("source", "repository")}"
-puts "  requested ref: #{metadata.dig("source", "requested_ref")}"
-puts "  resolved Git SHA: #{metadata.dig("source", "resolved_git_sha")}"
+puts "  source: #{metadata.dig('source', 'repository')}"
+puts "  requested ref: #{metadata.dig('source', 'requested_ref')}"
+puts "  resolved Git SHA: #{metadata.dig('source', 'resolved_git_sha')}"
 puts "  skills: #{reported_skills}"
 puts "  patterns: #{reported_patterns}"

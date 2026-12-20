@@ -51,7 +51,7 @@ Fields the pack deliberately does not declare:
 
 ```bash
 ruby scripts/kit_stack_pack_conformance.rb                 # structural mirror; part of bin/validate
-ruby -I test test/kit_stack_pack_conformance_system_test.rb # failure modes, including the retired-file refusal
+bundle exec rspec spec/kit_stack_pack_conformance_system_spec.rb # failure modes, including the retired-file refusal
 ```
 
 With a built kit checkout (`pnpm run build` in `agentic-sdlc-kit`):

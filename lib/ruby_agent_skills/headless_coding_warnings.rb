@@ -7,7 +7,7 @@ module RubyAgentSkills
   # Coding runs keep the CLI's exit status. A failed envelope is a warning,
   # matching the Claude coding adapter.
   module HeadlessCodingWarnings
-    module_function
+    extend self
 
     def warn_for(provider, stdout)
       case provider
@@ -21,25 +21,25 @@ module RubyAgentSkills
       envelope = JSON.parse(HeadlessOutput.utf8(stdout))
       return unless envelope["is_error"]
 
-      warn "cursor coding run reported an error: #{envelope['result']}"
+      warn("cursor coding run reported an error: #{envelope['result']}")
     rescue JSON::ParserError
-      warn "cursor coding run produced non-JSON output"
+      warn("cursor coding run produced non-JSON output")
     end
 
     def warn_antigravity(stdout)
       envelope = JSON.parse(HeadlessOutput.utf8(stdout))
       return if envelope["status"] == "SUCCESS"
 
-      warn "antigravity coding run reported #{envelope['status']}: #{envelope['error']}"
+      warn("antigravity coding run reported #{envelope['status']}: #{envelope['error']}")
     rescue JSON::ParserError
-      warn "antigravity coding run produced non-JSON output"
+      warn("antigravity coding run produced non-JSON output")
     end
 
     def warn_opencode(stdout)
       errors = error_events(stdout)
-      warn "opencode coding run reported an error: #{errors}" unless errors.empty?
+      warn("opencode coding run reported an error: #{errors}") unless errors.empty?
     rescue JSON::ParserError
-      warn "opencode coding run produced non-JSON output"
+      warn("opencode coding run produced non-JSON output")
     end
 
     def error_events(stdout)

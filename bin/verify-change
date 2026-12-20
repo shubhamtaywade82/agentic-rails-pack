@@ -44,21 +44,21 @@ parser = OptionParser.new do |opts|
     options[:include_output] = false
   end
   opts.on("--list-checks", "Print check ids and exit") do
-    puts RubyAgentSkills::ChangeVerifier::CHECK_IDS
-    exit 0
+    puts(RubyAgentSkills::ChangeVerifier::CHECK_IDS)
+    exit(0)
   end
   opts.on("-h", "--help") do
-    puts opts
-    exit 0
+    puts(opts)
+    exit(0)
   end
 end
 
 begin
   parser.parse!(ARGV)
   abort_usage = lambda { |message|
-    warn "verify-change: #{message}"
-    warn parser
-    exit 2
+    warn("verify-change: #{message}")
+    warn(parser)
+    exit(2)
   }
   abort_usage.call("expected at most one PATH") if ARGV.length > 1
 
@@ -69,9 +69,9 @@ begin
     strict: options[:strict], include_output: options[:include_output]
   )
 rescue OptionParser::ParseError, ArgumentError => e
-  warn "verify-change: #{e.message}"
-  warn parser
-  exit 2
+  warn("verify-change: #{e.message}")
+  warn(parser)
+  exit(2)
 end
 
 report = verifier.call

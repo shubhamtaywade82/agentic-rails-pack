@@ -1,7 +1,6 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require "set"
 require "yaml"
 
 ROOT = File.expand_path("..", __dir__)
@@ -18,16 +17,16 @@ warnings = []
 yaml = lambda do |path|
   YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
 end
-
-fenced_code_blocks = lambda { |text| text.scan(/^\s*```[A-Za-z0-9_+#.-]*\s*$/).length }
 implementation_anchor = lambda do |text|
-  text.match?(/\b(class|module|def|function|interface|type|const|SELECT|INSERT|UPDATE|rails runner|bin\/rails|bundle exec|npm run|yarn|pnpm)\b/i)
+  text.match?(%r{\b(class|module|def|function|interface|type|const|SELECT|INSERT|UPDATE|rails runner|bin/rails|bundle exec|npm run|yarn|pnpm)\b}i)
 end
 
-skill_files = Dir[File.join(SKILL_ROOT, "*", "SKILL.md")].sort
-pattern_files = Dir[File.join(PATTERN_ROOT, "**", "*.md")].reject { |p| p.end_with?("/README.md") }.sort
-eval_files = Dir[File.join(EVAL_ROOT, "**", "*.yml")].sort
-campaign_files = Dir[File.join(BENCHMARK_ROOT, "*", "campaign.yml")].sort
+skill_files = Dir[File.join(SKILL_ROOT, "*", "SKILL.md")]
+pattern_files = Dir[File.join(PATTERN_ROOT, "**", "*.md")].reject { |p|
+  p.end_with?("/README.md")
+}.sort
+eval_files = Dir[File.join(EVAL_ROOT, "**", "*.yml")]
+campaign_files = Dir[File.join(BENCHMARK_ROOT, "*", "campaign.yml")]
 
 skill_example_count = 0
 skill_executable_count = 0
@@ -66,20 +65,20 @@ eval_ids = {}
 eval_files.each do |path|
   data = yaml.call(path)
   id = data.fetch("id").to_s
-  errors << "#{path.delete_prefix(ROOT + "/")}: duplicate evaluation id #{id}" if eval_ids.key?(id)
+  errors << "#{path.delete_prefix("#{ROOT}/")}: duplicate evaluation id #{id}" if eval_ids.key?(id)
   eval_ids[id] = path
 
   cases = Array(data["cases"])
   eval_nonempty_cases += 1 unless cases.empty?
-  errors << "#{path.delete_prefix(ROOT + "/")}: cases must not be empty" if cases.empty?
+  errors << "#{path.delete_prefix("#{ROOT}/")}: cases must not be empty" if cases.empty?
 
   cases.each_with_index do |item, index|
-    errors << "#{path.delete_prefix(ROOT + "/")}: case #{index} must be a mapping" unless item.is_a?(Hash)
-    if item.is_a?(Hash)
-      errors << "#{path.delete_prefix(ROOT + "/")}: case #{index} missing name" if item["name"].to_s.empty?
-      errors << "#{path.delete_prefix(ROOT + "/")}: case #{index} missing input" unless item.key?("input")
-      errors << "#{path.delete_prefix(ROOT + "/")}: case #{index} missing expected" unless item.key?("expected")
-    end
+    errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} must be a mapping" unless item.is_a?(Hash)
+    next unless item.is_a?(Hash)
+
+    errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing name" if item["name"].to_s.empty?
+    errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing input" unless item.key?("input")
+    errors << "#{path.delete_prefix("#{ROOT}/")}: case #{index} missing expected" unless item.key?("expected")
   end
 
   grading = data["grading"].is_a?(Hash) ? data["grading"] : {}
@@ -115,7 +114,7 @@ manifest = yaml.call(MANIFEST_PATH)
 skill_names = manifest.fetch("skills").keys
 
 missing_routes = skill_names.reject { |name| routing.include?(name) }
-errors << "skills missing from router: #{missing_routes.join(", ")}" unless missing_routes.empty?
+errors << "skills missing from router: #{missing_routes.join(', ')}" unless missing_routes.empty?
 
 trigger_owners = Hash.new { |h, k| h[k] = [] }
 skill_names.each do |name|
@@ -126,7 +125,7 @@ skill_names.each do |name|
 end
 trigger_collisions = trigger_owners.count { |_trigger, owners| owners.uniq.length > 1 }
 
-stale_manifest_paths = manifest.fetch("skills").sum do |name, entry|
+stale_manifest_paths = manifest.fetch("skills").sum do |_name, entry|
   File.file?(File.join(ROOT, entry.fetch("path"))) ? 0 : 1
 end
 
@@ -134,7 +133,9 @@ puts "Corpus quality audit"
 puts "  Skills: #{skill_files.length}"
 puts "  skills: #{skill_example_count}/#{skill_files.length} with reference examples (fenced code blocks)"
 puts "  skills: #{skill_executable_count}/#{skill_files.length} with executable examples (named code fences)"
-puts "  skill example languages: #{skill_language_counts.sort.map { |k, v| "#{k}=#{v}" }.join(", ")}"
+puts "  skill example languages: #{skill_language_counts.sort.map { |k, v|
+  "#{k}=#{v}"
+}.join(', ')}"
 puts "  Patterns: #{pattern_files.length}"
 puts "  patterns: #{pattern_example_count}/#{pattern_files.length} with Structure/example code"
 puts "  patterns: #{pattern_anchor_count}/#{pattern_files.length} with implementation anchors"
@@ -146,16 +147,26 @@ puts "  evaluations: #{eval_diagnostic}/#{eval_files.length} with >=3 grading di
 puts "  evaluations: #{eval_binary_only}/#{eval_files.length} binary-only grading"
 puts "  Benchmark coverage: #{benchmark_ids.length}/#{eval_files.length} evaluation IDs covered by campaigns"
 puts "  unbenchmarked: #{unbenchmarked.length} files (#{unbenchmarked_cases} cases)"
-puts "  unbenchmarked ids: #{unbenchmarked.map { |path| File.basename(path, ".yml") }.sort.join(", ")}"
+puts "  unbenchmarked ids: #{unbenchmarked.map { |path|
+  File.basename(path, '.yml')
+}.sort.join(', ')}"
 puts "  static-only: #{static_only.length} files (#{static_only_cases} cases)"
 puts "  Routing: #{skill_names.length - missing_routes.length}/#{skill_names.length} skills routed"
 puts "  routing trigger collisions: #{trigger_collisions}"
 puts "  stale manifest skill paths: #{stale_manifest_paths}"
 
-warnings << "public evaluations without a benchmark campaign: #{unbenchmarked.length} files (#{unbenchmarked_cases} cases)" unless unbenchmarked.empty?
-errors << "skills with no code/reference example: #{skill_files.length - skill_example_count}" if skill_example_count < skill_files.length
-errors << "patterns with no code example: #{pattern_files.length - pattern_example_count}" if pattern_example_count < pattern_files.length
-warnings << "patterns with no implementation anchor: #{pattern_files.length - pattern_anchor_count}" if pattern_anchor_count < pattern_files.length
+unless unbenchmarked.empty?
+  warnings << "public evaluations without a benchmark campaign: #{unbenchmarked.length} files (#{unbenchmarked_cases} cases)"
+end
+if skill_example_count < skill_files.length
+  errors << "skills with no code/reference example: #{skill_files.length - skill_example_count}"
+end
+if pattern_example_count < pattern_files.length
+  errors << "patterns with no code example: #{pattern_files.length - pattern_example_count}"
+end
+if pattern_anchor_count < pattern_files.length
+  warnings << "patterns with no implementation anchor: #{pattern_files.length - pattern_anchor_count}"
+end
 
 if errors.any?
   errors.each { |error| warn "ERROR: #{error}" }

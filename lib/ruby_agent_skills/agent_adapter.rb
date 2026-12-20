@@ -9,12 +9,12 @@ module RubyAgentSkills
 
     class Error < StandardError; end
 
-    module_function
+    extend self
 
     def metadata_from_env
       metadata = {
         "protocol_version" => PROTOCOL_VERSION,
-        "adapter_version" => ENV.fetch("RUBY_AGENT_ADAPTER_VERSION", ADAPTER_VERSION)
+        "adapter_version" => ENV.fetch("RUBY_AGENT_ADAPTER_VERSION", ADAPTER_VERSION),
       }
 
       {
@@ -22,9 +22,9 @@ module RubyAgentSkills
         "model" => "RUBY_AGENT_MODEL",
         "model_version" => "RUBY_AGENT_MODEL_VERSION",
         "tool_mode" => "RUBY_AGENT_TOOL_MODE",
-        "temperature" => "RUBY_AGENT_TEMPERATURE"
+        "temperature" => "RUBY_AGENT_TEMPERATURE",
       }.each do |key, env_name|
-        value = ENV[env_name]
+        value = ENV.fetch(env_name, nil)
         next if value.nil? || value.empty?
 
         metadata[key] = value
@@ -36,7 +36,7 @@ module RubyAgentSkills
 
     def write_metadata(path, extra = {})
       payload = metadata_from_env.merge(extra)
-      File.write(path, JSON.pretty_generate(payload) + "\n", encoding: "UTF-8")
+      File.write(path, "#{JSON.pretty_generate(payload)}\n", encoding: "UTF-8")
     end
   end
 end

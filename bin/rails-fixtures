@@ -2,11 +2,11 @@
 # frozen_string_literal: true
 
 # Installs the Bundler environment of every rails_application benchmark fixture,
-# so the gated controls in test/benchmark_fixture_controls_system_test.rb can
+# so the gated controls in spec/benchmark_fixture_controls_system_spec.rb can
 # boot them. Plain fixtures need nothing installed.
 #
 #   ruby bin/rails-fixtures install
-#   RUBY_AGENT_RAILS_FIXTURES=1 ruby test/benchmark_fixture_controls_system_test.rb
+#   RUBY_AGENT_RAILS_FIXTURES=1 bundle exec rspec spec/benchmark_fixture_controls_system_spec.rb
 #
 # The install is frozen to each fixture's committed Gemfile.lock, so a missing
 # or stale lock fails here instead of resolving different gems in CI.
@@ -24,7 +24,7 @@ def bundled_fixtures
     campaign = YAML.safe_load(
       File.read(campaign_path, encoding: "UTF-8"), permitted_classes: [], aliases: false
     )
-    registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign: campaign)
+    registry = RubyAgentSkills::FixtureRegistry.for_campaign(root: ROOT, campaign:)
     campaign.fetch("evaluations").filter_map do |eval_id|
       next unless registry.execution_model(eval_id) == "rails_application"
 
@@ -37,9 +37,9 @@ def install(eval_id, root)
   env = { "BUNDLE_GEMFILE" => File.join(root, "Gemfile"), "BUNDLE_FROZEN" => "true" }
   out, err, status = Open3.capture3(env, "bundle", "install", chdir: root)
   if status.success?
-    puts "installed #{eval_id}"
+    puts("installed #{eval_id}")
   else
-    warn "#{eval_id}: bundle install failed"
+    warn("#{eval_id}: bundle install failed")
     warn((out + err).lines.last(20).join)
   end
   status

@@ -119,7 +119,7 @@ Review the `-a` diff before committing; never mix bulk autocorrect with a behavi
 
 ## Relationship to the RSpec consumer snippet
 
-`skills/rails-test-engineering/references/rspec.md` carries a six-cop RSpec lint snippet that `test/test_engineering_system_test.rb` keeps identical to this repository's `.rubocop.yml`. The template's RSpec block is a superset of that snippet and preserves every one of its settings. If you change an RSpec cop in either place, change both, or that test's contract is violated.
+`skills/rails-test-engineering/references/rspec.md` carries a six-cop RSpec lint snippet that `spec/test_engineering_system_spec.rb` keeps identical to this repository's `.rubocop.yml`. The template's RSpec block is a superset of that snippet and preserves every one of its settings. If you change an RSpec cop in either place, change both, or that test's contract is violated.
 
 ## Important boundary
 

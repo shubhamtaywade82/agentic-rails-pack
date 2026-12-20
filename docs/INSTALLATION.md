@@ -94,7 +94,7 @@ React and TypeScript client skills live in [react-agent-skills](https://github.c
 `rails-react-integration` names the react-agent-skills skill that owns each client-side concern (typed client, forms, CSRF/session in the browser, realtime, tests); `router/ROUTING.md` holds the full cross-stack table.
 
 Name collisions in a shared agent skill root (last install wins):
-- One skill name exists in both packs: `agent-workflow` (the nine former React/TypeScript collisions moved to `relocated_skills:` and were removed from `skills/`). The pinned list is `data/cross-pack/react-agent-skills.snapshot.yml`, checked by `test/cross_pack_contract_system_test.rb`.
+- One skill name exists in both packs: `agent-workflow` (the nine former React/TypeScript collisions moved to `relocated_skills:` and were removed from `skills/`). The pinned list is `data/cross-pack/react-agent-skills.snapshot.yml`, checked by `spec/cross_pack_contract_system_spec.rb`.
 - `agent-workflow` exists in both packs with different content, so one replaces the other. Until one pack renames it, keep whichever matches the repository you are working in, or install the packs at different scopes (`--scope project` for one of them).
 
 ## Operational rule

@@ -52,11 +52,11 @@ module RubyAgentSkills
       def perform_request(request)
         open_http_connection { |http| http.request(request) { |response| response_data(response) } }
       rescue Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout
-        raise Error.new("timeout", "timed out waiting for HTTP MCP server")
+        raise(Error.new("timeout", "timed out waiting for HTTP MCP server"))
       rescue SocketError, Errno::ECONNREFUSED, Errno::EHOSTUNREACH
-        raise Error.new("unavailable", "HTTP MCP server could not be reached")
+        raise(Error.new("unavailable", "HTTP MCP server could not be reached"))
       rescue OpenSSL::SSL::SSLError
-        raise Error.new("tls_error", "HTTP MCP TLS verification failed")
+        raise(Error.new("tls_error", "HTTP MCP TLS verification failed"))
       end
 
       def open_http_connection(&)
@@ -77,7 +77,7 @@ module RubyAgentSkills
         ResponseData.new(
           response.code,
           body,
-          { "content-type" => response["content-type"] }
+          { "content-type" => response["content-type"] },
         )
       end
 
@@ -93,7 +93,7 @@ module RubyAgentSkills
       def enforce_response_limit!(body)
         return unless body.bytesize > MAX_RESPONSE_BYTES
 
-        raise Error.new("response_too_large", "HTTP MCP response exceeded the 1 MiB limit")
+        raise(Error.new("response_too_large", "HTTP MCP response exceeded the 1 MiB limit"))
       end
 
       def ensure_success!(response)
@@ -101,7 +101,7 @@ module RubyAgentSkills
 
         raise_authorization_error(response) if unauthorized?(response)
         message = "HTTP MCP notification returned status #{response.code}"
-        raise Error.new("http_unavailable", message)
+        raise(Error.new("http_unavailable", message))
       end
 
       def successful?(response)
@@ -113,7 +113,7 @@ module RubyAgentSkills
       end
 
       def raise_authorization_error(_response)
-        raise Error.new("authorization_required", "HTTP MCP server requires authorization")
+        raise(Error.new("authorization_required", "HTTP MCP server requires authorization"))
       end
 
       def discovery_not_supported?(method, response)
@@ -125,7 +125,7 @@ module RubyAgentSkills
       end
 
       def raise_http_error(response)
-        raise Error.new("http_unavailable", "HTTP MCP server returned status #{response.code}")
+        raise(Error.new("http_unavailable", "HTTP MCP server returned status #{response.code}"))
       end
     end
   end

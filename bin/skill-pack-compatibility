@@ -9,7 +9,7 @@ require_relative "../lib/ruby_agent_skills/skill_pack"
 root = File.expand_path("..", __dir__)
 options = { skills: [], patterns: [], strict: false, json: false }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/skill-pack-compatibility TARGET_ROOT [options]"
   opts.on("--skill ID", "Skill ID to evaluate (repeatable)") do |value|
     options[:skills] << value
@@ -21,25 +21,23 @@ OptionParser.new do |opts|
     options[:strict] = true
   end
   opts.on("--json", "Emit JSON") { options[:json] = true }
-end.parse!
+}.parse!
 
 target = ARGV.shift
 abort "usage: ruby bin/skill-pack-compatibility TARGET_ROOT [options]" unless target
 
 target = File.expand_path(target)
 abort "target repository does not exist: #{target}" unless Dir.exist?(target)
-if options[:skills].empty? && options[:patterns].empty?
-  abort "select at least one --skill or --pattern"
-end
+abort "select at least one --skill or --pattern" if options[:skills].empty? && options[:patterns].empty?
 
 runtime_profile = RubyAgentSkills::RuntimeProfile.call(target)
 evaluation = {
   "skills" => options[:skills],
-  "patterns" => options[:patterns]
+  "patterns" => options[:patterns],
 }
-report = RubyAgentSkills::SkillPack.new(root: root).compatibility_report(
-  evaluation: evaluation,
-  runtime_profile: runtime_profile
+report = RubyAgentSkills::SkillPack.new(root:).compatibility_report(
+  evaluation:,
+  runtime_profile:,
 )
 report["runtime_profile"] = runtime_profile
 report["strict"] = options[:strict]

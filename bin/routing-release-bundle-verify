@@ -13,12 +13,15 @@ HIDDEN_RECEIPT_VERIFIER = File.join(ROOT, "bin", "routing-hidden-benchmark-recei
 ARCHIVE_VERIFIER = File.join(ROOT, "bin", "routing-archive-verify")
 
 options = { check_files: false }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-release-bundle-verify BUNDLE_DIR [options]"
-  opts.on("--check-files", "Recalculate bundle component hashes and replay every supplied verifier") { options[:check_files] = true }
-end.parse!
+  opts.on("--check-files",
+          "Recalculate bundle component hashes and replay every supplied verifier") do
+    options[:check_files] = true
+  end
+}.parse!
 
-root = File.expand_path(ARGV.fetch(0) { abort "release bundle directory is required" })
+root = File.expand_path(ARGV.fetch(0) { abort("release bundle directory is required") })
 manifest_path = File.join(root, "RELEASE_MANIFEST.json")
 abort "release manifest not found: #{manifest_path}" unless File.file?(manifest_path)
 
@@ -26,7 +29,9 @@ manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
 errors = []
 
 errors << "protocol_version must be 1" unless manifest["protocol_version"].to_i == 1
-errors << "release bundle type must be skill-routing-release-evidence-v1" unless manifest["release_bundle"] == "skill-routing-release-evidence-v1"
+unless manifest["release_bundle"] == "skill-routing-release-evidence-v1"
+  errors << "release bundle type must be skill-routing-release-evidence-v1"
+end
 errors << "repository git SHA is missing" if manifest.dig("repository", "git_sha").to_s.strip.empty?
 errors << "release policy provenance is missing" unless manifest.dig("release_policy", "sha256")
 
@@ -71,7 +76,8 @@ def verify_archive(metadata, errors, check_files:)
 
   files = {}
   Dir.glob(File.join(path, "**", "*"), File::FNM_DOTMATCH).sort.each do |entry|
-    next if [".", ".."].include?(File.basename(entry))
+    parent_entries = [".", ".."]
+    next if parent_entries.include?(File.basename(entry))
 
     if File.symlink?(entry)
       errors << "archive contains a symlink: #{entry}"
@@ -79,7 +85,7 @@ def verify_archive(metadata, errors, check_files:)
     end
     next unless File.file?(entry)
 
-    relative = entry.delete_prefix(File.expand_path(path) + "/")
+    relative = entry.delete_prefix("#{File.expand_path(path)}/")
     files[relative] = { "sha256" => Digest::SHA256.file(entry).hexdigest, "bytes" => File.size(entry) }
   end
 
@@ -89,7 +95,80 @@ def verify_archive(metadata, errors, check_files:)
   errors << "archive file map mismatch" unless canonical == metadata["files"]
 end
 
-verify_file(manifest["release_policy"], errors, check_files: options[:check_files]) if manifest["release_policy"].is_a?(Hash)
+def verify_public_binding(public_archive, public_evidence, errors, options)
+  return unless options[:check_files]
+  return unless public_evidence.is_a?(Hash) && public_archive.is_a?(Hash)
+  return unless File.file?(public_evidence["path"].to_s) && Dir.exist?(public_archive["path"].to_s)
+
+  manifest_file = File.join(public_archive["path"].to_s, "ARCHIVE_MANIFEST.json")
+  unless File.file?(manifest_file)
+    errors << "archive manifest is required for public evidence binding"
+    return
+  end
+
+  archive_manifest = begin
+    JSON.parse(File.read(manifest_file, encoding: "UTF-8"))
+  rescue StandardError
+    nil
+  end
+  bundled_evidence = begin
+    JSON.parse(File.read(public_evidence["path"].to_s, encoding: "UTF-8"))
+  rescue StandardError
+    nil
+  end
+  if archive_manifest.nil? || bundled_evidence.nil?
+    errors << "archive manifest relationship is invalid"
+    return
+  end
+
+  errors << "archive evidence hash does not match bundled public evidence" unless
+    archive_manifest.dig("source_evidence", "sha256").to_s == public_evidence["sha256"].to_s
+  errors << "archive campaign does not match bundled public evidence" unless
+    archive_manifest["campaign"] == bundled_evidence["campaign"]
+  errors << "archive repository SHA does not match bundled public evidence" unless
+    archive_manifest.dig("repository", "git_sha") == bundled_evidence.dig("repository", "git_sha")
+  errors << "archive agent identity does not match bundled public evidence" unless
+    archive_manifest["agent"] == bundled_evidence["agent"]
+  errors << "archive evidence type does not match bundled public evidence" unless
+    archive_manifest["evidence_type"] == bundled_evidence["evidence"]
+end
+
+def verify_matrix_binding(matrix, public_component, errors, options)
+  return unless options[:check_files]
+  return unless matrix.is_a?(Hash) && matrix["evidence"].is_a?(Hash)
+
+  metadata = matrix["evidence"]
+  return unless File.file?(metadata["path"].to_s)
+  return unless public_component.is_a?(Hash)
+
+  matrix_evidence = begin
+    JSON.parse(File.read(metadata["path"].to_s, encoding: "UTF-8"))
+  rescue StandardError
+    nil
+  end
+  public_evidence_path = public_component.dig("evidence", "path").to_s
+  public_evidence = begin
+    JSON.parse(File.read(public_evidence_path, encoding: "UTF-8"))
+  rescue StandardError
+    nil
+  end
+  if matrix_evidence.nil? || public_evidence.nil?
+    errors << "matrix release identity relationship is invalid"
+    return
+  end
+
+  unless matrix_evidence.dig("campaign", "id") == public_evidence["campaign"] &&
+         matrix_evidence.dig("campaign", "version").to_i == public_evidence["campaign_version"].to_i
+    errors << "matrix campaign does not match public campaign"
+  end
+  return if matrix_evidence.dig("provenance", "git_sha") == public_evidence.dig("repository", "git_sha")
+
+  errors << "matrix repository SHA does not match public evidence"
+end
+
+if manifest["release_policy"].is_a?(Hash)
+  verify_file(manifest["release_policy"], errors, check_files: options[:check_files])
+end
 
 public_component = components.is_a?(Hash) ? components["public"] : nil
 if public_component.is_a?(Hash)
@@ -106,31 +185,7 @@ if public_component.is_a?(Hash)
     errors << "public campaign evidence verification failed" unless status.success?
   end
 
-  if options[:check_files] && public_evidence.is_a?(Hash) && public_archive.is_a?(Hash) &&
-     File.file?(public_evidence["path"].to_s) && Dir.exist?(public_archive["path"].to_s)
-    manifest_file = File.join(public_archive["path"].to_s, "ARCHIVE_MANIFEST.json")
-    if File.file?(manifest_file)
-      begin
-        archive_manifest = JSON.parse(File.read(manifest_file, encoding: "UTF-8"))
-        bundled_evidence = JSON.parse(File.read(public_evidence["path"].to_s, encoding: "UTF-8"))
-
-        errors << "archive evidence hash does not match bundled public evidence" unless
-          archive_manifest.dig("source_evidence", "sha256").to_s == public_evidence["sha256"].to_s
-        errors << "archive campaign does not match bundled public evidence" unless
-          archive_manifest["campaign"] == bundled_evidence["campaign"]
-        errors << "archive repository SHA does not match bundled public evidence" unless
-          archive_manifest.dig("repository", "git_sha") == bundled_evidence.dig("repository", "git_sha")
-        errors << "archive agent identity does not match bundled public evidence" unless
-          archive_manifest["agent"] == bundled_evidence["agent"]
-        errors << "archive evidence type does not match bundled public evidence" unless
-          archive_manifest["evidence_type"] == bundled_evidence["evidence"]
-      rescue JSON::ParserError, KeyError => e
-        errors << "archive manifest relationship is invalid: #{e.message}"
-      end
-    else
-      errors << "archive manifest is required for public evidence binding"
-    end
-  end
+  verify_public_binding(public_archive, public_evidence, errors, options)
 
   if options[:check_files] && public_archive.is_a?(Hash) && Dir.exist?(public_archive["path"].to_s)
     _out, stderr, status = Open3.capture3(
@@ -152,20 +207,7 @@ if matrix
     warn stderr unless stderr.empty?
     errors << "matrix evidence verification failed" unless status.success?
 
-    if public_component.is_a?(Hash)
-      begin
-        matrix_evidence = JSON.parse(File.read(metadata["path"].to_s, encoding: "UTF-8"))
-        public_evidence_path = public_component.dig("evidence", "path").to_s
-        public_evidence = JSON.parse(File.read(public_evidence_path, encoding: "UTF-8"))
-        errors << "matrix campaign does not match public campaign" unless
-          matrix_evidence.dig("campaign", "id") == public_evidence["campaign"] &&
-          matrix_evidence.dig("campaign", "version").to_i == public_evidence["campaign_version"].to_i
-        errors << "matrix repository SHA does not match public evidence" unless
-          matrix_evidence.dig("provenance", "git_sha") == public_evidence.dig("repository", "git_sha")
-      rescue Errno::ENOENT, JSON::ParserError, KeyError => e
-        errors << "matrix release identity relationship is invalid: #{e.message}"
-      end
-    end
+    verify_matrix_binding(matrix, public_component, errors, options)
   end
 end
 
@@ -189,6 +231,6 @@ end
 
 puts "Routing release bundle verification"
 puts "  bundle: #{root}"
-puts "  components: #{components.keys.sort.join(", ")}"
-puts "  integrity: #{options[:check_files] ? "checked" : "schema-only"}"
+puts "  components: #{components.keys.sort.join(', ')}"
+puts "  integrity: #{options[:check_files] ? 'checked' : 'schema-only'}"
 puts "Routing release bundle verification passed."

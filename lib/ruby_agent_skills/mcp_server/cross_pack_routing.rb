@@ -6,16 +6,16 @@
 module RubyAgentSkills
   module MCP
     module CrossPackRouting
-      module_function
+      extend self
 
       # Route one pack (own or companion) against the prompt.
       def route_pack(root, prompt, active_language)
         manifest = Manifests.load(root)
         routed = Routing.route(manifest, prompt, active_language)
         routed.merge(
-          root: root,
+          root:,
           pack: { name: Manifests.name_for(root, manifest),
-                  language: Manifests.language_for(manifest) }
+                  language: Manifests.language_for(manifest) },
         )
       end
 
@@ -32,13 +32,13 @@ module RubyAgentSkills
 
       def result(prompt, active, results, overall)
         {
-          prompt: prompt,
+          prompt:,
           active_language: active,
           packs: results,
           primary: overall[0]&.slice(:pack, :name, :score, :language, :path),
           candidates: candidate_summary(overall),
           seam: seam_for(results, overall),
-          companion_owners: []
+          companion_owners: [],
         }
       end
 
@@ -81,7 +81,7 @@ module RubyAgentSkills
           this_pack_seam: contract.fetch("primary_in_this_pack"),
           companion_pack: contract.fetch("companion_pack"),
           companion_side: contract.fetch("companion_side"),
-          reason: "task routes to a cross-pack seam skill; load the companion side with it"
+          reason: "task routes to a cross-pack seam skill; load the companion side with it",
         }
       end
 

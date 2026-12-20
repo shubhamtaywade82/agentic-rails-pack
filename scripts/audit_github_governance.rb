@@ -51,7 +51,7 @@ if File.file?(codeowners_path)
     evals/
     bin/
     scripts/
-    test/
+    spec/
     skill-manifest.yml
   ]
   missing_owners = protected_paths.reject { |path| codeowners.match?(/^#{Regexp.escape(path)}/) }
@@ -179,7 +179,7 @@ agent_workflows.each do |path|
   approval_commands = [
     /gh\s+pr\s+review\s+[^\n]*--approve/,
     /pull_request_review[^\n]*approve/i,
-    /--[^\s]*approve\b/
+    /--[^\s]*approve\b/,
   ]
   if approval_commands.any? { |pattern| executable_text.match?(pattern) }
     errors << "#{relative}: agent workflow contains an approval command — " \

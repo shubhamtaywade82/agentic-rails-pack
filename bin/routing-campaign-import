@@ -15,13 +15,17 @@ EVIDENCE_PACKAGER = File.join(ROOT, "bin", "routing-campaign-evidence")
 ARCHIVER = File.join(ROOT, "bin", "routing-archive")
 
 options = { output: nil, archive: nil }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-campaign-import CAMPAIGN_DIR [options]"
-  opts.on("--output PATH", "Campaign evidence JSON output path") { |v| options[:output] = File.expand_path(v) }
-  opts.on("--archive DIR", "Archive root; creates immutable evidence archive") { |v| options[:archive] = File.expand_path(v) }
-end.parse!
+  opts.on("--output PATH", "Campaign evidence JSON output path") do |v|
+    options[:output] = File.expand_path(v)
+  end
+  opts.on("--archive DIR", "Archive root; creates immutable evidence archive") do |v|
+    options[:archive] = File.expand_path(v)
+  end
+}.parse!
 
-campaign_dir = File.expand_path(ARGV.fetch(0) { abort "campaign directory is required" })
+campaign_dir = File.expand_path(ARGV.fetch(0) { abort("campaign directory is required") })
 campaign_path = File.join(campaign_dir, "campaign.json")
 preflight_path = File.join(campaign_dir, "preflight.json")
 abort "campaign.json not found: #{campaign_path}" unless File.file?(campaign_path)
@@ -32,8 +36,8 @@ preflight = JSON.parse(File.read(preflight_path, encoding: "UTF-8"))
 
 def run!(command)
   stdout, stderr, status = Open3.capture3(*command, chdir: ROOT)
-  warn stderr unless stderr.empty?
-  abort "command failed: #{command.join(" ")}" unless status.success?
+  warn(stderr) unless stderr.empty?
+  abort("command failed: #{command.join(' ')}") unless status.success?
   stdout
 end
 
@@ -46,14 +50,18 @@ errors = []
 errors << "campaign id does not match preflight" unless campaign["campaign"] == pc["id"]
 errors << "campaign version does not match preflight" unless campaign["campaign_version"].to_i == pc["version"].to_i
 errors << "case count does not match preflight" unless campaign["routing_case_count"].to_i == pc["case_count"].to_i
-errors << "repetition count does not match preflight" unless campaign["requested_repetitions"].to_i == pc["repetitions"].to_i
+unless campaign["requested_repetitions"].to_i == pc["repetitions"].to_i
+  errors << "repetition count does not match preflight"
+end
 errors << "requested runs do not match preflight" unless campaign["requested_runs"].to_i == pc["expected_runs"].to_i
 errors << "completed runs do not match preflight" unless campaign["completed_runs"].to_i == pc["expected_runs"].to_i
-errors << "campaign model does not match preflight" unless campaign.dig("agent", "model") == preflight.dig("runtime", "model", "name")
+unless campaign.dig("agent", "model") == preflight.dig("runtime", "model", "name")
+  errors << "campaign model does not match preflight"
+end
 abort(errors.join("; ")) unless errors.empty?
 
 report_path = File.join(campaign_dir, "routing-report.json")
-analysis_stdout, analysis_stderr, analysis_status = Open3.capture3(
+_, analysis_stderr, analysis_status = Open3.capture3(
   RbConfig.ruby, ANALYZER, campaign_path, "--output", report_path, chdir: ROOT
 )
 warn analysis_stderr unless analysis_stderr.empty?
@@ -65,12 +73,10 @@ run!([RbConfig.ruby, EVIDENCE_PACKAGER, campaign_dir, "--output", output])
 EVIDENCE_VERIFIER = File.join(ROOT, "bin", "routing-campaign-evidence-verify")
 run!([RbConfig.ruby, EVIDENCE_VERIFIER, output, "--check-files"])
 
-if options[:archive]
-  run!([RbConfig.ruby, ARCHIVER, output, "--destination", options[:archive]])
-end
+run!([RbConfig.ruby, ARCHIVER, output, "--destination", options[:archive]]) if options[:archive]
 
 puts "Routing campaign import complete"
-puts "  campaign: #{campaign["campaign"]}"
-puts "  runs: #{campaign["completed_runs"]}/#{campaign["requested_runs"]}"
+puts "  campaign: #{campaign['campaign']}"
+puts "  runs: #{campaign['completed_runs']}/#{campaign['requested_runs']}"
 puts "  evidence: #{output}"
-puts "  archive: #{options[:archive] || "not requested"}"
+puts "  archive: #{options[:archive] || 'not requested'}"

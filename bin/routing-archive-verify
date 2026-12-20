@@ -4,13 +4,11 @@
 require "digest"
 require "json"
 require "optparse"
-
-options = {}
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-archive-verify ARCHIVE_DIR"
-end.parse!
+}.parse!
 
-archive_dir = File.expand_path(ARGV.fetch(0) { abort "archive directory is required" })
+archive_dir = File.expand_path(ARGV.fetch(0) { abort("archive directory is required") })
 manifest_path = File.join(archive_dir, "ARCHIVE_MANIFEST.json")
 evidence_path = File.join(archive_dir, "evidence.json")
 
@@ -22,7 +20,7 @@ begin
   manifest = JSON.parse(File.read(manifest_path, encoding: "UTF-8"))
   evidence = JSON.parse(File.read(evidence_path, encoding: "UTF-8"))
 rescue JSON::ParserError => e
-  abort "archive JSON is invalid: #{e.message}"
+  abort("archive JSON is invalid: #{e.message}")
 end
 
 errors = []
@@ -36,36 +34,38 @@ errors << "unsupported evidence type" unless supported_types.include?(manifest["
 errors << "manifest evidence type does not match evidence" unless manifest["evidence_type"] == evidence["evidence"]
 
 source_evidence = manifest["source_evidence"]
-unless source_evidence.is_a?(Hash)
-  errors << "source_evidence must be a mapping"
-else
+if source_evidence.is_a?(Hash)
   source_sha = source_evidence["sha256"].to_s
   errors << "source evidence SHA-256 must be 64 hex characters" unless source_sha.match?(/\A[0-9a-f]{64}\z/)
-  errors << "source evidence archive path must be evidence.json" unless source_evidence["archive_path"] == "evidence.json"
+  unless source_evidence["archive_path"] == "evidence.json"
+    errors << "source evidence archive path must be evidence.json"
+  end
   if File.file?(evidence_path)
     actual_sha = Digest::SHA256.file(evidence_path).hexdigest
     errors << "source evidence SHA-256 mismatch" unless source_sha == actual_sha
   end
+else
+  errors << "source_evidence must be a mapping"
 end
 
 def safe_component(value)
   value.to_s.strip.downcase
        .gsub(/[^a-z0-9._-]+/, "-")
        .gsub(/\A-+|-+\z/, "")
-       .yield_self { |v| v.empty? ? "unknown" : v }
+       .then { |v| v.empty? ? "unknown" : v }
 end
 
 expected_archive_id = [
   safe_component(evidence["campaign"]),
   safe_component(evidence.dig("agent", "model")),
-  safe_component(evidence.dig("repository", "git_sha"))
+  safe_component(evidence.dig("repository", "git_sha")),
 ].join("/")
 errors << "archive_id does not match evidence identity" unless manifest["archive_id"] == expected_archive_id
 
 expected_archive_dir = File.join(
   safe_component(evidence["campaign"]),
   safe_component(evidence.dig("agent", "model")),
-  safe_component(evidence.dig("repository", "git_sha"))
+  safe_component(evidence.dig("repository", "git_sha")),
 )
 relative_archive_dir = archive_dir.split(File::SEPARATOR).last(3).join("/")
 errors << "archive directory identity does not match archive_id" unless relative_archive_dir == expected_archive_dir
@@ -80,16 +80,16 @@ end
   errors << "#{key} does not match evidence" unless manifest[key] == evidence[key]
 end
 
-if evidence.key?("analysis_provenance")
-  errors << "analysis_provenance does not match evidence" unless manifest["analysis_provenance"] == evidence["analysis_provenance"]
+if evidence.key?("analysis_provenance") && manifest["analysis_provenance"] != evidence["analysis_provenance"]
+  errors << "analysis_provenance does not match evidence"
 end
 
 evidence_artifacts = evidence["artifacts"]
 manifest_artifacts = manifest["artifacts"]
-unless evidence_artifacts.is_a?(Hash) && manifest_artifacts.is_a?(Hash)
-  errors << "artifact maps must be mappings"
-else
-  errors << "archive artifact set does not match evidence artifact set" unless manifest_artifacts.keys.sort == evidence_artifacts.keys.sort
+if evidence_artifacts.is_a?(Hash) && manifest_artifacts.is_a?(Hash)
+  unless manifest_artifacts.keys.sort == evidence_artifacts.keys.sort
+    errors << "archive artifact set does not match evidence artifact set"
+  end
 
   manifest_artifacts.each do |key, metadata|
     unless metadata.is_a?(Hash)
@@ -147,13 +147,17 @@ else
     manifest_bytes = metadata["bytes"].to_i
 
     errors << "artifact #{key} SHA-256 disagrees with evidence" unless manifest_sha == evidence_sha
-    if evidence_metadata.key?("bytes")
-      errors << "artifact #{key} byte size disagrees with evidence" unless manifest_bytes == evidence_bytes
+    if evidence_metadata.key?("bytes") && manifest_bytes != evidence_bytes
+      errors << "artifact #{key} byte size disagrees with evidence"
     end
     errors << "artifact #{key} SHA-256 mismatch" unless actual_sha == manifest_sha
     errors << "artifact #{key} byte size mismatch" unless actual_bytes == manifest_bytes
-    errors << "artifact #{key} source path does not match evidence" unless metadata["source_path"] == evidence_metadata["path"]
+    unless metadata["source_path"] == evidence_metadata["path"]
+      errors << "artifact #{key} source path does not match evidence"
+    end
   end
+else
+  errors << "artifact maps must be mappings"
 end
 
 if errors.any?
@@ -162,7 +166,7 @@ if errors.any?
 end
 
 puts "Routing evidence archive verification"
-puts "  archive: #{manifest.fetch("archive_id")}"
-puts "  evidence: #{manifest.fetch("evidence_type")}"
-puts "  artifacts: #{manifest.fetch("artifacts").length}"
+puts "  archive: #{manifest.fetch('archive_id')}"
+puts "  evidence: #{manifest.fetch('evidence_type')}"
+puts "  artifacts: #{manifest.fetch('artifacts').length}"
 puts "Routing evidence archive verification passed."

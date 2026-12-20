@@ -39,7 +39,7 @@ bin/                         @shubhamtaywade82
 scripts/                     @shubhamtaywade82
 
 # System tests — every test enforces a contract on the repository.
-test/                        @shubhamtaywade82
+spec/                        @shubhamtaywade82
 
 # Library code — the stdlib-only Ruby modules the validators and harness use.
 lib/                         @shubhamtaywade82

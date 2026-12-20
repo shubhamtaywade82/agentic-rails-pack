@@ -37,37 +37,51 @@ options = {
   output: File.join(Dir.tmpdir, "ruby-agent-routing-model-matrix"),
   archive: nil,
   execute: false,
-  resume: false
+  resume: false,
 }
 
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby bin/routing-model-matrix-campaign [options]"
-  opts.on("--model NAME", "Add an Ollama model to the matrix; repeatable") { |value| options[:models] << value }
+  opts.on("--model NAME", "Add an Ollama model to the matrix; repeatable") do |value|
+    options[:models] << value
+  end
   opts.on("--url URL", "Common Ollama runtime URL") { |value| options[:url] = value }
   opts.on("--runs COUNT", Integer, "Common repetitions per case") { |value| options[:runs] = value }
-  opts.on("--timeout SECONDS", Integer, "Common per-run timeout") { |value| options[:timeout] = value }
-  opts.on("--output DIR", "Matrix output directory") { |value| options[:output] = File.expand_path(value) }
-  opts.on("--archive DIR", "Immutable archive root for independently completed model campaigns") { |value| options[:archive] = File.expand_path(value) }
-  opts.on("--execute", "Actually execute model campaigns; default is plan-only") { options[:execute] = true }
-  opts.on("--resume", "Resume completed/incomplete model campaigns from an existing matrix checkpoint") { options[:resume] = true }
-end.parse!
+  opts.on("--timeout SECONDS", Integer, "Common per-run timeout") do |value|
+    options[:timeout] = value
+  end
+  opts.on("--output DIR", "Matrix output directory") do |value|
+    options[:output] = File.expand_path(value)
+  end
+  opts.on("--archive DIR",
+          "Immutable archive root for independently completed model campaigns") do |value|
+    options[:archive] = File.expand_path(value)
+  end
+  opts.on("--execute", "Actually execute model campaigns; default is plan-only") do
+    options[:execute] = true
+  end
+  opts.on("--resume",
+          "Resume completed/incomplete model campaigns from an existing matrix checkpoint") do
+    options[:resume] = true
+  end
+}.parse!
 
 abort "--runs must be >= 1" if options[:runs] && options[:runs] < 1
 abort "--timeout must be >= 1" if options[:timeout].to_i < 1
 abort "--archive is required with --execute" if options[:execute] && options[:archive].to_s.empty?
 abort "--resume requires --execute" if options[:resume] && !options[:execute]
 
-matrix = YAML.safe_load(File.read(MATRIX_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
-campaign = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"), permitted_classes: [], aliases: false)
+matrix = YAML.safe_load(File.read(MATRIX_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                   aliases: false)
+campaign = YAML.safe_load(File.read(CAMPAIGN_PATH, encoding: "UTF-8"), permitted_classes: [],
+                                                                       aliases: false)
 
 configured_models = Array(matrix.fetch("models")).map do |entry|
-  unless entry.is_a?(Hash)
-    abort "configured model entries must be mappings"
-  end
+  abort("configured model entries must be mappings") unless entry.is_a?(Hash)
   provider = entry["provider"].to_s
   name = entry["name"].to_s.strip
-  abort "configured model provider must be ollama" unless provider == "ollama"
-  abort "configured model name must not be empty" if name.empty?
+  abort("configured model provider must be ollama") unless provider == "ollama"
+  abort("configured model name must not be empty") if name.empty?
   name
 end
 
@@ -79,18 +93,22 @@ abort "duplicate model names after normalization" unless models.uniq.length == m
 base_url = options[:url].sub(%r{/+$}, "")
 repetitions = options[:runs] || campaign.fetch("execution").fetch("repetitions").to_i
 cases_path = File.join(ROOT, "router", "ROUTING_CASES.yml")
-cases = YAML.safe_load(File.read(cases_path, encoding: "UTF-8"), permitted_classes: [], aliases: false).fetch("cases")
+cases = YAML.safe_load(File.read(cases_path, encoding: "UTF-8"), permitted_classes: [],
+                                                                 aliases: false).fetch("cases")
 expected_runs = Array(cases).length * repetitions
 
 git_sha, git_status = Open3.capture2("git", "-C", ROOT, "rev-parse", "HEAD")
 abort "unable to resolve repository HEAD" unless git_status.success?
-abort "repository worktree must be clean before matrix planning/execution" unless Open3.capture2("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all").first.to_s.strip.empty?
+unless Open3.capture2("git", "-C", ROOT, "status", "--porcelain",
+                      "--untracked-files=all").first.to_s.strip.empty?
+  abort "repository worktree must be clean before matrix planning/execution"
+end
 
 existing_provenance = {
   "git_sha" => git_sha.strip,
   "matrix_sha256" => Digest::SHA256.file(MATRIX_PATH).hexdigest,
   "campaign_sha256" => Digest::SHA256.file(CAMPAIGN_PATH).hexdigest,
-  "routing_cases_sha256" => Digest::SHA256.file(cases_path).hexdigest
+  "routing_cases_sha256" => Digest::SHA256.file(cases_path).hexdigest,
 }
 
 FileUtils.mkdir_p(options[:output])
@@ -102,19 +120,19 @@ matrix_plan = {
     "id" => campaign.fetch("id"),
     "version" => campaign.fetch("version"),
     "repetitions" => repetitions,
-    "expected_runs_per_model" => expected_runs
+    "expected_runs_per_model" => expected_runs,
   },
   "provenance" => existing_provenance,
   "runtime" => {
     "provider" => "ollama",
     "url" => base_url,
-    "timeout_seconds" => options[:timeout]
+    "timeout_seconds" => options[:timeout],
   },
   "models" => models.map do |model|
     {
       "provider" => "ollama",
       "name" => model,
-      "status" => "planned"
+      "status" => "planned",
     }
   end,
   "controls" => {
@@ -124,9 +142,9 @@ matrix_plan = {
     "fresh_workspace_per_run" => matrix.fetch("execution").fetch("fresh_workspace_per_run"),
     "independent_archive_per_model" => matrix.fetch("execution").fetch("independent_archive_per_model"),
     "descriptive_comparison_only" => matrix.fetch("controls").fetch("descriptive_comparison_only"),
-    "no_synthetic_results" => matrix.fetch("controls").fetch("no_synthetic_results")
+    "no_synthetic_results" => matrix.fetch("controls").fetch("no_synthetic_results"),
   },
-  "results" => []
+  "results" => [],
 }
 
 plan_path = File.join(options[:output], "matrix-plan.json")
@@ -136,17 +154,23 @@ if options[:resume]
   existing = JSON.parse(File.read(plan_path, encoding: "UTF-8"))
   errors = []
   errors << "campaign identity mismatch" unless existing.dig("campaign", "id") == matrix_plan.dig("campaign", "id")
-  errors << "campaign version mismatch" unless existing.dig("campaign", "version").to_i == matrix_plan.dig("campaign", "version").to_i
+  unless existing.dig("campaign", "version").to_i == matrix_plan.dig("campaign", "version").to_i
+    errors << "campaign version mismatch"
+  end
   errors << "repetition mismatch" unless existing.dig("campaign", "repetitions").to_i == repetitions
-  errors << "expected run count mismatch" unless existing.dig("campaign", "expected_runs_per_model").to_i == expected_runs
+  unless existing.dig("campaign", "expected_runs_per_model").to_i == expected_runs
+    errors << "expected run count mismatch"
+  end
   errors << "runtime URL mismatch" unless existing.dig("runtime", "url").to_s == base_url
   errors << "timeout mismatch" unless existing.dig("runtime", "timeout_seconds").to_i == options[:timeout].to_i
   errors << "model set mismatch" unless Array(existing["models"]).map { |entry| entry["name"] }.sort == models.sort
-  existing_provenance.each { |key, value| errors << "provenance #{key} mismatch" unless existing.dig("provenance", key).to_s == value.to_s }
-  abort "cannot resume incompatible matrix checkpoint: #{errors.join("; ")}" unless errors.empty?
+  existing_provenance.each do |key, value|
+    errors << "provenance #{key} mismatch" unless existing.dig("provenance", key).to_s == value.to_s
+  end
+  abort "cannot resume incompatible matrix checkpoint: #{errors.join('; ')}" unless errors.empty?
   matrix_plan = existing
 else
-  atomic_write(plan_path, JSON.pretty_generate(matrix_plan) + "\n")
+  atomic_write(plan_path, "#{JSON.pretty_generate(matrix_plan)}\n")
 end
 
 unless options[:execute]
@@ -157,7 +181,7 @@ end
 FileUtils.mkdir_p(options[:archive])
 
 models.each do |model|
-  slug = "#{model.gsub(/[^A-Za-z0-9._-]+/, "_")}-#{Digest::SHA256.hexdigest(model)[0, 12]}"
+  slug = "#{model.gsub(/[^A-Za-z0-9._-]+/, '_')}-#{Digest::SHA256.hexdigest(model)[0, 12]}"
   model_root = File.join(options[:output], slug)
   campaign_output = File.join(model_root, "routing-campaign-output")
   FileUtils.mkdir_p(model_root)
@@ -191,7 +215,7 @@ models.each do |model|
     "model" => model,
     "status" => "started",
     "started_at" => started_at,
-    "campaign_output" => campaign_output
+    "campaign_output" => campaign_output,
   }
 
   command = [
@@ -217,7 +241,7 @@ models.each do |model|
     result["finished_at"] = Time.now.utc.iso8601
     matrix_plan["models"].find { |entry| entry["name"] == model }["status"] = "failed"
     matrix_plan["results"] << result
-    File.write(plan_path, JSON.pretty_generate(matrix_plan) + "\n", encoding: "UTF-8")
+    File.write(plan_path, "#{JSON.pretty_generate(matrix_plan)}\n", encoding: "UTF-8")
     warn "model campaign failed: #{model} (exit #{status.exitstatus}); continuing remaining models"
     next
   end
@@ -246,7 +270,7 @@ models.each do |model|
   matrix_plan["models"].find { |entry| entry["name"] == model }["status"] =
     result["status"]
   matrix_plan["results"] << result
-  File.write(plan_path, JSON.pretty_generate(matrix_plan) + "\n", encoding: "UTF-8")
+  File.write(plan_path, "#{JSON.pretty_generate(matrix_plan)}\n", encoding: "UTF-8")
 end
 
 failed = models.any? do |model|
@@ -273,7 +297,7 @@ unless failed
       MATRIX_EVIDENCE_VERIFIER,
       matrix_evidence,
       "--check-files",
-      chdir: ROOT
+      chdir: ROOT,
     )
     warn verify_stderr unless verify_stderr.empty?
     puts verify_stdout
