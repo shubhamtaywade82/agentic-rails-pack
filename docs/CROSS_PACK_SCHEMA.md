@@ -173,7 +173,7 @@ A v3-aware loader detects the manifest shape as follows:
 4. If `schema_version` is absent → legacy mode; consult `version`:
    - `version: 2` → ruby v2 behavior.
    - `version: 1` → node v1 behavior.
-5. In v3 mode, the loader reads optional fields (`path`, `family`, `category`, `language`, `compatibility`, `version`, `companion_owners`) and uses them when present; falls back to derivation rules when absent:
+5. In v3 mode, the loader reads optional fields (`path`, `family`, `category`, `language`, `compatibility`, `version`, `companion_owners`, `work_kinds`, and `pack.stacks` on the envelope) and uses them when present; falls back to derivation rules when absent:
    - `path` absent → derive `skills/<name>/SKILL.md`.
    - `family` absent → derive from `category` via a shared vocabulary map (see `docs/CROSS_PACK_FAMILY_MAP.md`).
    - `category` absent → derive from `family` via the same map.
@@ -225,7 +225,7 @@ Pack-root override env vars: `NODE_AGENT_SKILLS_ROOT` (node) and `RUBY_AGENT_SKI
 
 1. Add `schema_version: 3` at the top of `skill-manifest.yml`.
 2. Add `pack:` envelope (or keep flat `name:`).
-3. Optionally add `language:`, `path:`, `family:`, `version:` to existing skill entries. The existing parser continues to ignore fields it doesn't know.
+3. Optionally add `language:`, `path:`, `family:`, `version:` and, on activity skills, `work_kinds:` to existing skill entries, and `stacks:` to the `pack:` envelope. The existing parser continues to ignore fields it doesn't know.
 4. Add `cross_pack:` section listing all companion packs and seam contracts.
 5. Run `bin/cross-pack-verify` (after writing it for your pack). Fix any reported issues.
 6. No changes to existing SKILL.md files required.
