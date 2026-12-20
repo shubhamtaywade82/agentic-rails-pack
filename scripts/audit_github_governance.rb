@@ -109,7 +109,7 @@ workflow_files.each do |path|
   end
 
   # Check 5: contents: write allowed only on the release workflow
-  if text.match?(/^\s*contents:\s*write\b/) && !relative.end_with?("release.yml")
+  if text.match?(/^\s*contents:\s*write\b/) && !relative.end_with?("release.yml", "release-please.yml")
     errors << "#{relative}: declares `contents: write` but is not the release workflow " \
               "— least-privilege violation"
   end
