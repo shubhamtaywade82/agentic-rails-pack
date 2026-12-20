@@ -67,6 +67,7 @@ v3 closes that gap with a **strict superset**: every v1 and v2 manifest remains 
 | `homepage` | `string` (URL) | optional | Repository URL. |
 | `license` | `string` (SPDX) | optional | e.g. `MIT`, `Apache-2.0`. |
 | `stacks` | `list[string]` | optional | Stack ids, as agentic-sdlc-kit detects them (`ruby`, `ruby-rails`, `node`, `node-typescript`, `react-typescript`, `nextjs`, ...), that this pack serves. The Kit's work router (`kit work route`, ADR-0052 in agentic-sdlc-kit) only offers a pack's skills on a repository with one of these stacks; without it the router falls back to `language`. |
+| `yields_to` | `object` | optional | `{stacks: list[string], unless: <evidence rule>}`. On a repository with one of `stacks`, the Kit's work router does not offer this pack's skills unless the `unless` evidence holds (agentic-sdlc-kit stack-pack evidence grammar: `exists`, `fileMatches`, `jsonHasKey`, `allOf`, `anyOf`; read-only, bounded). Lets a generic pack step aside for a more specific one, e.g. node-agent-skills on a React-only repository unless `package.json` names a Node server framework. An invalid rule is reported and ignored; the pack keeps serving. |
 
 ### Per-skill entry (v3 superset)
 
@@ -173,7 +174,7 @@ A v3-aware loader detects the manifest shape as follows:
 4. If `schema_version` is absent → legacy mode; consult `version`:
    - `version: 2` → ruby v2 behavior.
    - `version: 1` → node v1 behavior.
-5. In v3 mode, the loader reads optional fields (`path`, `family`, `category`, `language`, `compatibility`, `version`, `companion_owners`, `work_kinds`, and `pack.stacks` on the envelope) and uses them when present; falls back to derivation rules when absent:
+5. In v3 mode, the loader reads optional fields (`path`, `family`, `category`, `language`, `compatibility`, `version`, `companion_owners`, `work_kinds`, and `pack.stacks` / `pack.yields_to` on the envelope) and uses them when present; falls back to derivation rules when absent:
    - `path` absent → derive `skills/<name>/SKILL.md`.
    - `family` absent → derive from `category` via a shared vocabulary map (see `docs/CROSS_PACK_FAMILY_MAP.md`).
    - `category` absent → derive from `family` via the same map.
