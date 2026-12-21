@@ -295,6 +295,7 @@ Load only when needed; the reference is one level deep. Consult a listed pattern
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
 | a change adds or alters a `graphql-ruby` schema, type, field, mutation, resolver, or data source | [references/graphql.md](references/graphql.md) | Schema as contract; object, field, mutation, and list authorization; Dataloader batching; query depth and complexity limits; transport and verification | none |
+| a change bootstraps or reviews an API-only Rails application | [references/api-only-applications.md](references/api-only-applications.md) | Middleware; contracts; serialization; auth; rate limits; testing | none |
 
 ## Reference example
 

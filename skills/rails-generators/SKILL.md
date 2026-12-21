@@ -129,6 +129,30 @@ end
 
 Run the relevant generator command, inspect the exact diff, run migration/schema checks, then run affected tests.
 
+## References
+
+Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| a change uses Rails CLI commands, database tasks, route inspection, console/runner, or custom Rake tasks | [references/command-line.md](references/command-line.md) | Command families; safety; verification | none |
+
+## References
+
+Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| a change uses Rails CLI commands, database tasks, route inspection, console/runner, or custom Rake tasks | [references/command-line.md](references/command-line.md) | Command families; safety; verification | none |
+
+## References
+
+Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| a change uses Rails CLI commands, database tasks, route inspection, console/runner, or custom Rake tasks | [references/command-line.md](references/command-line.md) | Command families; safety; verification | none |
+
 ## Source foundation
 
 - Creating and Customizing Rails Generators and Templates: https://guides.rubyonrails.org/generators.html
