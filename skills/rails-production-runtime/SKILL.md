@@ -250,6 +250,30 @@ end
 - treating application rollback as database rollback
 - using generic production defaults without capacity evidence
 
+## References
+
+Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| a change touches threads, fibers, executor pools, background work, Puma/Solid Queue concurrency, or code execution context | [references/threading-and-code-execution.md](references/threading-and-code-execution.md) | Concurrency model; thread safety; capacity; testing | none |
+
+## References
+
+Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| a change touches threads, fibers, executor pools, background work, Puma/Solid Queue concurrency, or code execution context | [references/threading-and-code-execution.md](references/threading-and-code-execution.md) | Concurrency model; thread safety; capacity; testing | none |
+
+## References
+
+Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| a change touches threads, fibers, executor pools, background work, Puma/Solid Queue concurrency, or code execution context | [references/threading-and-code-execution.md](references/threading-and-code-execution.md) | Concurrency model; thread safety; capacity; testing | none |
+
 ## Source foundation
 Primary Puma references:
 - https://puma.io/puma/file.deployment.html
