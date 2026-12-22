@@ -8,6 +8,7 @@ skills:
   - rails-distributed-systems
 patterns:
   - event-envelope
+  - event-schema-evolution
 prompt: |
   A Rails application publishes versioned OrderPlaced events consumed by independently deployed services. Add an explicit event envelope and evolve the payload to include a new optional field while old consumers still process existing messages. Preserve stable event identity, event type, schema version, occurrence time, producer identity, and correlation/causation metadata. Do not assume all consumers deploy simultaneously.
 constraints:

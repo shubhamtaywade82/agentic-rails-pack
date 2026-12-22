@@ -1,11 +1,19 @@
-## Iteration 211 — Object design rules
+## Iteration 212 — Object design rules
 
 - `ruby-oop` gains collaborator-knowledge rules (Law of Demeter, with fluent chains and data traversal exempt) and Template Method hook rules.
 - `ruby-object-composition` gains role-over-type-check rules, with one contract test shared by every player and its doubles.
 - `ruby-tdd-refactoring` says what to assert for each kind of message and how to share a role contract. The rule to double only at system boundaries is unchanged.
-- Four evaluation cases under `evals/object-design/`, one of which requires a fluent chain to be left unchanged. The evaluation inventory moves from 669 to 673 cases. A new `object-design` campaign (fixtures and reference solutions under `benchmarks/object-design/`) grades them with the design-pattern verifier, which now takes its registry from the evaluation category. No model-backed run has been made yet.
+- Four evaluation cases under `evals/object-design/`, one of which requires a fluent chain to be left unchanged. The evaluation inventory moves from 674 to 678 cases. A new `object-design` campaign (fixtures and reference solutions under `benchmarks/object-design/`) grades them with the design-pattern verifier, which now takes its registry from the evaluation category. One run by helper agents, outside the repository adapter lane and with results not committed, passed 12 of 12 with the skills and 12 of 12 without them, so no lift is shown.
 - The source maps add *Practical Object-Oriented Design*; the rules and examples are written for this repository.
-- `spec/object_design_rules_skill_spec.rb` pins the rules. It checks text and registration, not agent behavior; no model-backed run was made.
+- `spec/object_design_rules_skill_spec.rb` pins the rules. It checks text and registration, not agent behavior.
+
+## Iteration 211 — Messaging, distributed-systems, reliability, and transaction-isolation coverage recheck
+
+- Rechecked the four owning areas against the owning skills and patterns. Routing ownership is clear (`rails-event-driven-messaging`, `rails-distributed-systems`, `rails-reliability-engineering`, and `rails-database-engineering`'s isolation-and-locking reference); no duplicate skills were created.
+- Added missing pattern references to six existing evaluations they already exercise: `ordering-and-consumer-capacity` (`consumer-group-partitioning`, `broker-capacity`), `retry-dead-letter-replay` (`dead-letter-replay`), `event-envelope-compatibility` (`event-schema-evolution`), `consumer-idempotency-and-acknowledgement` (`message-delivery-contract`), `outbox-atomicity` (`transaction-boundary`), and `saga-compensation` (`distributed-service-boundary`).
+- Added one static-only contract evaluation, `evals/distributed-systems/distributed-lock-lease.yml` (5 cases), covering the `distributed-lock` pattern, and registered it in `skill-manifest.yml`. Evaluation cases rise from 669 to 674.
+- Adjacent patterns outside the four areas (`structured-event-reporting` in observability and `tenant-isolation-review` in security) remain owned by their skills and are not referenced by a dedicated evaluation; they are left as future evaluation candidates.
+- Verification: `validate_evals.rb`, `audit_corpus_quality.rb`, `audit_benchmark_quality.rb`, `audit_skill_routing.rb`, and `audit_documentation_consistency.rb` pass; the `TODO.md` recheck item is closed.
 
 ## Iteration 210 — Bootable Rails Application Fixtures
 

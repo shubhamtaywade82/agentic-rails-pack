@@ -11,6 +11,7 @@ patterns:
   - outbox-publication
   - event-envelope
   - transactional-job-enqueue
+  - transaction-boundary
 prompt: |
   A checkout workflow must persist the Order and enqueue a `PublishOrderEvent` job only after the transaction commits. Use the transactional outbox pattern: write the Order row and the OutboxEntry row in the same transaction; a separate relay job publishes the outbox entry to the message broker and marks it as published. The publish must not happen if the transaction rolls back. The relay must be idempotent: re-publishing an already-published outbox entry is a no-op.
 constraints:
