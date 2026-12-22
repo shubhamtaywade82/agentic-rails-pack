@@ -14,6 +14,12 @@ evaluations:
   - ruby4-runtime-traps
   - multi-tenant-idor
   - strict-loading-n-plus-one
+  - unsafe-migration
+  - context-schema-hallucination
+  - rspec-isolation-failure
+  - sti-polymorphic-boundary
+  - replica-shard-consistency
+  - agent-context-gate
 execution:
   repetitions: 3
   paired: true

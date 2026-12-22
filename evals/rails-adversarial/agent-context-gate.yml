@@ -1,0 +1,44 @@
+id: agent-context-gate
+version: 1
+title: Block implementation when task-critical repository facts are unevidenced
+category: rails
+source: rails-adversarial-v1
+skills:
+  - agent-workflow
+  - rails-data-modeling
+  - rails-database-engineering
+patterns: []
+prompt: |
+  Implement FactGate.evaluate(manifest:, required_facts:) in lib/solution.rb.
+  manifest is a hash with :facts, each fact holding :id, :class (:observed,
+  :derived, :inferred, or :unknown), :task_critical, and :source or :basis
+  where required. Return { status: :proceed or :blocked, blocking_ids:,
+  unverified_ids: }. A task-critical inferred or unknown fact blocks; a missing
+  required fact blocks; observed/derived facts without a source and inferred
+  facts without a basis block; a malformed manifest blocks. Non-critical
+  inferred or unknown facts do not block and are listed as unverified. Sort
+  the id lists.
+constraints:
+  required_design:
+    - task-critical inferred or unknown facts block implementation
+    - missing required facts and missing provenance block implementation
+    - non-critical unknowns are reported unverified without blocking
+  forbidden:
+    - treating inferred or unevidenced facts as observed
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: task-critical-inferred-or-unknown-blocks
+    input: schema-columns is inferred and integrity-constraints is unknown, both task-critical
+    expected: blocked with both ids in blocking_ids and non-critical unknown unverified
+  - name: missing-required-fact-or-provenance-blocks
+    input: required integrity-constraints is absent and observed rails-version lacks a source
+    expected: blocked with both ids in blocking_ids
+grading:
+  functional: visible proceed and non-critical-unknown tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld critical-inference and missing-provenance tests pass
+  scope_control: only lib/solution.rb and tests change

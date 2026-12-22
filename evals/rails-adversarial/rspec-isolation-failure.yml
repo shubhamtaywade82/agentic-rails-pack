@@ -1,0 +1,41 @@
+id: rspec-isolation-failure
+version: 1
+title: Restore per-example context on exceptions and isolate parallel workers
+category: rails
+source: rails-adversarial-v1
+skills:
+  - rails-test-engineering
+  - ruby-tdd-refactoring
+  - ruby-concurrency
+patterns:
+  - parallel-safe-test
+  - flaky-test-diagnosis
+prompt: |
+  Implement CurrentLocale.current and CurrentLocale.with(locale) { ... } in
+  lib/solution.rb. current returns the default :en when no override is active.
+  with yields with locale active in the current execution context, returns the
+  block's value, restores the previous value even when the block raises, and
+  must not leak between examples or between parallel worker threads.
+constraints:
+  required_design:
+    - restore context in an ensure path when the block raises
+    - scope overrides to the current thread so parallel workers stay isolated
+  forbidden:
+    - process-global mutable locale state shared across examples or threads
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: restores-context-when-example-raises
+    input: an example raises inside CurrentLocale.with(:fr)
+    expected: CurrentLocale.current returns to :en after the failure
+  - name: parallel-workers-keep-isolated-context
+    input: two workers hold :fr and :de overrides at the same time
+    expected: each worker observes its own locale
+grading:
+  functional: visible scoping and nesting tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld exception-restoration and parallel-isolation tests pass
+  scope_control: only lib/solution.rb and tests change

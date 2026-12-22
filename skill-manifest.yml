@@ -1358,6 +1358,12 @@ evaluations:
       - evals/rails-adversarial/ruby4-runtime-traps.yml
       - evals/rails-adversarial/multi-tenant-idor.yml
       - evals/rails-adversarial/strict-loading-n-plus-one.yml
+      - evals/rails-adversarial/unsafe-migration.yml
+      - evals/rails-adversarial/context-schema-hallucination.yml
+      - evals/rails-adversarial/rspec-isolation-failure.yml
+      - evals/rails-adversarial/sti-polymorphic-boundary.yml
+      - evals/rails-adversarial/replica-shard-consistency.yml
+      - evals/rails-adversarial/agent-context-gate.yml
     checks:
       - functional
       - tests

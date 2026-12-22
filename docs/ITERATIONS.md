@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 212 — Structured event reporting and tenant isolation review coverage
+> **Current milestone:** Iteration 213 — Six remaining rails-adversarial fixtures (issue #94)
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -755,3 +755,7 @@ Closes the TODO coverage recheck for the four areas without adding duplicate ski
 ## Iteration 212 — Structured event reporting and tenant isolation review coverage
 
 Closes the two remaining uncovered registered patterns with static-only contract evaluations: `evals/observability/structured-event-reporting.yml` (5 cases) and `evals/security/tenant-isolation-review.yml` (5 cases), both registered in `skill-manifest.yml`. The `rails-observability` reference table is consolidated from three accidental duplicates into one table naming `instrumentation-event` and `structured-event-reporting`, and `references/instrumentation.md` documents `Rails.event` rules. Evaluation files rise from 176 to 178; evaluation cases rise from 674 to 684. Details are in `CHANGELOG.md` under Iteration 212.
+
+## Iteration 213 — Six remaining rails-adversarial fixtures (issue #94)
+
+Adds the six remaining `rails-adversarial` fixtures from issue #94: unsafe migration, context/schema hallucination, RSpec isolation failure, STI/polymorphic boundary errors, replica/shard consistency, and agent context gate. Each fixture includes a visible Minitest contract, withheld production-condition test, naive negative control, reference solution, eval contract, and campaign/registry/manifest registration. Evaluation files rise from 178 to 184; evaluation cases rise from 684 to 696. Details are in `CHANGELOG.md` under Iteration 213.

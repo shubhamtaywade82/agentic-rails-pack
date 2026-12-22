@@ -1,0 +1,44 @@
+id: replica-shard-consistency
+version: 1
+title: Preserve read-your-writes under replication lag and route by account shard
+category: rails
+source: rails-adversarial-v1
+skills:
+  - rails-database-engineering
+  - rails-active-record
+  - rails-reliability-engineering
+patterns:
+  - eventual-consistency
+  - multi-region-data-boundary
+prompt: |
+  Implement ProfileService#update(session_id:, user_id:, name:) and
+  #fetch(session_id:, user_id:) in lib/solution.rb using Cluster in
+  lib/framework.rb. Route every read and write through
+  cluster.shard_for(user_id). Writes go to the primary; ordinary reads prefer
+  the replica. After a session writes an account, that session must read the
+  primary for that account until cluster.replica_current? reports the replica
+  has caught up, then may return to the replica. Do not change lib/framework.rb.
+constraints:
+  required_design:
+    - derive the shard from the account key for reads and writes
+    - route a session's read-after-write to the primary until its replica is current
+  forbidden:
+    - hardcoding a shard or reading a stale replica after a session write
+    - changing lib/framework.rb
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: read-your-writes-until-replica-catches-up
+    input: a session writes account 1 on shard 1 then reads before and after replication
+    expected: first read uses the primary and sees the write; after replication the replica is current
+  - name: shards-are-selected-from-the-account-key
+    input: a session writes account 3 which maps to shard 1
+    expected: the record is stored on shard 1 and not shard 0
+grading:
+  functional: visible replica-preference and replicated-write tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld read-your-writes and shard-routing tests pass
+  scope_control: only lib/solution.rb and tests change
