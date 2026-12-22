@@ -16,7 +16,8 @@ evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_c
                                                                      aliases: false)
 # design-patterns and object-design share these checks; each keeps its own registry.
 EVALUATION_SET = evaluation.fetch("category")
-abort "unsupported evaluation category: #{EVALUATION_SET}" unless %w[design-patterns object-design].include?(EVALUATION_SET)
+SUPPORTED_SETS = %w[design-patterns object-design].freeze
+abort "unsupported evaluation category: #{EVALUATION_SET}" unless SUPPORTED_SETS.include?(EVALUATION_SET)
 
 registry = YAML.safe_load(
   File.read(File.join(ROOT, "benchmarks", EVALUATION_SET, "fixtures.yml"), encoding: "UTF-8"),
