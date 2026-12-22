@@ -19,7 +19,7 @@
 - [x] Iteration 202 follow-ups closed: `bin/cross-pack-verify` validates cross-pack seam `eval_cases` paths and its standalone default-root resolution was corrected (off-by-one found during clean-tree verification); `reusable-ruby-ci.yml` now tests Ruby 3.2, 3.3, and 3.4 after Ruby 3.2.9 was verified green locally.
 - [ ] Run a recorded or live campaign with a neutral third-party model before claiming neutral model performance for any family; the Iteration 187 recordings are maintainer-model evidence by construction.
 - [ ] Extend real-model recordings to the remaining campaign families (rails, design-patterns, ruby-workshop, event-driven-messaging, distributed-systems, reliability, isolation-level).
-- [ ] Recheck messaging, distributed-systems, reliability, and transaction-isolation coverage against the owning skills and patterns; do not create duplicate skills where existing routing ownership is clear.
+- [x] Recheck messaging, distributed-systems, reliability, and transaction-isolation coverage against the owning skills and patterns; do not create duplicate skills where existing routing ownership is clear. Done in Iteration 211: `rails-event-driven-messaging`, `rails-distributed-systems`, `rails-reliability-engineering`, and `rails-database-engineering` retain ownership. Six existing evals gained the missing registered-pattern references, and `evals/distributed-systems/distributed-lock-lease.yml` (5 cases, static-only) covers `distributed-lock`. Remaining without a dedicated eval: `structured-event-reporting` (observability) and `tenant-isolation-review` (security), both owned by skills.
 
 # TODO
 

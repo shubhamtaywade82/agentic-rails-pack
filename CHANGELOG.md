@@ -1,3 +1,11 @@
+## Iteration 211 — Messaging, distributed-systems, reliability, and transaction-isolation coverage recheck
+
+- Rechecked the four owning areas against the owning skills and patterns. Routing ownership is clear (`rails-event-driven-messaging`, `rails-distributed-systems`, `rails-reliability-engineering`, and `rails-database-engineering`'s isolation-and-locking reference); no duplicate skills were created.
+- Added missing pattern references to six existing evaluations they already exercise: `ordering-and-consumer-capacity` (`consumer-group-partitioning`, `broker-capacity`), `retry-dead-letter-replay` (`dead-letter-replay`), `event-envelope-compatibility` (`event-schema-evolution`), `consumer-idempotency-and-acknowledgement` (`message-delivery-contract`), `outbox-atomicity` (`transaction-boundary`), and `saga-compensation` (`distributed-service-boundary`).
+- Added one static-only contract evaluation, `evals/distributed-systems/distributed-lock-lease.yml` (5 cases), covering the `distributed-lock` pattern, and registered it in `skill-manifest.yml`. Evaluation cases rise from 669 to 674.
+- Adjacent patterns outside the four areas (`structured-event-reporting` in observability and `tenant-isolation-review` in security) remain owned by their skills and are not referenced by a dedicated evaluation; they are left as future evaluation candidates.
+- Verification: `validate_evals.rb`, `audit_corpus_quality.rb`, `audit_benchmark_quality.rb`, `audit_skill_routing.rb`, and `audit_documentation_consistency.rb` pass; the `TODO.md` recheck item is closed.
+
 ## Iteration 210 — Bootable Rails Application Fixtures
 
 - Make `active-record-contract` and `authorization-contract` bootable Rails 8.1.4.1 applications with sqlite3, each under its own `Gemfile` and frozen, cross-platform `Gemfile.lock`. Their claims now run against real Active Record: relation composition, pluck projection, after-commit delivery on rollback, bounded batch SQL, destroy callbacks versus delete, and tenant-scoped collection and lookup. The original plain-Ruby tests are replaced, not extended, because their doubles cannot exist against a database. Evaluation ids are unchanged; the registry's required, forbidden and contract patterns are rewritten to match the bootable contracts. Both registry entries declare `execution_model: rails_application`.

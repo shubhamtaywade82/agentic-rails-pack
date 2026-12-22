@@ -1611,6 +1611,7 @@ evaluations:
       - evals/distributed-systems/outbox-atomicity.yml
       - evals/distributed-systems/inbox-deduplication.yml
       - evals/distributed-systems/saga-compensation.yml
+      - evals/distributed-systems/distributed-lock-lease.yml
     checks:
       - functional
       - tests
