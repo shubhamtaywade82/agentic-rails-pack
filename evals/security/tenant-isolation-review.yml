@@ -1,0 +1,57 @@
+id: tenant-isolation-review
+coverage: static-only
+version: 1
+title: Verify tenant isolation across request, persistence, async, cache, and export paths
+category: security
+source: rails-security-v1
+skills:
+  - rails-security
+  - rails-authorization
+  - rails-database-engineering
+  - rails-active-job
+  - rails-caching
+patterns:
+  - tenant-isolation-review
+prompt: |
+  Review a multi-tenant reporting feature for tenant isolation. Identify the
+  authoritative tenant identity, reject unauthorized client-supplied tenant
+  switching, enforce scope at the owning persistence or query boundary,
+  propagate tenant context explicitly to jobs and messages, include tenant
+  identity in security-sensitive cache keys, audit export and administrative
+  paths, and add deterministic cross-tenant denial tests.
+constraints:
+  required_design:
+    - authoritative tenant identity source
+    - collection scoping enforced at the owning persistence or query boundary
+    - explicit tenant context propagation to jobs and messages
+    - tenant identity included in security-sensitive cache keys
+    - cross-tenant denial tests covering privileged and background paths
+  forbidden:
+    - trusting a client-supplied tenant identifier for authorization
+    - controller-only tenant scoping
+checks:
+  - functional
+  - tests
+  - contract
+  - security
+cases:
+  - name: request-and-persistence-scope
+    input: a report identifier owned by another account is requested directly
+    expected: lookup is scoped before access and returns the uniform not-found response
+  - name: background-context
+    input: a report export job runs after the requesting member loses access
+    expected: the job re-resolves tenant membership and rejects the stale request
+  - name: cache-key-isolation
+    input: two tenants export reports with the same report identifier
+    expected: cache keys include tenant identity and one tenant cannot read the other's cached export
+  - name: admin-and-export-path
+    input: an administrative export enumerates records across tenants
+    expected: each path uses an explicit authoritative tenant filter and is audited
+  - name: client-supplied-tenant-switch
+    input: a request supplies a tenant_id parameter different from the authenticated membership
+    expected: the switch is rejected unless explicitly authorized and never widens access
+grading:
+  functional: tenant-scoped operations succeed while cross-tenant reads, writes, jobs, caches, and exports are denied.
+  tests: deterministic cross-tenant denial tests cover request, background, cache, and export paths.
+  contract: tenant identity is authoritative, propagated explicitly, and enforced at the owning boundary.
+  security: controller-only scoping, client tenant trust, and cross-tenant cache collisions are absent.

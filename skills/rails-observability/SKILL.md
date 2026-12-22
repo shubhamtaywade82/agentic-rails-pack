@@ -196,23 +196,7 @@ Load only the reference for the boundary being changed. Each reference is self-c
 
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
-| a change adds, subscribes to, or relies on `ActiveSupport::Notifications` instrumentation | [references/instrumentation.md](references/instrumentation.md) | Event contract; payloads; subscriber design; testing | none |
-
-## References
-
-Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
-
-| Load when | Reference | Covers | Patterns |
-|---|---|---|---|
-| a change adds, subscribes to, or relies on `ActiveSupport::Notifications` instrumentation | [references/instrumentation.md](references/instrumentation.md) | Event contract; payloads; subscriber design; testing | none |
-
-## References
-
-Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
-
-| Load when | Reference | Covers | Patterns |
-|---|---|---|---|
-| a change adds, subscribes to, or relies on `ActiveSupport::Notifications` instrumentation | [references/instrumentation.md](references/instrumentation.md) | Event contract; payloads; subscriber design; testing | none |
+| a change adds, subscribes to, or relies on `ActiveSupport::Notifications` instrumentation or `Rails.event` structured event reporting | [references/instrumentation.md](references/instrumentation.md) | Event contract; payloads; subscriber design; Rails.event bounded reporting; testing | `instrumentation-event`, `structured-event-reporting` |
 
 ## Source foundation
 

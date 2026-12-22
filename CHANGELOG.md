@@ -1,3 +1,11 @@
+## Iteration 212 — Structured event reporting and tenant isolation review coverage
+
+- Closed the two remaining uncovered registered patterns without adding duplicate skills or patterns.
+- Added static-only contract evaluations `evals/observability/structured-event-reporting.yml` (5 cases, `Rails.event` on Rails >= 8.1) and `evals/security/tenant-isolation-review.yml` (5 cases, tenant isolation across request, persistence, jobs, cache, admin, and export paths), registered in `skill-manifest.yml`. Evaluation files rise from 176 to 178; evaluation cases rise from 674 to 684.
+- Consolidated the accidentally triplicated `## References` table in `skills/rails-observability/SKILL.md` into one table naming `instrumentation-event` and `structured-event-reporting`, and documented `Rails.event` rules in `references/instrumentation.md`.
+- Updated README, CLAUDE.md, and docs/IMPLEMENTATION_HANDOFF.md inventory counts and the `TODO.md` recheck note.
+- Verification: `validate_evals.rb`, `validate_skills.rb`, `audit_corpus_quality.rb`, `audit_benchmark_quality.rb`, `audit_skill_routing.rb`, `audit_documentation_consistency.rb`, `audit_repository_completeness.rb`, and `audit_release_readiness.rb` pass; `bin/validate` exits 0 on the clean tree before the push.
+
 ## Iteration 211 — Messaging, distributed-systems, reliability, and transaction-isolation coverage recheck
 
 - Rechecked the four owning areas against the owning skills and patterns. Routing ownership is clear (`rails-event-driven-messaging`, `rails-distributed-systems`, `rails-reliability-engineering`, and `rails-database-engineering`'s isolation-and-locking reference); no duplicate skills were created.

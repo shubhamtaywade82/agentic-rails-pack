@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 211 — Messaging, distributed-systems, reliability, and transaction-isolation coverage recheck
+> **Current milestone:** Iteration 212 — Structured event reporting and tenant isolation review coverage
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -751,3 +751,7 @@ Turns two Rails evaluation fixtures into bootable Rails 8.1.4.1 applications: `a
 ## Iteration 211 — Messaging, distributed-systems, reliability, and transaction-isolation coverage recheck
 
 Closes the TODO coverage recheck for the four areas without adding duplicate skills. `rails-event-driven-messaging`, `rails-distributed-systems`, `rails-reliability-engineering`, and `rails-database-engineering` (isolation-and-locking) retain routing ownership. Six existing evaluations gain references to already-registered patterns they exercise (`consumer-group-partitioning`, `broker-capacity`, `dead-letter-replay`, `event-schema-evolution`, `message-delivery-contract`, `transaction-boundary`, `distributed-service-boundary`), and a new static-only `distributed-lock-lease` evaluation (5 cases) covers the remaining `distributed-lock` pattern. Evaluation cases rise from 669 to 674. Details are in `CHANGELOG.md` under Iteration 211.
+
+## Iteration 212 — Structured event reporting and tenant isolation review coverage
+
+Closes the two remaining uncovered registered patterns with static-only contract evaluations: `evals/observability/structured-event-reporting.yml` (5 cases) and `evals/security/tenant-isolation-review.yml` (5 cases), both registered in `skill-manifest.yml`. The `rails-observability` reference table is consolidated from three accidental duplicates into one table naming `instrumentation-event` and `structured-event-reporting`, and `references/instrumentation.md` documents `Rails.event` rules. Evaluation files rise from 176 to 178; evaluation cases rise from 674 to 684. Details are in `CHANGELOG.md` under Iteration 212.

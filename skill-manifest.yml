@@ -1654,6 +1654,7 @@ evaluations:
       - evals/observability/request-correlation.yml
       - evals/observability/instrumentation-event.yml
       - evals/observability/health-semantics.yml
+      - evals/observability/structured-event-reporting.yml
     checks:
       - functional
       - tests
@@ -2024,6 +2025,7 @@ evaluations:
     paths:
       - evals/security/parameterized-query-boundary.yml
       - evals/security/authorization-boundary.yml
+      - evals/security/tenant-isolation-review.yml
     checks:
       - functional
       - tests
