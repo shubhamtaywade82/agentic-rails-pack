@@ -2,6 +2,7 @@ id: demeter-reach-through
 version: 1
 title: Stop a caller reaching through three collaborators
 category: object-design
+coverage: static-only
 source: object-design-v1
 skills:
   - ruby-oop

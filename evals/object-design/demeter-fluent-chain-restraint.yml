@@ -2,6 +2,7 @@ id: demeter-fluent-chain-restraint
 version: 1
 title: Leave a fluent chain alone
 category: object-design
+coverage: static-only
 source: object-design-v1
 skills:
   - ruby-oop

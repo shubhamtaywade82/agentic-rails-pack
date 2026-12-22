@@ -2,6 +2,7 @@ id: role-contract-tests
 version: 1
 title: Replace class switching with a tested role
 category: object-design
+coverage: static-only
 source: object-design-v1
 skills:
   - ruby-object-composition

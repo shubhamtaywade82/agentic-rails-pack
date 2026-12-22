@@ -2,6 +2,7 @@ id: template-method-hooks
 version: 1
 title: Vary export steps without requiring super
 category: object-design
+coverage: static-only
 source: object-design-v1
 skills:
   - ruby-oop

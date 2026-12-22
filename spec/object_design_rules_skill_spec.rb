@@ -70,6 +70,10 @@ RSpec.describe("ObjectDesignRules") do
       expect(registered).to(match_array(names.map { |name| "evals/object-design/#{name}.yml" }))
     end
 
+    it "declares the cases as static-only while no benchmark fixtures exist" do
+      expect(names.map { |name| evaluation(name)["coverage"] }).to(all(eq("static-only")))
+    end
+
     it "grades the fluent chain as code to leave alone" do
       expect(evaluation("demeter-fluent-chain-restraint").dig("grading", "contract")).to(include("left unchanged"))
     end
