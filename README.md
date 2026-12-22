@@ -28,7 +28,7 @@ Every release publishes a `SHA256SUMS` checksum alongside the archive. See [Inst
 
 ## Rails AI and agent efficiency
 
-This pack follows the Rails AI premise: conventions reduce prompting, expressive Ruby/Rails code keeps edits small, and deterministic verification keeps agent output reviewable. It ships **99 skills**, **430 implementation patterns**, and **669 evaluation cases**, with skill size gates and audits that keep loaded context bounded. Benchmark and campaign evidence is available under `benchmarks/` and `docs/RAILS_BENCHMARK_COVERAGE.md`; empirical model results are reported separately from static contract coverage.
+This pack follows the Rails AI premise: conventions reduce prompting, expressive Ruby/Rails code keeps edits small, and deterministic verification keeps agent output reviewable. It ships **99 skills**, **430 implementation patterns**, and **674 evaluation cases**, with skill size gates and audits that keep loaded context bounded. Benchmark and campaign evidence is available under `benchmarks/` and `docs/RAILS_BENCHMARK_COVERAGE.md`; empirical model results are reported separately from static contract coverage.
 
 ### Install individual skills with the `skills` CLI
 
