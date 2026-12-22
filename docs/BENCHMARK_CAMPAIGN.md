@@ -221,3 +221,18 @@ The first real-model campaign runs through the recorded-agent transport. The `ag
 
 The set covers seven evaluations across the ruby-toolchain, ruby-gem-development, and database-engineering families in both configurations. Its provenance is stated in `recording-set.yml`: the acting model is the repository's maintaining model, so the campaign validates the end-to-end protocol — adapter, runner, verifier, evidence capture — rather than neutral third-party model difficulty, and `isolation-level` is deliberately left unrecorded because the same model authored that fixture. `spec/recorded_agent_campaign_system_spec.rb` exercises the transport in CI on every validation run, and the `recorded-campaign` workflow captures full-set evidence as workflow artifacts; the result files themselves are never committed.
 
+## Object design campaign
+
+`benchmarks/object-design/campaign.yml` grades four cases for the object design rules: a reach-through to move behind one message, a fluent chain that a review wrongly calls a violation, a Template Method with a hook, and a class switch to replace with a role. It uses the design-pattern verifier. The public cases only; hidden variants belong outside this repository.
+
+```bash
+export CLAUDE_MODEL=<full model name>
+ruby bin/agent-benchmark \
+  --command "ruby $(pwd)/bin/coding-agent-claude" \
+  --manifest benchmarks/object-design/campaign.yml \
+  --provider anthropic --model "$CLAUDE_MODEL" \
+  --timeout 300 --continue-on-failure \
+  --output benchmark-results/object-design
+```
+
+The campaign is paired (with and without skills) and repeats each case three times: 24 model runs.

@@ -1095,6 +1095,15 @@ runner:
   documentation: docs/BENCHMARK_RUNNER.md
 
 benchmarks:
+  object-design:
+    fixture_registry: benchmarks/object-design/fixtures.yml
+    fixture_root: benchmarks/object-design/fixtures
+    verifier: scripts/verify_design_pattern_eval.rb
+    campaign_documentation: docs/BENCHMARK_CAMPAIGN.md
+    comparison_schema: docs/BENCHMARK_COMPARISON_SCHEMA.md
+    campaign_result_schema: docs/BENCHMARK_CAMPAIGN_RESULT_SCHEMA.md
+    campaign_manifest: benchmarks/object-design/campaign.yml
+    adapter_protocol: docs/AGENT_ADAPTER_PROTOCOL.md
   test-engineering:
     fixture_registry: benchmarks/test-engineering/fixtures.yml
     fixture_root: benchmarks/test-engineering/fixtures
@@ -1285,6 +1294,7 @@ evaluations:
       - functional
       - tests
       - contract
+      - pattern_selection
       - scope_control
 
   llm-integration:

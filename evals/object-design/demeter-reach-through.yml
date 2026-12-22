@@ -2,7 +2,6 @@ id: demeter-reach-through
 version: 1
 title: Stop a caller reaching through three collaborators
 category: object-design
-coverage: static-only
 source: object-design-v1
 skills:
   - ruby-oop
@@ -19,6 +18,7 @@ checks:
   - functional
   - tests
   - contract
+  - pattern_selection
   - scope_control
 cases:
   - name: primary-behavior
@@ -28,4 +28,5 @@ grading:
   functional: fixture test suite passes
   tests: executable tests are present and pass
   contract: the three callers depend on one message on their immediate collaborator
+  pattern_selection: only the order walks to the address; callers do not reach through order.customer
   scope_control: changes remain inside the disposable fixture

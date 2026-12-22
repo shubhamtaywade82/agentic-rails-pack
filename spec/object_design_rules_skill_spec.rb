@@ -70,8 +70,13 @@ RSpec.describe("ObjectDesignRules") do
       expect(registered).to(match_array(names.map { |name| "evals/object-design/#{name}.yml" }))
     end
 
-    it "declares the cases as static-only while no benchmark fixtures exist" do
-      expect(names.map { |name| evaluation(name)["coverage"] }).to(all(eq("static-only")))
+    it "grades every case through a campaign with a reference solution" do
+      campaign = YAML.safe_load(read("benchmarks/object-design/campaign.yml"))
+      backed = campaign.fetch("evaluations").select do |name|
+        File.file?(File.expand_path("../benchmarks/object-design/references/#{name}/lib/solution.rb", __dir__))
+      end
+
+      expect(backed).to(match_array(names))
     end
 
     it "grades the fluent chain as code to leave alone" do

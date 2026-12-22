@@ -3,7 +3,7 @@
 - `ruby-oop` gains collaborator-knowledge rules (Law of Demeter, with fluent chains and data traversal exempt) and Template Method hook rules.
 - `ruby-object-composition` gains role-over-type-check rules, with one contract test shared by every player and its doubles.
 - `ruby-tdd-refactoring` says what to assert for each kind of message and how to share a role contract. The rule to double only at system boundaries is unchanged.
-- Four evaluation cases under `evals/object-design/`, one of which requires a fluent chain to be left unchanged. The evaluation inventory moves from 669 to 673 cases. They are `coverage: static-only`: no benchmark fixture grades them yet.
+- Four evaluation cases under `evals/object-design/`, one of which requires a fluent chain to be left unchanged. The evaluation inventory moves from 669 to 673 cases. A new `object-design` campaign (fixtures and reference solutions under `benchmarks/object-design/`) grades them with the design-pattern verifier, which now takes its registry from the evaluation category. No model-backed run has been made yet.
 - The source maps add *Practical Object-Oriented Design*; the rules and examples are written for this repository.
 - `spec/object_design_rules_skill_spec.rb` pins the rules. It checks text and registration, not agent behavior; no model-backed run was made.
 

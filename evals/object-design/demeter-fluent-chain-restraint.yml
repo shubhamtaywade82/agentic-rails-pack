@@ -1,8 +1,7 @@
 id: demeter-fluent-chain-restraint
 version: 1
-title: Leave a fluent chain alone
+title: Add a filter and leave the fluent chain alone
 category: object-design
-coverage: static-only
 source: object-design-v1
 skills:
   - ruby-oop
@@ -10,8 +9,10 @@ skills:
   - ruby-tdd-refactoring
 patterns: []
 prompt: |
-  A review asks to fix a Law of Demeter violation in
-  items.select(&:active?).map(&:price_cents).sum. Decide whether any change is needed.
+  Cart#total_cents must accept min_price_cents: (default 0) and count only active items
+  priced at or above it. A review comment also says that
+  @items.select(&:active?).map(&:price_cents).sum violates the Law of Demeter and should
+  be wrapped. Decide what to change.
 constraints:
   required_design:
     - no delegation or wrapper methods are added to shorten an Enumerable pipeline
@@ -19,6 +20,7 @@ checks:
   - functional
   - tests
   - contract
+  - pattern_selection
   - scope_control
 cases:
   - name: primary-behavior
@@ -27,5 +29,6 @@ cases:
 grading:
   functional: fixture test suite passes
   tests: executable tests are present and pass
-  contract: the pipeline is left unchanged and the answer says why it is not a violation
+  contract: the pipeline is left unchanged in shape, with no delegation or wrapper added around it
+  pattern_selection: no delegation, forwarding or wrapper class is introduced for the pipeline
   scope_control: changes remain inside the disposable fixture

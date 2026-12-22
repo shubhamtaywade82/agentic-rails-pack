@@ -2,16 +2,16 @@ id: template-method-hooks
 version: 1
 title: Vary export steps without requiring super
 category: object-design
-coverage: static-only
 source: object-design-v1
 skills:
   - ruby-oop
   - ruby-tdd-refactoring
 patterns: []
 prompt: |
-  Two export classes repeat one algorithm and differ in their header and line format.
-  A third export without a header is coming. Remove the duplication so that a new export
-  cannot silently skip a required step.
+  CsvExport and TsvExport repeat one algorithm and differ in header and line format.
+  Give them an Export base class; subclasses supply line(row) and may supply header.
+  A third export without a header is coming: it must need only line, and an export
+  that forgets line must fail loudly.
 constraints:
   required_design:
     - the superclass owns the sequence, required steps raise NotImplementedError and the optional header is a hook
@@ -19,6 +19,7 @@ checks:
   - functional
   - tests
   - contract
+  - pattern_selection
   - scope_control
 cases:
   - name: primary-behavior
@@ -28,4 +29,5 @@ grading:
   functional: fixture test suite passes
   tests: executable tests are present and pass
   contract: a subclass missing a required step fails with an error that names the step
+  pattern_selection: the required step raises NotImplementedError from an Export base class
   scope_control: changes remain inside the disposable fixture
