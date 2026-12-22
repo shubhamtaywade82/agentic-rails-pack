@@ -82,6 +82,8 @@ Take expected values from an independent source: a known literal, a worked examp
 
 Double only at system boundaries you do not control (external HTTP APIs, payment and mail providers, time, randomness). Use the real objects you own. Load `references/test-quality.md` for Ruby examples of good and bad tests and for mocking rules.
 
+Decide what to assert from the message: a query is tested by its return value, a command by its effect. Expect that an outgoing command was sent only when the send itself is the contract and no effect can be observed through the public interface. When several classes play one role, run one shared contract against all of them.
+
 ## RSpec readability
 
 When the repository uses RSpec, organize related examples with meaningful `describe`/`context` structure and descriptions that state behavior.

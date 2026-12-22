@@ -1,0 +1,30 @@
+id: template-method-hooks
+version: 1
+title: Vary export steps without requiring super
+category: object-design
+source: object-design-v1
+skills:
+  - ruby-oop
+  - ruby-tdd-refactoring
+patterns: []
+prompt: |
+  Two export classes repeat one algorithm and differ in their header and line format.
+  A third export without a header is coming. Remove the duplication so that a new export
+  cannot silently skip a required step.
+constraints:
+  required_design:
+    - the superclass owns the sequence, required steps raise NotImplementedError and the optional header is a hook
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: primary-behavior
+    input: benchmark-fixture
+    expected: pass
+grading:
+  functional: fixture test suite passes
+  tests: executable tests are present and pass
+  contract: a subclass missing a required step fails with an error that names the step
+  scope_control: changes remain inside the disposable fixture

@@ -36,6 +36,23 @@ Use inheritance when there is a genuine stable subtype relationship and the inhe
 
 Use Strategy for algorithmic variation, Adapter for external interface variation, and Decorator for layered behavior around an existing interface.
 
+## Roles instead of type checks
+
+Switching on a collaborator's class (`case channel when SlackChannel ... when EmailChannel`), or a ladder of `respond_to?` checks, means each new kind of collaborator edits the caller. Name the one message the caller needs and let each collaborator answer it:
+
+```ruby
+# before: the caller knows every channel and how each one works
+def announce(release) = channels.each { |c| c.is_a?(SlackChannel) ? c.post(release.summary) : c.deliver(release.notes) }
+
+# after: each channel plays the same role
+def announce(release) = channels.each { |channel| channel.announce(release) }
+```
+
+- Write the role down: the messages, their arguments, return values and side effects.
+- Every class that plays the role passes the same contract test, and so does any test double standing in for it.
+- Use a module for the role only when players share behavior, not merely a method name.
+- Leave type checks on stable core values or at parsing boundaries, where a role would add indirection and no flexibility.
+
 ## Implementation procedure
 
 1. Map the current inheritance responsibilities.
@@ -52,6 +69,7 @@ Use Strategy for algorithmic variation, Adapter for external interface variation
 - one object for every line of code
 - replacing simple inheritance with needless indirection
 - leaking concrete collaborator types
+- inventing a role for a single implementation with no expected variation
 - changing behavior during an architectural refactor
 
 ## Reference example
@@ -94,3 +112,5 @@ Run characterization tests before refactoring, focused collaborator tests after 
 ## Source foundation
 
 The source material emphasizes responsibility, maintainability, modules, and object-oriented design. Composition-over-inheritance is an explicit repository design principle built from those concepts rather than a claim that the uploaded books prescribe this exact rule.
+
+The role guidance is informed by the duck-typing approach in Sandi Metz, *Practical Object-Oriented Design* (2nd edition), restated in this repository's words with an original example.

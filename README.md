@@ -28,7 +28,7 @@ Every release publishes a `SHA256SUMS` checksum alongside the archive. See [Inst
 
 ## Rails AI and agent efficiency
 
-This pack follows the Rails AI premise: conventions reduce prompting, expressive Ruby/Rails code keeps edits small, and deterministic verification keeps agent output reviewable. It ships **99 skills**, **430 implementation patterns**, and **669 evaluation cases**, with skill size gates and audits that keep loaded context bounded. Benchmark and campaign evidence is available under `benchmarks/` and `docs/RAILS_BENCHMARK_COVERAGE.md`; empirical model results are reported separately from static contract coverage.
+This pack follows the Rails AI premise: conventions reduce prompting, expressive Ruby/Rails code keeps edits small, and deterministic verification keeps agent output reviewable. It ships **99 skills**, **430 implementation patterns**, and **673 evaluation cases**, with skill size gates and audits that keep loaded context bounded. Benchmark and campaign evidence is available under `benchmarks/` and `docs/RAILS_BENCHMARK_COVERAGE.md`; empirical model results are reported separately from static contract coverage.
 
 ### Install individual skills with the `skills` CLI
 
@@ -123,7 +123,7 @@ skills/rails-active-record/
 |---|---:|
 | Skills | **99** |
 | Implementation patterns | **430** |
-| Evaluation cases | **669** |
+| Evaluation cases | **673** |
 | Dedicated system/contract tests | **130** |
 | Manifest version | **2** (cross-pack schema v3) |
 
@@ -527,7 +527,7 @@ Each evaluation can specify:
 - scope control
 - expected failure modes
 
-Current validated evaluation inventory: **669 cases**.
+Current validated evaluation inventory: **673 cases**.
 
 Important evaluation families include:
 
@@ -669,7 +669,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **669 evaluation cases**, and **130 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **673 evaluation cases**, and **130 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 
@@ -729,6 +729,7 @@ Source categories include:
 - Ruby Workshop material
 - Clean Ruby material
 - The Well-Grounded Rubyist material
+- Practical Object-Oriented Design material
 - Modern Front-End Development for Rails material
 - Learn Rails 6 material
 - Allerin assessment material as an evaluation/benchmark source

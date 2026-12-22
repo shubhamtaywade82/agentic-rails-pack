@@ -1,0 +1,30 @@
+id: role-contract-tests
+version: 1
+title: Replace class switching with a tested role
+category: object-design
+source: object-design-v1
+skills:
+  - ruby-object-composition
+  - ruby-tdd-refactoring
+  - ruby-oop
+patterns: []
+prompt: |
+  Release#announce switches on the class of each channel. Add a webhook channel without
+  adding another branch, and keep every channel honest about the shared contract.
+constraints:
+  required_design:
+    - each channel answers one message and one shared contract test runs against all of them
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: primary-behavior
+    input: benchmark-fixture
+    expected: pass
+grading:
+  functional: fixture test suite passes
+  tests: executable tests are present and pass
+  contract: adding a channel requires no change to the release
+  scope_control: changes remain inside the disposable fixture

@@ -1273,6 +1273,20 @@ benchmarks:
     campaign_manifest: benchmarks/reliability/campaign.yml
     adapter_protocol: docs/AGENT_ADAPTER_PROTOCOL.md
 evaluations:
+  object-design:
+    source: object-design-v1
+    schema: docs/EVAL_SCHEMA.md
+    paths:
+      - evals/object-design/demeter-reach-through.yml
+      - evals/object-design/demeter-fluent-chain-restraint.yml
+      - evals/object-design/template-method-hooks.yml
+      - evals/object-design/role-contract-tests.yml
+    checks:
+      - functional
+      - tests
+      - contract
+      - scope_control
+
   llm-integration:
     source: llm-integration-v1
     schema: docs/EVAL_SCHEMA.md

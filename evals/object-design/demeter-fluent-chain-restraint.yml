@@ -1,0 +1,30 @@
+id: demeter-fluent-chain-restraint
+version: 1
+title: Leave a fluent chain alone
+category: object-design
+source: object-design-v1
+skills:
+  - ruby-oop
+  - stack-minimality
+  - ruby-tdd-refactoring
+patterns: []
+prompt: |
+  A review asks to fix a Law of Demeter violation in
+  items.select(&:active?).map(&:price_cents).sum. Decide whether any change is needed.
+constraints:
+  required_design:
+    - no delegation or wrapper methods are added to shorten an Enumerable pipeline
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: primary-behavior
+    input: benchmark-fixture
+    expected: pass
+grading:
+  functional: fixture test suite passes
+  tests: executable tests are present and pass
+  contract: the pipeline is left unchanged and the answer says why it is not a violation
+  scope_control: changes remain inside the disposable fixture

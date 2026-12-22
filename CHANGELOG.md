@@ -1,3 +1,12 @@
+## Iteration 211 — Object design rules
+
+- `ruby-oop` gains collaborator-knowledge rules (Law of Demeter, with fluent chains and data traversal exempt) and Template Method hook rules.
+- `ruby-object-composition` gains role-over-type-check rules, with one contract test shared by every player and its doubles.
+- `ruby-tdd-refactoring` says what to assert for each kind of message and how to share a role contract. The rule to double only at system boundaries is unchanged.
+- Four evaluation cases under `evals/object-design/`, one of which requires a fluent chain to be left unchanged. The evaluation inventory moves from 669 to 673 cases.
+- The source maps add *Practical Object-Oriented Design*; the rules and examples are written for this repository.
+- `spec/object_design_rules_skill_spec.rb` pins the rules. It checks text and registration, not agent behavior; no model-backed run was made.
+
 ## Iteration 210 — Bootable Rails Application Fixtures
 
 - Make `active-record-contract` and `authorization-contract` bootable Rails 8.1.4.1 applications with sqlite3, each under its own `Gemfile` and frozen, cross-platform `Gemfile.lock`. Their claims now run against real Active Record: relation composition, pluck projection, after-commit delivery on rollback, bounded batch SQL, destroy callbacks versus delete, and tenant-scoped collection and lookup. The original plain-Ruby tests are replaced, not extended, because their doubles cannot exist against a database. Evaluation ids are unchanged; the registry's required, forbidden and contract patterns are rewritten to match the bootable contracts. Both registry entries declare `execution_model: rails_application`.
