@@ -9,6 +9,7 @@ skills:
   - rails-database-engineering
 patterns:
   - inbox-deduplication
+  - message-delivery-contract
 prompt: |
   Implement a Rails consumer that receives an OrderPaid message and records a payment-confirmed side effect. The broker may redeliver messages and the process may fail. Use a durable idempotency key tied to message identity, persist deduplication state atomically with the business side effect where the storage model permits, and acknowledge only after durable processing. State any remaining crash window if the side effect crosses a transaction boundary.
 constraints:

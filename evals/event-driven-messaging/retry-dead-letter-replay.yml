@@ -7,7 +7,8 @@ skills:
   - rails-event-driven-messaging
   - rails-active-job
   - rails-observability
-patterns: []
+patterns:
+  - dead-letter-replay
 prompt: |
   Design a Rails message consumer for a dependency that can fail transiently or reject a message permanently. Define bounded retries with backoff, distinguish transient from permanent failures, route exhausted or poison messages to a dead-letter mechanism with diagnostic metadata, and provide a controlled replay path that does not bypass idempotency or authorization. Do not assume the broker's retry semantics; inspect and document the selected transport.
 constraints:

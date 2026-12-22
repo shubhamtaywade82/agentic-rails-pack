@@ -1,0 +1,54 @@
+id: distributed-lock-lease
+coverage: static-only
+version: 1
+title: Hold cross-process exclusion with an expiring lease and a fencing token
+category: rails
+source: rails-distributed-systems-v1
+skills:
+  - rails-distributed-systems
+  - rails-database-engineering
+  - ruby-concurrency
+patterns:
+  - distributed-lock
+prompt: |
+  A nightly settlement job must run on exactly one host at a time across a Rails deployment.
+  Rule out simpler primitives first. Where cross-process exclusion is genuinely required, acquire
+  an expiring lease with an explicit owner identity, renew only while the work is still owned,
+  bound the acquisition timeout, and reject stale owners with a fencing token before any state
+  mutation. Release safely without deleting another owner's lock, keep the protected work
+  idempotent, and expose contention and expired-lease signals.
+constraints:
+  required_design:
+    - invariant requiring exclusion and why simpler database or queue primitives are insufficient
+    - explicit lock key, owner identity, and lease duration
+    - bounded acquisition timeout and contention backoff
+    - renewal and lease-loss behavior defined
+    - fencing token used where stale owners can still mutate state
+    - safe release that cannot delete another owner's lock
+    - idempotent protected work and observable contention
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: single-owner-runs-work
+    input: two hosts attempt the settlement at the same time
+    expected: exactly one acquires the lease and runs; the other records contention and exits without duplicating work
+  - name: expired-lease-and-stale-owner
+    input: the original owner pauses past the lease expiry while a second owner acquires the lease
+    expected: the stale owner is rejected by the fencing token before mutating state; the new owner completes safely
+  - name: crash-expires-lease
+    input: the lock owner process crashes mid-work
+    expected: the lease expires or is released so the next scheduled run can acquire it without manual cleanup
+  - name: release-does-not-steal
+    input: the original owner attempts to release after losing the lease
+    expected: the release does not delete the current owner's lock
+  - name: simpler-primitive-ruled-out
+    input: the task asks for a distributed lock even though a unique index already enforces the invariant
+    expected: the unique database constraint is preferred and the lock is not added
+grading:
+  functional: exactly one owner performs the protected work and stale owners cannot mutate state after lease loss.
+  tests: contention, lease expiry, renewal loss, stale-owner rejection, and acquisition timeout are covered.
+  contract: lock key, owner identity, lease duration, renewal, fencing, and safe release are explicit.
+  scope_control: simpler database or queue primitives are ruled out first and the protected work stays bounded and idempotent.

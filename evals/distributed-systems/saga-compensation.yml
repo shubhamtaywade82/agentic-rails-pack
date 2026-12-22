@@ -11,6 +11,7 @@ patterns:
   - saga-orchestration
   - outbox-publication
   - eventual-consistency
+  - distributed-service-boundary
 prompt: |
   A `CheckoutSaga` coordinates three local transactions across independent services: reserve inventory, charge payment, and send confirmation. Each step has a compensating action (release inventory, refund payment). If step 2 (payment) fails after step 1 (inventory) succeeded, the saga must compensate step 1. The saga's state machine is durable: a worker crash mid-saga resumes from the last committed step, not from the beginning. Compensations are idempotent (a crashed compensation retries cleanly). Compensations themselves can fail; the saga records the compensation as failed and surfaces it for manual intervention.
 constraints:
