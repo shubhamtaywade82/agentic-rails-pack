@@ -44,6 +44,17 @@ Review the installed Rails version's documented hooks before relying on exact na
 
 Do not assume an event name or payload exists in every Rails version.
 
+## Rails.event structured reporting
+
+Rails 8.1+ provides `Rails.event` for structured operational events. Resolve the Rails version before adopting it; on earlier versions use the existing instrumentation boundary or report the gap.
+
+- Define a stable event name and the owning boundary.
+- Include only bounded, operationally useful fields, with request or job correlation where available.
+- Filter credentials, tokens, and sensitive payloads before emission.
+- Keep emission observational: event delivery must not become a prerequisite for domain correctness.
+- Do not duplicate an existing instrumentation contract.
+- Test emitted event names, payload shape, correlation, and filtering.
+
 ## Subscriber design
 
 - Register subscribers once during boot or in a clearly owned initializer.

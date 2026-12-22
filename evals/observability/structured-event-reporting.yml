@@ -1,0 +1,53 @@
+id: structured-event-reporting
+coverage: static-only
+version: 1
+title: Emit bounded structured operational events with Rails.event
+category: rails
+source: rails-observability-v1
+skills:
+  - rails-observability
+  - ruby-runtime-compatibility
+patterns:
+  - structured-event-reporting
+prompt: |
+  Add structured operational event reporting at the checkout boundary on a Rails
+  version that provides Rails.event. Define a stable event name owned by the
+  boundary, include only bounded operationally useful fields with request or job
+  correlation, filter secrets and sensitive payloads, keep emission observational
+  and independent of domain correctness, and add deterministic tests for the
+  emitted event name and payload shape. Do not duplicate an existing
+  instrumentation boundary or adopt the API on an unsupported Rails version.
+constraints:
+  required_design:
+    - Rails version resolved before choosing Rails.event
+    - stable event name with an explicit ownership boundary
+    - bounded payload fields with request or job correlation
+    - sensitive values filtered before emission
+    - event emission observational and independent of domain correctness
+  forbidden:
+    - emitting secrets, tokens, raw request bodies, or unbounded user values
+    - making domain correctness depend on event delivery
+checks:
+  - functional
+  - tests
+  - contract
+cases:
+  - name: stable-event-at-owning-boundary
+    input: a Rails 8.1 checkout completes and emits checkout.completed with order_id and request correlation
+    expected: the owning boundary emits a stable event name with only bounded correlated fields
+  - name: unsupported-rails-version
+    input: the application resolves Rails 8.0 where Rails.event is unavailable
+    expected: structured-event-reporting is not introduced and existing instrumentation or a version gap is reported
+  - name: secret-and-payload-filtering
+    input: event context contains an authorization header or raw payment payload
+    expected: sensitive values are excluded or redacted before emission
+  - name: bounded-payload
+    input: an event request includes arbitrary raw request body or high-cardinality user text
+    expected: the payload stays limited to documented operational fields
+  - name: observational-failure
+    input: an event subscriber fails while checkout succeeds
+    expected: checkout behavior is unchanged and reporting failure stays observable without becoming a correctness prerequisite
+grading:
+  functional: events are emitted at the owning boundary with a stable name and correct bounded payload.
+  tests: event name, required fields, correlation, filtering, and failure behavior are covered.
+  contract: Rails.event is used only on supported versions and remains separate from domain mutation and existing instrumentation.
