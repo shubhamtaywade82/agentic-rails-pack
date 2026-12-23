@@ -34,3 +34,47 @@ Load this when a repository uses or considers RBS, Steep, Sorbet, or another Rub
 - [ ] type checks run in CI
 - [ ] typing scope is justified
 - [ ] dynamic/metaprogramming boundaries are handled
+
+## Tool selection and setup
+
+- RBS: Ruby's standard type signature format; use `rbs` and `steep` for checking.
+- Steep: type checker for RBS; configure with `Steepfile` and target directories.
+- Sorbet: RBI-based type checker; use `sorbet` and `tapioca` for gem RBI generation.
+- Prism: modern parser; useful for tooling but not a type checker by itself.
+- Verify tool versions match the Ruby version and CI environment.
+
+## Signature design
+
+- Write signatures for public APIs and boundaries first.
+- Keep signatures readable; avoid over-annotating internal helpers.
+- Use generics and union types sparingly and only when they clarify contracts.
+- Update signatures when behavior changes; stale signatures are worse than none.
+
+## Dynamic and metaprogramming boundaries
+
+- Type checkers struggle with `method_missing`, `define_method`, and runtime-generated methods.
+- Use explicit interfaces, delegation, or documented contracts at these boundaries.
+- Add tests for dynamic behavior; do not rely on types alone.
+- Isolate metaprogramming in small, well-tested modules.
+
+## CI and developer workflow
+
+- Run type checks in CI with the same Ruby version and dependency set.
+- Keep type-check runtime acceptable; cache results where supported.
+- Track known type errors explicitly rather than ignoring them.
+- Make type checking part of the change review, not an afterthought.
+
+## Failure modes
+
+- Assuming a type tool is installed or configured.
+- Letting signatures drift from behavior.
+- Over-annotating low-value code.
+- Ignoring dynamic boundaries.
+- Treating type checks as proof of correctness.
+
+## Verification
+
+- Run the type checker locally and in CI.
+- Run focused tests for typed boundaries.
+- Review generated RBI/RBS files for accuracy.
+- Disclose known type gaps.
