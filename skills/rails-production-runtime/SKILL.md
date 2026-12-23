@@ -289,6 +289,15 @@ Primary Solid Queue reference:
 
 Use the installed Rails, Puma, Solid Queue, Ruby, container, and process-manager versions as the compatibility authority.
 
+## HTTP delivery tuning
+
+Tune response delivery at the reverse-proxy/application boundary deliberately; do not enable compression or sendfile blindly.
+
+- Use output compression only when measured benefit exists and content types/already-compressed assets are handled correctly.
+- Use `sendfile` / `X-Accel-Redirect` only when the reverse proxy is configured and authorized for the served path; verify permissions and path traversal boundaries.
+- Keep TLS termination, proxy headers, and client IP handling consistent between application and proxy.
+- Test streaming, large-file downloads, and error responses under the chosen delivery mode.
+
 ## Rails production runtime changes
 
 For deployment/runtime changes:
