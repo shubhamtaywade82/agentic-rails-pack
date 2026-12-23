@@ -40,7 +40,7 @@ RSpec.describe("RSpecBetterSpecsAudit") do
   private
 
   def cop_inventory_errors
-    inventory_rows.flat_map do |row|
+    inventory_rows.flat_map { |row|
       cop = row.fetch(:cop)
       next ["#{cop}: missing from the installed extension"] unless extension_defaults.key?(cop)
 
@@ -53,7 +53,7 @@ RSpec.describe("RSpecBetterSpecsAudit") do
       actual = [actual_default, actual_project, actual_todo]
 
       actual == expected ? [] : ["#{cop}: expected #{expected.inspect}, got #{actual.inspect}"]
-    end + missing_or_extra_cop_errors
+    } + missing_or_extra_cop_errors
   end
 
   def inventory_rows
@@ -78,8 +78,8 @@ RSpec.describe("RSpecBetterSpecsAudit") do
     missing = referenced - documented
     extra = documented - referenced
     errors = []
-    errors << "missing inventory rows: #{missing.join(", ")}" unless missing.empty?
-    errors << "unused inventory rows: #{extra.join(", ")}" unless extra.empty?
+    errors << "missing inventory rows: #{missing.join(', ')}" unless missing.empty?
+    errors << "unused inventory rows: #{extra.join(', ')}" unless extra.empty?
     errors
   end
 
