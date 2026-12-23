@@ -1,3 +1,11 @@
+## Iteration 216 — RSpec BetterSpecs cop accuracy and enforcement consistency
+
+- Reconcile the 19-rule BetterSpecs audit with the repository's locked `rubocop-rspec 3.10.2` source configuration. Correct inaccurate cop names and overbroad descriptions for method naming, expectation syntax, block expectations, let lifecycle, shared examples, FactoryBot, and HTTP stubbing.
+- Add a pinned cop-state matrix that distinguishes upstream enabled/pending defaults, explicit pack overrides, and per-file `.rubocop_todo.yml` exclusions. Document `RSpecRails/HaveHttpStatus` as belonging to the separately catalogued but unloaded `rubocop-rspec_rails` extension.
+- Replace stale lint instructions with consumer-owned RuboCop discovery and execution. Correct the runtime expect-only syntax guidance and review checklist.
+- Add `spec/rspec_betterspecs_audit_system_spec.rb` to compare the audit matrix against the installed gem configuration, lockfile, root config, todo exclusions, and optional-plugin inventory.
+- System/contract test inventory rises from 131 to 132. Full validation is required before this iteration is accepted.
+
 ## Iteration 215 — Version-aware Rails Minitest consumer evaluation
 
 - Complete the existing Minitest consumer reference/evaluation wiring under `rails-test-engineering`; no duplicate skill or framework suite is introduced.
