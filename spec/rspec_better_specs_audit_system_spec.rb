@@ -18,7 +18,8 @@ RSpec.describe("RSpecBetterSpecsAudit") do
   end
 
   it "matches the locked and installed rubocop-rspec version" do
-    lock_version = File.read(File.join(ROOT_DIR, "Gemfile.lock"), encoding: "UTF-8").match(%r{^    rubocop-rspec \(([^)]+)\)$})&.fetch(1)
+    lockfile = File.read(File.join(ROOT_DIR, "Gemfile.lock"), encoding: "UTF-8")
+    lock_version = lockfile.match(/^    rubocop-rspec \\(([^)]+)\\)$/)&.fetch(1)
 
     expect([lock_version, extension.version.to_s]).to(eq(["3.10.2", "3.10.2"]))
   end
