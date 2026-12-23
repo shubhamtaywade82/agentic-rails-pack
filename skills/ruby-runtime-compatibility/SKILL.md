@@ -246,3 +246,9 @@ Use RBS/Steep/Sorbet only when the repository already commits to typed Ruby; ver
 - [ ] annotations match runtime behavior
 - [ ] type checks run in CI
 - [ ] typing scope is justified
+
+## References
+
+| Load when | Reference | Covers | Patterns |
+|---|---|---|---|
+| static typing, RBS, Steep, or Sorbet work | [references/static-typing.md](references/static-typing.md) | Tool availability; gradual typing; runtime alignment; CI | none |
