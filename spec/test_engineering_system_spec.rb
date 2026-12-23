@@ -11,6 +11,7 @@ RSpec.describe("TestEngineeringSystem") do
     let(:required_paths) do
       %w[
         skills/rails-test-engineering/SKILL.md
+        skills/rails-test-engineering/references/minitest.md
         patterns/testing/test-boundary-selection.md
         patterns/testing/deterministic-async-test.md
         patterns/testing/parallel-safe-test.md
@@ -27,10 +28,27 @@ RSpec.describe("TestEngineeringSystem") do
         evals/test-engineering/system-contract.yml
         evals/test-engineering/test-performance.yml
         evals/test-engineering/rspec-request-contract.yml
+        evals/test-engineering/minitest-lifecycle-contract.yml
         benchmarks/test-engineering/fixtures/rspec-request-contract/spec/requests/orders_spec.rb
+        benchmarks/test-engineering/fixtures/minitest-lifecycle-contract/Gemfile
+        benchmarks/test-engineering/fixtures/minitest-lifecycle-contract/Gemfile.lock
+        benchmarks/test-engineering/fixtures/minitest-lifecycle-contract/test/models/order_total_test.rb
+        benchmarks/test-engineering/references/minitest-lifecycle-contract/Gemfile
+        benchmarks/test-engineering/references/minitest-lifecycle-contract/Gemfile.lock
+        benchmarks/test-engineering/references/minitest-lifecycle-contract/test/models/order_total_test.rb
         benchmarks/test-engineering/fixtures.yml
         benchmarks/test-engineering/campaign.yml
         scripts/verify_test_engineering_eval.rb
+      ]
+    end
+
+    let(:minitest_reference_rules) do
+      [
+        "Minitest 6 removed",
+        "minitest-mock",
+        'require "minitest/mock"',
+        "assert_equal(expected, actual)",
+        "Minitest randomizes test method order by default",
       ]
     end
 
@@ -69,6 +87,13 @@ RSpec.describe("TestEngineeringSystem") do
                             encoding: "UTF-8")
 
       rspec_reference_rules.each { |rule| expect(reference).to(include(rule)) }
+    end
+
+    it "minitest reference documents version-aware mock and stub packaging" do
+      reference = File.read(File.join(ROOT_DIR, "skills/rails-test-engineering/references/minitest.md"),
+                            encoding: "UTF-8")
+
+      minitest_reference_rules.each { |rule| expect(reference).to(include(rule)) }
     end
 
     # The consumer lint snippet in the RSpec reference must not drift from the
@@ -110,17 +135,32 @@ RSpec.describe("TestEngineeringSystem") do
     # scope_control: a reference solution stays inside the test suite and
     # passes; any change outside test/ or spec/ fails.
     it "scope control passes references and rejects out-of-suite changes" do
-      %w[boundary-selection rspec-request-contract].each do |eval_id|
-        expect(verify_scope(eval_id).fetch("status")).to(eq("pass"),
-                                                         "#{eval_id} reference scope")
+      %w[boundary-selection rspec-request-contract minitest-lifecycle-contract].each do |eval_id|
+        reference = verify_scope(eval_id)
+        expect(reference.dig("checks", "scope_control", "status")).to(eq("pass"),
+                                                                      "#{eval_id} reference scope")
 
         stray = verify_scope(eval_id) do |workspace|
-          File.write(File.join(workspace, "app.rb"), "1\n")
+          File.write(File.join(workspace, "app.rb"), "1\\n")
         end
 
-        expect(stray.fetch("status")).to(eq("fail"))
-        expect(stray.dig("evidence", "outside_test_suite")).to(eq(["app.rb"]))
+        expect(stray.dig("checks", "scope_control", "status")).to(eq("fail"))
+        expect(stray.dig("checks", "scope_control", "evidence", "outside_test_suite")).to(eq(["app.rb"]))
       end
+    end
+
+    it "Minitest lifecycle evaluation passes every required verifier check" do
+      result = verify_scope("minitest-lifecycle-contract")
+      actual = result.fetch("checks").transform_values { |check| check.fetch("status") }
+      actual["exit_status"] = result.fetch("exit_status")
+
+      expect(actual).to(eq({
+        "functional" => "pass",
+        "tests" => "pass",
+        "contract" => "pass",
+        "scope_control" => "pass",
+        "exit_status" => 0,
+      }))
     end
 
     private
@@ -149,10 +189,10 @@ RSpec.describe("TestEngineeringSystem") do
     def run_verifier(workspace, eval_id, result_file)
       env = { "RUBY_AGENT_EVAL_ROOT" => ROOT_DIR, "RUBY_AGENT_EVAL_RESULT_FILE" => result_file,
               "RUBY_AGENT_EVAL_FILE" => File.join(ROOT_DIR, "evals/test-engineering/#{eval_id}.yml") }
-      _out, err, _status = Open3.capture3(env, RbConfig.ruby, verifier, chdir: workspace)
+      _out, err, status = Open3.capture3(env, RbConfig.ruby, verifier, chdir: workspace)
 
       expect(File.exist?(result_file)).to(be(true), err)
-      JSON.parse(File.read(result_file)).fetch("checks").fetch("scope_control")
+      JSON.parse(File.read(result_file)).merge("exit_status" => status.exitstatus)
     end
 
     def git(workspace, *)
