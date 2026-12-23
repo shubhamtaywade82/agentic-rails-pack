@@ -1,3 +1,10 @@
+## Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
+
+- Closes the issue #94 behavioral-evaluation expansion by adding the six remaining `rails-adversarial` fixtures: unsafe migration, context/schema hallucination, RSpec isolation failure, STI/polymorphic boundary errors, replica/shard consistency, and agent context gate.
+- Each fixture ships a visible Minitest contract, withheld production-condition test, naive negative control, reference solution, eval contract, registry/campaign/manifest registration, and count updates. Positive references pass every verifier check; naive controls pass visible tests and fail the withheld tests.
+- Evaluation files rise from 182 to 188; evaluation cases rise from 688 to 700. The adversarial fixture family now has 15 fixtures.
+- Verification: `scripts/verify_rails_adversarial_eval.rb` through the system spec (7 examples, 0 failures), plus `validate_evals.rb`, `audit_corpus_quality.rb`, `audit_benchmark_quality.rb`, `audit_skill_routing.rb`, `audit_documentation_consistency.rb`, and `audit_repository_completeness.rb`.
+
 ## Iteration 212 — Structured event reporting and tenant isolation review coverage
 
 - Closed the two remaining uncovered registered patterns without adding duplicate skills or patterns.

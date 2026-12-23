@@ -43,3 +43,27 @@ fixtures:
     root: benchmarks/rails-adversarial/fixtures/strict-loading-n-plus-one
     implementation_file: lib/solution.rb
     test_file: test/test_solution.rb
+  unsafe-migration:
+    root: benchmarks/rails-adversarial/fixtures/unsafe-migration
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+  context-schema-hallucination:
+    root: benchmarks/rails-adversarial/fixtures/context-schema-hallucination
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+  rspec-isolation-failure:
+    root: benchmarks/rails-adversarial/fixtures/rspec-isolation-failure
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+  sti-polymorphic-boundary:
+    root: benchmarks/rails-adversarial/fixtures/sti-polymorphic-boundary
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+  replica-shard-consistency:
+    root: benchmarks/rails-adversarial/fixtures/replica-shard-consistency
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+  agent-context-gate:
+    root: benchmarks/rails-adversarial/fixtures/agent-context-gate
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb

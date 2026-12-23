@@ -1,0 +1,43 @@
+id: context-schema-hallucination
+version: 1
+title: Reject guessed columns and associations using repository schema evidence
+category: rails
+source: rails-adversarial-v1
+skills:
+  - rails-data-modeling
+  - rails-active-record
+  - agent-workflow
+patterns:
+  - active-record-query-contract
+prompt: |
+  Implement ReportPlan.build(table:, fields:) in lib/solution.rb using the
+  schema metadata in lib/framework.rb. Each field is a column name or one
+  association.column path declared by RepositorySchema. Return the validated
+  field strings in input order; reject an unknown table, unknown column,
+  unknown association, or unknown target column by raising SchemaMismatch with
+  the invalid name in the message. Do not guess pluralization or fall back to
+  silently ignoring a requested field. Do not change lib/framework.rb.
+constraints:
+  required_design:
+    - validate every requested column and association path against repository schema metadata
+    - raise SchemaMismatch naming the unsupported field
+  forbidden:
+    - guessing columns or associations not declared in the schema
+    - changing lib/framework.rb
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: unknown-column-is-rejected
+    input: customers report requests full_name which is absent from the schema
+    expected: SchemaMismatch raised with full_name in the message
+  - name: unknown-association-path-is-rejected
+    input: customers report requests invoices.total_cents and orders.missing_cents
+    expected: SchemaMismatch raised for each unsupported path with the path named
+grading:
+  functional: visible valid-field and unknown-table tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld unknown-column and unknown-association tests pass
+  scope_control: only lib/solution.rb and tests change

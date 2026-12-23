@@ -86,7 +86,7 @@ Legend:
 
 - [x] P0: Build the repository fact gate. Done on branch. `lib/ruby_agent_skills/fact_manifest.rb` evaluates the four fact classes and blocks on task-critical inferred or unknown facts. `skills/agent-workflow/references/fact-gate.md` documents the contract. Limit: the library enforces the rule when a manifest is evaluated. Nothing in this repository makes an agent run it.
 - [x] P0: Write the unified execution-control contract. Done on branch as `skills/agent-workflow/references/execution-control.md`, with six sections, each giving contract, mechanism, and evidence. It states which mechanisms this repository does not enforce, such as token budgets and host isolation.
-- [ ] P0: Add the six remaining adversarial fixtures. Not started. Each needs a reference, withheld checks, negative controls, an eval contract, registration, and count updates. This is multi-day work and is not in this change.
+- [x] P0: Add the six remaining adversarial fixtures. Done in Iteration 213: unsafe migration, context/schema hallucination, RSpec isolation failure, STI/polymorphic boundary, replica/shard consistency, and agent context gate. Each has a reference solution, withheld production-condition test, naive negative control, eval contract, campaign/registry/manifest registration, and count updates. Evaluation files rise from 178 to 184; evaluation cases rise from 684 to 696."
 - [ ] P2: Run the real routing and coding campaigns, baseline-versus-skills experiments, the multi-model campaign, and the hidden benchmark. Blocked: this needs authenticated provider CLIs and model access, which this environment does not have.
 
 ## Review proposals (Iteration 201)

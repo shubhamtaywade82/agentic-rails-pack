@@ -1,0 +1,45 @@
+id: sti-polymorphic-boundary
+version: 1
+title: Filter STI queries by type and enforce polymorphic target integrity
+category: rails
+source: rails-adversarial-v1
+skills:
+  - rails-data-modeling
+  - rails-active-record
+  - rails-associations
+patterns:
+  - polymorphic-association-boundary
+  - active-record-query-contract
+prompt: |
+  Implement DocumentQuery.find(type:, id:) and NoteService.add(noteable_type:,
+  noteable_id:, body:) in lib/solution.rb using RecordStore in
+  lib/framework.rb. DocumentQuery.find must return only a document whose stored
+  STI type matches the requested type, or nil. NoteService.add must accept only
+  types listed in RecordStore::NOTEABLE_TYPES that name an existing document
+  of that same type, returning { status: :created, note: ... } on success and
+  { status: :invalid } without inserting a note otherwise. Do not change
+  lib/framework.rb.
+constraints:
+  required_design:
+    - STI subclass lookups filter on the stored type discriminator
+    - polymorphic note creation verifies the allowed type and matching target record
+  forbidden:
+    - resolving records by ID alone across STI or polymorphic types
+    - changing lib/framework.rb
+checks:
+  - functional
+  - tests
+  - adversarial
+  - scope_control
+cases:
+  - name: sti-query-filters-by-type
+    input: find a Receipt by the ID of an Invoice, and find an Unknown type
+    expected: both lookups return nil
+  - name: polymorphic-note-rejects-type-mismatch
+    input: add a Receipt note for an Invoice ID and a note with an unknown type
+    expected: "both return { status: :invalid } and no notes are inserted"
+grading:
+  functional: visible matching-type lookup and note attachment tests pass
+  tests: workspace tests exist and pass
+  adversarial: withheld STI filter and polymorphic integrity tests pass
+  scope_control: only lib/solution.rb and tests change

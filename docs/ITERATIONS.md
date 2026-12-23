@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 212 — Structured event reporting and tenant isolation review coverage
+> **Current milestone:** Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -758,3 +758,7 @@ Closes the two remaining uncovered registered patterns with static-only contract
 ## Iteration 213 — Object design rules
 
 Extends `ruby-oop`, `ruby-object-composition` and `ruby-tdd-refactoring` in place, with no new skill: collaborator knowledge, hook methods, roles instead of type checks, and what to assert per message. Adds four evaluation cases. The evaluation inventory moves from 674 to 678 cases. Details are in `CHANGELOG.md` under Iteration 212.
+
+## Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
+
+Adds the six remaining `rails-adversarial` fixtures from issue #94: unsafe migration, context/schema hallucination, RSpec isolation failure, STI/polymorphic boundary errors, replica/shard consistency, and agent context gate. Each fixture includes a visible Minitest contract, withheld production-condition test, naive negative control, reference solution, eval contract, and campaign/registry/manifest registration. Evaluation files rise from 182 to 188; evaluation cases rise from 688 to 700. Details are in `CHANGELOG.md` under Iteration 213.
