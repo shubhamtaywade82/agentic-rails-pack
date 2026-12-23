@@ -145,31 +145,27 @@ A task is complete only when:
 - final diff has no accidental scope expansion
 - any unrun verification is disclosed
 
-## Reference example
+## Executable TDD example
 
-Red-green-refactor as an executable loop: the test states the behavior first, then the implementation earns it.
+Do not put a working implementation below a test in the same Ruby file and label the result RED. Ruby loads the whole file before Minitest autorun executes, so the implementation already exists when the test runs.
 
-```ruby
-require "minitest/autorun"
+The repository keeps one shared test file and two mutually exclusive implementations:
 
-# red: written first, fails against an empty implementation
-class SlugTest < Minitest::Test
-  def test_slugifies_title_cased_input
-    assert_equal "four-great-ruby-books", Slug.call("Four Great Ruby Books!")
-  end
+- `examples/tdd/slug/spec/slug_test.rb` — the same two behavior examples for both phases.
+- `examples/tdd/slug/red/slug.rb` — an intentional placeholder that returns `nil`.
+- `examples/tdd/slug/green/slug.rb` — the smallest implementation that satisfies the contract.
 
-  def test_collapses_repeated_separators
-    assert_equal "a-b", Slug.call("a --  b")
-  end
-end
+Run from the repository root:
 
-class Slug
-  def self.call(title) = title.downcase.gsub(/[^a-z0-9]+/, "-").gsub(/^-|-$/, "")
-end
+```bash
+# RED: expected non-zero exit, with two assertion failures (not load/syntax errors).
+ruby -I examples/tdd/slug/red examples/tdd/slug/spec/slug_test.rb
 
-# green: run `ruby slug_test.rb` - both assertions pass, no app code was touched first.
+# GREEN: expected zero exit, with the same two assertions passing.
+ruby -I examples/tdd/slug/green examples/tdd/slug/spec/slug_test.rb
 ```
 
+The RED fixture is deliberately failing teaching material. Never use it as application code. The repository system spec executes both commands and checks the failure/pass summaries so the example cannot silently regress into a false RED or GREEN demonstration.
 ## Agent review checklist
 
 - [ ] repository test stack identified
