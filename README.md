@@ -28,7 +28,7 @@ Every release publishes a `SHA256SUMS` checksum alongside the archive. See [Inst
 
 ## Rails AI and agent efficiency
 
-This pack follows the Rails AI premise: conventions reduce prompting, expressive Ruby/Rails code keeps edits small, and deterministic verification keeps agent output reviewable. It ships **99 skills**, **430 implementation patterns**, and **700 evaluation cases**, with skill size gates and audits that keep loaded context bounded. Benchmark and campaign evidence is available under `benchmarks/` and `docs/RAILS_BENCHMARK_COVERAGE.md`; empirical model results are reported separately from static contract coverage.
+This pack follows the Rails AI premise: conventions reduce prompting, expressive Ruby/Rails code keeps edits small, and deterministic verification keeps agent output reviewable. It ships **99 skills**, **430 implementation patterns**, and **704 evaluation cases**, with skill size gates and audits that keep loaded context bounded. Benchmark and campaign evidence is available under `benchmarks/` and `docs/RAILS_BENCHMARK_COVERAGE.md`; empirical model results are reported separately from static contract coverage.
 
 ### Install individual skills with the `skills` CLI
 
@@ -528,7 +528,7 @@ Each evaluation can specify:
 - scope control
 - expected failure modes
 
-Current validated evaluation inventory: **700 cases**.
+Current validated evaluation inventory: **704 cases**.
 
 Important evaluation families include:
 
@@ -670,7 +670,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **700 evaluation cases**, and **131 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **704 evaluation cases**, and **131 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 
