@@ -153,18 +153,7 @@ Do not add broad logging or mutate production state to collect weak evidence whe
 
 ## Safe production debugging
 
-Prefer, in order:
-1. existing dashboards and structured telemetry;
-2. read-only log/error search;
-3. read-only application/resource inspection;
-4. bounded diagnostic queries;
-5. controlled, reversible configuration or feature changes;
-6. rollback, roll-forward, or traffic controls when justified;
-7. state-changing interventions only with explicit ownership and recovery awareness.
-
-Before a production command or code change, identify blast radius, required privilege, reversibility, concurrency/duplicate-execution risk, data mutation, auditability, and user-visible effect.
-
-Never execute destructive SQL, arbitrary code, mass data edits, or broad logging changes merely because they might reveal the cause.
+See `references/safe-production-debugging.md`.
 
 ## Mitigation and recovery
 
@@ -181,11 +170,7 @@ Do not close an incident solely because error logs stopped increasing.
 
 ## Runbooks
 
-A runbook is an executable operator guide, not a narrative explanation.
-
-A useful runbook contains purpose and affected contract, prerequisites/access requirements, detection signals, diagnostic commands or queries, decision points, mitigation steps, stop conditions, recovery verification, rollback/undo procedure, escalation ownership, dashboard/log links, and known limitations.
-
-Commands must state scope, expected output, and safety implications. Prefer small decision trees over long unstructured checklists.
+See [references/runbooks.md](references/runbooks.md) for the exhaustive checklist.
 
 ## Cross-boundary incidents
 
@@ -241,6 +226,9 @@ Do not treat the incident document as the final artifact if the failure can be p
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
 | writing executable first-five-minute evidence tasks or detailed post-incident checklists | [references/runbook-and-checklists.md](references/runbook-and-checklists.md) | `incident:evidence` rake example and full operational readiness checklist | `operational-runbook`, `diagnostic-context` |
+| Load when needed | [safe-production-debugging.md](references/safe-production-debugging.md) | Moved deep content. | none |
+| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Runbooks depth | [runbooks.md](references/runbooks.md) | Moved runbook guidance. | none |
 
 ## Agent review checklist
 Verify affected user/system contract, evidence-based onset/severity, symptom vs hypothesis vs root cause, existing redacted correlation IDs, bounded reversible mitigation, SLI-backed recovery, durable timestamps, executable runbooks, and owned engineering follow-ups.
@@ -257,6 +245,10 @@ For skill changes, run repository validators and the focused incident-engineerin
 For operational changes, verify alert firing/resolution, diagnostic context, runbook executability and safety, mitigation reversibility, recovery criteria, and action-item traceability.
 
 Never claim that an incident is fully understood merely because symptoms disappeared. Preserve uncertainty and explicitly state unverified causal assumptions.
+
+```
+# runnable snippets: references/
+```
 
 ## Source foundation
 
@@ -277,22 +269,7 @@ Use the repository's actual runtime, telemetry, access, deployment, and incident
 
 ## Rails incident engineering changes
 
-For production incident and operational-diagnostics changes:
-- resolve the affected user/system contract before investigating individual exceptions;
-- inspect existing observability, reliability, runtime, deployment, alerting, runbook, and access conventions before adding new operational mechanisms;
-- distinguish symptom, trigger, contributing factor, hypothesis, and evidence-backed root cause;
-- preserve existing request/job/message/dependency correlation identifiers instead of creating parallel IDs;
-- make alerts actionable with an owner, diagnostic context, response, and recovery condition;
-- prefer existing telemetry and bounded read-only diagnostics before production mutation;
-- evaluate blast radius, privilege, reversibility, auditability, and user impact before every state-changing mitigation;
-- verify recovery through user-impact SLIs and relevant dependency/backlog/data-integrity signals, not only process health;
-- build incident timelines from durable timestamps and label hypotheses separately from observed facts;
-- make runbooks executable, bounded, reversible, and explicit about stop conditions;
-- convert material incidents into owned, testable changes to code, telemetry, alerts, runbooks, resilience controls, or architecture;
-- do not disclose secrets or disable security boundaries as a generic incident response technique.
+See references/changes.md.
 
-## Reference example
-
-```ruby
-# See references/ for runnable snippets.
-```
+- reversible
+- recovery

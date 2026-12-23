@@ -223,66 +223,13 @@ Similar method names do not imply identical lifecycle semantics.
 
 ## Security and privacy
 
-Treat model-like objects as input/output boundaries.
-
-Review:
-
-- mass-assignment-like construction of privileged fields;
-- unsafe URL parameters;
-- sensitive serialization;
-- error leakage;
-- callbacks doing privileged side effects;
-- cross-tenant object reuse.
+See `references/security-and-testing.md`.
 
 Never treat validation success as authorization.
 
-Never expose secrets through serialization, errors, to_param, or debugging output.
-
 ## Testing and linting
 
-Rails provides Active Model lint tests for validating the model protocol expected by Rails consumers. Use lint tests for reusable model-like objects.
-
-Test at the smallest boundary:
-
-- initialization;
-- casting/defaults;
-- validations/errors;
-- conversion/naming;
-- dirty lifecycle;
-- callbacks;
-- serialization;
-- translation;
-- form/view integration;
-- lint protocol.
-
-Use request/system tests only where actual Rails integration is part of the contract.
-
-## Reference example
-
-A form object with Active Model behavior but no persistence: typed attributes, validations, and a single submit entry point.
-
-```ruby
-class OnboardingForm
-  include ActiveModel::Model        # validations, naming, conversion
-  include ActiveModel::Attributes   # typed cast attributes
-
-  attribute :email, :string
-  attribute :plan, :string, default: "trial"
-  attribute :seats, :integer
-
-  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :seats, numericality: { only_integer: true, greater_than: 0 }
-
-  def submit
-    return false unless valid?
-
-    Account.create!(email: email, plan: plan, seats: seats)
-  end
-end
-
-# Controller: OnboardingForm.new(onboarding_params).submit
-# The form object owns input handling; Account keeps persistence rules.
-```
+See `references/security-and-testing.md`.
 
 ## Agent review checklist
 
@@ -336,6 +283,17 @@ For an Active Model change:
     -> focused regression tests
 
 Never claim Rails model compatibility because valid? works alone. Verify the protocol actually required by consumers.
+
+```
+# full example: references/examples.md
+```
+
+## References
+
+| Load when | Reference | Purpose |
+|---|---|---|
+| Load when needed | [examples.md](references/examples.md) | Moved deep content. |
+| Security/testing depth | [security-and-testing.md](references/security-and-testing.md) | Moved security and testing guidance. |
 
 ## Source foundation
 
