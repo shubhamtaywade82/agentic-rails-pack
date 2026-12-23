@@ -221,22 +221,15 @@ When converting between the two, explicitly review:
 
 Similar method names do not imply identical lifecycle semantics.
 
+## Security and privacy
 
+See `references/security-and-testing.md`.
 
-## Reference example
+Never treat validation success as authorization.
 
-A concise illustration; see `references/examples.md` for the complete example.
+## Testing and linting
 
-```ruby
-class OnboardingForm
-  include ActiveModel::Model        # validations, naming, conversion
-  include ActiveModel::Attributes   # typed cast attributes
-
-  attribute :email, :string
-  attribute :plan, :string, default: "trial"
-  attribute :seats, :integer
-
-```
+See `references/security-and-testing.md`.
 
 ## Agent review checklist
 
@@ -290,6 +283,10 @@ For an Active Model change:
     -> focused regression tests
 
 Never claim Rails model compatibility because valid? works alone. Verify the protocol actually required by consumers.
+
+```
+# full example: references/examples.md
+```
 
 ## References
 

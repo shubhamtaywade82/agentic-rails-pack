@@ -304,3 +304,7 @@ Load only when needed; one level deep:
 ## Rails release engineering changes
 
 See [references/changes.md](references/changes.md) for the exhaustive checklist.
+
+- immutable source/artifact identity
+- rollback or roll-forward
+- user-impact

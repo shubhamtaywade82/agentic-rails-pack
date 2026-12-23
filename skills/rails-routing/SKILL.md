@@ -270,6 +270,11 @@ Derived from the Rails Routing Guide (https://guides.rubyonrails.org/routing.htm
 
 See [references/changes.md](references/changes.md) for the exhaustive checklist.
 
+- route precedence
+- routing constraints
+- URL helper contracts
+- mounted boundaries
+
 ## Reference example
 
 ```ruby

@@ -248,3 +248,7 @@ Use patterns only when their problem shape exists; they are decision aids rather
 ## Rails authentication changes
 
 See [references/changes.md](references/changes.md) for the exhaustive checklist.
+
+- authentication and authorization remain separate
+- session fixation
+- credential material

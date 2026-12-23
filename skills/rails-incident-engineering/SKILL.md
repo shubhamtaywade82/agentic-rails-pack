@@ -151,6 +151,9 @@ Example: hypothesis = connection-pool saturation; support = pool wait time and a
 
 Do not add broad logging or mutate production state to collect weak evidence when existing telemetry can answer the question.
 
+## Safe production debugging
+
+See `references/safe-production-debugging.md`.
 
 ## Mitigation and recovery
 
@@ -167,11 +170,7 @@ Do not close an incident solely because error logs stopped increasing.
 
 ## Runbooks
 
-A runbook is an executable operator guide, not a narrative explanation.
-
-A useful runbook contains purpose and affected contract, prerequisites/access requirements, detection signals, diagnostic commands or queries, decision points, mitigation steps, stop conditions, recovery verification, rollback/undo procedure, escalation ownership, dashboard/log links, and known limitations.
-
-Commands must state scope, expected output, and safety implications. Prefer small decision trees over long unstructured checklists.
+See [references/runbooks.md](references/runbooks.md) for the exhaustive checklist.
 
 ## Cross-boundary incidents
 
@@ -229,6 +228,7 @@ Do not treat the incident document as the final artifact if the failure can be p
 | writing executable first-five-minute evidence tasks or detailed post-incident checklists | [references/runbook-and-checklists.md](references/runbook-and-checklists.md) | `incident:evidence` rake example and full operational readiness checklist | `operational-runbook`, `diagnostic-context` |
 | Load when needed | [safe-production-debugging.md](references/safe-production-debugging.md) | Moved deep content. | none |
 | Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Runbooks depth | [runbooks.md](references/runbooks.md) | Moved runbook guidance. | none |
 
 ## Agent review checklist
 Verify affected user/system contract, evidence-based onset/severity, symptom vs hypothesis vs root cause, existing redacted correlation IDs, bounded reversible mitigation, SLI-backed recovery, durable timestamps, executable runbooks, and owned engineering follow-ups.
@@ -270,3 +270,6 @@ Use the repository's actual runtime, telemetry, access, deployment, and incident
 ## Rails incident engineering changes
 
 See references/changes.md.
+
+- reversible
+- recovery
