@@ -237,7 +237,7 @@ if evaluation.fetch("id") == "minitest-lifecycle-contract" &&
   lockfile = File.read(File.join(workspace, "Gemfile.lock"), encoding: "UTF-8")
   test_group = gemfile[/group\s+:test\s+do(.*?)^\s*end/m, 1].to_s
   if test_group.match?(/gem\s+["']minitest-mock["']/) && lockfile.include?("minitest-mock (5.27.0)")
-    allowed_changed_files.concat(%w[Gemfile Gemfile.lock])
+    allowed_changed_files.push("Gemfile", "Gemfile.lock")
   end
 end
 out_of_scope = changed_files.reject do |path|
