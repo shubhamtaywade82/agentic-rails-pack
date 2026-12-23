@@ -9,7 +9,7 @@ RSpec.describe("TDD example executability", type: :system) do
   it("proves the red implementation fails through Minitest assertions") do
     output, status = run_slug_example("red")
 
-    expect(status.success?).to(be(false)), output
+    expect(status.success?).to(be(false), output)
     expect(output).to(include("2 runs, 2 assertions, 2 failures"))
     expect(output).to(include("SlugTest#test_slugifies_title_cased_input"))
     expect(output).to(include("SlugTest#test_collapses_repeated_separators"))
@@ -18,7 +18,7 @@ RSpec.describe("TDD example executability", type: :system) do
   it("proves the green implementation passes the same contract") do
     output, status = run_slug_example("green")
 
-    expect(status.success?).to(be(true)), output
+    expect(status.success?).to(be(true), output)
     expect(output).to(include("2 runs, 2 assertions, 0 failures"))
   end
 
