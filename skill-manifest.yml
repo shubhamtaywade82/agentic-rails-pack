@@ -142,7 +142,7 @@ skills:
     compatibility:
       ruby: ">= 3.2"
       rails: ">= 7.1"
-    triggers: [production runtime, Puma, puma.rb, WEB_CONCURRENCY, RAILS_MAX_THREADS, workers, threads, graceful shutdown, zero downtime deploy, rolling deploy, phased restart, hot restart, Solid Queue process, bin/jobs, container lifecycle, PID 1, readiness, release process, runtime configuration, RAILS_MASTER_KEY, production boot]
+    triggers: [production runtime, Puma, puma.rb, WEB_CONCURRENCY, RAILS_MAX_THREADS, workers, threads, graceful shutdown, zero downtime deploy, rolling deploy, phased restart, hot restart, Solid Queue process, bin/jobs, container lifecycle, PID 1, readiness, release process, runtime configuration, RAILS_MASTER_KEY, production boot, "output compression", "sendfile", "X-Accel-Redirect", "HTTP delivery tuning"]
   rails-data-modeling:
     family: rails
     path: skills/rails-data-modeling/SKILL.md
@@ -293,7 +293,7 @@ skills:
     path: skills/ruby-concurrency/SKILL.md
     compatibility:
       ruby: ">= 3.2"
-    triggers: [concurrency, threads, Thread, Mutex, Monitor, Queue, thread pool, race condition, deadlock, thread safety, Fibers, scheduler, parallel I/O]
+    triggers: [concurrency, threads, Thread, Mutex, Monitor, Queue, thread pool, race condition, deadlock, thread safety, Fibers, scheduler, parallel I/O, "Ractor", "parallel execution", "shareable object", "parallelism"]
   ruby-runtime-compatibility:
     family: runtime
     path: skills/ruby-runtime-compatibility/SKILL.md
@@ -431,7 +431,7 @@ skills:
     path: skills/ruby-data-types/SKILL.md
     compatibility:
       ruby: ">= 3.2"
-    triggers: [strings, symbols, numbers, nil, ranges, hashes, data representation, regular expressions, regexp parsing, string matching, capture groups, MatchData, String#scan, String#split, String#sub, String#gsub]
+    triggers: [strings, symbols, numbers, nil, ranges, hashes, data representation, regular expressions, regexp parsing, string matching, capture groups, MatchData, String#scan, String#split, String#sub, String#gsub, "Regexp engineering", "ReDoS", "JSON serialization"]
   ruby-control-flow:
     family: ruby
     path: skills/ruby-control-flow/SKILL.md
@@ -495,7 +495,7 @@ skills:
   ruby-gems-io-services:
     family: integration
     path: skills/ruby-gems-io-services/SKILL.md
-    triggers: [gem, dependency, file I/O, CSV, HTTP client, service object]
+    triggers: [gem, dependency, file I/O, CSV, HTTP client, service object, "FileUtils", "Pathname", "Tempfile", "OpenStruct", "OptionParser", "Net::HTTP", "JSON parse"]
   ruby-debugging:
     family: debugging
     path: skills/ruby-debugging/SKILL.md

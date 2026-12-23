@@ -152,3 +152,23 @@ Do not extract a gem merely to move files. Extraction should create a real reuse
 ## Book integration: *The Well-Grounded Rubyist*
 
 Chapters 1 and 12 provide background for loading features (`require`, `require_relative`), Ruby tools, files, directories, IO, and standard-library helpers. Use block-scoped resource handling where appropriate, distinguish missing/invalid external data from valid empty data, and check the modern API/security contract before using older examples such as URL-opening helpers.
+
+## Standard library utilities
+
+Use stdlib utilities for filesystem, path, temporary-file, JSON, HTTP, and CLI concerns before adding gems, but keep their platform and security contracts explicit.
+
+- `FileUtils`: prefer for common file operations, but check return values and partial-failure behavior; avoid shelling out for operations FileUtils already provides.
+- `Pathname`: use for readable path construction and traversal, but validate user-supplied segments and prevent path traversal; do not assume platform-specific separators.
+- `Tempfile`: create temporary files with block-scoped cleanup; set permissions and cleanup on exceptions; never leave secrets in predictable temp paths.
+- `OpenStruct`: avoid in production domain code; it is convenient for tests/prototypes but weakens contracts and can mask missing attributes. Prefer explicit structs/value objects.
+- `JSON`: parse with explicit options (`symbolize_names`, `decimal_class`) where precision matters; distinguish parse errors from valid empty/nil data.
+- `Net::HTTP`: set timeouts, TLS, redirects, proxy, and response-size limits explicitly; stream large responses; do not follow redirects blindly.
+- `OptionParser`: use for CLI argument parsing in gems, rake tasks, and executables; validate required args, provide help, and avoid ambiguous abbreviations.
+
+## Agent review checklist additions
+
+- [ ] stdlib choice is justified over a gem
+- [ ] path traversal and temp-file cleanup are handled
+- [ ] JSON precision and parse-error behavior are explicit
+- [ ] HTTP timeouts, TLS, redirects, and limits are set
+- [ ] CLI help and invalid-argument behavior are tested

@@ -296,3 +296,21 @@ Repository-process guidance for AI coding agents based on Ruby/Rails concurrency
 ## Book integration: *The Well-Grounded Rubyist*
 
 Chapter 14 includes Ruby thread examples and shared-variable concerns. Treat it as introductory conceptual material only: it is based on Ruby 2.1 and does not define the complete behavior of current Ruby runtimes, servers, or concurrency libraries. Resolve the runtime and deployment model, make ownership/synchronization explicit, and validate race/failure behavior with tests.
+
+## Ractor and parallel execution
+
+Use Ractor only when the workload is CPU-bound and can be expressed with shareable, immutable inputs; prefer threads for I/O-bound work and processes for isolation.
+
+- Treat Ractor boundaries as message-passing boundaries. Shareable objects, frozen values, and Ractor::Port (Ruby >= 4.0) are the safe channels; mutable shared state must not cross.
+- Do not move a threaded design to Ractors by adding locks. Redesign the data flow so each Ractor owns its mutable state and exchanges immutable messages.
+- Measure before parallelizing: GIL behavior, allocation cost, serialization overhead, and contention can erase the expected speedup.
+- Keep Ractor lifecycle, failure propagation, and shutdown explicit. A crashed Ractor must not leave partial state or silently drop work.
+- Test deterministic scheduling assumptions separately from correctness; parallel tests should exercise invariants, not timing.
+
+## Agent review checklist additions
+
+- [ ] Ractor inputs are shareable or copied deliberately
+- [ ] no mutable shared state crosses a Ractor boundary
+- [ ] failure and shutdown behavior is defined
+- [ ] parallelism is measured or justified
+- [ ] fallback to threads/processes is considered

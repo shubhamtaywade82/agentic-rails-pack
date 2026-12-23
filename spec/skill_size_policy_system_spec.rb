@@ -61,7 +61,7 @@ RSpec.describe("SkillSizePolicySystem") do
 
   it "rejects skill over token limit" do
     _stdout, stderr, status = validate_with do |dir|
-      append(File.join(dir, "SKILL.md"), "#{'x' * 12_000}\n")
+      append(File.join(dir, "SKILL.md"), "#{'x' * 20_000}\n")
     end
 
     expect(status).not_to(be_success)
