@@ -127,6 +127,55 @@ The pack does not impose that runtime setting on consuming repositories.
 `RSpecRails/HaveHttpStatus` is deliberately outside this base-cop matrix. It belongs to `rubocop-rspec_rails`, which appears in `data/rubocop/plugins.yml` as an optional downstream plugin but is not present in this pack's `Gemfile.lock` or `.rubocop.yml`.
 
 
+
+## Pinned cop status — rubocop-rspec 3.10.2
+
+This matrix is checked against the installed extension's `config/default.yml`, the pack's `.rubocop.yml`, and `.rubocop_todo.yml`. "Inherited" means the cop takes its default from the locked extension because the root config does not override it. "File exclusions" means the cop remains configured but the todo file exempts listed spec files.
+
+| Cop | Extension default | Pack `.rubocop.yml` | Pack `.rubocop_todo.yml` |
+|---|---|---|---|
+| `RSpec/AnyInstance` | enabled | explicit | none |
+| `RSpec/BeEq` | enabled | inherited | none |
+| `RSpec/BeNil` | enabled | inherited | none |
+| `RSpec/ContextWording` | enabled | explicit | none |
+| `RSpec/DescribeClass` | enabled | inherited | none |
+| `RSpec/DescribeMethod` | enabled | inherited | none |
+| `RSpec/DescribedClass` | enabled | inherited | none |
+| `RSpec/ExampleLength` | enabled | inherited | file exclusions |
+| `RSpec/ExampleWording` | enabled | explicit | none |
+| `RSpec/ExpectActual` | enabled | inherited | none |
+| `RSpec/ImplicitBlockExpectation` | enabled | explicit | none |
+| `RSpec/ImplicitExpect` | enabled | inherited | none |
+| `RSpec/InstanceVariable` | enabled | explicit | none |
+| `RSpec/LeadingSubject` | enabled | explicit | none |
+| `RSpec/LeakyLocalVariable` | pending | inherited | none |
+| `RSpec/LetBeforeExamples` | enabled | inherited | none |
+| `RSpec/LetSetup` | enabled | inherited | none |
+| `RSpec/MessageSpies` | enabled | inherited | none |
+| `RSpec/MultipleExpectations` | enabled | explicit | file exclusions |
+| `RSpec/MultipleMemoizedHelpers` | enabled | inherited | none |
+| `RSpec/NamedSubject` | enabled | explicit | none |
+| `RSpec/SharedExamples` | enabled | inherited | none |
+| `RSpec/SubjectStub` | enabled | inherited | none |
+| `RSpec/VerifiedDoubles` | enabled | inherited | none |
+
+The pack's root config explicitly enables/configures the cops marked "explicit"; the other non-pending cops inherit the extension default. The two todo entries are material: `RSpec/ExampleLength` and `RSpec/MultipleExpectations` have per-file exclusions covering many existing specs. The pack therefore does **not** claim those rules are active for every file today.
+
+For consumers who choose to prohibit the legacy should-based expectation API at runtime, use RSpec's supported syntax configuration in the consuming project's RSpec helper:
+
+```ruby
+RSpec.configure do |config|
+  config.expect_with :rspec do |expectations|
+    expectations.syntax = :expect
+  end
+end
+```
+
+The pack does not impose that runtime setting on consuming repositories.
+
+`RSpecRails/HaveHttpStatus` is deliberately outside this base-cop matrix. It belongs to `rubocop-rspec_rails`, which is catalogued in `data/rubocop/plugins.yml` as an optional downstream plugin but is not present in this pack's `Gemfile.lock` or loaded from `.rubocop.yml`.
+
+
 ## Example
 
 Auditing an RSpec suite against this mapping:
