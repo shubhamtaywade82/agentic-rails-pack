@@ -1,5 +1,5 @@
 id: rails-test-engineering-public-v1
-version: 3
+version: 4
 evaluation_set: test-engineering
 source: rails-test-engineering-v1
 fixture_root: benchmarks/test-engineering/fixtures
@@ -12,6 +12,7 @@ evaluations:
   - system-contract
   - test-performance
   - rspec-request-contract
+  - minitest-lifecycle-contract
 execution:
   repetitions: 3
   paired: true
