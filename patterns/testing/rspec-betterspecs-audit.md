@@ -180,37 +180,28 @@ Runs green with rspec-rails 8.0 on Rails 8.0. After the audit, the pack lint com
 
 ## Testing
 
-The audit pattern itself is tested by running it against the eval `rspec-request-contract`:
+The registered `rspec-request-contract` evaluation exercises one concrete request-spec contract. Its baseline fixture is intentionally a controller spec with any-instance stubbing and no shared rejection contract; the reference solution uses a request spec, block-form enqueue matchers, and shared 422 examples.
 
-```bash
-# Bad fixture (the starting point): should fail multiple checks
-ruby /home/z/my-project/ruby-agent-skills/scripts/verify_test_engineering_eval.rb \
-  (with RUBY_AGENT_EVAL_FILE=evals/test-engineering/rspec-request-contract.yml
-   and workspace = benchmarks/test-engineering/fixtures/rspec-request-contract/)
+The evaluation verifier checks four dimensions: `functional`, `contract`, `tests`, and `scope_control`. The benchmark campaign runs the fixture and reference in isolated workspaces. The reference must pass all four checks; the starting fixture should fail the request-boundary, response-contract, and scope checks. This is a fixture-specific evaluation, not a claim that the pack continuously lints every consuming repository.
 
-# Expected: functional=fail (controller_spec, no shared examples, no block matchers),
-#           contract=fail (no 201, no 422, no count assertion),
-#           tests=pass (file parses, has expect),
-#           scope_control=fail (allow_any_instance_of detected).
-
-# Reference solution: should pass all four checks
-# (workspace = benchmarks/test-engineering/references/rspec-request-contract/)
-```
-
-The pack lint command (`agentic-rails-pack#commands.lint`) with `--only RSpec` on the audited spec file should produce zero offenses after applying the patterns listed in the mapping table.
+For a consuming repository, inspect the locked `rubocop-rspec` version and effective `RSpec/*` configuration, run the repository's configured RuboCop command on the affected specs, and run the affected RSpec examples. Use `rubocop --show-cops` to distinguish enabled defaults, pending cops, project overrides, and exclusions before treating a mapping as an enforced rule.
 
 ## Review checklist
 
-- [ ] `.rubocop.yml` loads `rubocop-rspec` and configures the cops listed in the mapping table
-- [ ] `spec/spec_helper.rb` configures `expect_with :rspec` (forbids `should`)
-- [ ] `spec/rails_helper.rb` loads `spec/support/**/*.rb` deterministically
-- [ ] No `type: :controller` specs remain in the suite (betterspecs #14)
-- [ ] No `allow_any_instance_of` / `expect_any_instance_of` (betterspecs #9)
-- [ ] No `should` / `should_not` syntax (betterspecs #6, #15)
-- [ ] No `@instance_variable` in specs (betterspecs #8)
-- [ ] Shared examples exist only for repeated contracts (betterspecs #13)
-- [ ] Block-form matchers used for `have_enqueued_job` / `have_enqueued_mail` (betterspecs #12)
-- [ ] Decision documented for out-of-scope rules (#16 Guard, #17 Spring, #19 fuubar)
+- [ ] The target repository's locked `rubocop-rspec` version is known.
+- [ ] Effective `RSpec/*` settings are inspected, including extension defaults and inherited configuration.
+- [ ] Per-file and per-cop exclusions are reviewed; do not claim an excluded cop checks those files.
+- [ ] `RSpec/ContextWording` prefixes match the repository's chosen wording.
+- [ ] The repository explicitly configures expect-only syntax at runtime when that is its policy.
+- [ ] Example descriptions avoid leading `should`, future tense, and repeated `it` wording.
+- [ ] Instance variables and unnecessary shared state are absent from examples.
+- [ ] Let/subject declarations are grouped and their eager/lazy semantics are deliberate.
+- [ ] Verifying doubles and any-instance restrictions are applied at the intended boundaries.
+- [ ] Shared examples express one repeated contract and expose their inputs explicitly.
+- [ ] HTTP contracts use request/integration specs where that is the correct boundary.
+- [ ] Enqueue matchers use block form when the assertion is about scheduling side effects.
+- [ ] The optional `rubocop-rspec_rails` extension is not assumed to be installed unless it is in the target lockfile and config.
+- [ ] Decisions for out-of-scope rules (#16 Guard, #17 Spring, #19 formatter) are documented.
 
 ## Related skills
 
