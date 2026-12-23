@@ -9,6 +9,7 @@ This map records how the uploaded books inform the skills in this repository. Th
 | David A. Black, *The Well-Grounded Rubyist*, 2nd edition (Manning, 2014) | Ruby object model, methods, classes/modules, scope, control flow, built-ins, collections, IO, blocks/Procs/lambdas, threads, metaprogramming, hooks and introspection | The preface identifies Ruby 2.1 as the edition's target. Use it for conceptual foundations; resolve the project's Ruby version and check current docs before using version-specific syntax or APIs. |
 | Carleton DiLeo, *Clean Ruby: A Guide to Crafting Better Code for Rubyists* (Apress, 2019) | Readability, changeability, simplicity, naming, method contracts, Boolean logic, classes, refactoring, TDD and clean tests | Principles are the focus. Method-length and parameter-count heuristics are review signals, not hard gates. Repository conventions and behavior contracts remain authoritative. |
 | Noel Rappin, *Modern Front-End Development for Rails*, 2nd edition (Pragmatic Bookshelf, 2022) | Rails frontend architecture, Hotwire/Turbo, Stimulus, React, CSS, TypeScript, bundling, server communication, Action Cable, frontend state and Cypress testing | The book describes Rails 7-era tooling and React 17. Use architectural comparisons; inspect current Rails/frontend versions and the repository's asset/test setup before applying commands or APIs. |
+| Sandi Metz, *Practical Object-Oriented Design: An Agile Primer Using Ruby*, 2nd edition (Addison-Wesley, 2019) | Responsibilities, dependencies, message-based interfaces, duck typing, inheritance, role modules, composition and cost-effective tests | Design heuristics, not Ruby language rules. Apply them against a real cost of change; none of them is a lint gate. |
 
 ## Chapter-to-skill coverage
 
@@ -40,6 +41,19 @@ This map records how the uploaded books inform the skills in this repository. Th
 | 5. Initialization, class/instance methods, accessors, visibility, modules and inheritance | `ruby-oop`, `ruby-poro`, `ruby-object-composition` |
 | 6. Small refactorings and Single Responsibility Principle | `ruby-clean-code`, `ruby-tdd-refactoring` |
 | 7. TDD, incremental implementation and clean tests | `ruby-tdd-refactoring`, `rails-test-engineering` |
+
+### *Practical Object-Oriented Design*
+
+| Chapter/topic | Skill coverage |
+|---|---|
+| 1–2. Designing for change and single responsibility | `ruby-oop`, `ruby-clean-code` |
+| 3. Managing dependencies | `ruby-dependency-injection`, `ruby-object-composition` |
+| 4. Public interfaces, messages and the Law of Demeter | `ruby-oop`, `ruby-api-design` |
+| 5. Duck typing and roles | `ruby-object-composition` |
+| 6. Inheritance, Template Method and hooks | `ruby-oop` |
+| 7. Sharing role behavior with modules | `ruby-modules-mixins`, `ruby-object-composition` |
+| 8. Composition | `ruby-object-composition` |
+| 9. Testing messages, roles and inherited contracts | `ruby-tdd-refactoring` |
 
 ### *Modern Front-End Development for Rails*
 

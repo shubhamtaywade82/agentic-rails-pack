@@ -90,6 +90,53 @@ Use the real object for anything the repository owns: models, POROs, services, a
 
 With RSpec, use verifying doubles (`instance_double`, `class_double`) so a double cannot drift from the real interface. With Minitest, prefer a small hand-written fake that implements the same public methods.
 
+## Which message to assert
+
+Look at the object under test and classify the message. A query returns something and changes nothing; a command changes something.
+
+| Message | Assert |
+|---|---|
+| Incoming query (a caller asks this object) | the value returned |
+| Incoming command (a caller tells this object) | the effect visible through the public interface |
+| Sent to itself (private) | nothing directly; it is covered by the two rows above |
+| Outgoing query (this object asks a collaborator) | nothing about the send; the collaborator's own tests own its answer |
+| Outgoing command (this object tells a collaborator to change something) | the effect through the real collaborator; if the send is the contract, that it was sent with these arguments |
+
+An outgoing command expectation is the one case where "was it called" is the behavior. It does not loosen the rule above: double only at boundaries you do not control, and use a verifying double.
+
+```ruby
+# the sale must be reported to the accounting provider; nothing local changes
+it "reports the sale" do
+  accounting = instance_double(AccountingClient, record_sale: true)
+
+  Sale.new(accounting: accounting).complete(amount_cents: 1_500)
+
+  expect(accounting).to have_received(:record_sale).with(amount_cents: 1_500)
+end
+```
+
+## Role contracts
+
+When several classes answer the same message for a caller, write the contract once and run it against each of them, including any hand-written fake. A fake that drifts from the role then fails its own test.
+
+```ruby
+RSpec.shared_examples "a release channel" do
+  it "accepts a release to announce" do
+    expect(channel).to respond_to(:announce).with(1).argument
+  end
+end
+
+RSpec.describe EmailChannel do
+  it_behaves_like "a release channel" do
+    let(:channel) { described_class.new }
+  end
+end
+```
+
+With Minitest, put the contract methods in a module and include it in each test class. A signature check is only the floor: add examples for the return value and side effects the caller relies on.
+
+For an abstract superclass, the shared contract also runs against every subclass, and one test shows that a subclass missing a required step fails with a clear error.
+
 ## Designing for doubles
 
 Make the boundary easy to replace:

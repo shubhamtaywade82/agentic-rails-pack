@@ -47,6 +47,24 @@ Before adding an accessor, ask whether callers really need direct mutation. Broa
 
 Keep implementation details private where practical.
 
+## Collaborator knowledge (Law of Demeter)
+
+A caller that reaches through one object into the next depends on every link in that path:
+
+```ruby
+# caller knows that an order has a customer, a customer an address, an address a country
+tax_table.for(order.customer.address.country_code)
+
+# caller asks its immediate collaborator for what it needs
+tax_table.for(order.tax_country_code)
+```
+
+- Judge by how many different objects' structure the caller knows, not by counting dots.
+- A fluent chain is not a violation: `Enumerable` pipelines, query relations and builders return the same kind of object at each step.
+- Reading a path through a plain data value (a parsed payload, a configuration tree) is data access, not collaboration.
+- Name the new method after what the caller needs. Delegating every inner attribute one by one only hides the coupling.
+- Change a chain when its path is likely to change or is repeated across callers. Do not enforce it with a dot-count lint rule.
+
 ## Composition
 
 Prefer composition when a behavior can be assembled from collaborators and when the relationship does not require substitutability.
@@ -62,6 +80,31 @@ Use inheritance only when:
 - shared behavior is genuinely polymorphic
 
 Consider composition first when inheritance only exists to reuse implementation.
+
+When the superclass owns an algorithm and subclasses vary steps of it (Template Method):
+
+- the superclass calls each variable step by name, so subclasses do not repeat the sequence;
+- every required step is defined in the superclass and raises `NotImplementedError` naming the subclass and method;
+- offer an optional step as a hook method with a safe default, so a subclass extends behavior without calling `super`;
+- a subclass that has to disable an inherited step is evidence that the abstraction is wrong.
+
+```ruby
+class Export
+  def call(rows) = [header, *rows.map { |row| line(row) }].compact.join("\n")
+
+  private
+
+  def header = nil # hook: optional
+  def line(_row) = raise(NotImplementedError, "#{self.class} must implement #line")
+end
+
+class CsvExport < Export
+  private
+
+  def header = "id,name"
+  def line(row) = row.values_at(:id, :name).join(",")
+end
+```
 
 ## Polymorphism
 
@@ -95,6 +138,8 @@ Do not grade merely on the number of classes created.
 ## Anti-patterns
 
 - god objects
+- callers that walk another object's internals to get an answer
+- subclasses that must remember to call `super` for the object to stay valid
 - data bags with dozens of accessors
 - inheritance for simple code reuse
 - generic `Manager` classes with unrelated responsibilities
@@ -134,6 +179,7 @@ puts blast(SmsNotifier.new, "ada", "deployed")
 - [ ] composition considered
 - [ ] inheritance is genuinely polymorphic
 - [ ] collaborators have clear contracts
+- [ ] callers do not depend on a collaborator's internal structure
 
 ## Verification
 
@@ -142,6 +188,8 @@ Test public behavior and important collaborations. Exercise invalid state transi
 ## Source foundation
 
 Based on the OOP material in *The Ruby Workshop* and the class/module/refactoring guidance in *Clean Ruby*, especially the emphasis on clear class purpose, limited responsibilities, encapsulation, and restrained inheritance.
+
+The collaborator-knowledge and hook-method rules are informed by the design approach in Sandi Metz, *Practical Object-Oriented Design* (2nd edition), restated in this repository's words with original examples.
 
 ## Book integration: *The Well-Grounded Rubyist*
 

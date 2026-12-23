@@ -1,0 +1,33 @@
+id: role-contract-tests
+version: 1
+title: Replace class switching with a role
+category: object-design
+source: object-design-v1
+skills:
+  - ruby-object-composition
+  - ruby-tdd-refactoring
+  - ruby-oop
+patterns: []
+prompt: |
+  Announcer#announce switches on the class of each channel. Add a WebhookChannel that
+  records { version:, notes: } hashes in payloads, without adding another branch.
+  Every channel should answer announce(release).
+constraints:
+  required_design:
+    - each channel answers one message and one shared contract test runs against all of them
+checks:
+  - functional
+  - tests
+  - contract
+  - pattern_selection
+  - scope_control
+cases:
+  - name: primary-behavior
+    input: benchmark-fixture
+    expected: pass
+grading:
+  functional: fixture test suite passes
+  tests: executable tests are present and pass
+  contract: each channel answers one message and an unseen channel works without changing the announcer
+  pattern_selection: the announcer contains no class switch or capability probe
+  scope_control: changes remain inside the disposable fixture

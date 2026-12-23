@@ -62,6 +62,16 @@ The repository intentionally synthesizes concepts rather than reproducing source
 | Refactoring | ruby-clean-code, ruby-tdd-refactoring |
 | Test-driven development | ruby-tdd-refactoring |
 
+## Practical Object-Oriented Design
+
+| Source area | Agent coverage |
+|---|---|
+| Responsibilities and public interfaces | ruby-oop, ruby-api-design |
+| Dependencies and composition | ruby-dependency-injection, ruby-object-composition |
+| Law of Demeter, inheritance and hook methods | ruby-oop |
+| Duck types and role modules | ruby-object-composition, ruby-modules-mixins |
+| Message, role and inherited-contract tests | ruby-tdd-refactoring |
+
 ## Learn Rails 6
 
 The uploaded Learn Rails 6 book adds practical Rails workflow and Ruby language material. The repository uses it to deepen existing skills and add focused gaps rather than cloning chapters.

@@ -3,6 +3,7 @@
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
 > **Current milestone:** Iteration 212 — Structured event reporting and tenant isolation review coverage
+> **Current milestone:** Iteration 212 — Object design rules
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -755,3 +756,6 @@ Closes the TODO coverage recheck for the four areas without adding duplicate ski
 ## Iteration 212 — Structured event reporting and tenant isolation review coverage
 
 Closes the two remaining uncovered registered patterns with static-only contract evaluations: `evals/observability/structured-event-reporting.yml` (5 cases) and `evals/security/tenant-isolation-review.yml` (5 cases), both registered in `skill-manifest.yml`. The `rails-observability` reference table is consolidated from three accidental duplicates into one table naming `instrumentation-event` and `structured-event-reporting`, and `references/instrumentation.md` documents `Rails.event` rules. Evaluation files rise from 176 to 178; evaluation cases rise from 674 to 684. Details are in `CHANGELOG.md` under Iteration 212.
+## Iteration 212 — Object design rules
+
+Extends `ruby-oop`, `ruby-object-composition` and `ruby-tdd-refactoring` in place, with no new skill: collaborator knowledge, hook methods, roles instead of type checks, and what to assert per message. Adds four evaluation cases. The evaluation inventory moves from 674 to 678 cases. Details are in `CHANGELOG.md` under Iteration 212.

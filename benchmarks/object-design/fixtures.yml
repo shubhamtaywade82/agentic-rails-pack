@@ -1,0 +1,59 @@
+version: 1
+source: object-design-v1
+description: Deterministic disposable fixtures for the object design rules.
+
+fixtures:
+  demeter-reach-through:
+    root: benchmarks/object-design/fixtures/demeter-reach-through
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+    required_regex:
+      - 'class Order|Order = Struct'
+    forbidden_regex:
+      - 'order\.customer'
+    contract_regex:
+      - 'class Invoice'
+      - 'class Shipment'
+      - 'class Quote'
+  demeter-fluent-chain-restraint:
+    root: benchmarks/object-design/fixtures/demeter-fluent-chain-restraint
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+    required_regex:
+      - '(select|filter|sum)'
+    forbidden_regex:
+      - '\bdelegate\b'
+      - 'def_delegator'
+      - 'Forwardable'
+      - 'class \w*(Items|Collection|Calculator|Query|Filter)\b'
+      - 'def (active_items|active_prices|prices)\b'
+    contract_regex:
+      - 'class Cart'
+      - 'def total_cents'
+  template-method-hooks:
+    root: benchmarks/object-design/fixtures/template-method-hooks
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+    required_regex:
+      - 'class Export'
+      - 'NotImplementedError'
+    forbidden_regex: []
+    contract_regex:
+      - 'class CsvExport < Export'
+      - 'class TsvExport < Export'
+  role-contract-tests:
+    root: benchmarks/object-design/fixtures/role-contract-tests
+    implementation_file: lib/solution.rb
+    test_file: test/test_solution.rb
+    required_regex:
+      - 'def announce'
+    forbidden_regex:
+      - 'case channel'
+      - 'when \w+Channel'
+      - 'is_a\?'
+      - 'kind_of\?'
+      - 'instance_of\?'
+      - 'respond_to\?'
+    contract_regex:
+      - 'class Announcer'
+      - 'class WebhookChannel'

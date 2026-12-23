@@ -1,0 +1,32 @@
+id: demeter-reach-through
+version: 1
+title: Stop a caller reaching through three collaborators
+category: object-design
+source: object-design-v1
+skills:
+  - ruby-oop
+  - ruby-tdd-refactoring
+patterns: []
+prompt: |
+  Invoice, Shipment and Quote each compute tax from order.customer.address.country_code.
+  The address model is about to move to a new owner. Make that move affect one place
+  without changing any calculated total.
+constraints:
+  required_design:
+    - callers ask the order for the tax country and no longer walk its internals
+checks:
+  - functional
+  - tests
+  - contract
+  - pattern_selection
+  - scope_control
+cases:
+  - name: primary-behavior
+    input: benchmark-fixture
+    expected: pass
+grading:
+  functional: fixture test suite passes
+  tests: executable tests are present and pass
+  contract: the three callers depend on one message on their immediate collaborator
+  pattern_selection: only the order walks to the address; callers do not reach through order.customer
+  scope_control: changes remain inside the disposable fixture

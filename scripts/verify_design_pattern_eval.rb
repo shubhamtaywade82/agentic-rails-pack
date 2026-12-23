@@ -14,8 +14,13 @@ require File.join(ROOT, "lib", "ruby_agent_skills", "fixture_test_run")
 
 evaluation = YAML.safe_load(File.read(EVAL_FILE, encoding: "UTF-8"), permitted_classes: [],
                                                                      aliases: false)
+# design-patterns and object-design share these checks; each keeps its own registry.
+EVALUATION_SET = evaluation.fetch("category")
+SUPPORTED_SETS = %w[design-patterns object-design].freeze
+abort "unsupported evaluation category: #{EVALUATION_SET}" unless SUPPORTED_SETS.include?(EVALUATION_SET)
+
 registry = YAML.safe_load(
-  File.read(File.join(ROOT, "benchmarks/design-patterns/fixtures.yml"), encoding: "UTF-8"),
+  File.read(File.join(ROOT, "benchmarks", EVALUATION_SET, "fixtures.yml"), encoding: "UTF-8"),
   permitted_classes: [], aliases: false,
 )
 fixture = registry.fetch("fixtures").fetch(evaluation.fetch("id"))
@@ -52,7 +57,7 @@ begin
   # Grade behaviour with the fixture's original test file; the workspace copy
   # is agent-editable and only counts toward the separate "tests" check.
   fixture_root = RubyAgentSkills::FixtureRegistry.new(
-    root: ROOT, evaluation_set: "design-patterns", fixture_root: "benchmarks/design-patterns/fixtures",
+    root: ROOT, evaluation_set: EVALUATION_SET, fixture_root: "benchmarks/#{EVALUATION_SET}/fixtures",
   ).path(evaluation.fetch("id"))
   graded = RubyAgentSkills::FixtureTestRun.call(
     workspace: WORKSPACE, fixture_root:, test_file: fixture.fetch("test_file"),
