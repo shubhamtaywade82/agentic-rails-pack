@@ -300,7 +300,7 @@ skills:
     compatibility:
       ruby: ">= 3.2"
       rails: ">= 7.1"
-    triggers: [Ruby version, Rails version, Bundler version, runtime compatibility, version compatibility, Ruby upgrade, Rails upgrade, deprecation compatibility]
+    triggers: [Ruby version, Rails version, Bundler version, runtime compatibility, version compatibility, Ruby upgrade, Rails upgrade, deprecation compatibility, "RBS", "Steep", "Sorbet", "static typing", "type checker"]
     work_kinds: [upgrade]
   ruby-toolchain:
     family: runtime

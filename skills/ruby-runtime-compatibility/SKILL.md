@@ -231,3 +231,18 @@ Never claim compatibility has been established unless the relevant runtime/tool 
 
 ## Source foundation
 This skill is repository-process guidance synthesized for AI coding agents. It intentionally does not hard-code a single Ruby or Rails version. Runtime truth comes from the target application's configuration, lockfile, CI, and deployment evidence. For Rails upgrade mechanics (`app:update`, upgrade report, deprecation remediation), follow the official Upgrading Ruby on Rails guide: https://guides.rubyonrails.org/upgrading_ruby_on_rails.html
+## Static typing end-to-end
+
+Use RBS/Steep/Sorbet only when the repository already commits to typed Ruby; verify tool availability before assuming it.
+
+- Check for `sig/`, `RBS` files, `Steepfile`, or Sorbet configuration before adding types.
+- Keep type annotations and runtime behavior aligned; types are a development aid, not a runtime guarantee.
+- Run the type checker in CI with the same Ruby version as the application.
+- Prefer gradual typing at boundaries and public APIs before annotating every internal method.
+
+## Agent review checklist additions
+
+- [ ] type tooling is actually configured
+- [ ] annotations match runtime behavior
+- [ ] type checks run in CI
+- [ ] typing scope is justified
