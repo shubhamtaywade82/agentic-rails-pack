@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 215 — Version-aware Rails Minitest consumer evaluation
+> **Current milestone:** Iteration 216 — RSpec BetterSpecs cop accuracy and enforcement consistency
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -766,3 +766,7 @@ Adds the six remaining `rails-adversarial` fixtures from issue #94: unsafe migra
 ## Iteration 215 — Version-aware Rails Minitest consumer evaluation
 
 Iteration 215 completes the Minitest consumer reference and benchmark wiring under `rails-test-engineering`. It documents Minitest 5 versus Minitest 6 mock/stub packaging, adds a Minitest 6 consumer fixture/reference solution, extends the verifier and system-spec guard, and corrects the executable TDD example spec's lint issues. The pack's own implementation tests remain RSpec-only.
+
+## Iteration 216 — RSpec BetterSpecs cop accuracy and enforcement consistency
+
+Iteration 216 reconciles the 19-rule BetterSpecs audit with the locked `rubocop-rspec 3.10.2` defaults, the pack's explicit RSpec configuration, and per-file TODO exclusions. It corrects inaccurate cop names and scope claims, records a pinned cop-state matrix, documents the optional RSpec Rails extension boundary, replaces non-portable lint instructions, and adds a regression system spec that validates the inventory against the installed extension. The system/contract test inventory rises from 131 to 132.
