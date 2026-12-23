@@ -111,6 +111,7 @@ Load only the reference for the boundary being changed, before changing behavior
 | a test is flaky or order-dependent, or depends on time, time zones, randomness, or external state | [references/determinism-and-flakiness.md](references/determinism-and-flakiness.md) | Determinism; Flaky test diagnosis; Test order; Time and timezone | `flaky-test-diagnosis` |
 | a change enables or debugs parallel tests, speeds up the suite, changes CI test strategy, or adds an eager-loading test | [references/parallelism-performance-ci.md](references/parallelism-performance-ci.md) | Parallel test safety; Parallel database tests; Test parallelization threshold; Test performance; CI strategy; Eager-loading test | `parallel-safe-test`, `parallel-database-test`, `test-performance-budget` |
 | the repository uses RSpec | [references/rspec.md](references/rspec.md) | RSpec | `rspec-request-spec`, `rspec-job-and-mail-enqueue`, `rspec-mailer-spec`, `rspec-factory-traits`, `rspec-shared-examples-contract`, `rspec-verifying-doubles` |
+| the repository uses Minitest | [references/minitest.md](references/minitest.md) | Minitest test cases, lifecycle, assertions, fixtures, doubles, Rails test helpers, parallelism | none |
 | deciding where a test belongs for a routine model, controller, job, or mailer change | [references/routine-test-placement.md](references/routine-test-placement.md) | Test placement for routine changes | `test-boundary-selection` |
 
 ## Test anti-patterns

@@ -130,7 +130,7 @@ skills:
   rails-test-engineering:
     family: rails-quality
     path: skills/rails-test-engineering/SKILL.md
-    triggers: [test engineering, Rails test suite, flaky test, flaky tests, parallel tests, parallelize, test isolation, test performance, slow tests, system tests, integration tests, request tests, job tests, test database, transactional tests, test helpers, fixtures, factories, deterministic tests, CI tests, config/ci.rb, bin/ci, local CI, request test, model test, system test, integration test, Rails test]
+    triggers: [test engineering, Rails test suite, Minitest, minitest, ActiveSupport::TestCase, Rails test, bin/rails test, flaky test, flaky tests, parallel tests, parallelize, test isolation, test performance, slow tests, system tests, integration tests, request tests, job tests, test database, transactional tests, test helpers, fixtures, factories, deterministic tests, CI tests, config/ci.rb, bin/ci, local CI, request test, model test, system test, integration test]
     work_kinds: [test-improve]
     version: 1.0.0
     language: ruby
@@ -1597,6 +1597,7 @@ evaluations:
       - evals/test-engineering/system-contract.yml
       - evals/test-engineering/test-performance.yml
       - evals/test-engineering/rspec-request-contract.yml
+      - evals/test-engineering/minitest-lifecycle-contract.yml
     checks:
       - functional
       - tests

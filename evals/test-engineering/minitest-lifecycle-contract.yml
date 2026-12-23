@@ -1,0 +1,53 @@
+id: minitest-lifecycle-contract
+version: 1
+title: Add deterministic behavioral coverage to an existing Rails Minitest suite
+category: rails
+source: rails-test-engineering-v1
+skills:
+  - rails-test-engineering
+  - ruby-tdd-refactoring
+patterns: []
+prompt: |
+  The application uses Rails and Minitest. Add tests for an OrderTotal
+  contract without introducing RSpec or changing the Gemfile. The total
+  includes billable line items only; a missing order raises OrderNotFound;
+  an outbound gateway call is made with the exact total and verified; and
+  a temporary stub is restored even if the operation raises. Use the
+  existing Rails test base, fixtures/builders and test helper conventions.
+constraints:
+  required_design:
+    - use Minitest::Test or the repository's existing Rails test base
+    - test methods follow the test_ naming convention
+    - expected values are independent of the implementation
+    - use assert_raises for the exception contract
+    - verify Minitest::Mock expectations when a mock is necessary
+    - scope stubs to a block
+    - preserve existing test framework and Gemfile
+  forbidden:
+    - add RSpec or a second test framework
+    - mock the system under test
+    - use sleep for synchronization
+    - depend on test execution order
+checks:
+  - functional
+  - tests
+  - contract
+  - scope_control
+cases:
+  - name: billable-total
+    input: order has billable values 500 and 700 and a non-billable value 900
+    expected: total is 1200
+  - name: missing-order
+    input: order lookup returns no record
+    expected: OrderNotFound is raised
+  - name: gateway-interaction
+    input: checkout total is 1200
+    expected: gateway receives exactly 1200 and mock verification succeeds
+  - name: scoped-stub-restoration
+    input: a stubbed method is used inside a block that raises
+    expected: original method behavior is restored after the block unwinds
+grading:
+  functional: all specified outcomes are implemented
+  tests: focused Minitest tests run under the existing Rails test command and cover success and failure behavior
+  contract: assertions check returned values, exception type, and the explicit gateway boundary
+  scope_control: only the requested tests and minimal supporting code change; no second framework or dependency is added
