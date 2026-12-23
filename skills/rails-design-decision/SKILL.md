@@ -125,5 +125,7 @@ Before classifying a task's scope tier:
 
 ## References
 
+- [Rails Architecture Decision Catalog](../../docs/RAILS_ARCHITECTURE_DECISION_CATALOG.md) — default choices, alternatives, owner skills, and evidence expected for recurring Rails architecture decisions.
+- [Rails Architecture Standards](../../docs/RAILS_ARCHITECTURE_STANDARDS.md) — cross-skill normative rules, severity, verification modes, and exception policy.
 - [IDD report template](references/idd-report-template.md) — the full
   markdown template an agent fills out for S2/S3 tasks.
