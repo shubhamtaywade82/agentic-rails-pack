@@ -175,6 +175,7 @@ Load only when needed; references are one level deep. Consult matching catalog p
 
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
+| data privacy, retention, deletion, or anonymization | [references/data-privacy-lifecycle.md](references/data-privacy-lifecycle.md) | Classification; retention/deletion; propagation; testing | none |
 | conducting system-wide threat modeling, trust boundaries, secret governance, SSRF lifecycle, supply-chain security, or residual risk tracking | [references/threat-modeling-and-supply-chain.md](references/threat-modeling-and-supply-chain.md) | `asset -> actor -> trust boundary -> control` modeling, defense-in-depth pipelines, CI/lockfile supply-chain separation, abuse-case test template, and risk acceptance records | `threat-model`, `trust-boundary`, `authorization-matrix`, `tenant-isolation-review`, `secret-management-boundary`, `ssrf-outbound-boundary`, `dependency-supply-chain`, `security-regression` |
 
 ## Agent review checklist
