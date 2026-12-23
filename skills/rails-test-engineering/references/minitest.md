@@ -17,8 +17,8 @@ Read the version from `Gemfile.lock`. Keep optional test-double dependencies tes
 ## Detect and run the existing suite
 
 - Identify `test/`, `test/test_helper.rb`, `test/application_system_test_case.rb`, and `minitest` / `rails/test_help` requires.
-- Inspect `Gemfile.lock`, `bin/rails test`, Rake tasks, CI workflows, and any custom test runner before choosing commands.
-- Rails applications normally use `bin/rails test`; focused examples include `bin/rails test test/models/order_test.rb` and `bin/rails test test/models/order_test.rb:42`. Confirm syntax against the installed Rails version and repository tasks.
+- Inspect `Gemfile.lock`, the consuming application's configured test runner, Rake tasks, CI workflows, and custom tasks before choosing commands. Do not assume a command from another Rails version or repository.
+- Resolve Rails test commands from `data/test-engineering/tools.yml` and confirm that the selected task exists for the installed Rails version. The tool registry is the single source for command literals; this reference owns test design and API semantics.
 - Plain Ruby suites commonly run with `ruby -Itest test/path/to/example_test.rb` or the project's Rake task.
 - Use Minitest's `--help` for runner options. Preserve and report the random seed when diagnosing order-dependent failures; reproduce with the same seed using the runner's supported seed option.
 - Do not run a test file by guessing its load path. Follow the project's `test_helper`, `lib`, and Bundler conventions.
