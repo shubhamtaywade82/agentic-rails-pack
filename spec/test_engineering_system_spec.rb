@@ -154,13 +154,13 @@ RSpec.describe("TestEngineeringSystem") do
       actual = result.fetch("checks").transform_values { |check| check.fetch("status") }
       actual["exit_status"] = result.fetch("exit_status")
 
-      expect(actual).to(eq({
+      expect(actual).to(eq(
         "functional" => "pass",
         "tests" => "pass",
         "contract" => "pass",
         "scope_control" => "pass",
         "exit_status" => 0,
-      }))
+      ))
     end
 
     private
