@@ -195,15 +195,13 @@ Choose explicitly between:
 Bulk writes bypass portions of the model lifecycle. Test the database state and any downstream side effects separately.
 
 ## Multi-database and roles
-Advanced Postgres/multi-db behavior: verify version/extension support, replication lag, and rolling-deploy compatibility; see references/postgres-features.md.
 When Rails uses multiple databases, replicas, or shards, identify:
 - writer vs reader role;
 - connection pool per role/database;
 - transaction connection;
 - read-after-write requirements;
-- failover behavior.
 
-Do not assume a query on a replica observes a just-committed writer mutation immediately.
+Replica reads may lag committed writes.
 
 ## Production migration checklist
 ```text
@@ -229,6 +227,7 @@ Load only when needed; the reference is one level deep. Consult a listed pattern
 | a change touches `db/seeds.rb`, files it loads, or `bin/rails db:seed` | [references/seed-data.md](references/seed-data.md) | Rerunnable seeds; reference versus sample data; secrets outside seeds; seed verification | none |
 | a change sets a transaction isolation level, uses row or advisory locks, or diagnoses a deadlock, lock-wait, or serialization failure | [references/isolation-and-locking.md](references/isolation-and-locking.md) | Isolation levels (`READ COMMITTED` / `REPEATABLE READ` / `SERIALIZABLE`); Row locks (`FOR UPDATE` family); Advisory locks (`pg_advisory_lock`); Optimistic vs pessimistic; Deadlock diagnosis; `SET LOCAL` per-transaction configuration | `isolation-level-contract` |
 | a change uses PostgreSQL features that Active Record does not abstract (`LISTEN`/`NOTIFY`, declarative table partitioning, materialized views, GIN/BRIN/partial/expression indexes, `CREATE INDEX CONCURRENTLY`, stored procedures, `EXPLAIN ANALYZE`) | [references/postgres-features.md](references/postgres-features.md) | PostgreSQL advanced features; `LISTEN/NOTIFY`; partitioning; materialized views; index types; concurrent index creation; stored procedures; `scenic` and `pg_partman` integrations | none |
+| advanced PostgreSQL, multi-database, replica, tenant, or shard behavior | [references/advanced-postgres-and-multi-database.md](references/advanced-postgres-and-multi-database.md) | Version/extension support; partitioning; materialized views; LISTEN/NOTIFY; multi-db roles; replication lag; rolling deploys | none |
 | a change plans or reviews production migrations, constraints, nullability transitions, type rewrites, or large backfills | [references/migrations-and-backfills.md](references/migrations-and-backfills.md) | Rolling expand/contract steps, `disable_ddl_transaction!`, `algorithm: :concurrently`, nullability/type safety, and bounded backfills | `expand-contract-migration` |
 | Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
 
