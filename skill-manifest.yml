@@ -513,7 +513,7 @@ skills:
   ruby-tdd-refactoring:
     family: quality
     path: skills/ruby-tdd-refactoring/SKILL.md
-    triggers: [test, TDD, regression, refactor, behavior change]
+    triggers: [test, TDD, regression, refactor, behavior change, "property-based testing", "generators", "invariants", "shrinking"]
     work_kinds: [refactor, test-improve]
 
   rails-architecture:

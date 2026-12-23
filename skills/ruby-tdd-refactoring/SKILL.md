@@ -204,3 +204,21 @@ Agreed test seams, vertical slices, the tautological and implementation-coupled 
 ## Book cross-reference: *Clean Ruby*
 
 Chapters 6–7 emphasize small refactorings, single responsibility, writing tests first, and keeping tests understandable. Translate that into a behavior-preserving loop: establish a failing regression test when feasible, make the smallest passing change, refactor only on green, and run focused plus relevant regression tests. Do not copy the book's example implementation when an original example is clearer for this repository.
+
+## Property-based testing
+
+Use property-based tests to check invariants over generated inputs, not to replace example-based tests.
+
+- Identify properties that must hold for all valid inputs: idempotence, commutativity, round-trip serialization, monotonicity, conservation, and equivalence to a reference implementation.
+- Use generators that respect domain constraints; shrink failures to minimal counterexamples.
+- Keep stateful property tests explicit about commands, preconditions, invariants, and cleanup.
+- Prefer property tests for parsers, serializers, money/decimal logic, collection transformations, and authorization predicates.
+- Do not use property tests where the expected behavior is a specific business example or user-facing workflow.
+
+## Agent review checklist additions
+
+- [ ] properties are stated as invariants, not examples
+- [ ] generators respect domain constraints
+- [ ] shrinking produces a useful counterexample
+- [ ] stateful tests clean up resources
+- [ ] property tests complement, not replace, example tests
