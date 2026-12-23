@@ -153,14 +153,15 @@ RSpec.describe("TestEngineeringSystem") do
       result = verify_scope("minitest-lifecycle-contract")
       actual = result.fetch("checks").transform_values { |check| check.fetch("status") }
       actual["exit_status"] = result.fetch("exit_status")
-
-      expect(actual).to(eq(
+      expected = {
         "functional" => "pass",
         "tests" => "pass",
         "contract" => "pass",
         "scope_control" => "pass",
         "exit_status" => 0,
-      ))
+      }
+
+      expect(actual).to(eq(expected))
     end
 
     private
