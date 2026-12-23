@@ -29,24 +29,19 @@ RSpec.describe("TDD example executability", type: :system) do
   private
 
   def run_slug_example(phase)
+    example_root = File.join(ROOT_DIR, "examples", "tdd", "slug")
     implementation_path = File.join(example_root, phase)
     test_path = File.join(example_root, "spec", "slug_test.rb")
-    clean_environment = {
-      "BUNDLE_GEMFILE" => nil,
-      "BUNDLE_BIN_PATH" => nil,
-      "BUNDLE_WITH" => nil,
-      "BUNDLE_WITHOUT" => nil,
-      "RUBYOPT" => nil,
-    }
 
-    stdout, stderr, status = Open3.capture3(
-      clean_environment,
-      RbConfig.ruby,
-      "-I",
-      implementation_path,
-      test_path,
-      chdir: ROOT_DIR,
-    )
+    stdout, stderr, status = Bundler.with_unbundled_env do
+      Open3.capture3(
+        RbConfig.ruby,
+        "-I",
+        implementation_path,
+        test_path,
+        chdir: ROOT_DIR,
+      )
+    end
 
     [stdout + stderr, status]
   end
