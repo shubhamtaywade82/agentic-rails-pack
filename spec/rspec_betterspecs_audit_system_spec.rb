@@ -3,14 +3,19 @@
 require "yaml"
 
 RSpec.describe("RSpecBetterSpecsAudit") do
-  let(:audit_path) { File.join(ROOT_DIR, "patterns/testing/rspec-betterspecs-audit.md") }
-  let(:audit) { File.read(audit_path, encoding: "UTF-8") }
+  let(:audit) do
+    File.read(File.join(ROOT_DIR, "patterns/testing/rspec-betterspecs-audit.md"), encoding: "UTF-8")
+  end
   let(:extension) { Gem::Specification.find_by_name("rubocop-rspec") }
   let(:extension_defaults) do
     YAML.safe_load_file(File.join(extension.full_gem_path, "config/default.yml"))
   end
-  let(:project_config) { YAML.safe_load_file(File.join(ROOT_DIR, ".rubocop.yml")) }
-  let(:todo_config) { YAML.safe_load_file(File.join(ROOT_DIR, ".rubocop_todo.yml")) }
+  let(:configs) do
+    {
+      project: YAML.safe_load_file(File.join(ROOT_DIR, ".rubocop.yml")),
+      todo: YAML.safe_load_file(File.join(ROOT_DIR, ".rubocop_todo.yml")),
+    }
+  end
 
   it "matches the locked and installed rubocop-rspec version" do
     lock_version = File.read(File.join(ROOT_DIR, "Gemfile.lock"), encoding: "UTF-8")
@@ -27,10 +32,10 @@ RSpec.describe("RSpecBetterSpecsAudit") do
   it "keeps the RSpec Rails status cop explicitly optional" do
     expect(optional_rspec_rails_plugin_state).to(eq([true, false, false]))
   end
+
   it "documents the exact runtime configuration for expect-only syntax" do
     expect(audit).to(include("expectations.syntax = :expect"))
   end
-
 
   private
 
@@ -40,9 +45,9 @@ RSpec.describe("RSpecBetterSpecsAudit") do
       next ["#{cop}: missing from the installed extension"] unless extension_defaults.key?(cop)
 
       defaults = extension_defaults.fetch(cop)
-      todo = todo_config.fetch(cop, {})
+      todo = configs.fetch(:todo).fetch(cop, {})
       actual_default = enabled_state(defaults.fetch("Enabled", true))
-      actual_project = project_config.key?(cop) ? "explicit" : "inherited"
+      actual_project = configs.fetch(:project).key?(cop) ? "explicit" : "inherited"
       actual_todo = Array(todo["Exclude"]).empty? ? "none" : "file exclusions"
       expected = [row.fetch(:default), row.fetch(:project), row.fetch(:todo)]
       actual = [actual_default, actual_project, actual_todo]
@@ -84,7 +89,7 @@ RSpec.describe("RSpecBetterSpecsAudit") do
       catalog.fetch(section).map { |plugin| plugin.fetch("name") }
     end
     locked = File.read(File.join(ROOT_DIR, "Gemfile.lock"), encoding: "UTF-8")
-    loaded_plugins = Array(project_config.fetch("plugins"))
+    loaded_plugins = Array(configs.fetch(:project).fetch("plugins"))
 
     [
       plugin_names.include?("rubocop-rspec_rails"),
