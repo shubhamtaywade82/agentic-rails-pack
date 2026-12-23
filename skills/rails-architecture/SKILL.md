@@ -130,6 +130,8 @@ end
 
 ## References
 
+For cross-cutting architecture rules and recurring trade-offs, consult [Rails Architecture Standards](../../docs/RAILS_ARCHITECTURE_STANDARDS.md) and the [Rails Architecture Decision Catalog](../../docs/RAILS_ARCHITECTURE_DECISION_CATALOG.md). The documents are indexes across this skill family; the focused owner skills below remain authoritative for implementation detail.
+
 Load when evaluating system-wide structural changes, modular monolith boundaries, or subsystem extraction:
 
 | Load when | Reference | Covers | Patterns |
