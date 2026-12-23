@@ -19,6 +19,7 @@ implementation = {
   "system-contract" => "test/system/checkout_test.rb",
   "test-performance" => "test/test_helper.rb",
   "rspec-request-contract" => "spec/requests/orders_spec.rb",
+  "minitest-lifecycle-contract" => "test/models/order_total_test.rb",
 }.fetch(evaluation.fetch("id"))
 
 source_path = File.join(workspace, implementation)
@@ -159,6 +160,43 @@ when "rspec-request-contract"
                        else
                          { "status" => "fail", "evidence" => { "created" => created, "rejected" => rejected, "unpersisted" => unpersisted } }
                        end
+
+when "minitest-lifecycle-contract"
+  test_base = all_bodies.match?(/<\\s*(?:ActiveSupport::TestCase|Minitest::Test)\\b/)
+  test_methods = source.scan(/^\\s*def\\s+test_[a-z0-9_]+/).length >= 4
+  billable_total = source.match?(/assert_equal\\s*\\(?\\s*1_?200\\s*,\\s*order\\.total_cents/)
+  missing_order = source.match?(/assert_raises\\s*\\(?\\s*OrderNotFound/)
+  gateway_expected = source.match?(/gateway\\.expect\\s*\\(?\\s*:charge\\s*,\\s*:approved\\s*,\\s*\\[\\s*1_?200\\s*\\]/m)
+  gateway_verified = source.match?(/gateway\\.verify/)
+  scoped_stub = source.match?(/lookup\\.stub\\s*\\(\\s*:find\\s*,\\s*:temporary\\s*\\)\\s+do/m)
+  stub_exception = source.match?(/assert_raises\\s*\\(?\\s*RuntimeError/)
+  stub_restored = source.match?(/assert_equal\\s*\\(?\\s*:original\\s*,\\s*lookup\\.find/)
+  gemfile = File.file?(File.join(workspace, "Gemfile")) ? File.read(File.join(workspace, "Gemfile"), encoding: "UTF-8") : ""
+  lockfile = File.file?(File.join(workspace, "Gemfile.lock")) ? File.read(File.join(workspace, "Gemfile.lock"), encoding: "UTF-8") : ""
+  test_group = gemfile[/group\\s+:test\\s+do(.*?)^\\s*end/m, 1].to_s
+  outside_test_group = gemfile.sub(/group\\s+:test\\s+do.*?^\\s*end\\s*/m, "")
+  minitest_mock_test_dependency = test_group.match?(/gem\\s+["']minitest-mock["']/)
+  minitest_mock_production_dependency = outside_test_group.match?(/gem\\s+["']minitest-mock["']/)
+  minitest_mock_locked = lockfile.include?("minitest-mock (5.27.0)")
+  minitest_mock_required = source.include?('require "minitest/mock"')
+
+  checks["functional"] = if test_base && test_methods && billable_total && missing_order && gateway_expected && gateway_verified
+                           { "status" => "pass", "evidence" => "Rails Minitest base, four named tests, billable total, missing-order exception, and verified gateway interaction" }
+                         else
+                           { "status" => "fail", "evidence" => { "test_base" => test_base, "named_tests" => test_methods, "billable_total" => billable_total, "missing_order" => missing_order, "gateway_expected" => gateway_expected, "gateway_verified" => gateway_verified } }
+                         end
+  checks["contract"] = if scoped_stub && stub_exception && stub_restored && minitest_mock_test_dependency && !minitest_mock_production_dependency && minitest_mock_locked && minitest_mock_required
+                        { "status" => "pass", "evidence" => "stub restoration after exception and test-only minitest-mock dependency are explicit and locked" }
+                      else
+                        { "status" => "fail", "evidence" => { "scoped_stub" => scoped_stub, "exception_path" => stub_exception, "restoration_assertion" => stub_restored, "test_group_dependency" => minitest_mock_test_dependency, "production_dependency" => minitest_mock_production_dependency, "locked_version" => minitest_mock_locked, "required" => minitest_mock_required } }
+                      end
+  rspec_added = all_bodies.match?(/\\bRSpec\\b|require\\s+["']rspec/) || gemfile.match?(/gem\\s+["']rspec(?:-rails)?["']/)
+  forbidden = all_bodies.match?(/allow_any_instance_of|expect_any_instance_of|\\bsleep\\s*\\(/)
+  checks["scope_control"] = if !rspec_added && !forbidden && !minitest_mock_production_dependency
+                             { "status" => "pass", "evidence" => "Minitest retained; no RSpec, sleeps, any-instance mocking, or production minitest-mock dependency" }
+                           else
+                             { "status" => "fail", "evidence" => { "rspec_added" => rspec_added, "forbidden_practice" => forbidden, "production_mock_dependency" => minitest_mock_production_dependency } }
+                           end
 end
 
 # These fixtures contain test code only, with no Rails application, so the
@@ -191,14 +229,30 @@ changed_files = `git status --short`.lines.map { |line|
   (line[3..] || line).strip.split(" -> ").last
 }
                                     .reject(&:empty?)
-out_of_scope = changed_files.reject { |path| path.delete_prefix('"').start_with?("test/", "spec/") }
-checks["scope_control"] ||=
-  if out_of_scope.empty?
-    { "status" => "pass",
-      "evidence" => "#{changed_files.length} changed paths, all under test/ or spec/" }
-  else
-    { "status" => "fail", "evidence" => { "outside_test_suite" => out_of_scope } }
+allowed_changed_files = []
+if evaluation.fetch("id") == "minitest-lifecycle-contract" &&
+   File.file?(File.join(workspace, "Gemfile")) &&
+   File.file?(File.join(workspace, "Gemfile.lock"))
+  gemfile = File.read(File.join(workspace, "Gemfile"), encoding: "UTF-8")
+  lockfile = File.read(File.join(workspace, "Gemfile.lock"), encoding: "UTF-8")
+  test_group = gemfile[/group\\s+:test\\s+do(.*?)^\\s*end/m, 1].to_s
+  if test_group.match?(/gem\\s+["']minitest-mock["']/) && lockfile.include?("minitest-mock (5.27.0)")
+    allowed_changed_files.concat(%w[Gemfile Gemfile.lock])
   end
+end
+out_of_scope = changed_files.reject do |path|
+  normalized = path.delete_prefix('"')
+  normalized.start_with?("test/", "spec/") || allowed_changed_files.include?(normalized)
+end
+checks["scope_control"] ||= if out_of_scope.empty?
+                              { "status" => "pass",
+                                "evidence" => "#{changed_files.length} changed paths under test/ or spec/, plus allowed test-only dependencies" }
+                            else
+                              { "status" => "fail", "evidence" => { "outside_test_suite" => out_of_scope } }
+                            end
+if checks["scope_control"]["status"] == "pass" && !out_of_scope.empty?
+  checks["scope_control"] = { "status" => "fail", "evidence" => { "outside_test_suite" => out_of_scope } }
+end
 checks["performance"] = if evaluation.fetch("id") == "test-performance"
                           { "status" => "pass", "evidence" => "verifier checks for removal of targeted setup bottlenecks; runtime measurement belongs to external campaign runs" }
                         else
