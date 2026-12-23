@@ -18,9 +18,7 @@ RSpec.describe("RSpecBetterSpecsAudit") do
   end
 
   it "matches the locked and installed rubocop-rspec version" do
-    lock_version = File.read(File.join(ROOT_DIR, "Gemfile.lock"), encoding: "UTF-8")
-      .match(/^    rubocop-rspec \(([^)]+)\)$/)
-      &.fetch(1)
+    lock_version = File.read(File.join(ROOT_DIR, "Gemfile.lock"), encoding: "UTF-8").match(%r{^    rubocop-rspec \(([^)]+)\)$})&.fetch(1)
 
     expect([lock_version, extension.version.to_s]).to(eq(["3.10.2", "3.10.2"]))
   end
@@ -72,7 +70,7 @@ RSpec.describe("RSpecBetterSpecsAudit") do
 
   def missing_or_extra_cop_errors
     mapping = audit.split("## Mapping table:", 2).fetch(1).split("## Pinned cop status", 2).fetch(0)
-    referenced = mapping.scan(/`(RSpec\/[A-Za-z0-9]+)`/).flatten.uniq.sort
+    referenced = mapping.scan(%r{`(RSpec/[A-Za-z0-9]+)`}).flatten.uniq.sort
     documented = inventory_rows.map { |row| row.fetch(:cop) }.uniq.sort
 
     missing = referenced - documented
