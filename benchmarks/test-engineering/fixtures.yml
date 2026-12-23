@@ -32,4 +32,6 @@ fixtures:
   minitest-lifecycle-contract:
     root: benchmarks/test-engineering/fixtures/minitest-lifecycle-contract
     implementation_files:
+      - Gemfile
+      - Gemfile.lock
       - test/models/order_total_test.rb
