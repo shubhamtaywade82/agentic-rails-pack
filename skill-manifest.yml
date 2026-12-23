@@ -287,7 +287,7 @@ skills:
   rails-security:
     family: security
     path: skills/rails-security/SKILL.md
-    triggers: [security, Rails security, Brakeman, bundler-audit, authentication security, authorization security, CSRF, XSS, SQL injection, SSRF, command injection, security review, security engineering, threat model, threat modeling, security architecture, trust boundary, authorization matrix, tenant isolation, secret management, secret rotation, SSRF architecture, outbound network security, dependency supply chain, CI security, build security, abuse case, security regression, defense in depth, residual risk]
+    triggers: [security, Rails security, Brakeman, bundler-audit, authentication security, authorization security, CSRF, XSS, SQL injection, SSRF, command injection, security review, security engineering, threat model, threat modeling, security architecture, trust boundary, authorization matrix, tenant isolation, secret management, secret rotation, SSRF architecture, outbound network security, dependency supply chain, CI security, build security, abuse case, security regression, defense in depth, residual risk, "data privacy", "privacy lifecycle", "retention", "anonymization", "deletion"]
   ruby-concurrency:
     family: concurrency
     path: skills/ruby-concurrency/SKILL.md

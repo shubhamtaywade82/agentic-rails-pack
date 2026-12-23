@@ -207,3 +207,20 @@ Never claim a clean security scan unless it actually ran.
 
 ## Source foundation
 Ruby on Rails Security Guide. Brakeman and bundler-audit documentation/repositories.
+## Data privacy lifecycle
+
+Treat personal data as a lifecycle concern across collection, storage, processing, caching, jobs, events, and deletion.
+
+- Classify data by sensitivity and minimize collection to what the feature needs.
+- Enforce retention, deletion, anonymization, and propagation rules across database rows, jobs, caches, logs, and events.
+- Prevent sensitive values from leaking through logs, error reports, URLs, caches, exports, or background retries.
+- Test deletion and anonymization paths, including cascades, async jobs, and cached copies.
+- Keep privacy controls explicit and auditable rather than scattered in ad hoc conditionals.
+
+## Agent review checklist additions
+
+- [ ] data classification and minimization are explicit
+- [ ] retention and deletion paths cover jobs, caches, logs, and exports
+- [ ] sensitive values are not logged or leaked
+- [ ] anonymization/deletion is tested
+- [ ] privacy controls are auditable
