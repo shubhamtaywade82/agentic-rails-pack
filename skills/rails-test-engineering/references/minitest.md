@@ -51,7 +51,7 @@ end
 
 ## Assertions
 
-Use assertions that state the contract directly. For equality, the expected value is the first argument and the actual value is the second.
+Use assertions that state the contract directly. For equality, the expected value is the first argument and the actual value is the second. For captured output, keep the expected string in a named variable or heredoc instead of embedding escaped newline sequences in the example.
 
 | Intent | Assertion |
 |---|---|
@@ -62,7 +62,7 @@ Use assertions that state the contract directly. For equality, the expected valu
 | predicate / operator | `assert_predicate(value, :valid?)`, `assert_operator(actual, :>, minimum)` |
 | matching / collection | `assert_match(pattern, string)`, `assert_includes(collection, item)` |
 | exception contract | `error = assert_raises(DomainError) { operation }` |
-| output | `assert_output("expected\n") { operation }`, `assert_silent { operation }` |
+| output | `assert_output(expected_output) { operation }`, `assert_silent { operation }` |
 | explicit failure | `flunk("reason")` |
 
 - Use `refute_equal`, `refute_nil`, `refute_empty`, `refute_includes`, `refute_match`, and other matching refutations when the negative condition is the contract.
