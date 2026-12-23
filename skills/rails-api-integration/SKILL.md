@@ -273,6 +273,7 @@ Load only when needed; the reference is one level deep. Consult a listed pattern
 | Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
 | Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
 | Compatibility/observability depth | [operations.md](references/operations.md) | Moved compatibility and observability guidance. | none |
+| AI-native Rails integration | [references/ai-native-rails.md](references/ai-native-rails.md) | LLM/tool-calling contracts, prompt injection, sensitive data, timeouts, and adversarial tests | none |
 
 ## Agent review checklist
 

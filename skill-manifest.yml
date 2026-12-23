@@ -185,7 +185,7 @@ skills:
   rails-api-integration:
     family: rails
     path: skills/rails-api-integration/SKILL.md
-    triggers: [API contract, API versioning, API compatibility, JSON API, content negotiation, serialization contract, external API integration, HTTP integration, outbound HTTP client, retry policy, HTTP timeout, rate limit, webhook, webhook signature, webhook replay, idempotency key, idempotent request, provider adapter, integration testing, GraphQL, graphql-ruby, GraphQL schema, GraphQL mutation, GraphQL resolver, GraphQL field authorization, GraphQL Dataloader, query complexity, query depth, GraphQL introspection]
+    triggers: [API contract, API versioning, API compatibility, JSON API, content negotiation, serialization contract, external API integration, HTTP integration, outbound HTTP client, retry policy, HTTP timeout, rate limit, webhook, webhook signature, webhook replay, idempotency key, idempotent request, provider adapter, integration testing, GraphQL, graphql-ruby, GraphQL schema, GraphQL mutation, GraphQL resolver, GraphQL field authorization, GraphQL Dataloader, query complexity, query depth, GraphQL introspection, "AI-native Rails", "LLM integration", "structured output", "tool calling", "prompt injection", "RAG", "MCP"]
   rails-reliability-engineering:
     family: reliability
     path: skills/rails-reliability-engineering/SKILL.md
