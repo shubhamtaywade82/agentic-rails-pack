@@ -1,6 +1,8 @@
 version: 1
 owner: rails-test-engineering
 source:
+  minitest: https://github.com/minitest/minitest
+  minitest_mock: https://github.com/minitest/minitest-mock
   rails_testing: https://guides.rubyonrails.org/testing.html
   active_job: https://guides.rubyonrails.org/active_job_basics.html
   rubocop: https://docs.rubocop.org/rubocop/latest/plugins.html
@@ -36,6 +38,13 @@ tools:
     category: coverage
     command: bundle exec rspec
     application_only: true
+  minitest-mock:
+    category: test_doubles
+    gem: minitest-mock
+    optional: true
+    notes:
+      - Minitest 6 extracted Minitest::Mock and Object#stub from the core gem; add this only when the consuming suite uses those APIs
+      - keep the dependency in the test group and verify its locked version
   rspec-rails:
     category: spec_framework
     gem: rspec-rails
