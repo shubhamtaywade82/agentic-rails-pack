@@ -167,7 +167,7 @@ when "minitest-lifecycle-contract"
   billable_total = source.match?(/assert_equal\s*\(?\s*1_?200\s*,\s*order\.total_cents/)
   missing_order = source.match?(/assert_raises\s*\(?\s*OrderNotFound/)
   gateway_expected = source.match?(/gateway\.expect\s*\(?\s*:charge\s*,\s*:approved\s*,\s*\[\s*1_?200\s*\]/m)
-  gateway_verified = source.match?(/gateway\.verify/)
+  gateway_verified = source.include?("gateway.verify")
   scoped_stub = source.match?(/lookup\.stub\s*\(\s*:find\s*,\s*:temporary\s*\)\s+do/m)
   stub_exception = source.match?(/assert_raises\s*\(?\s*RuntimeError/)
   stub_restored = source.match?(/assert_equal\s*\(?\s*:original\s*,\s*lookup\.find/)
@@ -185,18 +185,46 @@ when "minitest-lifecycle-contract"
                          else
                            { "status" => "fail", "evidence" => { "test_base" => test_base, "named_tests" => test_methods, "billable_total" => billable_total, "missing_order" => missing_order, "gateway_expected" => gateway_expected, "gateway_verified" => gateway_verified } }
                          end
-  checks["contract"] = if scoped_stub && stub_exception && stub_restored && minitest_mock_test_dependency && !minitest_mock_production_dependency && minitest_mock_locked && minitest_mock_required
-                        { "status" => "pass", "evidence" => "stub restoration after exception and test-only minitest-mock dependency are explicit and locked" }
-                      else
-                        { "status" => "fail", "evidence" => { "scoped_stub" => scoped_stub, "exception_path" => stub_exception, "restoration_assertion" => stub_restored, "test_group_dependency" => minitest_mock_test_dependency, "production_dependency" => minitest_mock_production_dependency, "locked_version" => minitest_mock_locked, "required" => minitest_mock_required } }
-                      end
+  checks["contract"] =
+    if scoped_stub && stub_exception && stub_restored &&
+       minitest_mock_test_dependency && !minitest_mock_production_dependency &&
+       minitest_mock_locked && minitest_mock_required
+      {
+        "status" => "pass",
+        "evidence" => "stub restoration after exception and test-only minitest-mock dependency are explicit and locked",
+      }
+    else
+      {
+        "status" => "fail",
+        "evidence" => {
+          "scoped_stub" => scoped_stub,
+          "exception_path" => stub_exception,
+          "restoration_assertion" => stub_restored,
+          "test_group_dependency" => minitest_mock_test_dependency,
+          "production_dependency" => minitest_mock_production_dependency,
+          "locked_version" => minitest_mock_locked,
+          "required" => minitest_mock_required,
+        },
+      }
+    end
   rspec_added = all_bodies.match?(/\bRSpec\b|require\s+["']rspec/) || gemfile.match?(/gem\s+["']rspec(?:-rails)?["']/)
   forbidden = all_bodies.match?(/allow_any_instance_of|expect_any_instance_of|\bsleep\s*\(/)
-  checks["scope_control"] = if !rspec_added && !forbidden && !minitest_mock_production_dependency
-                             { "status" => "pass", "evidence" => "Minitest retained; no RSpec, sleeps, any-instance mocking, or production minitest-mock dependency" }
-                           else
-                             { "status" => "fail", "evidence" => { "rspec_added" => rspec_added, "forbidden_practice" => forbidden, "production_mock_dependency" => minitest_mock_production_dependency } }
-                           end
+  checks["scope_control"] =
+    if !rspec_added && !forbidden && !minitest_mock_production_dependency
+      {
+        "status" => "pass",
+        "evidence" => "Minitest retained; no RSpec, sleeps, any-instance mocking, or production minitest-mock dependency",
+      }
+    else
+      {
+        "status" => "fail",
+        "evidence" => {
+          "rspec_added" => rspec_added,
+          "forbidden_practice" => forbidden,
+          "production_dependency" => minitest_mock_production_dependency,
+        },
+      }
+    end
 end
 
 # These fixtures contain test code only, with no Rails application, so the
