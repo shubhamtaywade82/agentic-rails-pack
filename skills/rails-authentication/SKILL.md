@@ -111,6 +111,8 @@ Load only the reference for the boundary being changed, before changing behavior
 | a change alters password reset, login throttling or lockout, re-authentication for sensitive operations, or compromise handling | [references/recovery-and-abuse.md](references/recovery-and-abuse.md) | Password reset and recovery; Login abuse controls; Security-sensitive operations; Compromise response | `password-recovery-contract`, `login-abuse-controls`, `authentication-freshness-boundary` |
 | a change adds API/token authentication, propagates the actor to jobs or services, adds authentication hooks, or changes failure responses | [references/browser-api-and-propagation.md](references/browser-api-and-propagation.md) | Browser authentication versus API authentication; Authentication context propagation; Authentication callbacks and hooks; Failure contracts | `browser-api-auth-boundary`, `authentication-context-propagation` |
 | adding authentication audit/telemetry, reviewing capacity, or choosing and writing authentication tests | [references/operations-and-testing.md](references/operations-and-testing.md) | Observability and audit; Performance and capacity; Performance and reliability; Testing strategy | none |
+| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
+| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
 
 ## Anti-patterns / failure modes
 
@@ -131,9 +133,10 @@ Load only the reference for the boundary being changed, before changing behavior
 - live external provider dependencies in every CI authentication test;
 - raw session IDs/tokens used as metric labels.
 
+
 ## Reference example
 
-Session creation with the full fixation defense: reset_session on privilege change, constant responses, and status codes that match the outcome.
+A concise illustration; see `references/examples.md` for the complete example.
 
 ```ruby
 class User < ApplicationRecord
@@ -144,27 +147,6 @@ class SessionsController < ApplicationController
   def create
     user = User.find_by(email: session_params[:email])
 
-    if user&.authenticate(session_params[:password])
-      reset_session                  # rotate the session identifier on login (fixation defense)
-      session[:user_id] = user.id
-      redirect_to root_url, notice: t(".signed_in")
-    else
-      flash.now[:alert] = t(".invalid") # identical message for unknown email and bad password
-      render :new, status: :unprocessable_entity
-    end
-  end
-
-  def destroy
-    reset_session
-    redirect_to root_url
-  end
-
-  private
-
-  def session_params
-    params.require(:session).permit(:email, :password)
-  end
-end
 ```
 
 ## Agent review checklist
@@ -265,18 +247,4 @@ Use patterns only when their problem shape exists; they are decision aids rather
 
 ## Rails authentication changes
 
-For authentication changes:
-- resolve the Ruby/Rails version and identify the actual mechanism in use before implementation;
-- inspect generated Rails authentication, Devise, custom concerns, middleware, session stores, token stores, and alternate authentication paths;
-- keep authentication and authorization separate and preserve the repository's authoritative policy boundary;
-- authentication and authorization remain separate contracts even when they share request/session plumbing;
-- treat credential material, password reset tokens, session cookies, and bearer tokens as secrets that must not enter logs, jobs, events, or telemetry;
-- model authentication as explicit state transitions: credential verification, session/token establishment, request context, logout, expiry, and revocation;
-- verify session fixation resistance and fresh session state after successful login;
-- define current-session, per-device, global revocation, password-change, and compromise semantics where applicable;
-- treat password recovery as a bounded one-time/expiring authentication protocol with enumeration-safe responses;
-- separate browser session authentication from API/service credentials and verify CSRF semantics rather than disabling protection broadly;
-- propagate actor/tenant attribution without serializing live authentication credentials and re-evaluate authorization at asynchronous boundaries;
-- require fresh authentication for security-sensitive credential/privilege changes when the product/security contract requires it;
-- add deterministic tests for success and rejection paths, expiry, revocation, fixation, recovery replay, and abuse controls;
-- run bin/validate and security tooling, and report only observed verification evidence.
+See [references/changes.md](references/changes.md) for the exhaustive checklist.

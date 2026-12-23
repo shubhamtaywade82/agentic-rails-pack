@@ -105,13 +105,6 @@ Prefer a small stable wire contract over exposing internal Active Record attribu
 
 Do not return third-party payloads directly from an owned API when the provider schema is not part of your public contract.
 
-## Compatibility
-
-Potentially breaking changes include removing/renaming fields, changing field types/nullability, changing status semantics, changing pagination semantics, making optional input required, changing authentication requirements, or narrowing accepted values.
-
-Classify compatibility impact before implementation. Inspect callers and rollout order.
-
-Never call a change backward compatible merely because the server still boots.
 
 ## API versioning
 
@@ -267,26 +260,7 @@ Webhook tests: valid signature, invalid signature, duplicate event, malformed ev
 
 Prefer focused wire-boundary tests over reproducing the whole application for every integration failure.
 
-## Observability
 
-Propagate correlation where applicable across:
-
-inbound request
--> domain operation
--> outbound dependency
--> webhook/job
-
-Record safe structured metadata such as provider, operation, status class, latency, retry count, request/correlation ID, and non-secret idempotency identifiers.
-
-Do not log credentials, signatures, authorization headers, or unnecessary raw payloads.
-
-Use `rails-observability` for the logging/instrumentation contract.
-
-## Rollout compatibility
-
-Consider old/new clients, old/new webhook processors, and old/new queued payloads during rolling deployment.
-
-For provider migrations, isolate provider-specific behavior behind an adapter instead of spreading conditionals through the domain.
 
 ## References
 
@@ -296,37 +270,9 @@ Load only when needed; the reference is one level deep. Consult a listed pattern
 |---|---|---|---|
 | a change adds or alters a `graphql-ruby` schema, type, field, mutation, resolver, or data source | [references/graphql.md](references/graphql.md) | Schema as contract; object, field, mutation, and list authorization; Dataloader batching; query depth and complexity limits; transport and verification | none |
 | a change bootstraps or reviews an API-only Rails application | [references/api-only-applications.md](references/api-only-applications.md) | Middleware; contracts; serialization; auth; rate limits; testing | none |
-
-## Reference example
-
-An external client whose timeout is explicit, whose failure is a typed error, and whose retry/idempotency policy lives at the transport layer.
-
-```ruby
-class ExternalBillingClient
-  TIMEOUT = 5.seconds
-
-  def initialize(transport:)
-    @transport = transport
-  end
-
-  def charge(order)
-    @transport.post("/charges", timeout: TIMEOUT) do |request|
-      request.headers["Idempotency-Key"] = "order-#{order.id}"
-      request.body = { order_id: order.id, amount_cents: order.total_cents }
-    end
-  end
-
-  def charge!(order)
-    response = charge(order)
-    raise ApiError.new(:provider_declined, :unprocessable_entity) unless response.success?
-
-    response
-  end
-end
-
-# Controllers depend on the typed error, not on transport exceptions:
-#   rescue_from ApiError -> { |e| render json: { error: e.code }, status: e.status }
-```
+| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
+| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Compatibility/observability depth | [operations.md](references/operations.md) | Moved compatibility and observability guidance. | none |
 
 ## Agent review checklist
 
@@ -398,19 +344,4 @@ Never claim provider interoperability merely because a fake transport test passe
 
 ## Rails API and integration changes
 
-For API and integration changes:
-- classify the boundary as inbound API, outbound provider, webhook, internal API, or asynchronous integration;
-- resolve Rails/Ruby versions and existing routing, versioning, serializer, authentication, security, and error conventions;
-- treat inbound and third-party payloads as untrusted;
-- define request/response/error contracts explicitly;
-- classify changes as additive or breaking before implementation;
-- isolate provider-specific schemas behind adapters rather than leaking them into the domain;
-- require bounded network timeouts for outbound HTTP;
-- classify retryable versus permanent failures and never use unbounded retries;
-- never retry ambiguous non-idempotent mutations without an idempotency mechanism;
-- verify webhook authenticity before domain processing and make duplicate/replay behavior explicit;
-- make idempotency key scope, persistence, fingerprinting, and duplicate-result semantics explicit;
-- preserve correlation identifiers across request/dependency/job/webhook boundaries where applicable;
-- exclude credentials, signatures, authorization headers, and sensitive payloads from logs/errors;
-- test wire contracts and failure paths with fake transports/request tests;
-- consider old/new client, worker, and webhook compatibility during rollout.
+See [references/changes.md](references/changes.md) for the exhaustive checklist.

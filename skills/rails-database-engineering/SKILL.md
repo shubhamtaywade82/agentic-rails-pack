@@ -229,6 +229,7 @@ Load only when needed; the reference is one level deep. Consult a listed pattern
 | a change sets a transaction isolation level, uses row or advisory locks, or diagnoses a deadlock, lock-wait, or serialization failure | [references/isolation-and-locking.md](references/isolation-and-locking.md) | Isolation levels (`READ COMMITTED` / `REPEATABLE READ` / `SERIALIZABLE`); Row locks (`FOR UPDATE` family); Advisory locks (`pg_advisory_lock`); Optimistic vs pessimistic; Deadlock diagnosis; `SET LOCAL` per-transaction configuration | `isolation-level-contract` |
 | a change uses PostgreSQL features that Active Record does not abstract (`LISTEN`/`NOTIFY`, declarative table partitioning, materialized views, GIN/BRIN/partial/expression indexes, `CREATE INDEX CONCURRENTLY`, stored procedures, `EXPLAIN ANALYZE`) | [references/postgres-features.md](references/postgres-features.md) | PostgreSQL advanced features; `LISTEN/NOTIFY`; partitioning; materialized views; index types; concurrent index creation; stored procedures; `scenic` and `pg_partman` integrations | none |
 | a change plans or reviews production migrations, constraints, nullability transitions, type rewrites, or large backfills | [references/migrations-and-backfills.md](references/migrations-and-backfills.md) | Rolling expand/contract steps, `disable_ddl_transaction!`, `algorithm: :concurrently`, nullability/type safety, and bounded backfills | `expand-contract-migration` |
+| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
 
 ## Agent review checklist
 - [ ] runtime and database versions resolved
@@ -283,14 +284,4 @@ Migration/database changes require both code-level and database-level verificati
 
 ## Rails database/schema changes
 
-For database changes:
-- resolve Rails, adapter, and database versions first;
-- inspect schema, existing indexes/constraints, data volume, and deployment order;
-- treat migrations as rolling-deployment contracts;
-- separate expand/backfill/cutover/contract when compatibility requires it;
-- preserve database invariants with constraints where the database is the authoritative writer boundary;
-- use bounded/idempotent backfills;
-- make transaction, locking (`select_for_update` / `with_lock` ordering), isolation, `counter_cache` / atomic counters, `strict_loading`, partial indexes, and multi-tenant scoping explicit (see `references/isolation-and-locking.md`);
-- size connection pools against aggregate application concurrency and database limits;
-- require query-plan evidence for query/index performance claims;
-- test migration and database behavior at the owning boundary.
+See [references/changes.md](references/changes.md) for the exhaustive checklist.

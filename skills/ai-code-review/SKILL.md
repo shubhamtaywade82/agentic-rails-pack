@@ -119,29 +119,15 @@ Return: (1) concise disposition; (2) Standards assessment; (3) Specification ass
 
 Use `references/review-ledger-template.md` to preserve review evidence and learning; use `references/training-curriculum.md` for deliberate reviewer practice.
 
-## Minimality and side-effect boundaries
-
-Only after correctness and security have been assessed, review whether code, dependencies, indirection, or speculative flexibility can be removed without weakening the contract. Smaller code is not automatically safer. Never simplify away authorization, validation, accessibility, observability, tests, transactions, database constraints, or recovery controls.
-
-Do not execute production deployments, destructive data operations, secret rotation, permission changes, releases, or merges without separate explicit authorization and suitable tool permissions.
 
 ## Reference example
 
-A review finding must identify a reproducible failure scenario, rather than only saying that the code is unsafe:
+See `references/findings-example.md` for the complete example.
 
-```markdown
-## Findings
-
-- **[P1] Order lookup is not scoped to the current tenant**
-  - Location: `app/controllers/orders_controller.rb:18`
-  - Scenario: an authenticated user supplies an order ID owned by another tenant.
-  - Impact: the request can disclose a record outside the user's authorized scope.
-  - Evidence: the lookup uses `Order.find(params[:id])`; no later authorization check protects this action.
-  - Action: scope the lookup through the server-derived tenant and add a request test that asserts cross-tenant access is denied.
-  - Status: confirmed after tracing the request path and verifying the authorization boundary.
+```ruby
+# example in references/findings-example.md
 ```
 
-This is an illustrative report shape, not a claim about any real repository. Only use a concrete location and mark a finding confirmed after verifying the actual code path.
 
 ## Agent review checklist
 
@@ -174,6 +160,8 @@ Inspecting diffs without callers; trusting unverified AI claims or clean scanner
 | Writing review comments | [comment-examples.md](references/comment-examples.md) | Concrete findings versus preferences. |
 | Recording review evidence | [review-ledger-template.md](references/review-ledger-template.md) | Compare findings, false positives and misses. |
 | Training review judgment | [training-curriculum.md](references/training-curriculum.md) | Eight-week deliberate-practice plan. |
+| Load when needed | [findings-example.md](references/findings-example.md) | Moved deep content. |
+| Load when needed | [minimality-boundaries.md](references/minimality-boundaries.md) | Moved deep content. |
 
 ## Verification
 

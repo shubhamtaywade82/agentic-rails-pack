@@ -98,74 +98,8 @@ Load only the reference for the boundary being changed, before changing behavior
 | a change alters inbound queues, bounds, burst behavior, event ordering, duplicate handling, or the hand-off to downstream processing | [references/buffering-and-ordering.md](references/buffering-and-ordering.md) | Bounded buffering; Backpressure; Burst handling; Ordering and duplicates; Downstream hand-off | `message-handler-boundary` |
 | a change adds or alters staleness detection, missing-event handling, timestamps, gap recovery, or the behavior when data is unavailable | [references/freshness-and-recovery.md](references/freshness-and-recovery.md) | Freshness contract; Stale-feed detection; Missing events and gaps; Event time versus processing time; Failure semantics | `broker-capacity` |
 | a change touches subscription registry state, cache consistency, thread-safe feed state, or the tests and fakes for any of the above | [references/state-and-testing.md](references/state-and-testing.md) | Subscription state; Thread-safe registry; Cache consistency; Deterministic fake-client tests | `message-observability` |
+| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
 
-## Reference example
-
-A supervised consumer whose callbacks only enqueue, whose buffer is bounded, and whose reconnect re-establishes subscriptions explicitly:
-
-```ruby
-# app/feeds/market_feed_consumer.rb
-#
-# The client is injected so tests can pass a fake. Callbacks never do
-# business work: they validate, time-stamp, and enqueue.
-class MarketFeedConsumer
-  HEARTBEAT_TIMEOUT = 15 # seconds; must be shorter than the provider's idle drop
-  BUFFER_BOUND = 10_000   # bounded: burst beyond this drops oldest with a metric
-
-  def initialize(client:, buffer:, logger: Rails.logger)
-    @client = client
-    @buffer = buffer
-    @logger = logger
-    @subscriptions = []
-    @last_event_at = nil
-  end
-
-  def subscribe(instrument)
-    @subscriptions << instrument
-    @client.subscribe(instrument)
-  end
-
-  def start
-    install_callbacks
-    @client.connect
-    self
-  end
-
-  def stop
-    @client.close            # provider gets a clean close, not a TCP drop
-    @buffer.clear
-  end
-
-  def stale?(now: Process.clock_gettime(Process::CLOCK_MONOTONIC))
-    @last_event_at.nil? || (now - @last_event_at) > HEARTBEAT_TIMEOUT
-  end
-
-  private
-
-  def install_callbacks
-    @client.on_tick do |payload|
-      @last_event_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      event = normalize(payload) or next
-      @buffer << event        # bounded queue; overflow policy decided here
-    end
-    @client.on_disconnect { ReconnectJob.perform_later(self.class.name) }
-  end
-
-  def normalize(payload)
-    return nil unless payload["token"] && payload["price"]
-    return nil if @buffer.seen?(payload["token"]) # provider may redeliver
-
-    {
-      "token" => payload["token"],
-      "price" => BigDecimal(payload["price"]),
-      "event_time" => Time.at(payload["ts"]),   # event time, not arrival time
-      "received_at" => @last_event_at
-    }
-  end
-end
-```
-
-`ReconnectJob` re-enters through `subscribe` for each saved instrument: resubscription is explicit, never assumed.
 
 ## Agent review checklist
 

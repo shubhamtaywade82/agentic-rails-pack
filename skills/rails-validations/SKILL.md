@@ -104,6 +104,7 @@ Load only the reference for the boundary being changed, before changing behavior
 | a change adds custom validation methods or validators, validates associations, uses strict validation, or adds validation callbacks | [references/custom-associated-strict.md](references/custom-associated-strict.md) | Custom validation methods; Associated validation; Strict validations; Validation callbacks | `validation-custom-validator`, `validation-associated-graph`, `validation-strict-failure`, `validation-callback-boundary` |
 | a change validates uniqueness or concurrent invariants, or writes through paths that skip validation | [references/uniqueness-and-bypass.md](references/uniqueness-and-bypass.md) | Uniqueness and concurrent invariants; Validation bypass paths | `validation-uniqueness-database-contract`, `validation-bypass-audit` |
 | validation errors cross an API/form/controller boundary, or a validation has performance or tenant-isolation impact | [references/integration-performance-security.md](references/integration-performance-security.md) | API, form, and controller integration; Performance; Security and tenant isolation | none |
+| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
 
 ## Implementation procedure
 
@@ -139,9 +140,10 @@ Watch for:
 - bulk write paths that bypass the only protection;
 - validation callbacks with external side effects.
 
+
 ## Reference example
 
-A reusable each-validator with an I18n-ready error key, plus an invariant the database constraint ultimately enforces.
+A concise illustration; see `references/examples.md` for the complete example.
 
 ```ruby
 class CurrencyValidator < ActiveModel::EachValidator
@@ -152,24 +154,6 @@ class CurrencyValidator < ActiveModel::EachValidator
 
     record.errors.add(attribute, :unsupported_currency, value: value) unless SUPPORTED.include?(value)
   end
-end
-
-class Invoice < ApplicationRecord
-  validates :currency, currency: true, presence: true
-
-  validate :due_on_is_future
-
-  private
-
-  def due_on_is_future
-    return if due_on.blank? || due_on > Date.current
-
-    errors.add(:due_on, "must be in the future")
-  end
-end
-
-# The database check constraint remains the last line of defense under
-# concurrent writers; model validation is feedback, not the guarantee.
 ```
 
 ## Agent review checklist
