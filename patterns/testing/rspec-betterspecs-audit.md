@@ -112,6 +112,18 @@ This matrix is generated as a contract against the installed extension's `config
 
 The pack's root config explicitly enables/configures the cops marked "explicit"; the other non-pending cops inherit the extension default. The two todo entries are material: `RSpec/ExampleLength` and `RSpec/MultipleExpectations` have per-file exclusions covering many existing specs. The pack therefore does **not** claim those rules are active for every file today.
 
+For consumers who choose to prohibit the legacy should-based expectation API at runtime, use RSpec's supported syntax configuration in the consuming project's RSpec helper:
+
+```ruby
+RSpec.configure do |config|
+  config.expect_with :rspec do |expectations|
+    expectations.syntax = :expect
+  end
+end
+```
+
+The pack does not impose that runtime setting on consuming repositories.
+
 `RSpecRails/HaveHttpStatus` is deliberately outside this base-cop matrix. It belongs to `rubocop-rspec_rails`, which appears in `data/rubocop/plugins.yml` as an optional downstream plugin but is not present in this pack's `Gemfile.lock` or `.rubocop.yml`.
 
 
