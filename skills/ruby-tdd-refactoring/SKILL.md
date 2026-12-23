@@ -222,3 +222,19 @@ Use property-based tests to check invariants over generated inputs, not to repla
 - [ ] shrinking produces a useful counterexample
 - [ ] stateful tests clean up resources
 - [ ] property tests complement, not replace, example tests
+
+## AST-based refactoring
+
+Use AST-based refactoring only after verifying that a suitable parser and transformation tool is available in the project.
+
+- Check for `parser`, `rubocop-ast`, `syntax_tree`, `prism`, or project-specific tooling before proposing AST transformations.
+- Prefer small, reviewable transformations with tests; never assume a transformation preserves behavior without verification.
+- Treat AST edits as mechanical assistance, not a substitute for design review.
+- Keep refactoring steps incremental and reversible.
+
+## Agent review checklist additions
+
+- [ ] parser/transformation tool availability is verified
+- [ ] transformation is small and reviewable
+- [ ] behavior is verified after each step
+- [ ] design intent is preserved
