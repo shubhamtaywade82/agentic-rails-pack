@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
+> **Current milestone:** Iteration 215 — Version-aware Rails Minitest consumer evaluation
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -762,3 +762,7 @@ Extends `ruby-oop`, `ruby-object-composition` and `ruby-tdd-refactoring` in plac
 ## Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
 
 Adds the six remaining `rails-adversarial` fixtures from issue #94: unsafe migration, context/schema hallucination, RSpec isolation failure, STI/polymorphic boundary errors, replica/shard consistency, and agent context gate. Each fixture includes a visible Minitest contract, withheld production-condition test, naive negative control, reference solution, eval contract, and campaign/registry/manifest registration. Evaluation files rise from 182 to 188; evaluation cases rise from 688 to 700. Details are in `CHANGELOG.md` under Iteration 213.
+
+## Iteration 215 — Version-aware Rails Minitest consumer evaluation
+
+Iteration 215 completes the Minitest consumer reference and benchmark wiring under `rails-test-engineering`. It documents Minitest 5 versus Minitest 6 mock/stub packaging, adds a Minitest 6 consumer fixture/reference solution, extends the verifier and system-spec guard, and corrects the executable TDD example spec's lint issues. The pack's own implementation tests remain RSpec-only.
