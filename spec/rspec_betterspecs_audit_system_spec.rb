@@ -25,16 +25,7 @@ RSpec.describe("RSpecBetterSpecsAudit") do
   end
 
   it "keeps the RSpec Rails status cop explicitly optional" do
-    catalog = YAML.safe_load_file(File.join(ROOT_DIR, "data/rubocop/plugins.yml"))
-    plugin_names = catalog.fetch("plugins").map { |plugin| plugin.fetch("name") }
-    locked = File.read(File.join(ROOT_DIR, "Gemfile.lock"), encoding: "UTF-8")
-    loaded_plugins = Array(project_config.fetch("plugins"))
-
-    expect([
-      plugin_names.include?("rubocop-rspec_rails"),
-      locked.include?("rubocop-rspec_rails ("),
-      loaded_plugins.include?("rubocop-rspec_rails"),
-    ]).to(eq([true, false, false]))
+    expect(optional_rspec_rails_plugin_state).to(eq([true, false, false]))
   end
 
   private
@@ -42,7 +33,9 @@ RSpec.describe("RSpecBetterSpecsAudit") do
   def cop_inventory_errors
     inventory_rows.flat_map do |row|
       cop = row.fetch(:cop)
-      defaults = extension_defaults.fetch(cop, {})
+      next ["#{cop}: missing from the installed extension"] unless extension_defaults.key?(cop)
+
+      defaults = extension_defaults.fetch(cop)
       todo = todo_config.fetch(cop, {})
       actual_default = enabled_state(defaults.fetch("Enabled", true))
       actual_project = project_config.key?(cop) ? "explicit" : "inherited"
@@ -79,6 +72,21 @@ RSpec.describe("RSpecBetterSpecsAudit") do
     errors << "missing inventory rows: #{missing.join(", ")}" unless missing.empty?
     errors << "unused inventory rows: #{extra.join(", ")}" unless extra.empty?
     errors
+  end
+
+  def optional_rspec_rails_plugin_state
+    catalog = YAML.safe_load_file(File.join(ROOT_DIR, "data/rubocop/plugins.yml"))
+    plugin_names = %w[official third_party].flat_map do |section|
+      catalog.fetch(section).map { |plugin| plugin.fetch("name") }
+    end
+    locked = File.read(File.join(ROOT_DIR, "Gemfile.lock"), encoding: "UTF-8")
+    loaded_plugins = Array(project_config.fetch("plugins"))
+
+    [
+      plugin_names.include?("rubocop-rspec_rails"),
+      locked.include?("rubocop-rspec_rails ("),
+      loaded_plugins.include?("rubocop-rspec_rails"),
+    ]
   end
 
   def enabled_state(value)
