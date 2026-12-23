@@ -300,3 +300,10 @@ Rails has no automatic query-plan logging. Inspect plans explicitly with `relati
 - Active Record `EXPLAIN`: https://guides.rubyonrails.org/active_record_querying.html#running-explain
 
 These features are Postgres-specific. The `rails-database-engineering` skill owns the migration and constraint boundary; this reference documents what is available beyond the Active Record abstraction.
+
+## Advanced PostgreSQL and multi-database
+
+- Verify PostgreSQL version and extension availability before using partitioning, materialized views, GIN/BRIN indexes, `LISTEN`/`NOTIFY`, or stored procedures.
+- Treat multi-database and replica setups as consistency boundaries; account for replication lag and read-after-write behavior.
+- Keep migrations and schema changes compatible with rolling deploys and both database roles.
+- Document tenant, shard, and replica assumptions in the owning boundary.

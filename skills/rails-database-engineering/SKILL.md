@@ -195,6 +195,7 @@ Choose explicitly between:
 Bulk writes bypass portions of the model lifecycle. Test the database state and any downstream side effects separately.
 
 ## Multi-database and roles
+Advanced Postgres/multi-db behavior: verify version/extension support, replication lag, and rolling-deploy compatibility; see references/postgres-features.md.
 When Rails uses multiple databases, replicas, or shards, identify:
 - writer vs reader role;
 - connection pool per role/database;

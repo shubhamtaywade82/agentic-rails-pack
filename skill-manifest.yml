@@ -156,7 +156,7 @@ skills:
     compatibility:
       ruby: ">= 3.2"
       rails: ">= 7.1"
-    triggers: [database migration, Active Record migration, schema change, index, unique constraint, foreign key, check constraint, database constraint, backfill, transaction, isolation, row lock, pessimistic locking, deadlock, connection pool, pool exhaustion, query plan, EXPLAIN, zero downtime migration, expand contract, PostgreSQL, db:seed, seeds.rb, seed data, idempotent seeds]
+    triggers: [database migration, Active Record migration, schema change, index, unique constraint, foreign key, check constraint, database constraint, backfill, transaction, isolation, row lock, pessimistic locking, deadlock, connection pool, pool exhaustion, query plan, EXPLAIN, zero downtime migration, expand contract, PostgreSQL, db:seed, seeds.rb, seed data, idempotent seeds, "advanced PostgreSQL", "multi-database", "replication lag", "partitioning", "materialized view"]
     work_kinds: [migrate]
   rails-observability:
     family: rails
