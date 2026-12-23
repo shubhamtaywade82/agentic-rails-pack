@@ -250,22 +250,6 @@ Load only the reference for the boundary being changed. Each reference is self-c
 |---|---|---|---|
 | a change chooses or alters JavaScript delivery, Turbo, Stimulus, import maps, or bundling strategy | [references/javascript-strategy.md](references/javascript-strategy.md) | Strategy choices; decision rules; verification | none |
 
-## References
-
-Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
-
-| Load when | Reference | Covers | Patterns |
-|---|---|---|---|
-| a change chooses or alters JavaScript delivery, Turbo, Stimulus, import maps, or bundling strategy | [references/javascript-strategy.md](references/javascript-strategy.md) | Strategy choices; decision rules; verification | none |
-
-## References
-
-Load only the reference for the boundary being changed. Each reference is self-contained and one level deep.
-
-| Load when | Reference | Covers | Patterns |
-|---|---|---|---|
-| a change chooses or alters JavaScript delivery, Turbo, Stimulus, import maps, or bundling strategy | [references/javascript-strategy.md](references/javascript-strategy.md) | Strategy choices; decision rules; verification | none |
-
 ## Source foundation
 
 Primary sources:

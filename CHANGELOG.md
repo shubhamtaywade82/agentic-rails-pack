@@ -5,6 +5,15 @@
 - Evaluation files rise from 182 to 188; evaluation cases rise from 688 to 700. The adversarial fixture family now has 15 fixtures.
 - Verification: `scripts/verify_rails_adversarial_eval.rb` through the system spec (7 examples, 0 failures), plus `validate_evals.rb`, `audit_corpus_quality.rb`, `audit_benchmark_quality.rb`, `audit_skill_routing.rb`, `audit_documentation_consistency.rb`, and `audit_repository_completeness.rb`.
 
+## Iteration 213 — Object design rules
+
+- `ruby-oop` gains collaborator-knowledge rules (Law of Demeter, with fluent chains and data traversal exempt) and Template Method hook rules.
+- `ruby-object-composition` gains role-over-type-check rules, with one contract test shared by every player and its doubles.
+- `ruby-tdd-refactoring` says what to assert for each kind of message and how to share a role contract. The rule to double only at system boundaries is unchanged.
+- Four evaluation cases under `evals/object-design/`, one of which requires a fluent chain to be left unchanged. The evaluation inventory moves from 684 to 688 cases. A new `object-design` campaign (fixtures and reference solutions under `benchmarks/object-design/`) grades them with the design-pattern verifier, which now takes its registry from the evaluation category. One run by helper agents, outside the repository adapter lane and with results not committed, passed 12 of 12 with the skills and 12 of 12 without them, so no lift is shown.
+- The source maps add *Practical Object-Oriented Design*; the rules and examples are written for this repository.
+- `spec/object_design_rules_skill_spec.rb` pins the rules. It checks text and registration, not agent behavior.
+
 ## Iteration 212 — Structured event reporting and tenant isolation review coverage
 
 - Closed the two remaining uncovered registered patterns without adding duplicate skills or patterns.
@@ -12,14 +21,6 @@
 - Consolidated the accidentally triplicated `## References` table in `skills/rails-observability/SKILL.md` into one table naming `instrumentation-event` and `structured-event-reporting`, and documented `Rails.event` rules in `references/instrumentation.md`.
 - Updated README, CLAUDE.md, and docs/IMPLEMENTATION_HANDOFF.md inventory counts and the `TODO.md` recheck note.
 - Verification: `validate_evals.rb`, `validate_skills.rb`, `audit_corpus_quality.rb`, `audit_benchmark_quality.rb`, `audit_skill_routing.rb`, `audit_documentation_consistency.rb`, `audit_repository_completeness.rb`, and `audit_release_readiness.rb` pass; `bin/validate` exits 0 on the clean tree before the push.
-## Iteration 213 — Object design rules
-
-- `ruby-oop` gains collaborator-knowledge rules (Law of Demeter, with fluent chains and data traversal exempt) and Template Method hook rules.
-- `ruby-object-composition` gains role-over-type-check rules, with one contract test shared by every player and its doubles.
-- `ruby-tdd-refactoring` says what to assert for each kind of message and how to share a role contract. The rule to double only at system boundaries is unchanged.
-- Four evaluation cases under `evals/object-design/`, one of which requires a fluent chain to be left unchanged. The evaluation inventory moves from 674 to 678 cases. A new `object-design` campaign (fixtures and reference solutions under `benchmarks/object-design/`) grades them with the design-pattern verifier, which now takes its registry from the evaluation category. One run by helper agents, outside the repository adapter lane and with results not committed, passed 12 of 12 with the skills and 12 of 12 without them, so no lift is shown.
-- The source maps add *Practical Object-Oriented Design*; the rules and examples are written for this repository.
-- `spec/object_design_rules_skill_spec.rb` pins the rules. It checks text and registration, not agent behavior.
 
 ## Iteration 211 — Messaging, distributed-systems, reliability, and transaction-isolation coverage recheck
 
