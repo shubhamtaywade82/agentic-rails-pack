@@ -198,7 +198,7 @@ skills:
   rails-release-engineering:
     family: operations
     path: skills/rails-release-engineering/SKILL.md
-    triggers: [release engineering, release management, release readiness, CI/CD release, artifact promotion, artifact provenance, deployment gate, release gate, progressive delivery, canary release, staged rollout, environment parity, rollback, roll-forward, release health, release evidence, deployment verification, deployment, hosting, production, environment, release, Kamal, Kamal 2, registry-free deploy, Thruster]
+    triggers: [release engineering, release management, release readiness, CI/CD release, artifact promotion, artifact provenance, deployment gate, release gate, progressive delivery, canary release, staged rollout, environment parity, rollback, roll-forward, release health, release evidence, deployment verification, deployment, hosting, production, environment, release, Kamal, Kamal 2, registry-free deploy, Thruster, "feature flag", "kill switch", "flag cleanup"]
     work_kinds: [release]
   rails-external-stream-ingestion:
     family: rails

@@ -308,3 +308,13 @@ See [references/changes.md](references/changes.md) for the exhaustive checklist.
 - immutable source/artifact identity
 - rollback or roll-forward
 - user-impact
+
+## Feature-flag lifecycle
+
+Feature flags are temporary release controls with an owner, rollout plan, and removal plan.
+
+- Define targeting, default state, and kill-switch behavior explicitly.
+- Keep authorization and job behavior correct in on, off, and partial-rollout states.
+- Test both flag states and transitions.
+- Remove flags and dead branches after rollout.
+- Record ownership, expiry, and cleanup.
