@@ -103,7 +103,7 @@ gateway.verify
 - Treat process workers and thread workers differently. Threads share process memory; protect or eliminate mutable global/class state and shared resources. Processes isolate memory but can still collide on databases, ports, files, queues, and external services.
 - Use worker-aware database setup and unique temporary paths/ports/names. Avoid fixed ports, shared output files, global arrays, and order-dependent constants.
 - Keep random ordering enabled unless there is a measured reason to change it. A failure that appears only under one seed is a test isolation defect to diagnose, not a reason to pin the suite permanently to that seed.
-- Do not add parallelization until tests are safe and the measured suite benefits from it. See `references/determinism-and-flakiness.md` and `references/parallelism-performance-ci.md` for suite-level policies.
+- Do not add parallelization until tests are safe and the measured suite benefits from it. See the determinism-and-flakiness and parallelism-performance-ci references for suite-level policies.
 
 ## Anti-patterns
 
