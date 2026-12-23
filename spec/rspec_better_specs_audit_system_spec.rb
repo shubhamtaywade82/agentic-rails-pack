@@ -85,9 +85,10 @@ RSpec.describe("RSpecBetterSpecsAudit") do
   end
 
   def mapped_cop_names
-    audit.split("## Mapping table:", 2).fetch(1)
-      .split("## Pinned cop status", 2).fetch(0)
-      .scan(%r{`(RSpec/[A-Za-z0-9]+)`}).flatten.uniq.sort
+    mapping_section = audit.split("## Mapping table:", 2).fetch(1)
+    mapping_table = mapping_section.split("## Pinned cop status", 2).fetch(0)
+
+    mapping_table.scan(%r{`(RSpec/[A-Za-z0-9]+)`}).flatten.uniq.sort
   end
 
   def documented_cop_names
