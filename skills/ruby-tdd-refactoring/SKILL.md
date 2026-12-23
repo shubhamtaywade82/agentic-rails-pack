@@ -185,6 +185,7 @@ Load only when needed; the reference is one level deep. Consult a listed pattern
 
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
+| AST-based refactoring or parser/transformation work | [references/ast-refactoring.md](references/ast-refactoring.md) | Tool availability; safe mechanical transformations; boundaries; verification | none |
 | writing or reviewing test assertions, doubles, or mocks | [references/test-quality.md](references/test-quality.md) | Good and bad tests; tautological tests; verifying through the interface; when to mock; designing for doubles | `regression-test`, `rspec-verifying-doubles` |
 
 ## Verification
