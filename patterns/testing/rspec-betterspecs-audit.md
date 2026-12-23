@@ -44,7 +44,7 @@ This audit pattern is the cross-reference layer that maps all 19 betterspecs.org
 ## Implementation procedure
 
 1. Inspect the consuming repository's locked `rubocop-rspec` version, root config, inherited configs, and todo exclusions. Use `rubocop --show-cops` to confirm effective cop settings.
-2. Run the consuming repository's configured RuboCop command against the affected spec files; when narrowing the run, use actual `RSpec/CopName` identifiers supported by that installed version.
+2. Run the consuming repository's configured RuboCop command against the affected spec files; when narrowing the run, use actual cop identifiers supported by that installed version.
 3. Cross-reference each offense against the mapping table below.
 4. For rules marked **pattern**, load the named pattern in `patterns/testing/` and apply its procedure.
 5. For rules marked **reference**, load the named file in `skills/rails-test-engineering/references/`.
