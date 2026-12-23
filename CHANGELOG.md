@@ -5,7 +5,7 @@
 - Consolidated the accidentally triplicated `## References` table in `skills/rails-observability/SKILL.md` into one table naming `instrumentation-event` and `structured-event-reporting`, and documented `Rails.event` rules in `references/instrumentation.md`.
 - Updated README, CLAUDE.md, and docs/IMPLEMENTATION_HANDOFF.md inventory counts and the `TODO.md` recheck note.
 - Verification: `validate_evals.rb`, `validate_skills.rb`, `audit_corpus_quality.rb`, `audit_benchmark_quality.rb`, `audit_skill_routing.rb`, `audit_documentation_consistency.rb`, `audit_repository_completeness.rb`, and `audit_release_readiness.rb` pass; `bin/validate` exits 0 on the clean tree before the push.
-## Iteration 212 — Object design rules
+## Iteration 213 — Object design rules
 
 - `ruby-oop` gains collaborator-knowledge rules (Law of Demeter, with fluent chains and data traversal exempt) and Template Method hook rules.
 - `ruby-object-composition` gains role-over-type-check rules, with one contract test shared by every player and its doubles.
