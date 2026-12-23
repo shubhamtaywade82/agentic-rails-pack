@@ -43,12 +43,13 @@ This audit pattern is the cross-reference layer that maps all 19 betterspecs.org
 
 ## Implementation procedure
 
-1. Run the pack lint command (`agentic-rails-pack#commands.lint`) with `--only RSpec` on the changed spec files; collect every `RSpec/*` offense.
-2. Cross-reference each offense against the mapping table below.
-3. For rules marked **pattern**, load the named pattern in `patterns/testing/` and apply its procedure.
-4. For rules marked **reference**, load the named file in `skills/rails-test-engineering/references/`.
-5. For rules marked **out of scope**, decide explicitly whether to adopt the rule at the repository level (e.g. add a `lib/tasks/test_speed.rake` or a Guardfile); do not silently enforce or silently ignore.
-6. Re-run that lint command (`agentic-rails-pack#commands.lint` with `--only RSpec`) and the focused spec file until clean.
+1. Inspect the consuming repository's locked `rubocop-rspec` version, root config, inherited configs, and todo exclusions. Use `rubocop --show-cops` to confirm effective cop settings.
+2. Run the consuming repository's configured RuboCop command against the affected spec files; when narrowing the run, use actual `RSpec/CopName` identifiers supported by that installed version.
+3. Cross-reference each offense against the mapping table below.
+4. For rules marked **pattern**, load the named pattern in `patterns/testing/` and apply its procedure.
+5. For rules marked **reference**, load the named file in `skills/rails-test-engineering/references/`.
+6. For rules marked **out of scope**, decide explicitly whether to adopt the rule at the repository level (e.g. add a `Guardfile`); do not silently enforce or silently ignore.
+7. Re-run the repository's configured lint command and focused spec file until clean.
 
 ## Mapping table: betterspecs.org → existing enforcement
 
