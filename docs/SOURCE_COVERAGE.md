@@ -601,10 +601,12 @@ Primary references:
 
 ## Rails test engineering
 
-This layer covers test-boundary selection, request/integration/system testing, Active Job testing, mailer and Action Cable testing, fixtures/factories, deterministic time and asynchronous tests, database isolation, parallel tests, flaky-test diagnosis, test-suite performance, CI test strategy, eager-load testing, and test-doubles at real external boundaries.
+This layer covers test-boundary selection, request/integration/system testing, Active Job testing, mailer and Action Cable testing, fixtures/factories, deterministic time and asynchronous tests, database isolation, parallel tests, flaky-test diagnosis, test-suite performance, CI test strategy, eager-load testing, and test-doubles at real external boundaries. RSpec is documented as a consumer-suite option; Minitest remains the Rails default and has a dedicated version-aware reference. The Minitest reference distinguishes Minitest 5's bundled mock/stub support from Minitest 6's separate `minitest-mock` package and keeps that optional dependency test-only.
 
 Artifacts:
 - `skills/rails-test-engineering/SKILL.md`
+- `skills/rails-test-engineering/references/minitest.md`
+- `skills/rails-test-engineering/references/rspec.md`
 - `patterns/testing/test-boundary-selection.md`
 - `patterns/testing/deterministic-async-test.md`
 - `patterns/testing/parallel-safe-test.md`
