@@ -27,6 +27,10 @@ RSpec.describe("RSpecBetterSpecsAudit") do
   it "keeps the RSpec Rails status cop explicitly optional" do
     expect(optional_rspec_rails_plugin_state).to(eq([true, false, false]))
   end
+  it "documents the exact runtime configuration for expect-only syntax" do
+    expect(audit).to(include("expectations.syntax = :expect"))
+  end
+
 
   private
 
