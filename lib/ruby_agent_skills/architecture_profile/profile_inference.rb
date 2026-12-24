@@ -24,6 +24,7 @@ module RubyAgentSkills
           "rationale" => "ArchSpec explicitly declares the vanilla Rails architecture.",
         }
       end
+
       nil
     end
 
@@ -57,6 +58,7 @@ module RubyAgentSkills
       visited = Set.new
       until current.nil? || visited.include?(current)
         return true if current == ancestor_id
+
         visited.add(current)
         current = Array(profiles.dig(current, "extends")).first
       end
