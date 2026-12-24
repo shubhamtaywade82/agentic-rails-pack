@@ -1,0 +1,203 @@
+schema_version: 1
+catalog: rails-architecture-enforcement
+version: "1.0"
+status: proposed
+standards_catalog: docs/RAILS_ARCHITECTURE_STANDARDS.md
+decisions_catalog: docs/RAILS_ARCHITECTURE_DECISION_CATALOG.md
+matrix: docs/RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md
+classification:
+  - opt_in_deterministic
+  - runtime_invariant
+  - project_contract
+  - hybrid_evidence
+  - human_decision
+  - pack_governance_only
+consumer_evidence_fields:
+  - target_repository
+  - target_revision
+  - tool_and_version
+  - command
+  - exit_status
+  - result_location
+  - skipped_controls
+rules:
+  - id: RA-001
+    classification: pack_governance_only
+    primary_owner: rails-architecture
+    supporting_owners: [rails-design-decision, rails-production-runtime]
+    controls: [ruby_version_inspection, rails_version_inspection, lockfile_inspection, application_support_matrix]
+    consumer_setup: [preflight_version_check, supported_runtime_ci_matrix]
+    stage: preflight
+    failure_policy: fail_unsupported_or_missing_required_context
+    blind_spot: "Pack compatibility metadata validates the pack, not every consuming application's API usage."
+  - id: RA-002
+    classification: pack_governance_only
+    primary_owner: rails-architecture
+    supporting_owners: []
+    controls: [skill_manifest, routing_contract, routing_audit]
+    consumer_setup: [agent_skill_routing, owner_skill_selection]
+    stage: preflight
+    failure_policy: review_unexplained_capability_duplication
+    blind_spot: "Routing audits validate the pack's skill map, not the domain ownership of arbitrary application code."
+  - id: RA-003
+    classification: opt_in_deterministic
+    primary_owner: rails-executable-architecture
+    supporting_owners: [rails-zeitwerk, rails-architecture]
+    controls: [archspec, packwerk, zeitwerk_check]
+    consumer_setup: [archspec_rules, shrink_only_archspec_todo, packwerk_package_boundaries, ci_jobs]
+    stage: pull_request
+    failure_policy: fail_new_declared_boundary_violations
+    blind_spot: "Tools enforce declared constraints only; Packwerk core does not detect every duck-typed dependency."
+  - id: RA-004
+    classification: project_contract
+    primary_owner: rails-architecture
+    supporting_owners: [rails-api-integration, rails-event-driven-messaging, rails-engines-railties-engineering]
+    controls: [api_schema, event_schema, consumer_contract, engine_public_api]
+    consumer_setup: [versioned_contract_artifacts, consumer_compatibility_checks]
+    stage: pull_request
+    failure_policy: fail_contract_breakage_or_unapproved_boundary_change
+    blind_spot: "Schemas cannot infer domain ownership or all semantic compatibility."
+  - id: RA-005
+    classification: hybrid_evidence
+    primary_owner: rails-architecture
+    supporting_owners: [rails-structural-analysis, ruby-domain-modeling, ruby-service-objects]
+    controls: [reek, flay, flog, rubycritic, responsibility_review]
+    consumer_setup: [optional_structural_analyzers, reviewer_responsibility_map]
+    stage: pull_request
+    failure_policy: advisory_findings_until_review_confirms_boundary_regression
+    blind_spot: "Smell and complexity metrics do not determine the correct domain owner."
+  - id: RA-006
+    classification: human_decision
+    primary_owner: rails-design-decision
+    supporting_owners: [rails-architecture]
+    controls: [s0_s3_scope_classification, idd, adr, approval]
+    consumer_setup: [idd_process, s3_architect_approval, adr_repository_convention]
+    stage: design
+    failure_policy: block_s2_s3_without_required_artifact_and_approval
+    blind_spot: "Abstraction suitability and reversal cost require contextual judgment."
+  - id: RA-007
+    classification: runtime_invariant
+    primary_owner: rails-database-engineering
+    supporting_owners: [rails-data-modeling, rails-validations, rails-associations]
+    controls: [not_null_constraints, unique_constraints, foreign_keys, check_constraints, schema_review]
+    consumer_setup: [invariant_constraint_mapping, legacy_data_audit, safe_constraint_rollout]
+    stage: migration_and_runtime
+    failure_policy: block_missing_durable_constraint_for_required_invariant
+    blind_spot: "The database enforces only invariants actually modeled as constraints."
+  - id: RA-008
+    classification: opt_in_deterministic
+    primary_owner: rails-database-engineering
+    supporting_owners: [rails-git-hooks, rails-quality-gate, rails-production-runtime, rails-release-engineering]
+    controls: [strong_migrations, migration_status, expand_contract_review, lock_and_backfill_review]
+    consumer_setup: [strong_migrations_dependency, migration_ci_gate, release_ordering]
+    stage: pull_request_and_release
+    failure_policy: fail_dangerous_migration_until_safe_rollout_or_approved_exception
+    blind_spot: "strong_migrations cannot model every production workload or deployment sequence."
+  - id: RA-009
+    classification: hybrid_evidence
+    primary_owner: rails-database-engineering
+    supporting_owners: [rails-distributed-systems, rails-reliability-engineering]
+    controls: [transaction_scope_review, isolation_review, lock_review, concurrency_evidence]
+    consumer_setup: [connection_scope_documentation, partial_failure_plan, database_specific_verification]
+    stage: design_and_pull_request
+    failure_policy: block_false_global_atomicity_claims
+    blind_spot: "Static inspection cannot establish concurrency behavior for all runtime interleavings."
+  - id: RA-010
+    classification: project_contract
+    primary_owner: rails-active-job
+    supporting_owners: [rails-event-driven-messaging, rails-distributed-systems, rails-database-engineering, rails-api-integration]
+    controls: [idempotency_key, unique_deduplication_record, transactional_outbox, bounded_retry, replay_contract]
+    consumer_setup: [durable_idempotency_storage, retry_and_recovery_policy, duplicate_and_replay_checks]
+    stage: pull_request_and_runtime
+    failure_policy: block_irreversible_effects_without_idempotency_or_reconciliation
+    blind_spot: "Static checks cannot prove provider-side effects or transport delivery guarantees."
+  - id: RA-011
+    classification: hybrid_evidence
+    primary_owner: rails-authorization
+    supporting_owners: [rails-security, rails-active-storage, rails-action-cable, rails-active-job]
+    controls: [brakeman, policy_scope_review, tenant_scope_review, abuse_case_contracts]
+    consumer_setup: [security_scan_ci, execution_boundary_authorization, negative_access_contracts]
+    stage: pull_request
+    failure_policy: block_confirmed_bypass_or_cross_tenant_access
+    blind_spot: "Static scanners cannot prove object-level authorization across all runtime paths."
+  - id: RA-012
+    classification: hybrid_evidence
+    primary_owner: rails-api-integration
+    supporting_owners: [rails-security, rails-distributed-systems, rails-active-storage]
+    controls: [brakeman, bundler_audit, outbound_client_contract, ssrf_threat_review]
+    consumer_setup: [security_dependency_scans, egress_policy, timeout_retry_and_idempotency_rules]
+    stage: pull_request
+    failure_policy: block_unbounded_untrusted_egress_and_unsafe_non_idempotent_retries
+    blind_spot: "Scanners do not replace network egress controls or DNS/redirect runtime defenses."
+  - id: RA-013
+    classification: project_contract
+    primary_owner: rails-api-integration
+    supporting_owners: [rails-event-driven-messaging, rails-distributed-systems]
+    controls: [openapi_or_apipie_artifact, consumer_contract, event_schema_version]
+    consumer_setup: [schema_diff_or_contract_check, consumer_inventory, deprecation_policy]
+    stage: pull_request_and_release
+    failure_policy: block_unapproved_breaking_contract_change
+    blind_spot: "Documentation generation does not detect every semantic change or unknown consumer."
+  - id: RA-014
+    classification: hybrid_evidence
+    primary_owner: rails-performance
+    supporting_owners: [rails-database-engineering, rails-observability, ruby-performance, rails-git-hooks]
+    controls: [bullet, strict_loading, explain, stackprof, ruby_prof, benchmark, before_after_measurement]
+    consumer_setup: [representative_baseline, query_detection_for_critical_paths, workload_specific_budget]
+    stage: pull_request_and_performance_review
+    failure_policy: fail_only_against_agreed_workload_specific_budget
+    blind_spot: "Findings and benchmarks cover only the exercised workload and environment."
+  - id: RA-015
+    classification: project_contract
+    primary_owner: rails-caching
+    supporting_owners: [rails-authorization, rails-performance]
+    controls: [cache_key_contract, freshness_bound, invalidation_contract, tenant_isolation_review]
+    consumer_setup: [targeted_cache_contract_checks, cache_failure_and_staleness_policy]
+    stage: pull_request_and_runtime
+    failure_policy: block_cross_scope_leakage_or_undefined_critical_freshness
+    blind_spot: "No general static checker can infer all semantic cache-key dimensions."
+  - id: RA-016
+    classification: hybrid_evidence
+    primary_owner: rails-active-storage
+    supporting_owners: [rails-security, rails-authorization, rails-production-runtime]
+    controls: [upload_download_authorization, content_validation, provider_policy_review, retention_reconciliation]
+    consumer_setup: [private_storage_access_checks, provider_iam_review, file_lifecycle_policy]
+    stage: pull_request_and_runtime
+    failure_policy: block_private_data_exposure_or_unsafe_unbounded_processing
+    blind_spot: "Application code checks cannot prove cloud bucket, CDN, IAM or lifecycle configuration."
+  - id: RA-017
+    classification: project_contract
+    primary_owner: rails-action-cable
+    supporting_owners: [rails-hotwire, rails-event-driven-messaging, rails-observability]
+    controls: [connection_authorization, subscription_authorization, reconnect_reconciliation, durable_event_replay]
+    consumer_setup: [channel_contracts, client_reconnect_recovery, production_capacity_validation]
+    stage: pull_request_and_runtime
+    failure_policy: block_critical_state_delivery_without_authoritative_recovery
+    blind_spot: "Action Cable contract fixtures do not prove production adapter durability or client behavior."
+  - id: RA-018
+    classification: hybrid_evidence
+    primary_owner: rails-observability
+    supporting_owners: [rails-production-runtime, rails-reliability-engineering, rails-incident-engineering]
+    controls: [health_readiness, structured_logs, metrics, traces, slos, runbooks, recovery_checks]
+    consumer_setup: [telemetry_backend, actionable_alerts, service_owner, incident_runbook]
+    stage: release_and_runtime
+    failure_policy: block_production_change_without_diagnostics_or_recovery_ownership
+    blind_spot: "Instrumentation presence does not prove telemetry delivery, alert quality or recovery capability."
+  - id: RA-019
+    classification: project_contract
+    primary_owner: rails-i18n
+    supporting_owners: [rails-data-modeling, rails-active-record, rails-api-integration]
+    controls: [temporal_semantics_review, iana_zone_policy, dst_gap_fold_policy, decimal_money_contract, api_serialization]
+    consumer_setup: [domain_specific_temporal_cases, exact_money_representation, timezone_and_currency_contracts]
+    stage: pull_request
+    failure_policy: block_critical_financial_or_scheduling_ambiguity
+    blind_spot: "Static tools rarely infer domain meaning of date, time, timezone or money fields."
+  - id: RA-020
+    classification: hybrid_evidence
+    primary_owner: rails-architecture
+    supporting_owners: [rails-design-decision, rails-executable-architecture, rails-engines-railties-engineering, rails-distributed-systems, rails-zeitwerk]
+    controls: [archspec, packwerk, zeitwerk_check, idd, adr, architecture_fitness_review]
+    consumer_setup: [boundary_owner_and_public_api, executable_dependency_rules, s3_approval]
+    stage: design_and_pull_request
+    failure_policy: block_new_boundary_without_accepted_design_and_owner
+    blind_spot: "Dependency graphs cannot decide whether a business or deployment boundary is justified."
