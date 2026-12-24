@@ -142,7 +142,7 @@ rules:
     classification: hybrid_evidence
     primary_owner: rails-performance
     supporting_owners: [rails-database-engineering, rails-observability, ruby-performance, rails-git-hooks]
-    controls: [bullet, strict_loading, explain, stackprof, ruby_prof, benchmark, before_after_measurement]
+    controls: [bullet, strict_loading, explain, stackprof, ruby-prof, benchmark, before_after_measurement]
     consumer_setup: [representative_baseline, query_detection_for_critical_paths, workload_specific_budget]
     stage: pull_request_and_performance_review
     failure_policy: fail_only_against_agreed_workload_specific_budget
