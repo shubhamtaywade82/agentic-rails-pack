@@ -76,6 +76,25 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
   assert("Packwerk plus multiple package manifests resolve modular monolith",
          modular_report.dig("profile_selection", "base_profile", "id") == "modular-monolith")
 
+  unconfigured_packages = File.join(workspace, "unconfigured-packages")
+  make_rails_app(unconfigured_packages)
+  %w[billing catalog].each do |name|
+    package = File.join(unconfigured_packages, "packages", name)
+    FileUtils.mkdir_p(package)
+    File.write(File.join(package, "package.yml"), "enforce_dependencies: strict\\n")
+  end
+  unconfigured_report = report(unconfigured_packages)
+  assert("package manifests without packwerk do not imply modular monolith",
+         unconfigured_report.dig("profile_selection", "status") == "provisional" &&
+           unconfigured_report.dig("profile_selection", "base_profile", "id") == "vanilla-rails-monolith")
+
+  incomplete_layers = File.join(workspace, "incomplete-layers")
+  make_rails_app(incomplete_layers)
+  File.write(File.join(incomplete_layers, "Archspec.rb"), "architecture :rails\\ncomponent :models, in: \\"app/models/**/*.rb\\"\\n")
+  incomplete_report = report(incomplete_layers)
+  assert("ArchSpec architecture without explicit dependency constraints is not layered",
+         incomplete_report.dig("profile_selection", "status") == "provisional")
+
   distributed = File.join(workspace, "distributed")
   make_rails_app(distributed)
   make_rails_app(File.join(distributed, "services", "billing"))
