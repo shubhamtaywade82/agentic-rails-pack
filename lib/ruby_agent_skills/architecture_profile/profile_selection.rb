@@ -1,0 +1,91 @@
+# frozen_string_literal: true
+
+module RubyAgentSkills
+  module ArchitectureProfile
+    private
+
+    def resolve_selection(discovery, declaration, profile_catalog)
+      return declared_selection(discovery, declaration, profile_catalog) if declaration["status"] == "valid"
+      inferred_selection(discovery, profile_catalog)
+    end
+
+    def declared_selection(discovery, declaration, profile_catalog)
+      base_id = declaration["base_profile"]
+      detected = detected_base_candidate(discovery)
+      conflicts = []
+      if detected && profile_is_descendant?(detected["id"], base_id, profile_catalog)
+        conflicts << { "type" => "declared_profile_is_less_specific_than_detected_boundary",
+                       "declared" => base_id, "detected" => detected["id"] }
+      end
+      overlays = declaration["overlays"].map do |id|
+        { "id" => id, "source" => "declared", "confidence" => "high" }
+      end
+      {
+        "status" => conflicts.empty? ? "declared" : "declared_conflict",
+        "base_profile" => { "id" => base_id, "source" => "declared", "confidence" => "high",
+                            "rationale" => declaration["rationale"] },
+        "overlays" => overlays,
+        "candidate_profiles" => detected ? [detected.merge("kind" => "base")] : [],
+        "signals" => discovery["signals"],
+        "conflicts" => conflicts,
+        "warnings" => if conflicts.empty?
+                       []
+                     else
+                       ["Declared base profile conflicts with stronger repository boundary evidence."]
+                     end,
+      }
+    end
+
+    def inferred_selection(discovery, profile_catalog)
+      if discovery["nested_rails_applications"].any?
+        return ambiguous_selection(discovery)
+      end
+      candidate = detected_base_candidate(discovery)
+      base = candidate ? candidate.merge("source" => "inferred") : provisional_vanilla
+      status = candidate ? "inferred" : "provisional"
+      overlays, overlay_candidates = inferred_overlays(discovery)
+      candidates = []
+      candidates << base.merge("kind" => "base")
+      candidates.concat(overlay_candidates)
+      {
+        "status" => status,
+        "base_profile" => base,
+        "overlays" => overlays,
+        "candidate_profiles" => candidates,
+        "signals" => discovery["signals"],
+        "conflicts" => [],
+        "warnings" => (discovery["warnings"] + base_fallback_warning(candidate)).uniq,
+      }
+    end
+
+    def ambiguous_selection(discovery)
+      candidate = {
+        "id" => "distributed-rails-system",
+        "kind" => "base",
+        "confidence" => "medium",
+        "reason" => "Multiple Rails application roots were found; confirm they form one distributed system.",
+      }
+      {
+        "status" => "ambiguous",
+        "base_profile" => nil,
+        "overlays" => [],
+        "candidate_profiles" => [candidate],
+        "signals" => discovery["signals"],
+        "conflicts" => [{ "type" => "multiple_rails_application_roots",
+                          "paths" => discovery["nested_rails_applications"] }],
+        "warnings" => ["Select an application root or declare the system profile explicitly."],
+      }
+    end
+
+    def provisional_vanilla
+      { "id" => "vanilla-rails-monolith", "source" => "provisional_fallback",
+        "confidence" => "low",
+        "rationale" => "No declared package/layer boundary was detected." }
+    end
+
+    def base_fallback_warning(candidate)
+      return [] if candidate
+      ["Vanilla Rails is a provisional fallback, not proof that undocumented boundaries do not exist."]
+    end
+  end
+end
