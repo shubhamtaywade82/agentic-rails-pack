@@ -82,12 +82,30 @@ module RubyAgentSkills
         return
       end
 
-      Array(baseline["requiredStandards"]).each do |id|
+      validate_universal_standard_list(baseline, "requiredStandards", standard_ids, errors)
+      validate_universal_conditional_list(baseline, standard_ids, errors)
+    end
+
+    def validate_universal_standard_list(baseline, key, standard_ids, errors)
+      values = baseline.key?(key) ? baseline[key] : []
+      unless values.is_a?(Array) && values.all?(String)
+        errors << "#{PROFILE_CATALOG}: universalBaseline.#{key} must be an array of standard IDs"
+        return
+      end
+
+      values.each do |id|
         errors << "#{PROFILE_CATALOG}: unknown universal standard #{id}" unless standard_ids.include?(id)
       end
-      Array(baseline["requiredWhenApplicable"]).each do |entry|
-        validate_conditional_entry(entry, PROFILE_CATALOG, standard_ids, errors)
+    end
+
+    def validate_universal_conditional_list(baseline, standard_ids, errors)
+      entries = baseline.key?("requiredWhenApplicable") ? baseline["requiredWhenApplicable"] : []
+      unless entries.is_a?(Array)
+        errors << "#{PROFILE_CATALOG}: universalBaseline.requiredWhenApplicable must be an array"
+        return
       end
+
+      entries.each { |entry| validate_conditional_entry(entry, PROFILE_CATALOG, standard_ids, errors) }
     end
 
     def validate_profile_entries(profiles, base_ids, overlay_ids, standard_ids, errors)
@@ -100,7 +118,7 @@ module RubyAgentSkills
     end
 
     def validate_profile_owners(profile, id, errors)
-      owners = profile["ownerSkills"] || []
+      owners = profile.key?("ownerSkills") ? profile["ownerSkills"] : []
       return if owners.is_a?(Array) && owners.all?(String) && owners.none?(&:empty?)
 
       errors << "#{PROFILE_CATALOG}: #{id}.ownerSkills must be an array of skill IDs"
