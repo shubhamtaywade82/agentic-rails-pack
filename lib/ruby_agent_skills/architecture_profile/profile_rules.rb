@@ -43,7 +43,7 @@ module RubyAgentSkills
       errors << "#{PROFILE_CATALOG}: overlay #{id} must use composesWith and cannot extend"
     end
 
-    def validate_base_composition(id, base_ids, compatible)
+    def validate_base_composition(id, base_ids, compatible, errors)
       return unless base_ids.include?(id) && compatible.any?
 
       errors << "#{PROFILE_CATALOG}: base profile #{id} cannot declare composesWith"
@@ -98,6 +98,5 @@ module RubyAgentSkills
 
       errors << "#{relative}: unknown standard #{entry['id']}" unless standard_ids.include?(entry["id"])
     end
-
   end
 end
