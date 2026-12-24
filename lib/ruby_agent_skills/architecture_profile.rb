@@ -361,7 +361,7 @@ module RubyAgentSkills
       end
       Array(catalog_array(catalogs, "decisions", "decisions")).each do |decision|
         next unless decision.is_a?(Hash)
-        unless decision["id"].to_s.match?(/\\ADEC-RA-\\d{3}\\z/)
+        unless decision["id"].to_s.match?(/\ADEC-RA-\d{3}\z/)
           errors << "#{DECISIONS_CATALOG}: invalid decision ID #{decision['id'].inspect}"
         end
       end
