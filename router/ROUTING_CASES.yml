@@ -619,3 +619,15 @@ cases:
       - ai-code-review
       - rails-security
     boundary: boundary-check-vs-silent-fallback
+
+  - id: openstruct-vs-struct-vs-data-define
+    prompt: >
+      Choose a lightweight data container for a value object: Struct, Data.define,
+      or OpenStruct. Explain mutability, equality, serialization, and concurrency
+      implications, and avoid OpenStruct in shared or persisted state.
+    primary_skills:
+      - ruby-data-types
+    secondary_skills:
+      - ruby-oop
+      - ruby-concurrency
+    boundary: data-container-selection

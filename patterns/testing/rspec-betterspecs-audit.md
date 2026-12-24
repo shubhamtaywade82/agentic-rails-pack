@@ -43,40 +43,92 @@ This audit pattern is the cross-reference layer that maps all 19 betterspecs.org
 
 ## Implementation procedure
 
-1. Run the pack lint command (`agentic-rails-pack#commands.lint`) with `--only RSpec` on the changed spec files; collect every `RSpec/*` offense.
-2. Cross-reference each offense against the mapping table below.
-3. For rules marked **pattern**, load the named pattern in `patterns/testing/` and apply its procedure.
-4. For rules marked **reference**, load the named file in `skills/rails-test-engineering/references/`.
-5. For rules marked **out of scope**, decide explicitly whether to adopt the rule at the repository level (e.g. add a `lib/tasks/test_speed.rake` or a Guardfile); do not silently enforce or silently ignore.
-6. Re-run that lint command (`agentic-rails-pack#commands.lint` with `--only RSpec`) and the focused spec file until clean.
+1. Inspect the consuming repository's locked `rubocop-rspec` version, root config, inherited configs, and todo exclusions. Use `rubocop --show-cops` to confirm effective cop settings.
+2. Run the consuming repository's configured RuboCop command against the affected spec files; when narrowing the run, use actual cop identifiers supported by that installed version.
+3. Cross-reference each offense against the mapping table below.
+4. For rules marked **pattern**, load the named pattern in `patterns/testing/` and apply its procedure.
+5. For rules marked **reference**, load the named file in `skills/rails-test-engineering/references/`.
+6. For rules marked **out of scope**, decide explicitly whether to adopt the rule at the repository level (e.g. add a `Guardfile`); do not silently enforce or silently ignore.
+7. Re-run the repository's configured lint command and focused spec file until clean.
 
 ## Mapping table: betterspecs.org → existing enforcement
 
-The 19 guidelines at betterspecs.org map onto this pack as follows. "Coverage" grades are: **executable** (cop or pattern enforces it), **partial** (some sub-rules are enforced), **out of scope** (pack does not own this concern).
+The 19 guidelines at betterspecs.org map onto this pack as follows. Coverage labels distinguish **lint-enforced** (a RuboCop cop applies, subject to recorded exclusions), **contract-tested** (a dedicated evaluation checks a specific fixture when its runner executes), **procedural** (a skill or pattern gives review/implementation guidance but is not a live lint rule), **partial**, and **out of scope**. A benchmark evaluation is not a substitute for a consuming application's own CI checks.
 
-The `RSpec/*` cops added to the rows below are verified present in `rubocop-rspec` but are **not** enabled in this pack's own `.rubocop.yml`; they are available enforcement for a consuming project that adopts them deliberately.
+The cop names and their default states below are pinned to the repository's locked `rubocop-rspec` 3.10.2. Most listed cops are enabled by the extension's defaults; `.rubocop.yml` explicitly overrides only a subset. The inventory below separates upstream default state, explicit pack configuration, and per-file exclusions in `.rubocop_todo.yml`. A cop that is merely present in the gem is not necessarily active: `Enabled: pending` is not active until explicitly enabled. `RSpecRails/HaveHttpStatus` belongs to the separate `rubocop-rspec_rails` extension, which is catalogued for downstream use but is not installed or loaded by this pack.
 
 | # | betterspecs.org rule | Coverage | Existing enforcement | Notes |
 |---|---|---|---|---|
-| 1 | **Describe methods** — use `.method` for class methods, `#method` for instance methods | executable | `RSpec/DescribeMethod` (rubocop-rspec default); `RSpec/DescribeClass` requires a top-level `describe` target to be a class/module; `RSpec/DescribedClass` prefers `described_class` over repeating the constant | Part of the RSpec Style Guide that this pack already imports in `docs/RSPEC_STYLE_GUIDE.md`. |
-| 2 | **Use contexts** — start `context` with `when` / `with` / `without` | executable | `RSpec/ContextWording` cop, configured in `.rubocop.yml` with `Prefixes: [when, with, without]` | Already wired in this repo's `.rubocop.yml`. |
-| 3 | **Short description** — under 40 chars; split with `context` | partial | `RSpec/ExampleWording` cop catches `should`/`it` prefixes; the 40-char limit itself is **not enforced** by rubocop-rspec | Add a custom `RSpec/ExampleLength` cop (not shipped) or enforce via review checklist. |
-| 4 | **Single expectation test** — one expectation per isolated example | executable | `RSpec/MultipleExpectations` cop with `Max: 1` in `.rubocop.yml` | Betterspecs allows multiple expectations in non-isolated (integration) tests; configure `RSpec/MultipleExpectations` `Max` per group if you want that escape hatch. |
-| 5 | **Test all possible cases** — valid, edge, invalid | executable (as a contract, not a cop) | `evals/test-engineering/rspec-request-contract.yml` `cases:` block requires `created` AND `rejected` cases; verifier rejects suites missing the rejection path. | No rubocop cop can detect "did you cover all cases"; the eval contract does it instead. |
-| 6 | **Expect vs should syntax** — use `expect`, not `should` | executable | `RSpec/ImplicitExpect` and `RSpec/ExplicitSubject` cops; `should` is forbidden by `RSpec/NotTo` style. Configure `expect_with :rspec, :rspec` in `spec_helper.rb` to forbid `should` at runtime. | The `transpec` gem (referenced by betterspecs) is the migration path for legacy suites. |
-| 7 | **Use subject** — DRY up with `subject` / named `subject(:name)` | executable | `RSpec/LeadingSubject`, `RSpec/NamedSubject` (configured `EnforcedStyle: always`) | Loaded in this repo's `.rubocop.yml`. |
-| 8 | **Use `let` and `let!`** — avoid `before { @var = ... }`; `let` is lazy+memoized, `let!` forces eval | executable | `RSpec/InstanceVariable` cop (forbids `@var` in specs); `RSpec/LetBeforeExamples` flags a `before` hook that should be a `let`; `RSpec/LeadingSubject`; `let!` rule documented in `skills/rails-test-engineering/references/rspec.md` | Reference rule: *"use `let!` only when a later example needs the record to already exist"*. |
-| 9 | **Mock or not to mock** — prefer real behavior; mock at boundaries you own | executable | `patterns/testing/rspec-verifying-doubles.md` pattern + `RSpec/AnyInstance` cop forbids `allow_any_instance_of`; `RSpec/VerifiedDoubles` (`EnforcedStyle: verified`) rejects plain `double`, `RSpec/MessageSpies` (`EnforcedStyle: have_received`) splits allow from expect, `RSpec/SubjectStub` forbids stubbing the subject | The pattern says "use the real object when cheap and deterministic; inject a verifying double at boundaries". |
-| 10 | **Create only the data you need** — minimal FactoryBot.create_list size | partial | `RSpec/MultipleMemoizedHelpers` cop (warns on excessive `let`); `patterns/testing/rspec-factory-traits.md` pattern enforces minimal base factory. | No cop enforces "list size 3 vs 10"; review checklist catches it. |
-| 11 | **Use factories, not fixtures** — `FactoryBot.create :user` over `User.create(name: ...)` | executable | `patterns/testing/rspec-factory-traits.md` pattern; `data/rubocop/plugins.yml` documents `rubocop-factory_bot` for downstream projects. | The pack's `patterns/testing/rspec-factory-traits.md` rule: *"Keep the base factory minimal and valid; put state in traits"*. |
-| 12 | **Easy to read matchers** — `expect { }.to raise_error` over `lambda { }.to` | executable | `RSpec/ImplicitBlockExpectation` cop; matcher-quality cops `RSpec/BeEq` (prefer `be` over `eq` for booleans/nil), `RSpec/BeNil` (`EnforcedStyle: be_nil`), and `RSpec/ExpectActual` (`expect(actual).to eq(expected)` argument order); `patterns/testing/rspec-job-and-mail-enqueue.md` pattern enforces block form for `have_enqueued_job` / `have_enqueued_mail`. | The eval `rspec-request-contract` `scope_control` check rejects `expect(...).to have_enqueued_mail` (non-block form) — see the `non_block_mail` regex in `scripts/verify_test_engineering_eval.rb`. |
-| 13 | **Shared examples** — DRY repeated contracts with `it_behaves_like` | executable | `patterns/testing/rspec-shared-examples-contract.md` pattern; `RSpec/SharedExamples` enforces shared-example-group naming; eval `rspec-request-contract` requires `shared_examples` + `it_behaves_like` for the 422 contract. | The pattern explicitly forbids shared examples used to deduplicate unrelated assertions. |
-| 14 | **Test what you see** — request/integration specs over controller specs | executable | `patterns/testing/rspec-request-spec.md` pattern; `skills/rails-test-engineering/references/rspec.md` rule: *"Prefer request specs (`type: :request`) over controller specs"*. The eval verifier rejects `type: :controller` and `assigns(`. For projects that adopt `rubocop-rspec_rails`, `RSpecRails/HaveHttpStatus` checks the status-code assertion (department is `RSpecRails`, not `RSpec/Rails`). | This is the most directly enforced betterspecs rule in the pack. |
-| 15 | **Don't use `should`** — present tense, not "should" | executable | `RSpec/ExampleWording` cop; `should_clean` / `should_not` gems (referenced by betterspecs) for migration. | Loaded in this repo's `.rubocop.yml`. |
+| 1 | **Describe methods** — use `.method` for class methods, `#method` for instance methods | lint-enforced | `RSpec/DescribeMethod` checks the second string argument of a top-level `describe` and requires a `.` or `#` prefix; `RSpec/DescribeClass` requires the first top-level target to be a class/module constant or a well-formed constant-name string; `RSpec/DescribedClass` prefers `described_class` over repeating a constant. All three are enabled by the pinned extension defaults. | Scope matters: `DescribeMethod` is not a universal check on every nested description, and `DescribeClass` explicitly permits constant-name strings. |
+| 2 | **Use contexts** — start `context` with `when` / `with` / `without` | lint-enforced | `RSpec/ContextWording`, explicitly configured in `.rubocop.yml` with `Prefixes: [when, with, without]`. | This is directly configured in the pack, not merely an upstream default. |
+| 3 | **Short description** — under 40 chars; split with `context` | partial | `RSpec/ExampleWording` catches leading `should`, `will`, and repeated `it` wording (plus configured insufficient descriptions). `RSpec/ExampleLength` measures the example body line count; it does **not** enforce a 40-character description limit. | No built-in cop in the pinned extension enforces the 40-character docstring limit. The pack's `RSpec/ExampleLength` cop also has per-file exclusions in `.rubocop_todo.yml`; use review guidance or a separately maintained custom rule for the character limit. |
+| 4 | **Single expectation test** — one expectation per isolated example | partial | `RSpec/MultipleExpectations` has `Max: 1` explicitly set in `.rubocop.yml` and ignores examples/groups using `:aggregate_failures` by default. | `.rubocop_todo.yml` excludes many existing spec files from this cop. Do not describe the rule as uniformly enforced across every existing spec until those exclusions are removed. Aggregate failures are the supported exception for multiple assertions proving one outcome; unrelated behaviors should still be split. |
+| 5 | **Test all possible cases** — valid, edge, invalid | contract-tested (specific evaluation) | `evals/test-engineering/rspec-request-contract.yml` and `scripts/verify_test_engineering_eval.rb` require both the created and rejected order paths for that evaluation fixture. | This is a concrete request-contract evaluation, not a general proof that every consuming suite covers every edge case. |
+| 6 | **Expect vs should syntax** — use `expect`, not `should` | partial | `RSpec/ImplicitExpect` (enabled by default, `EnforcedStyle: is_expected`) aligns the one-line implicit form `should` with `is_expected`; it does not by itself forbid every legacy `object.should` expectation. To forbid the should-based expectation API in a consuming suite, configure RSpec Expectations runtime syntax with `expectations.syntax = :expect`. | The pinned extension has no dedicated cop that disables the entire should-based expectation API. Its implicit-expectation cop covers only the one-line `should` versus `is_expected` form. The not_to/to_not naming choice is a separate matcher-style concern. The pack's own `spec/spec_helper.rb` does not configure the runtime syntax restriction. |
+| 7 | **Use subject** — DRY up with `subject` / named `subject(:name)` | lint-enforced | `RSpec/LeadingSubject` and `RSpec/NamedSubject` are enabled in the pack's `.rubocop.yml`; `NamedSubject` uses `EnforcedStyle: always`. | Named subjects improve readability when the subject is referenced; do not use subject to hide unrelated setup. |
+| 8 | **Use `let` and `let!`** — avoid `before { @var = ... }`; `let` is lazy+memoized, `let!` forces evaluation | partial | `RSpec/InstanceVariable` (explicitly enabled) rejects instance variables in specs; `RSpec/LetBeforeExamples` only checks that `let` declarations appear before examples; `RSpec/LetSetup` detects unused `let!`; `RSpec/MultipleMemoizedHelpers` limits the number of memoized helpers (default `Max: 5`). `RSpec/LeakyLocalVariable` specifically catches outer local variables captured by examples, but is `pending` in 3.10.2 and is not enabled by this pack. | No active cop decides that an arbitrary `before` hook should become a `let`; that is a behavior/readability decision. The reference explains lazy versus eager evaluation and when `let!` is justified. |
+| 9 | **Mock or not to mock** — prefer real behavior; mock at boundaries you own | lint-enforced + pattern | `RSpec/AnyInstance` rejects global any-instance stubbing; `RSpec/VerifiedDoubles` flags named ordinary doubles/spies; `RSpec/MessageSpies` defaults to `have_received`; `RSpec/SubjectStub` rejects stubbing the subject. | `VerifiedDoubles` defaults to `IgnoreNameless: true`, so anonymous doubles are not all rejected. The verifying-doubles pattern supplies the boundary and injection procedure that cops cannot determine. |
+| 10 | **Create only the data you need** — minimal `FactoryBot.create_list` size | partial | `RSpec/MultipleMemoizedHelpers` caps the number of `let`/`subject` helpers (default `Max: 5`); `patterns/testing/rspec-factory-traits.md` recommends minimal base factories and persistence only when needed. | No listed cop checks whether a `create_list` size of 3 versus 10 is appropriate. That requires workload and scenario context. |
+| 11 | **Use factories, not fixtures** — `FactoryBot.create :user` over `User.create(name: ...)` | procedural | `patterns/testing/rspec-factory-traits.md` documents minimal base factories, named traits, and `build`/`build_stubbed`/ `create` selection. `data/rubocop/plugins.yml` lists `rubocop-factory_bot` as an optional downstream plugin. | The pack does not load `rubocop-factory_bot`, and a pattern is guidance rather than an automatically running cop. Do not impose FactoryBot on a Rails suite that intentionally uses fixtures. |
+| 12 | **Easy to read matchers** — use clear matchers and block expectations for side effects | partial | `RSpec/BeEq`, `RSpec/BeNil`, and `RSpec/ExpectActual` are enabled by the pinned extension defaults. `RSpec/ImplicitBlockExpectation` is narrower than its name suggests: it detects implicit block expectations backed by a lambda/Proc subject. `patterns/testing/rspec-job-and-mail-enqueue.md` and the `rspec-request-contract` verifier require block-form job/mail enqueue matchers. | `ImplicitBlockExpectation` does not generally detect every `lambda { ... }` versus `expect { ... }` choice. The evaluation's matcher checks are specific to the enqueue contract. |
+| 13 | **Shared examples** — DRY repeated contracts with `it_behaves_like` | procedural + contract-tested | `RSpec/SharedExamples` enforces string-versus-symbol naming style; `patterns/testing/rspec-shared-examples-contract.md` defines when a shared contract is justified; `rspec-request-contract` requires shared examples for its repeated 422 response contract. | The cop does not decide whether sharing is semantically appropriate. The pattern forbids abstraction of unrelated assertions; the evaluation tests one concrete reuse case. |
+| 14 | **Test what you see** — request/integration specs over controller specs | procedural + contract-tested | `patterns/testing/rspec-request-spec.md` and `skills/rails-test-engineering/references/rspec.md` prefer request specs for HTTP contracts; the `rspec-request-contract` verifier rejects controller metadata and `assigns(`. Optional `RSpecRails/HaveHttpStatus` can replace direct status comparisons when a consumer loads `rubocop-rspec_rails`. | `rubocop-rspec_rails` is a separate extension; it is not installed or loaded in this pack. A request spec is not automatically the right boundary for every Rails concern. |
+| 15 | **Don't use `should`** — present tense, not "should" | lint-enforced (description wording only) | `RSpec/ExampleWording` rejects example descriptions beginning with `should` (and also handles leading `will` and repeated `it`). | This row is about example description wording, not the matcher API. The matcher API's `should` syntax is covered separately by rule #6 and RSpec runtime syntax configuration. |
 | 16 | **Automatic tests with guard** — `bundle exec guard` watches files and runs affected specs | out of scope | No pattern, no cop. The pack does not own developer-workflow tooling. | Adopt at the project level if wanted; add a `Guardfile` and document in `README.md`. The pack's `data/test-engineering/tools.yml` documents the canonical runner. |
 | 17 | **Faster tests (preloading Rails)** — Zeus / Spin / Spork preload Rails to keep single-spec runs fast | out of scope | No pattern, no cop. The referenced tools (Zeus, Spork) are abandoned; Spring (Rails' default preloader) is the modern equivalent. | Spring is the modern Rails preloader; if your repo has `spring-commands-rspec` in the `Gemfile` `:development` group, you have this. The pack does not own preloader choice. |
-| 18 | **Stubbing HTTP requests** — use `webmock` / `vcr` for external HTTP | partial | `patterns/testing/rspec-verifying-doubles.md` says: *"For HTTP boundaries, prefer a fake transport or recorded response over stubbing the client."* `data/observability/tools.yml` documents `bin/rails runner` but not `webmock` directly. | The pack recommends a fake transport or recorded response; betterspecs recommends `webmock` directly. Compatible, not identical. Add `webmock` / `vcr` to your Gemfile and configure in `spec/support/webmock.rb`. |
+| 18 | **Stubbing HTTP requests** — use `webmock` / `vcr` for external HTTP | procedural + optional tools | `skills/rails-test-engineering/references/rspec.md` documents request-boundary stubbing, localhost allowance for system tests, and cassette credential filtering. `data/test-engineering/tools.yml` lists optional `webmock` and `vcr`; `patterns/testing/rspec-verifying-doubles.md` recommends fake transports/recorded responses where those provide a clearer contract. | These strategies are compatible: isolate HTTP at the transport boundary; do not stub an application client when a fake transport or recorded response gives stronger protocol coverage. The pack does not add either dependency to a consumer automatically. |
 | 19 | **Useful formatter** — `fuubar` for readable progress output | out of scope | No pattern, no cop. Formatter choice is a developer-experience concern. | Add `gem "fuubar"` to `:development, :test` group and `--format Fuubar` to `.rspec`. The pack does not own formatter choice. |
+
+
+## Pinned cop status — rubocop-rspec 3.10.2
+
+This matrix is generated as a contract against the installed extension's `config/default.yml`, the pack's `.rubocop.yml`, and `.rubocop_todo.yml`. "Inherited" means the cop is enabled (or pending) by the locked extension default and is not overridden in the pack's root config. "File exclusions" means the cop still exists and is configured, but the todo file exempts listed spec files.
+
+| Cop | Extension default | Pack `.rubocop.yml` | Pack `.rubocop_todo.yml` |
+|---|---|---|---|
+| `RSpec/AnyInstance` | enabled | explicit | none |
+| `RSpec/BeEq` | enabled | inherited | none |
+| `RSpec/BeNil` | enabled | inherited | none |
+| `RSpec/ContextWording` | enabled | explicit | none |
+| `RSpec/DescribeClass` | enabled | inherited | none |
+| `RSpec/DescribeMethod` | enabled | inherited | none |
+| `RSpec/DescribedClass` | enabled | inherited | none |
+| `RSpec/ExampleLength` | enabled | inherited | file exclusions |
+| `RSpec/ExampleWording` | enabled | explicit | none |
+| `RSpec/ExpectActual` | enabled | inherited | none |
+| `RSpec/ImplicitBlockExpectation` | enabled | explicit | none |
+| `RSpec/ImplicitExpect` | enabled | inherited | none |
+| `RSpec/InstanceVariable` | enabled | explicit | none |
+| `RSpec/LeadingSubject` | enabled | explicit | none |
+| `RSpec/LeakyLocalVariable` | pending | inherited | none |
+| `RSpec/LetBeforeExamples` | enabled | inherited | none |
+| `RSpec/LetSetup` | enabled | inherited | none |
+| `RSpec/MessageSpies` | enabled | inherited | none |
+| `RSpec/MultipleExpectations` | enabled | explicit | file exclusions |
+| `RSpec/MultipleMemoizedHelpers` | enabled | inherited | none |
+| `RSpec/NamedSubject` | enabled | explicit | none |
+| `RSpec/SharedExamples` | enabled | inherited | none |
+| `RSpec/SubjectStub` | enabled | inherited | none |
+| `RSpec/VerifiedDoubles` | enabled | inherited | none |
+
+The pack's root config explicitly enables/configures the cops marked "explicit"; the other non-pending cops inherit the extension default. The two todo entries are material: `RSpec/ExampleLength` and `RSpec/MultipleExpectations` have per-file exclusions covering many existing specs. The pack therefore does **not** claim those rules are active for every file today.
+
+For consumers who choose to prohibit the legacy should-based expectation API at runtime, use RSpec's supported syntax configuration in the consuming project's RSpec helper:
+
+```ruby
+RSpec.configure do |config|
+  config.expect_with :rspec do |expectations|
+    expectations.syntax = :expect
+  end
+end
+```
+
+The pack does not impose that runtime setting on consuming repositories.
+
+`RSpecRails/HaveHttpStatus` is deliberately outside this base-cop matrix. It belongs to `rubocop-rspec_rails`, which appears in `data/rubocop/plugins.yml` as an optional downstream plugin but is not present in this pack's `Gemfile.lock` or `.rubocop.yml`.
+
+
+
 
 ## Example
 
@@ -129,37 +181,28 @@ Runs green with rspec-rails 8.0 on Rails 8.0. After the audit, the pack lint com
 
 ## Testing
 
-The audit pattern itself is tested by running it against the eval `rspec-request-contract`:
+The registered `rspec-request-contract` evaluation exercises one concrete request-spec contract. Its baseline fixture is intentionally a controller spec with any-instance stubbing and no shared rejection contract; the reference solution uses a request spec, block-form enqueue matchers, and shared 422 examples.
 
-```bash
-# Bad fixture (the starting point): should fail multiple checks
-ruby /home/z/my-project/ruby-agent-skills/scripts/verify_test_engineering_eval.rb \
-  (with RUBY_AGENT_EVAL_FILE=evals/test-engineering/rspec-request-contract.yml
-   and workspace = benchmarks/test-engineering/fixtures/rspec-request-contract/)
+The evaluation verifier checks four dimensions: `functional`, `contract`, `tests`, and `scope_control`. The benchmark campaign runs the fixture and reference in isolated workspaces. The reference must pass all four checks; the starting fixture should fail the request-boundary, response-contract, and scope checks. This is a fixture-specific evaluation, not a claim that the pack continuously lints every consuming repository.
 
-# Expected: functional=fail (controller_spec, no shared examples, no block matchers),
-#           contract=fail (no 201, no 422, no count assertion),
-#           tests=pass (file parses, has expect),
-#           scope_control=fail (allow_any_instance_of detected).
-
-# Reference solution: should pass all four checks
-# (workspace = benchmarks/test-engineering/references/rspec-request-contract/)
-```
-
-The pack lint command (`agentic-rails-pack#commands.lint`) with `--only RSpec` on the audited spec file should produce zero offenses after applying the patterns listed in the mapping table.
+For a consuming repository, inspect the locked `rubocop-rspec` version and effective `RSpec/*` configuration, run the repository's configured RuboCop command on the affected specs, and run the affected RSpec examples. Use `rubocop --show-cops` to distinguish enabled defaults, pending cops, project overrides, and exclusions before treating a mapping as an enforced rule.
 
 ## Review checklist
 
-- [ ] `.rubocop.yml` loads `rubocop-rspec` and configures the cops listed in the mapping table
-- [ ] `spec/spec_helper.rb` configures `expect_with :rspec` (forbids `should`)
-- [ ] `spec/rails_helper.rb` loads `spec/support/**/*.rb` deterministically
-- [ ] No `type: :controller` specs remain in the suite (betterspecs #14)
-- [ ] No `allow_any_instance_of` / `expect_any_instance_of` (betterspecs #9)
-- [ ] No `should` / `should_not` syntax (betterspecs #6, #15)
-- [ ] No `@instance_variable` in specs (betterspecs #8)
-- [ ] Shared examples exist only for repeated contracts (betterspecs #13)
-- [ ] Block-form matchers used for `have_enqueued_job` / `have_enqueued_mail` (betterspecs #12)
-- [ ] Decision documented for out-of-scope rules (#16 Guard, #17 Spring, #19 fuubar)
+- [ ] The target repository's locked `rubocop-rspec` version is known.
+- [ ] Effective `RSpec/*` settings are inspected, including extension defaults and inherited configuration.
+- [ ] Per-file and per-cop exclusions are reviewed; do not claim an excluded cop checks those files.
+- [ ] `RSpec/ContextWording` prefixes match the repository's chosen wording.
+- [ ] The repository explicitly configures expect-only syntax at runtime when that is its policy.
+- [ ] Example descriptions avoid leading `should`, future tense, and repeated `it` wording.
+- [ ] Instance variables and unnecessary shared state are absent from examples.
+- [ ] Let/subject declarations are grouped and their eager/lazy semantics are deliberate.
+- [ ] Verifying doubles and any-instance restrictions are applied at the intended boundaries.
+- [ ] Shared examples express one repeated contract and expose their inputs explicitly.
+- [ ] HTTP contracts use request/integration specs where that is the correct boundary.
+- [ ] Enqueue matchers use block form when the assertion is about scheduling side effects.
+- [ ] The optional `rubocop-rspec_rails` extension is not assumed to be installed unless it is in the target lockfile and config.
+- [ ] Decisions for out-of-scope rules (#16 Guard, #17 Spring, #19 formatter) are documented.
 
 ## Related skills
 
