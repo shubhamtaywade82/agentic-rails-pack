@@ -8,9 +8,9 @@ The goal is not to store passive notes. The repository turns engineering materia
 
 Install the verified skill pack from a release archive (offline; no git required):
 
-    curl -LO https://github.com/shubhamtaywade82/agentic-rails-pack/releases/download/v1.11.0/agentic-rails-pack-v1.11.0.tar.gz
-    tar xzf agentic-rails-pack-v1.11.0.tar.gz
-    cd agentic-rails-pack-v1.11.0
+    curl -LO https://github.com/shubhamtaywade82/agentic-rails-pack/releases/download/v1.11.1/agentic-rails-pack-v1.11.1.tar.gz
+    tar xzf agentic-rails-pack-v1.11.1.tar.gz
+    cd agentic-rails-pack-v1.11.1
     bash bin/install --agent claude
 
 Or from a git checkout:
