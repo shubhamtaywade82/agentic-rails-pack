@@ -25,7 +25,7 @@ RSpec.describe("TestingHandbookExecutableExamples") do
       FileUtils.mkdir_p(File.dirname(spec_target))
       FileUtils.cp_r(examples_source, examples_target)
       FileUtils.cp(spec_source, spec_target)
-      yield root, examples_target, spec_target
+      yield(root, examples_target, spec_target)
     end
   end
 
@@ -64,13 +64,17 @@ RSpec.describe("TestingHandbookExecutableExamples") do
     end
   end
 
-  it "executes the curated RSpec and Minitest examples successfully" do
+  def successful_run_result
     stdout, stderr, status = run_examples(ROOT_DIR)
-    expect([status.success?, stdout.include?("RSpec executable examples: PASS"),
-            stdout.include?("Minitest executable examples: PASS"),
-            stdout.include?("Testing handbook executable examples passed."),]).to(
-              eq([true, true, true, true]), "stdout:\n#{stdout}\nstderr:\n#{stderr}",
-            )
+    checks = [status.success?, stdout.include?("RSpec executable examples: PASS"),
+              stdout.include?("Minitest executable examples: PASS"),
+              stdout.include?("Testing handbook executable examples passed.")]
+    [checks, "stdout:\n#{stdout}\nstderr:\n#{stderr}"]
+  end
+
+  it "executes the curated RSpec and Minitest examples successfully" do
+    checks, diagnostics = successful_run_result
+    expect(checks).to(eq([true, true, true, true]), diagnostics)
   end
 
   it "returns a failing status when a curated RSpec example fails" do
