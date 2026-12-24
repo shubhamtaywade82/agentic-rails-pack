@@ -96,7 +96,7 @@ cross_pack:
   companions:
     - pack: agentic-rails-pack            # companion pack name
       repo: https://github.com/shubhamtaywade82/agentic-rails-pack
-      pinned_ref: v1.7.0                # tag, branch, or SHA; recommend pinning
+      pinned_ref: v1.11.0                # tag, branch, or SHA; recommend pinning
       snapshot: data/cross-pack/agentic-rails-pack.snapshot.yml  # path within THIS repo
       seam_skill: rails-node-integration  # this pack's seam skill for the boundary
       language: ruby
