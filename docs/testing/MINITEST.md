@@ -6188,7 +6188,20 @@ Classify each gap as **not applicable**, **covered elsewhere**, **deferred with 
 - [ ] Every deferred gap has an explicit classification, owner, and review date.
 
 
-### 72.9. Coverage audit: documented patterns versus executable evidence\n\nThe Minitest handbook covers the testing domains listed in the README coverage audit. Its chapter numbering and lifecycle APIs are Minitest-specific; the RSpec handbook is a conceptual companion, not a syntax translation. The curated executable Minitest example is a pure-Ruby baseline and does not prove Rails, database, browser, queue, storage, or external-provider behavior.\n\nCurrent evidence must be labeled precisely:\n\n- Minitest is not a direct dependency of this pack. Confirm the installed Minitest version from the consuming application's lockfile and runtime.\n- The curated Minitest example has been executed locally under Minitest 5.20.0. The runner's CI result must still be checked for the exact commit being reviewed.\n- Rails integration and adapter-specific patterns remain documented guidance until executed in a consuming application with the named dependencies and adapters.\n- Optional tools such as Mutant, PropCheck, VCR, WebMock, Capybara, FactoryBot, and Appraisal require consumer-version verification.\n\nDo not report topic presence as runtime verification or infer adapter confidence from a pure-Ruby test.\n\n## 73. Sources and provenance
+### 72.9. Coverage audit: documented patterns versus executable evidence
+
+The Minitest handbook covers the testing domains listed in the README coverage audit. Its chapter numbering and lifecycle APIs are Minitest-specific; the RSpec handbook is a conceptual companion, not a syntax translation. The curated executable Minitest example is a pure-Ruby baseline and does not prove Rails, database, browser, queue, storage, or external-provider behavior.
+
+Current evidence must be labeled precisely:
+
+- Minitest is not a direct dependency of this pack. Confirm the installed Minitest version from the consuming application's lockfile and runtime.
+- The curated Minitest example has been executed locally under Minitest 5.20.0. The runner's CI result must still be checked for the exact commit being reviewed.
+- Rails integration and adapter-specific patterns remain documented guidance until executed in a consuming application with the named dependencies and adapters.
+- Optional tools such as Mutant, PropCheck, VCR, WebMock, Capybara, FactoryBot, and Appraisal require consumer-version verification.
+
+Do not report topic presence as runtime verification or infer adapter confidence from a pure-Ruby test.
+
+## 73. Sources and provenance
 
 ### Framework/API version verification references
 
@@ -6462,7 +6475,9 @@ Check the consuming application's Rails version before applying configuration he
 
 ## 74. Change log
 
-- **2026-12-24 — 2.45.0:** Audited Minitest topic coverage and documented the boundary between handbook coverage, curated runtime evidence, consumer dependency compatibility, and adapter-specific verification.\n\n- **2026-12-24 — 2.44.0:** Added a curated executable Minitest example suite, a separate-process runner shared with RSpec, failure propagation coverage, and explicit isolated-execution instructions. The suite demonstrates deterministic behavior without Rails or external adapters.
+- **2026-12-24 — 2.45.0:** Audited Minitest topic coverage and documented the boundary between handbook coverage, curated runtime evidence, consumer dependency compatibility, and adapter-specific verification.
+
+- **2026-12-24 — 2.44.0:** Added a curated executable Minitest example suite, a separate-process runner shared with RSpec, failure propagation coverage, and explicit isolated-execution instructions. The suite demonstrates deterministic behavior without Rails or external adapters.
 
 - **2026-12-24 — 2.43.0:** Hardened standalone handbook validation with local Markdown link integrity and duplicate heading-anchor detection, backed by RSpec regression coverage.
 
