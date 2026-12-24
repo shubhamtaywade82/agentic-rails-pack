@@ -7,7 +7,7 @@ require "rbconfig"
 RSpec.describe("CorpusQualitySystem") do
   let(:audit) { File.join(ROOT_DIR, "scripts", "audit_corpus_quality.rb") }
 
-  let(:known_unbenchmarked) { { "minitest-lifecycle-contract" => true } }
+  let(:known_unbenchmarked) { {} }
 
   def run_audit
     Open3.capture3(RbConfig.ruby, audit, chdir: ROOT_DIR)

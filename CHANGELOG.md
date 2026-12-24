@@ -1,3 +1,11 @@
+## Iteration 215 — Version-aware Rails Minitest consumer evaluation
+
+- Complete the existing Minitest consumer reference/evaluation wiring under `rails-test-engineering`; no duplicate skill or framework suite is introduced.
+- The Minitest reference now distinguishes Minitest 5's bundled `minitest/mock` from Minitest 6's separate `minitest-mock` package, documents removed legacy APIs, and keeps optional doubles support test-only.
+- Complete `minitest-lifecycle-contract` benchmark coverage: add a Minitest 6 fixture and reference solution, register it in the fixture catalog and campaign, and teach `scripts/verify_test_engineering_eval.rb` to verify the Rails test base, discovery, independent expected values, `assert_raises`, mock verification, scoped stub restoration, and dependency scope.
+- Extend `spec/test_engineering_system_spec.rb` to pin the Minitest reference and execute the Minitest evaluation reference/scope checks. Fix the existing TDD example system spec's RuboCop offenses.
+- Verification is delegated to the Ruby 3.2–3.4 CI matrix; the PR remains unmerged until all repository validation jobs pass.
+
 ## Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
 
 - Closes the issue #94 behavioral-evaluation expansion by adding the six remaining `rails-adversarial` fixtures: unsafe migration, context/schema hallucination, RSpec isolation failure, STI/polymorphic boundary errors, replica/shard consistency, and agent context gate.

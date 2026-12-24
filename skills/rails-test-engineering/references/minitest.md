@@ -2,11 +2,23 @@
 
 Reference for the `rails-test-engineering` skill. Load when the consuming repository uses Minitest or Rails' default test stack. Follow the application's installed Minitest and Rails versions; do not add a second test framework.
 
+## Minitest version compatibility
+
+Minitest 5 and Minitest 6 have materially different test-double packaging:
+
+- Minitest 5 included `minitest/mock`, which provides `Minitest::Mock` and `Object#stub`.
+- Minitest 6 removed `minitest/mock` from the core gem. The functionality is distributed separately as `minitest-mock`. When a suite uses `Minitest::Mock` or `Object#stub`, add `minitest-mock` to the test group and require `minitest/mock`; do not assume `rails/test_help` loads it.
+- Minitest 6 removed the legacy `MiniTest` compatibility namespace. Use `Minitest::Test`.
+- Minitest 6 removed the old expectations mixed into `Object`; do not copy legacy `must_equal` examples unless the project explicitly uses a compatible spec extension.
+- Minitest 6 rejects `assert_equal(nil, actual)`; use `assert_nil(actual)`. It also removed `assert_send`; use `assert_predicate` or `assert_operator` when those express the contract.
+
+Read the version from `Gemfile.lock`. Keep optional test-double dependencies test-only and add them only when the suite uses those APIs.
+
 ## Detect and run the existing suite
 
 - Identify `test/`, `test/test_helper.rb`, `test/application_system_test_case.rb`, and `minitest` / `rails/test_help` requires.
-- Inspect `Gemfile.lock`, the Rails test runner, Rake tasks, CI workflows, and any custom test runner before choosing commands.
-- Rails applications normally use the Rails test runner (see `agentic-rails-pack#commands.test`); focused examples include a single test file and a line number. Confirm syntax against the installed Rails version and repository tasks.
+- Inspect `Gemfile.lock`, the consuming application's configured test runner, Rake tasks, CI workflows, and custom tasks before choosing commands. Do not assume a command from another Rails version or repository.
+- Resolve Rails test commands from `data/test-engineering/tools.yml` and confirm that the selected task exists for the installed Rails version. The tool registry is the single source for command literals; this reference owns test design and API semantics.
 - Plain Ruby suites commonly run with `ruby -Itest test/path/to/example_test.rb` or the project's Rake task.
 - Use Minitest's `--help` for runner options. Preserve and report the random seed when diagnosing order-dependent failures; reproduce with the same seed using the runner's supported seed option.
 - Do not run a test file by guessing its load path. Follow the project's `test_helper`, `lib`, and Bundler conventions.
@@ -39,7 +51,7 @@ end
 
 ## Assertions
 
-Use assertions that state the contract directly. For equality, the expected value is the first argument and the actual value is the second.
+Use assertions that state the contract directly. For equality, the expected value is the first argument and the actual value is the second. For captured output, keep the expected string in a named variable or heredoc instead of embedding escaped newline sequences in the example.
 
 | Intent | Assertion |
 |---|---|
@@ -50,7 +62,7 @@ Use assertions that state the contract directly. For equality, the expected valu
 | predicate / operator | `assert_predicate(value, :valid?)`, `assert_operator(actual, :>, minimum)` |
 | matching / collection | `assert_match(pattern, string)`, `assert_includes(collection, item)` |
 | exception contract | `error = assert_raises(DomainError) { operation }` |
-| output | `assert_output("expected<newline>") { operation }`, `assert_silent { operation }` |
+| output | `assert_output(expected_output) { operation }`, `assert_silent { operation }` |
 | explicit failure | `flunk("reason")` |
 
 - Use `refute_equal`, `refute_nil`, `refute_empty`, `refute_includes`, `refute_match`, and other matching refutations when the negative condition is the contract.
@@ -72,13 +84,18 @@ Use assertions that state the contract directly. For equality, the expected valu
 ## Stubs and mocks
 
 - Prefer real application objects and collaborators. Use a fake when a small in-memory implementation can model the boundary behavior.
-- Use `stub` to replace a specific method temporarily; the block scopes the replacement and restores it even when the block raises. Do not leave global stubs active across tests.
+- `Object#stub` is supplied by the mock/stub support (`minitest/mock` from Minitest 5, or the separate `minitest-mock` gem with Minitest 6). Its block scopes the replacement and restores it even when the block raises. Do not leave global stubs active across tests.
 - Use `Minitest::Mock` only when an interaction is itself the contract (for example, a required outbound gateway call). Set expected calls and arguments, execute the operation, then call `verify`.
 - Do not mock the object under test or every internal collaborator. Prefer asserting the observable result or effect.
 - Stubs do not prove that the real external service follows its protocol. Add a focused contract/integration test where the external boundary warrants it.
+- Minitest mocks are not thread-safe. Do not share one mock across concurrent threads; use a thread-safe fake or assert the completed observable outcome instead.
 - Never use mocks as authorization or security controls. They are test tools, not production enforcement.
 
 ```ruby
+# Gemfile (Minitest 6): gem "minitest-mock", group: :test
+# test helper or spec file:
+require "minitest/mock"
+
 gateway = Minitest::Mock.new
 gateway.expect(:charge, :approved, [order.total_cents])
 
@@ -136,6 +153,8 @@ gateway.verify
 ## Sources and version notes
 
 - Minitest upstream project and README: https://github.com/minitest/minitest
+- Minitest 6 history (mock extraction and breaking changes): https://github.com/minitest/minitest/blob/master/History.rdoc
+- Separate mock/stub package: https://github.com/minitest/minitest-mock
 - Rails Testing Applications guide: https://guides.rubyonrails.org/testing.html
 - Rails Active Job Basics: https://guides.rubyonrails.org/active_job_basics.html
 - Confirm APIs against the version in `Gemfile.lock`. Rails test helpers and Minitest integration evolve independently; do not copy a current guide's APIs into an older application without checking availability.
