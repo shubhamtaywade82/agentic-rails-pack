@@ -5,17 +5,28 @@ module RubyAgentSkills
     private
 
     def resolve_effective_standards(profile_catalog, base_id, overlay_ids)
-      merged = {}
-      apply_universal_baseline(merged, profile_catalog.fetch("universalBaseline"))
+      merged = baseline_requirements(profile_catalog)
       apply_selected_profile_requirements(merged, profile_catalog, base_id, overlay_ids)
       serialized_requirements(merged)
     end
 
+    def baseline_requirements(profile_catalog)
+      merged = {}
+      apply_universal_baseline(merged, profile_catalog.fetch("universalBaseline"))
+      merged
+    end
+
     def apply_universal_baseline(merged, baseline)
-      Array(baseline["requiredStandards"]).each do |id|
-        add_requirement(merged, id, "required", "universalBaseline")
-      end
-      Array(baseline["requiredWhenApplicable"]).each do |entry|
+      apply_required_baseline(merged, baseline["requiredStandards"])
+      apply_conditional_baseline(merged, baseline["requiredWhenApplicable"])
+    end
+
+    def apply_required_baseline(merged, standards)
+      Array(standards).each { |id| add_requirement(merged, id, "required", "universalBaseline") }
+    end
+
+    def apply_conditional_baseline(merged, entries)
+      Array(entries).each do |entry|
         add_requirement(merged, entry["id"], "conditional", "universalBaseline", entry["when"])
       end
     end
@@ -44,13 +55,13 @@ module RubyAgentSkills
       end
     end
 
-    def profile_chain(id, profile_map, visited = Set.new)
+    def profile_chain(id, profile_map, visited = [])
       return [] if id.nil?
 
       raise(ArgumentError, "profile inheritance cycle at #{id}") if visited.include?(id)
 
       profile = profile_map.fetch(id)
-      visited.add(id)
+      visited << id
       parents = Array(profile["extends"]).flat_map do |parent|
         profile_chain(parent, profile_map, visited)
       end
@@ -71,9 +82,17 @@ module RubyAgentSkills
     end
 
     def add_requirement(merged, id, level, source, condition = nil)
-      entry = merged[id] ||= { "level" => level, "conditions" => [], "sources" => [] }
+      entry = merged[id] ||= new_requirement(level)
       promote_requirement(entry, level)
       add_requirement_condition(entry, condition)
+      add_requirement_source(entry, source)
+    end
+
+    def new_requirement(level)
+      { "level" => level, "conditions" => [], "sources" => [] }
+    end
+
+    def add_requirement_source(entry, source)
       entry["sources"] << source unless entry["sources"].include?(source)
     end
 
@@ -89,28 +108,6 @@ module RubyAgentSkills
       return if entry["conditions"].include?(condition)
 
       entry["conditions"] << condition
-    end
-
-    def build_enforcement_plan(effective, enforcement_catalog)
-      rules = enforcement_catalog.fetch("rules").to_h { |rule| [rule["id"], rule] }
-      effective.map do |requirement|
-        build_enforcement_entry(requirement, rules.fetch(requirement["id"]))
-      end
-    end
-
-    def build_enforcement_entry(requirement, rule)
-      {
-        "rule_id" => requirement["id"],
-        "requirement" => requirement["requirement"],
-        "classification" => rule["classification"],
-        "primary_owner" => rule["primary_owner"],
-        "supporting_owners" => Array(rule["supporting_owners"]),
-        "controls" => Array(rule["controls"]),
-        "consumer_setup" => Array(rule["consumer_setup"]),
-        "stage" => rule["stage"],
-        "failure_policy" => rule["failure_policy"],
-        "outcome" => "not_assessed",
-      }
     end
   end
 end

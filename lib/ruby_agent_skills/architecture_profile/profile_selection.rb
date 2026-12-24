@@ -36,20 +36,23 @@ module RubyAgentSkills
 
       candidate = detected_base_candidate(discovery)
       base = candidate ? candidate.merge("source" => "inferred") : provisional_vanilla
-      status = candidate ? "inferred" : "provisional"
       overlays, overlay_candidates = inferred_overlays(discovery)
-      candidates = []
-      candidates << base.merge("kind" => "base")
-      candidates.concat(overlay_candidates)
       {
-        "status" => status,
+        "status" => candidate ? "inferred" : "provisional",
         "base_profile" => base,
         "overlays" => overlays,
-        "candidate_profiles" => candidates,
+        "candidate_profiles" => inferred_candidates(discovery, base, overlay_candidates),
         "signals" => discovery["signals"],
         "conflicts" => [],
         "warnings" => (discovery["warnings"] + base_fallback_warning(candidate)).uniq,
       }
+    end
+
+    def inferred_candidates(discovery, base, overlay_candidates)
+      candidates = [base.merge("kind" => "base")]
+      candidates.concat(inferred_base_candidates(discovery, base))
+      candidates.concat(overlay_candidates)
+      candidates
     end
 
     def declared_profile_conflicts(detected, base_id, profile_catalog)

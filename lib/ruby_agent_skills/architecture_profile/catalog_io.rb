@@ -35,9 +35,13 @@ module RubyAgentSkills
       return nil unless relative.is_a?(String) && !relative.empty?
       return nil if Pathname.new(relative).absolute?
 
-      expanded_root = File.expand_path(root)
+      expanded_root = File.realpath(root)
       expanded_path = File.expand_path(relative, expanded_root)
-      expanded_path.start_with?("#{expanded_root}#{File::SEPARATOR}") ? expanded_path : nil
+      return unless expanded_path.start_with?("#{expanded_root}#{File::SEPARATOR}")
+      return expanded_path unless File.exist?(expanded_path)
+
+      resolved_path = File.realpath(expanded_path)
+      resolved_path.start_with?("#{expanded_root}#{File::SEPARATOR}") ? resolved_path : nil
     end
   end
 end

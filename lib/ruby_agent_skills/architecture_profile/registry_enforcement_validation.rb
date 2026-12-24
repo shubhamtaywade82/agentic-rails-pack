@@ -11,6 +11,8 @@ module RubyAgentSkills
     ].freeze
     ENFORCEMENT_LIST_FIELDS = %w[controls consumer_setup].freeze
 
+    private
+
     def validate_decisions_and_enforcement(catalogs, ids, errors)
       validate_standard_enforcement_ids(ids, errors)
       validate_catalog_presence(ids, errors)
@@ -20,14 +22,15 @@ module RubyAgentSkills
     end
 
     def validate_standard_enforcement_ids(ids, errors)
-      standards = ids["standards"].to_set
-      enforcement = ids["enforcement"].to_set
-      return if standards == enforcement
+      standards = ids["standards"]
+      enforcement = ids["enforcement"]
+      return if standards.sort == enforcement.sort
 
       missing = standards - enforcement
       extra = enforcement - standards
-      errors << "enforcement rules differ from standards " \
-                "(missing: #{missing.to_a.sort.join(', ')}; extra: #{extra.to_a.sort.join(', ')})"
+      message = "enforcement rules differ from standards"
+      message << " (missing: #{missing.sort.join(', ')}; extra: #{extra.sort.join(', ')})"
+      errors << message
     end
 
     def validate_catalog_presence(ids, errors)
@@ -94,24 +97,21 @@ module RubyAgentSkills
     end
 
     def owner_skill_ids(catalogs)
-      standard_owners(catalogs) + enforcement_owners(catalogs) + profile_owners(catalogs)
+      standards = owner_ids_from(catalogs, "standards", "rules", "owner_skills")
+      profiles = owner_ids_from(catalogs, "profiles", "profiles", "ownerSkills")
+      standards + enforcement_owner_ids(catalogs) + profiles
     end
 
-    def standard_owners(catalogs)
-      Array(catalog_array(catalogs, "standards", "rules"))
-        .grep(Hash).flat_map { |rule| Array(rule["owner_skills"]) }
+    def owner_ids_from(catalogs, catalog_name, entries_key, owner_key)
+      entries = Array(catalog_array(catalogs, catalog_name, entries_key)).grep(Hash)
+      entries.flat_map { |entry| Array(entry[owner_key]) }
     end
 
-    def enforcement_owners(catalogs)
-      Array(catalog_array(catalogs, "enforcement", "rules"))
-        .grep(Hash).flat_map do |rule|
+    def enforcement_owner_ids(catalogs)
+      entries = Array(catalog_array(catalogs, "enforcement", "rules")).grep(Hash)
+      entries.flat_map do |rule|
         [rule["primary_owner"], *Array(rule["supporting_owners"])]
       end
-    end
-
-    def profile_owners(catalogs)
-      Array(catalog_array(catalogs, "profiles", "profiles"))
-        .grep(Hash).flat_map { |profile| Array(profile["ownerSkills"]) }
     end
 
     def validate_owner_skill(owner, root, errors)
