@@ -8,23 +8,18 @@ module RubyAgentSkills
       discovery = discover(root)
       runtime = RuntimeProfile.call(root)
       declaration_path = call_declaration_path(root, config_path)
-      profile_catalog = load_profile_catalog(pack_root)
-      declaration = read_declaration(declaration_path, profile_catalog)
+      catalogs = load_catalogs(pack_root).first
+      declaration = read_declaration(declaration_path, catalogs.fetch("profiles"))
 
       if declaration["status"] == "invalid"
         return declaration_error_report(root, declaration, discovery, runtime, validation, declaration_path)
       end
       return non_rails_report(root, discovery, runtime, validation) unless discovery["rails_repository"]
 
-      assemble_selected_profile_report(root, pack_root, discovery, declaration, runtime, validation)
+      assemble_selected_profile_report(root, discovery, declaration, catalogs, runtime, validation)
     end
 
-    def load_profile_catalog(pack_root)
-      load_catalogs(pack_root).first.fetch("profiles")
-    end
-
-    def assemble_selected_profile_report(root, pack_root, discovery, declaration, runtime, validation)
-      catalogs = load_catalogs(pack_root).first
+    def assemble_selected_profile_report(root, discovery, declaration, catalogs, runtime, validation)
       selection = resolve_selection(discovery, declaration, catalogs.fetch("profiles"))
       assemble_resolved_profile_report(root, discovery, selection, catalogs, runtime, validation)
     end
