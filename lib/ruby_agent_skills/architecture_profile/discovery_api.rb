@@ -7,8 +7,7 @@ module RubyAgentSkills
     def discover_api(root, signals, warnings)
       controllers = Dir.glob(File.join(root, "app/controllers/api/**/*.rb"))
       routes_path = File.join(root, "config/routes.rb")
-      route_api = File.file?(routes_path) && File.read(routes_path, encoding: "UTF-8")
-        .match?(/\bnamespace\s+:api\b|\bscope\s+:api\b/)
+      route_api = route_api_configured?(routes_path)
       openapi_paths = openapi_files(root)
       webhook_paths = webhook_files(root)
       evidence = {
@@ -24,6 +23,13 @@ module RubyAgentSkills
         "openapi" => openapi_paths.any?,
         "signed_webhook" => evidence["signed_webhook"],
       }
+    end
+
+    def route_api_configured?(routes_path)
+      return false unless File.file?(routes_path)
+
+      content = File.read(routes_path, encoding: "UTF-8")
+      content.match?(/\\bnamespace\\s+:api\\b|\\bscope\\s+:api\\b/)
     end
 
     def signed_webhook?(paths)
