@@ -159,6 +159,7 @@ servers:
   rails-flow-explorer:
     tools:
       rfe_list_repositories: metadata_read
+      rfe_get_repository: metadata_read
       rfe_search_feature: metadata_read
       rfe_get_feature_graph: metadata_read
       rfe_get_symbol: metadata_read
