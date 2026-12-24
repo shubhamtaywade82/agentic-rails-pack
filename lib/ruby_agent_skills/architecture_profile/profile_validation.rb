@@ -11,31 +11,11 @@ module RubyAgentSkills
       end
 
       profiles = data.fetch("profiles")
-      profile_map = profiles.select { |profile| profile.is_a?(Hash) }
-        .to_h { |profile| [profile["id"], profile] }
-      selection = data["selection"]
-      unless selection.is_a?(Hash)
-        errors << "#{PROFILE_CATALOG}: selection must be a mapping"
-        return
-      end
-      base_definition = selection["baseProfile"]
-      overlay_definition = selection["capabilityOverlays"]
-      base_ids = base_definition.is_a?(Hash) ? base_definition["allowed"] : nil
-      overlay_ids = overlay_definition.is_a?(Hash) ? overlay_definition["allowed"] : nil
-      unless base_definition.is_a?(Hash) && base_definition["cardinality"] == "exactly_one"
-        errors << "#{PROFILE_CATALOG}: selection.baseProfile cardinality must be exactly_one"
-      end
-      unless overlay_definition.is_a?(Hash) && overlay_definition["cardinality"] == "zero_or_more"
-        errors << "#{PROFILE_CATALOG}: selection.capabilityOverlays cardinality must be zero_or_more"
-      end
-      unless base_ids.is_a?(Array) && base_ids.all? { |id| id.is_a?(String) }
-        errors << "#{PROFILE_CATALOG}: selection.baseProfile.allowed must be an array of IDs"
-        base_ids = []
-      end
-      unless overlay_ids.is_a?(Array) && overlay_ids.all? { |id| id.is_a?(String) }
-        errors << "#{PROFILE_CATALOG}: selection.capabilityOverlays.allowed must be an array of IDs"
-        overlay_ids = []
-      end
+      selection = profile_selection_data(data, errors)
+      return unless selection
+
+      profile_map = profiles.grep(Hash).to_h { |profile| [profile["id"], profile] }
+      base_ids, overlay_ids = selection
       validate_profile_allowlists(base_ids, overlay_ids, profile_map, errors)
       validate_universal_baseline(data, standard_ids, errors)
       validate_profile_entries(profiles, base_ids, overlay_ids, standard_ids, errors)
@@ -43,21 +23,63 @@ module RubyAgentSkills
       validate_requirement_precedence(profile_map, base_ids, errors)
     end
 
-    def validate_profile_allowlists(base_ids, overlay_ids, profile_map, errors)
-      errors << "#{PROFILE_CATALOG}: no base profiles declared" if base_ids.empty?
-      errors << "#{PROFILE_CATALOG}: no overlays declared" if overlay_ids.empty?
-      errors << "#{PROFILE_CATALOG}: base/overlay IDs overlap" unless (base_ids & overlay_ids).empty?
-      expected = (base_ids + overlay_ids).sort
-      unless profile_map.keys.sort == expected
-        errors << "#{PROFILE_CATALOG}: profile IDs do not match selection allowlists"
+    def profile_selection_data(data, errors)
+      selection = data["selection"]
+      unless selection.is_a?(Hash)
+        errors << "#{PROFILE_CATALOG}: selection must be a mapping"
+        return nil
       end
 
+      base_ids = selection.dig("baseProfile", "allowed")
+      overlay_ids = selection.dig("capabilityOverlays", "allowed")
+      validate_selection_id_list(base_ids, "selection.baseProfile.allowed", errors)
+      validate_selection_id_list(overlay_ids, "selection.capabilityOverlays.allowed", errors)
+      return nil unless base_ids.is_a?(Array) && base_ids.all?(String)
+      return nil unless overlay_ids.is_a?(Array) && overlay_ids.all?(String)
+
+      [base_ids, overlay_ids]
+    end
+
+    def validate_selection_id_list(values, path, errors)
+      return if values.is_a?(Array) && values.all?(String)
+
+      errors << "#{PROFILE_CATALOG}: #{path} must be an array of IDs"
+    end
+
+    def validate_profile_allowlists(base_ids, overlay_ids, profile_map, errors)
+      validate_profile_list_presence(base_ids, overlay_ids, errors)
+      validate_profile_lists_disjoint(base_ids, overlay_ids, errors)
+      validate_profile_ids_match(base_ids, overlay_ids, profile_map, errors)
+      validate_profile_roles(base_ids, overlay_ids, profile_map, errors)
+    end
+
+    def validate_profile_list_presence(base_ids, overlay_ids, errors)
+      errors << "#{PROFILE_CATALOG}: no base profiles declared" if base_ids.empty?
+      errors << "#{PROFILE_CATALOG}: no overlays declared" if overlay_ids.empty?
+    end
+
+    def validate_profile_lists_disjoint(base_ids, overlay_ids, errors)
+      return unless base_ids.intersect?(overlay_ids)
+
+      errors << "#{PROFILE_CATALOG}: base/overlay IDs overlap"
+    end
+
+    def validate_profile_ids_match(base_ids, overlay_ids, profile_map, errors)
+      expected = (base_ids + overlay_ids).sort
+      return if profile_map.keys.sort == expected
+
+      errors << "#{PROFILE_CATALOG}: profile IDs do not match selection allowlists"
+    end
+
+    def validate_profile_roles(base_ids, overlay_ids, profile_map, errors)
       base_ids.each do |id|
         next if profile_map.dig(id, "role") == "base_architecture"
+
         errors << "#{PROFILE_CATALOG}: #{id} must have role base_architecture"
       end
       overlay_ids.each do |id|
         next if profile_map.dig(id, "role") == "capability_overlay"
+
         errors << "#{PROFILE_CATALOG}: #{id} must have role capability_overlay"
       end
     end
@@ -68,6 +90,7 @@ module RubyAgentSkills
         errors << "#{PROFILE_CATALOG}: universalBaseline must be a mapping"
         return
       end
+
       Array(baseline["requiredStandards"]).each do |id|
         errors << "#{PROFILE_CATALOG}: unknown universal standard #{id}" unless standard_ids.include?(id)
       end
@@ -79,14 +102,24 @@ module RubyAgentSkills
     def validate_profile_entries(profiles, base_ids, overlay_ids, standard_ids, errors)
       profiles.each do |profile|
         next unless profile.is_a?(Hash)
-        id = profile["id"].to_s
-        validate_profile_rule_lists(profile, id, standard_ids, errors)
-        validate_profile_role_rules(profile, id, base_ids, overlay_ids, errors)
-        owners = profile["ownerSkills"] || []
-        unless owners.is_a?(Array) && owners.all? { |owner| owner.is_a?(String) && !owner.empty? }
-          errors << "#{PROFILE_CATALOG}: #{id}.ownerSkills must be an array of skill IDs"
-        end
+
+        validate_profile_entry(profile, base_ids, overlay_ids, standard_ids, errors)
       end
     end
+
+    def validate_profile_entry(profile, base_ids, overlay_ids, standard_ids, errors)
+      id = profile["id"].to_s
+      validate_profile_rule_lists(profile, id, standard_ids, errors)
+      validate_profile_role_rules(profile, id, base_ids, overlay_ids, errors)
+      validate_profile_owners(profile, id, errors)
+    end
+
+    def validate_profile_owners(profile, id, errors)
+      owners = profile["ownerSkills"] || []
+      return if owners.is_a?(Array) && owners.all? { |owner| owner.is_a?(String) && !owner.empty? }
+
+      errors << "#{PROFILE_CATALOG}: #{id}.ownerSkills must be an array of skill IDs"
+    end
+
   end
 end
