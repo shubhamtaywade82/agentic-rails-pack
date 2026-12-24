@@ -2,7 +2,6 @@
 
 require "json"
 require "yaml"
-require "set"
 require "pathname"
 require_relative "runtime_profile"
 
@@ -24,13 +23,9 @@ module RubyAgentSkills
       return validation_result(errors, catalogs) if errors.any?
 
       validate_catalog_headers(catalogs, errors)
-      return validation_result(errors, catalogs) unless catalogs.values.all? { |value| value.is_a?(Hash) }
+      return validation_result(errors, catalogs) unless catalogs.values.all?(Hash)
 
-      ids = catalog_ids(catalogs, errors)
-      validate_profile_catalog(catalogs.fetch("profiles"), ids.fetch("standards"), errors)
-      validate_decisions_and_enforcement(catalogs, ids, errors)
-      validate_owner_skills(catalogs, root, errors)
-      validate_catalog_paths(catalogs.fetch("profiles"), root, errors)
+      ids = validate_catalog_entries(catalogs, root, errors)
       validation_result(errors, catalogs).merge("counts" => ids.transform_values(&:length))
     rescue KeyError, TypeError => e
       validation_result(["catalog structure error: #{e.message}"], catalogs || {})
@@ -39,12 +34,25 @@ module RubyAgentSkills
     def call(root, pack_root: PACK_ROOT, config_path: nil)
       repository_root = File.expand_path(root)
       validation = validate_catalogs(pack_root)
-      return empty_report(repository_root, "invalid_catalog", validation["errors"])
-        .merge("catalog_validation" => validation) unless validation["status"] == "passed"
+      unless validation["status"] == "passed"
+        report = empty_report(repository_root, "invalid_catalog", validation["errors"])
+        report["catalog_validation"] = validation
+        return report
+      end
 
       resolve_repository_report(repository_root, pack_root, config_path, validation)
     rescue Errno::EACCES, Errno::ENOENT, Psych::Exception, KeyError, TypeError, ArgumentError => e
       empty_report(repository_root, "discovery_error", [e.message])
+    end
+    private
+
+    def validate_catalog_entries(catalogs, root, errors)
+      ids = catalog_ids(catalogs, errors)
+      validate_profile_catalog(catalogs.fetch("profiles"), ids.fetch("standards"), errors)
+      validate_decisions_and_enforcement(catalogs, ids, errors)
+      validate_owner_skills(catalogs, root, errors)
+      validate_catalog_paths(catalogs.fetch("profiles"), root, errors)
+      ids
     end
   end
 end
