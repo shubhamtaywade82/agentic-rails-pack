@@ -44,6 +44,7 @@ module RubyAgentSkills
     rescue Errno::EACCES, Errno::ENOENT, Psych::Exception, KeyError, TypeError, ArgumentError => e
       empty_report(repository_root, "discovery_error", [e.message])
     end
+
     private
 
     def validate_catalog_entries(catalogs, root, errors)
