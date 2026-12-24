@@ -6,10 +6,10 @@ module RubyAgentSkills
 
     def validate_catalog_headers(catalogs, errors)
       expected = {
-        "profiles" => ["schemaVersion", "rails-consumer-architecture-profiles"],
-        "standards" => ["schema_version", "rails-architecture-standards"],
-        "decisions" => ["schema_version", "rails-architecture-decisions"],
-        "enforcement" => ["schema_version", "rails-architecture-enforcement"],
+        "profiles" => %w[schemaVersion rails-consumer-architecture-profiles],
+        "standards" => %w[schema_version rails-architecture-standards],
+        "decisions" => %w[schema_version rails-architecture-decisions],
+        "enforcement" => %w[schema_version rails-architecture-enforcement],
       }
       expected.each do |name, (version_key, catalog_id)|
         data = catalogs[name]
@@ -37,15 +37,28 @@ module RubyAgentSkills
     end
 
     def unique_ids(entries, key, relative, errors)
-      unless entries.is_a?(Array)
-        errors << "#{relative}: expected an array of entries"
-        return []
-      end
+      return invalid_id_entries(relative, errors) unless entries.is_a?(Array)
+
       values = entries.map { |entry| entry.is_a?(Hash) ? entry[key].to_s : "" }
-      errors << "#{relative}: blank #{key}" if values.any?(&:empty?)
-      duplicates = values.reject(&:empty?).tally.select { |_id, count| count > 1 }.keys
-      errors << "#{relative}: duplicate IDs: #{duplicates.sort.join(', ')}" unless duplicates.empty?
+      report_blank_ids(values, key, relative, errors)
+      report_duplicate_ids(values, key, relative, errors)
       values.reject(&:empty?).uniq
+    end
+
+    def invalid_id_entries(relative, errors)
+      errors << "#{relative}: expected an array of entries"
+      []
+    end
+
+    def report_blank_ids(values, key, relative, errors)
+      errors << "#{relative}: blank #{key}" if values.any?(&:empty?)
+    end
+
+    def report_duplicate_ids(values, key, relative, errors)
+      duplicates = values.reject(&:empty?).tally.select { |_id, count| count > 1 }.keys
+      return if duplicates.empty?
+
+      errors << "#{relative}: duplicate IDs: #{duplicates.sort.join(', ')}"
     end
 
     def validation_result(errors, catalogs)
