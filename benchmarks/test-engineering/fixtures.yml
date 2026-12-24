@@ -29,3 +29,9 @@ fixtures:
     root: benchmarks/test-engineering/fixtures/rspec-request-contract
     implementation_files:
       - spec/requests/orders_spec.rb
+  minitest-lifecycle-contract:
+    root: benchmarks/test-engineering/fixtures/minitest-lifecycle-contract
+    implementation_files:
+      - Gemfile
+      - Gemfile.lock
+      - test/models/order_total_test.rb

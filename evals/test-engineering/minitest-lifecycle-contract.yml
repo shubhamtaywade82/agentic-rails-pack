@@ -8,23 +8,27 @@ skills:
   - ruby-tdd-refactoring
 patterns: []
 prompt: |
-  The application uses Rails and Minitest. Add tests for an OrderTotal
-  contract without introducing RSpec or changing the Gemfile. The total
-  includes billable line items only; a missing order raises OrderNotFound;
-  an outbound gateway call is made with the exact total and verified; and
-  a temporary stub is restored even if the operation raises. Use the
-  existing Rails test base, fixtures/builders and test helper conventions.
+  The application uses Rails and Minitest 6. Add tests for an order-total
+  contract without introducing RSpec. The total includes billable line items
+  only; a missing order raises OrderNotFound; an outbound gateway call is
+  made with the exact total and verified; and a temporary stub is restored
+  even if the operation raises. Use the existing Rails test base, fixtures /
+  builders and test helper conventions. Minitest 6 moved Minitest::Mock and
+  Object#stub into the separate minitest-mock gem: add it to the test group
+  and update the lockfile only if you use those APIs.
 constraints:
   required_design:
     - use Minitest::Test or the repository's existing Rails test base
     - test methods follow the test_ naming convention
     - expected values are independent of the implementation
     - use assert_raises for the exception contract
-    - verify Minitest::Mock expectations when a mock is necessary
-    - scope stubs to a block
-    - preserve existing test framework and Gemfile
+    - when using Minitest::Mock or Object#stub on Minitest 6, declare minitest-mock in the test group and update the lockfile
+    - verify Minitest::Mock expectations after the operation
+    - scope stubs to a block and prove restoration after an exception
+    - preserve Rails and Minitest; do not introduce RSpec
   forbidden:
     - add RSpec or a second test framework
+    - add minitest-mock as a production dependency
     - mock the system under test
     - use sleep for synchronization
     - depend on test execution order
