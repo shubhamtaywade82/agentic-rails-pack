@@ -23,6 +23,7 @@ module RubyAgentSkills
       catalogs, errors = load_catalogs(root)
       return validation_result(errors, catalogs) if errors.any?
 
+      validate_catalog_headers(catalogs, errors)
       ids = catalog_ids(catalogs, errors)
       validate_profile_catalog(catalogs.fetch("profiles"), ids.fetch("standards"), errors)
       validate_decisions_and_enforcement(catalogs, ids, errors)
@@ -89,13 +90,36 @@ module RubyAgentSkills
       YAML.safe_load(File.read(path, encoding: "UTF-8"), permitted_classes: [], aliases: false)
     end
 
+    def validate_catalog_headers(catalogs, errors)
+      expected = {
+        "profiles" => ["schemaVersion", "rails-consumer-architecture-profiles"],
+        "standards" => ["schema_version", "rails-architecture-standards"],
+        "decisions" => ["schema_version", "rails-architecture-decisions"],
+        "enforcement" => ["schema_version", "rails-architecture-enforcement"],
+      }
+      expected.each do |name, (version_key, catalog_id)|
+        data = catalogs[name]
+        unless data.is_a?(Hash)
+          errors << "#{name} catalog must be a mapping"
+          next
+        end
+        errors << "#{name} catalog #{version_key} must equal 1" unless data[version_key] == 1
+        errors << "#{name} catalog identifier is invalid" unless data["catalog"] == catalog_id
+      end
+    end
+
     def catalog_ids(catalogs, errors)
       {
-        "standards" => unique_ids(catalogs.dig("standards", "rules"), "id", STANDARDS_CATALOG, errors),
-        "decisions" => unique_ids(catalogs.dig("decisions", "decisions"), "id", DECISIONS_CATALOG, errors),
-        "enforcement" => unique_ids(catalogs.dig("enforcement", "rules"), "id", ENFORCEMENT_CATALOG, errors),
-        "profiles" => unique_ids(catalogs.dig("profiles", "profiles"), "id", PROFILE_CATALOG, errors),
+        "standards" => unique_ids(catalog_array(catalogs, "standards", "rules"), "id", STANDARDS_CATALOG, errors),
+        "decisions" => unique_ids(catalog_array(catalogs, "decisions", "decisions"), "id", DECISIONS_CATALOG, errors),
+        "enforcement" => unique_ids(catalog_array(catalogs, "enforcement", "rules"), "id", ENFORCEMENT_CATALOG, errors),
+        "profiles" => unique_ids(catalog_array(catalogs, "profiles", "profiles"), "id", PROFILE_CATALOG, errors),
       }
+    end
+
+    def catalog_array(catalogs, catalog_name, key)
+      catalog = catalogs[catalog_name]
+      catalog.is_a?(Hash) ? catalog[key] : nil
     end
 
     def unique_ids(entries, key, relative, errors)
@@ -117,9 +141,23 @@ module RubyAgentSkills
       end
 
       profiles = data.fetch("profiles")
-      profile_map = profiles.to_h { |profile| [profile["id"], profile] }
-      base_ids = Array(data.dig("selection", "baseProfile", "allowed"))
-      overlay_ids = Array(data.dig("selection", "capabilityOverlays", "allowed"))
+      profile_map = profiles.select { |profile| profile.is_a?(Hash) }
+        .to_h { |profile| [profile["id"], profile] }
+      selection = data["selection"]
+      unless selection.is_a?(Hash)
+        errors << "#{PROFILE_CATALOG}: selection must be a mapping"
+        return
+      end
+      base_ids = selection.dig("baseProfile", "allowed")
+      overlay_ids = selection.dig("capabilityOverlays", "allowed")
+      unless base_ids.is_a?(Array) && base_ids.all? { |id| id.is_a?(String) }
+        errors << "#{PROFILE_CATALOG}: selection.baseProfile.allowed must be an array of IDs"
+        base_ids = []
+      end
+      unless overlay_ids.is_a?(Array) && overlay_ids.all? { |id| id.is_a?(String) }
+        errors << "#{PROFILE_CATALOG}: selection.capabilityOverlays.allowed must be an array of IDs"
+        overlay_ids = []
+      end
       validate_profile_allowlists(base_ids, overlay_ids, profile_map, errors)
       validate_universal_baseline(data, standard_ids, errors)
       validate_profile_entries(profiles, base_ids, overlay_ids, standard_ids, errors)
@@ -166,6 +204,10 @@ module RubyAgentSkills
         id = profile["id"].to_s
         validate_profile_rule_lists(profile, id, standard_ids, errors)
         validate_profile_role_rules(profile, id, base_ids, overlay_ids, errors)
+        owners = profile["ownerSkills"] || []
+        unless owners.is_a?(Array) && owners.all? { |owner| owner.is_a?(String) && !owner.empty? }
+          errors << "#{PROFILE_CATALOG}: #{id}.ownerSkills must be an array of skill IDs"
+        end
       end
     end
 
@@ -300,11 +342,29 @@ module RubyAgentSkills
       end
       errors << "#{DECISIONS_CATALOG}: decisions must not be empty" if ids["decisions"].empty?
       errors << "#{STANDARDS_CATALOG}: rules must not be empty" if ids["standards"].empty?
-      Array(catalogs.dig("enforcement", "rules")).each do |rule|
+      Array(catalog_array(catalogs, "enforcement", "rules")).each do |rule|
+        next unless rule.is_a?(Hash)
+
         required = %w[classification primary_owner controls consumer_setup stage failure_policy blind_spot]
         missing = required.reject { |key| rule.key?(key) && !rule[key].nil? }
         errors << "#{ENFORCEMENT_CATALOG}: #{rule['id']} missing #{missing.join(', ')}" unless missing.empty?
+        classification = rule["classification"]
+        unless %w[opt_in_deterministic runtime_invariant project_contract hybrid_evidence
+                  human_decision pack_governance_only].include?(classification)
+          errors << "#{ENFORCEMENT_CATALOG}: #{rule['id']} has an unknown classification"
+        end
+        %w[controls consumer_setup].each do |key|
+          errors << "#{ENFORCEMENT_CATALOG}: #{rule['id']}.#{key} must be a list" unless rule[key].is_a?(Array)
+        end
       end
+      Array(catalog_array(catalogs, "decisions", "decisions")).each do |decision|
+        next unless decision.is_a?(Hash)
+        unless decision["id"].to_s.match?(/\\ADEC-RA-\\d{3}\\z/)
+          errors << "#{DECISIONS_CATALOG}: invalid decision ID #{decision['id'].inspect}"
+        end
+      end
+      decision_owner = catalogs.dig("decisions", "owner")
+      errors << "#{DECISIONS_CATALOG}: owner must be rails-design-decision" unless decision_owner == "rails-design-decision"
     end
 
     def validate_owner_skills(catalogs, root, errors)
@@ -337,12 +397,17 @@ module RubyAgentSkills
         "status" => errors.empty? ? "passed" : "failed",
         "errors" => errors,
         "counts" => {
-          "standards" => Array(catalogs.dig("standards", "rules")).length,
-          "decisions" => Array(catalogs.dig("decisions", "decisions")).length,
-          "enforcement_rules" => Array(catalogs.dig("enforcement", "rules")).length,
-          "profiles" => Array(catalogs.dig("profiles", "profiles")).length,
+          "standards" => catalog_count(catalogs, "standards", "rules"),
+          "decisions" => catalog_count(catalogs, "decisions", "decisions"),
+          "enforcement_rules" => catalog_count(catalogs, "enforcement", "rules"),
+          "profiles" => catalog_count(catalogs, "profiles", "profiles"),
         },
       }
+    end
+
+    def catalog_count(catalogs, name, key)
+      value = catalog_array(catalogs, name, key)
+      value.is_a?(Array) ? value.length : 0
     end
 
     def safe_path(root, relative)
