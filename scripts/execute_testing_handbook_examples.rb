@@ -24,7 +24,12 @@ commands = {
   ]
 }
 
-missing = [File.join(examples_dir, "slug_normalizer.rb"),\n           File.join(examples_dir, "minitest", "slug_normalizer_test.rb"),\n           File.join(options[:root], "spec", "testing_handbook_examples", "slug_normalizer_spec.rb")].reject { |path| File.file?(path) }
+required_files = [
+  File.join(examples_dir, "slug_normalizer.rb"),
+  File.join(examples_dir, "minitest", "slug_normalizer_test.rb"),
+  File.join(options[:root], "spec", "testing_handbook_examples", "slug_normalizer_spec.rb")
+]
+missing = required_files.reject { |path| File.file?(path) }
 abort "Missing executable handbook example files: #{missing.join(', ')}" unless missing.empty?
 
 failed = false
