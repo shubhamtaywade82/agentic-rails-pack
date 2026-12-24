@@ -218,6 +218,7 @@ profiles:
       pullRequest:
         - api_or_event_contract_artifact
         - authentication_and_resource_authorization_review
+        - api_input_bounds_and_rate_limit_review
         - outbound_timeout_retry_and_error_contract
         - webhook_signature_and_replay_review_when_applicable
       release:
