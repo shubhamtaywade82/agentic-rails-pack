@@ -68,7 +68,7 @@ RSpec.describe("TestingHandbookExecutableExamples") do
     stdout, stderr, status = run_examples(ROOT_DIR)
     expect([status.success?, stdout.include?("RSpec executable examples: PASS"),
             stdout.include?("Minitest executable examples: PASS"),
-            stdout.include?("Testing handbook executable examples passed.")]).to(
+            stdout.include?("Testing handbook executable examples passed."),]).to(
               eq([true, true, true, true]), "stdout:\n#{stdout}\nstderr:\n#{stderr}",
             )
   end
