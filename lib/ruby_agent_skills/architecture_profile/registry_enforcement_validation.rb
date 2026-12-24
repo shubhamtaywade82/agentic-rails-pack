@@ -77,7 +77,7 @@ module RubyAgentSkills
     end
 
     def validate_decision_id(decision, errors)
-      return if decision["id"].to_s.match?(/\\ADEC-RA-\\d{3}\\z/)
+      return if decision["id"].to_s.match?(/\ADEC-RA-\d{3}\z/)
 
       errors << "#{DECISIONS_CATALOG}: invalid decision ID #{decision['id'].inspect}"
     end
