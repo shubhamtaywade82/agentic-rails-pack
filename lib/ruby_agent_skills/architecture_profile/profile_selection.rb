@@ -6,25 +6,19 @@ module RubyAgentSkills
 
     def resolve_selection(discovery, declaration, profile_catalog)
       return declared_selection(discovery, declaration, profile_catalog) if declaration["status"] == "valid"
-      inferred_selection(discovery, profile_catalog)
+
+      inferred_selection(discovery)
     end
 
     def declared_selection(discovery, declaration, profile_catalog)
       base_id = declaration["base_profile"]
       detected = detected_base_candidate(discovery)
-      conflicts = []
-      if detected && detected["id"] != base_id &&
-          profile_is_descendant?(detected["id"], base_id, profile_catalog)
-        conflicts << { "type" => "declared_profile_is_less_specific_than_detected_boundary",
-                       "declared" => base_id, "detected" => detected["id"] }
-      end
+      conflicts = declared_profile_conflicts(detected, base_id, profile_catalog)
       overlays = declaration["overlays"].map do |id|
         { "id" => id, "source" => "declared", "confidence" => "high" }
       end
       warnings = discovery["warnings"].dup
-      if conflicts.any?
-        warnings << "Declared base profile conflicts with stronger repository boundary evidence."
-      end
+      warnings << "Declared base profile conflicts with stronger repository boundary evidence." if conflicts.any?
       {
         "status" => conflicts.empty? ? "declared" : "declared_conflict",
         "base_profile" => { "id" => base_id, "source" => "declared", "confidence" => "high",
@@ -37,10 +31,10 @@ module RubyAgentSkills
       }
     end
 
-    def inferred_selection(discovery, profile_catalog)
-      if discovery["nested_rails_applications"].any?
-        return ambiguous_selection(discovery)
-      end
+    def inferred_selection(discovery)
+      return ambiguous_selection(discovery) if discovery["nested_rails_applications"].any?
+
+
       candidate = detected_base_candidate(discovery)
       base = candidate ? candidate.merge("source" => "inferred") : provisional_vanilla
       status = candidate ? "inferred" : "provisional"
@@ -57,6 +51,14 @@ module RubyAgentSkills
         "conflicts" => [],
         "warnings" => (discovery["warnings"] + base_fallback_warning(candidate)).uniq,
       }
+    end
+
+    def declared_profile_conflicts(detected, base_id, profile_catalog)
+      return [] unless detected && detected["id"] != base_id
+      return [] unless profile_is_descendant?(detected["id"], base_id, profile_catalog)
+
+      [{ "type" => "declared_profile_is_less_specific_than_detected_boundary",
+         "declared" => base_id, "detected" => detected["id"] }]
     end
 
     def ambiguous_selection(discovery)
@@ -86,6 +88,7 @@ module RubyAgentSkills
 
     def base_fallback_warning(candidate)
       return [] if candidate
+
       ["Vanilla Rails is a provisional fallback, not proof that undocumented boundaries do not exist."]
     end
   end
