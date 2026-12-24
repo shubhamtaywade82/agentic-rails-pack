@@ -62,7 +62,8 @@ Evidence for selection should include the current call/dependency graph, persist
 | Level | Rules | Application |
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
-| Required for persisted/resource-bearing apps | RA-003, RA-007, RA-011 | Dependency direction, durable database invariants, and authorization at relevant access boundaries |
+| Required | RA-003 | Keep new dependencies directed even in a conventional Rails monolith |
+| Required when persisted/resource-bearing | RA-007, RA-011 | Durable database invariants and authorization at relevant access boundaries |
 | Recommended | RA-014 | Measure query/runtime cost and optimize from workload evidence |
 | Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-009 | Multiple DB connections, replicas, shards, or independent stores |
@@ -160,13 +161,12 @@ Evidence for selection should include the current call/dependency graph, persist
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
 | Required (cumulative) | RA-003, RA-004, RA-007, RA-011, RA-020 | Acyclic boundaries, explicit public interfaces, durable data invariants, authorization, and justified modularization |
-| Recommended | RA-005, RA-006 | Ownership and abstraction discipline |
+| Recommended (cumulative) | RA-005, RA-006, RA-014 | Ownership, abstraction discipline, and workload evidence |
 | Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-009 | Multiple connections/databases/shards or cross-store workflows |
 | Conditional | RA-010 | Cross-module events, background jobs, outbox/inbox, or retryable side effects |
 | Conditional | RA-012 | A context crosses an external provider/network trust boundary |
 | Conditional | RA-013 | Cross-context public contracts or external APIs/events |
-| Conditional | RA-014 | Cross-context query/performance requirements need workload-based optimization |
 | Conditional | RA-015 | Cached data crosses context, actor, or tenant scopes |
 | Conditional | RA-016 | Contexts own file/object-storage lifecycles |
 | Conditional | RA-017 | Realtime subscriptions or event delivery cross contexts |
@@ -258,10 +258,9 @@ Evidence for selection should include the current call/dependency graph, persist
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
 | Required (cumulative) | RA-003, RA-004, RA-007, RA-009, RA-010, RA-011, RA-012, RA-013, RA-018, RA-020 | Dependency ownership, contracts, data integrity, consistency, replay safety, authorization, integration safety, operations and justified boundaries |
-| Recommended | RA-014, RA-015 | Workload evidence and scoped caching |
+| Recommended (cumulative) | RA-005, RA-006, RA-014, RA-015, RA-017 | Responsibility/abstraction discipline, workload evidence, scoped caching, and realtime recovery guidance where relevant |
 | Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-016 | Files/object storage cross a process, service, or trust boundary |
-| Conditional | RA-017 | Realtime/WebSocket/SSE delivery is used |
 | Conditional | RA-019 | Schedules, local-time rules, locale, currency, or financial values cross services |
 
 ### Minimum controls
