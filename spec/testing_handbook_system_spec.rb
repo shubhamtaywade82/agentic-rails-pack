@@ -22,6 +22,14 @@ module TestingHandbookAuditSupport
     Open3.capture3(RbConfig.ruby, VALIDATOR, "--root", root, chdir: ROOT_DIR)
   end
 
+  def ci_workflow_runs_handbook_examples?
+    workflow_path = File.join(ROOT_DIR, ".github", "workflows", "reusable-ruby-ci.yml")
+    workflow = File.read(workflow_path, encoding: "UTF-8")
+    expected_step = "      - name: Execute RSpec and Minitest handbook examples\n        " \
+                    "run: bundle exec ruby scripts/execute_testing_handbook_examples.rb"
+    workflow.include?(expected_step)
+  end
+
   def validator_accepts?(root)
     stdout, _stderr, status = run_handbook_validator(root)
     status.success? && stdout.include?("Testing handbook validation passed.")
@@ -72,6 +80,10 @@ RSpec.describe("TestingHandbookSystem") do
       text.sub("RSPEC.md#1-purpose-and-boundaries", "RSPEC.md#missing-anchor")
     end
     expect(result).to(be(true))
+  end
+
+  it("executes the RSpec and Minitest handbook examples in the Ruby CI matrix") do
+    expect(ci_workflow_runs_handbook_examples?).to(be(true))
   end
 
   it("is part of the repository's standard validation entry point") do
