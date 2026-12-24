@@ -5,13 +5,16 @@ module RubyAgentSkills
     private
 
     def discover(root)
-      root_app = rails_app_root?(root)
-      nested_apps = nested_rails_app_roots(root)
+      root_app, nested_apps = discover_application_roots(root)
       signals = []
       warnings = []
       add_root_signals(root, root_app, nested_apps, signals)
       evidence = discover_repository_boundaries(root, signals, warnings)
       repository_discovery_report(root, root_app, nested_apps, signals, warnings, evidence)
+    end
+
+    def discover_application_roots(root)
+      [rails_app_root?(root), nested_rails_app_roots(root)]
     end
 
     def discover_repository_boundaries(root, signals, warnings)
@@ -62,9 +65,13 @@ module RubyAgentSkills
       packwerk = packwerk_config(root)
       package_paths = package_manifest_paths(root)
       add_packaging_signals(root, signals, packwerk, package_paths)
-      return 0 unless packwerk && package_paths.length >= 2
+      return 0 unless confirmed_package_boundary?(packwerk, package_paths)
 
       package_paths.length
+    end
+
+    def confirmed_package_boundary?(packwerk, package_paths)
+      packwerk && package_paths.length >= 2
     end
 
     def packwerk_config(root)
