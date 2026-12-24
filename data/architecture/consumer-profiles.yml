@@ -3,6 +3,7 @@ catalog: rails-consumer-architecture-profiles
 version: "1.0"
 status: proposed
 documentation: docs/RAILS_CONSUMER_ARCHITECTURE_PROFILES.md
+configSchema: data/architecture/consumer-profile-config.schema.json
 relatedCatalogs:
   standards: data/architecture/standards.yml
   decisions: data/architecture/decisions.yml
