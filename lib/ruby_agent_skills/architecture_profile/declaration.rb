@@ -7,7 +7,8 @@ module RubyAgentSkills
     def call_declaration_path(root, config_path)
       relative = config_path || DECLARATION_FILE
       path = safe_path(root, relative)
-      raise ArgumentError, "configuration path must be relative to the repository root" unless path
+      raise(ArgumentError, "configuration path must be relative to the repository root") unless path
+
       path
     end
 
