@@ -27,6 +27,40 @@ A pack capability is not evidence that a consuming application has adopted it. A
 | **Human decision** | The rule concerns ownership, trade-offs, or approval that cannot be safely reduced to a static check. |
 | **Pack governance only** | The pack can validate its own routing/catalog/metadata but does not enforce the consuming application's runtime architecture. |
 
+## Evidence status vocabulary
+
+Every consuming-application check recorded against an RA-* rule uses one of these outcomes:
+
+| Outcome | Meaning | Counts as passed? |
+|---|---|---|
+| `passed` | The named command/control ran against the recorded target revision and met its stated acceptance condition | Yes |
+| `failed` | The control ran and found a violation or unmet condition | No |
+| `not_configured` | The consuming repository has not adopted the control | No; report as a gap |
+| `skipped` | The control was applicable but was not run for this change | No; report as unverified |
+| `unavailable` | The control could not run because of missing tools, infrastructure, or access | No; report the blocker |
+| `not_applicable` | The rule does not apply to this change, with a reason | Not applicable; retain the rationale |
+| `risk_accepted` | An authorized owner accepted a documented residual risk/exception | Not a pass; it is an approved exception |
+
+A check record should contain at least: rule ID, target repository and revision, tool/version, exact command or review artifact, outcome, result/evidence location, skipped/unavailable reason, owner, and exception reference where applicable. Never convert `not_configured`, `skipped`, or `unavailable` into `passed`.
+
+Example review record:
+
+```yaml
+rule_id: RA-003
+target:
+  repository: example/rails-app
+  revision: 0123456789abcdef
+control:
+  name: archspec
+  version: "resolved from Gemfile.lock"
+  command: bundle exec archspec check --check-todo
+outcome: passed
+evidence: artifacts/architecture/archspec.txt
+owner: application-architecture
+```
+
+`risk_accepted` requires the exception fields defined in the standards catalog; an agent cannot approve its own exception.
+
 ## At-a-glance matrix
 
 | Rule | Enforcement classification | Existing mechanism | Consumer adoption required? | Primary stage |
