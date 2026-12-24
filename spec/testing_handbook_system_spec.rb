@@ -22,24 +22,18 @@ module TestingHandbookAuditSupport
     Open3.capture3(RbConfig.ruby, VALIDATOR, "--root", root, chdir: ROOT_DIR)
   end
 
-  def expect_validator_success(root)
-    stdout, stderr, status = run_handbook_validator(root)
-    expect(status).to(be_success, "#{stdout}\n#{stderr}")
-    expect(stdout).to(include("Testing handbook validation passed."))
+  def validator_accepts?(root)
+    stdout, _stderr, status = run_handbook_validator(root)
+    status.success? && stdout.include?("Testing handbook validation passed.")
   end
 
-  def expect_validator_rejection(root, expected_error)
-    _stdout, stderr, status = run_handbook_validator(root)
-    expect(status).not_to(be_success)
-    expect(stderr).to(include(expected_error))
-  end
-
-  def reject_after_edit(relative_path, expected_error)
+  def validator_rejects_edit?(relative_path, expected_error)
     with_handbook_workspace do |root|
       path = File.join(root, "docs", "testing", relative_path)
       text = File.read(path, encoding: "UTF-8")
       File.write(path, yield(text), encoding: "UTF-8")
-      expect_validator_rejection(root, expected_error)
+      _stdout, stderr, status = run_handbook_validator(root)
+      !status.success? && stderr.include?(expected_error)
     end
   end
 end
@@ -48,32 +42,36 @@ RSpec.describe("TestingHandbookSystem") do
   include TestingHandbookAuditSupport
 
   it("validates the complete handbook release against the locked RSpec baseline") do
-    expect_validator_success(ROOT_DIR)
+    expect(validator_accepts?(ROOT_DIR)).to(be(true))
   end
 
   it("rejects a README and handbook version mismatch") do
-    reject_after_edit("README.md", "does not match README release") do |text|
+    result = validator_rejects_edit?("README.md", "does not match README release") do |text|
       text.sub("Current documentation release: 2.42.0",
                "Current documentation release: 2.41.0")
     end
+    expect(result).to(be(true))
   end
 
   it("rejects invalid Ruby examples") do
-    reject_after_edit("RSPEC.md", "Ruby syntax error") do |text|
+    result = validator_rejects_edit?("RSPEC.md", "Ruby syntax error") do |text|
       "#{text}\n\n\x60\x60\x60ruby\ndef (\n\x60\x60\x60\n"
     end
+    expect(result).to(be(true))
   end
 
   it("rejects RSpec examples embedded in the Minitest handbook") do
-    reject_after_edit("MINITEST.md", "RSpec example/API embedded in Minitest handbook") do |text|
+    result = validator_rejects_edit?("MINITEST.md", "RSpec example/API embedded in Minitest handbook") do |text|
       "#{text}\n\n\x60\x60\x60ruby\nRSpec.describe(\"framework leak\") {}\n\x60\x60\x60\n"
     end
+    expect(result).to(be(true))
   end
 
   it("rejects broken coverage-index anchors") do
-    reject_after_edit("README.md", "does not match a handbook heading") do |text|
+    result = validator_rejects_edit?("README.md", "does not match a handbook heading") do |text|
       text.sub("RSPEC.md#1-purpose-and-boundaries", "RSPEC.md#missing-anchor")
     end
+    expect(result).to(be(true))
   end
 
   it("is part of the repository's standard validation entry point") do

@@ -32,31 +32,37 @@ readme = contents.fetch("README")
 rspec = contents.fetch("RSpec")
 minitest = contents.fetch("Minitest")
 
-def extract_release(readme, rspec, minitest, root, errors)
-  release = readme[/\*\*Current documentation release:\s*([0-9]+\.[0-9]+\.[0-9]+)\*\*/, 1]
-  errors << "README is missing a semantic current documentation release" unless release
-
+def validate_document_versions(release, rspec, minitest, errors)
   { "RSpec" => rspec, "Minitest" => minitest }.each do |label, text|
     version = text[/^> \*\*Version:\*\*\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$/, 1]
     next if version == release
 
     errors << "#{label} handbook version #{version.inspect} does not match README release #{release.inspect}"
   end
+end
 
+def pinned_rspec_core_version(root, errors)
   lock_path = File.join(root, "Gemfile.lock")
   unless File.file?(lock_path)
     errors << "missing Gemfile.lock; cannot verify the repository's RSpec compatibility baseline"
-    return [release, nil]
+    return
   end
 
   lock = File.read(lock_path, encoding: "UTF-8")
-  core_version = lock[/^    rspec-core \(([^)]+)\)$/, 1]
-  errors << "Gemfile.lock does not pin rspec-core" unless core_version
-  if core_version && core_version.split(".").first(2) != %w[3 13]
+  version = lock[/^    rspec-core \(([^)]+)\)$/, 1]
+  errors << "Gemfile.lock does not pin rspec-core" unless version
+  if version && version.split(".").first(2) != %w[3 13]
     errors << "handbook compatibility audit expects the repository's RSpec 3.13 line; " \
-              "Gemfile.lock pins #{core_version}"
+              "Gemfile.lock pins #{version}"
   end
-  [release, core_version]
+  version
+end
+
+def extract_release(readme, rspec, minitest, root, errors)
+  release = readme[/\*\*Current documentation release:\s*([0-9]+\.[0-9]+\.[0-9]+)\*\*/, 1]
+  errors << "README is missing a semantic current documentation release" unless release
+  validate_document_versions(release, rspec, minitest, errors)
+  [release, pinned_rspec_core_version(root, errors)]
 end
 
 def fence_language(line)
@@ -106,7 +112,12 @@ end
 
 def validate_framework_boundary(label, code, location, errors)
   minitest_api = /Minitest::(?:Test|Mock|Unit)|^\s*class\s+\w+Test\s*<\s*(?:ActiveSupport::TestCase|Minitest::Test)|^\s*assert(?:_[a-z]+)?\s*\(/
-  rspec_api = /\bRSpec\.describe\b|\bRSpec::(?:Expectations|Mocks)\b|\binstance_double\s*\(|\bhave_enqueued_(?:job|mail)\s*\(/
+  rspec_api = %r{
+    \bRSpec\.describe\b
+    |\bRSpec::(?:Expectations|Mocks)\b
+    |\binstance_double\s*\(
+    |\bhave_enqueued_(?:job|mail)\s*\(
+  }x
   if label == "RSpec" && code.match?(minitest_api)
     errors << "#{location}: Minitest example/API embedded in RSpec handbook"
   elsif label == "Minitest" && code.match?(rspec_api)
@@ -152,10 +163,12 @@ def validate_code_block(label, block, counts, errors)
   end
 end
 
+RUBY_LANGUAGES = %w[ruby rb].freeze
+
 def validate_document_blocks(label, text, syntax_counts, errors)
   ruby_count = 0
   code_blocks(text).each do |block|
-    ruby_count += 1 if %w[ruby rb].include?(block[:language])
+    ruby_count += 1 if RUBY_LANGUAGES.include?(block[:language])
     validate_code_block(label, block, syntax_counts, errors)
   end
   ruby_count
