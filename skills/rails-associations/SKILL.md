@@ -122,7 +122,7 @@ Load only the reference for the boundary being changed, before changing behavior
 | a change declares or alters an association's type, options, through path, polymorphism, or inverse | [references/declarations.md](references/declarations.md) | belongs_to contract; has_one and uniqueness; has_many collection semantics; Through associations; Polymorphic associations; Inverse associations | `association-cardinality-contract`, `through-association-contract`, `polymorphic-association-boundary`, `association-inverse-contract` |
 | a change alters autosave or nested writes, dependent behavior, counter caches or touch, association callbacks, or extensions | [references/persistence-effects.md](references/persistence-effects.md) | Autosave and nested persistence; Dependent lifecycle; Counter caches and touch; Association callbacks; Association extensions | `association-autosave-contract`, `association-dependent-lifecycle`, `association-counter-touch-contract`, `association-callback-contract` |
 | a change alters association loading, crosses tenant or authorization boundaries, has capacity impact, or needs association tests | [references/loading-security-testing.md](references/loading-security-testing.md) | Loading and inverse-aware performance; Security and tenant isolation; Performance and capacity; Testing | `association-loading-contract`, `association-testing` |
-| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
+| Need a worked example | [examples.md](references/examples.md) | Moved example. | none |
 
 
 ## Agent review checklist

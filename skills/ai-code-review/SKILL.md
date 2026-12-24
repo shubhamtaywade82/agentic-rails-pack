@@ -160,8 +160,8 @@ Inspecting diffs without callers; trusting unverified AI claims or clean scanner
 | Writing review comments | [comment-examples.md](references/comment-examples.md) | Concrete findings versus preferences. |
 | Recording review evidence | [review-ledger-template.md](references/review-ledger-template.md) | Compare findings, false positives and misses. |
 | Training review judgment | [training-curriculum.md](references/training-curriculum.md) | Eight-week deliberate-practice plan. |
-| Load when needed | [findings-example.md](references/findings-example.md) | Moved deep content. |
-| Load when needed | [minimality-boundaries.md](references/minimality-boundaries.md) | Moved deep content. |
+| Need a findings example | [findings-example.md](references/findings-example.md) | Moved example. |
+| Need minimality boundary guidance | [minimality-boundaries.md](references/minimality-boundaries.md) | Moved guidance. |
 
 ## Verification
 
