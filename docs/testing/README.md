@@ -124,7 +124,7 @@ Before adding or changing guidance:
 
 These handbooks are the consolidated learning/reference layer. The agent-executable operational guidance remains in [`skills/rails-test-engineering/SKILL.md`](../../skills/rails-test-engineering/SKILL.md) and its focused references. Use that skill to select test boundaries, inspect a target repository, preserve its existing test framework, and choose the right specialized reference. Focused implementation patterns live in [`patterns/testing/`](../../patterns/testing/).
 
-Repository-specific workflow rules belong in the executable skill and focused patterns. The handbooks explain testing concepts and framework APIs; they do not replace repository inspection, CI policy, or the target application's installed dependencies. The `../../skills/` and `../../patterns/` links resolve in a full `agentic-rails-pack` checkout; the standalone three-file ZIP intentionally does not include those companion directories.
+Repository-specific workflow rules belong in the executable skill and focused patterns. The handbooks explain testing concepts and framework APIs; they do not replace repository inspection, CI policy, or the target application's installed dependencies. The `../../skills/` and `../../patterns/` links resolve in a full `agentic-rails-pack` checkout. A standalone documentation archive must include the `examples/` directory alongside the three Markdown files so its executable-example links remain usable; the companion `skills/` and `patterns/` directories remain pack-only.
 
 ## Release history
 
