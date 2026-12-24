@@ -3,6 +3,8 @@
 **Status:** Proposed consumer adoption guide  
 **Catalog version:** 1.0  
 **Machine-readable companion:** `data/architecture/consumer-profiles.yml`  
+**Explicit declaration schema:** `data/architecture/consumer-profile-config.schema.json`  
+**Automatic resolver:** [Rails Architecture Profile Resolution](RAILS_ARCHITECTURE_PROFILE_RESOLUTION.md)  
 **Related catalogs:** [Standards](RAILS_ARCHITECTURE_STANDARDS.md), [Decisions](RAILS_ARCHITECTURE_DECISION_CATALOG.md), [Enforcement](RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md)
 
 ## Purpose
