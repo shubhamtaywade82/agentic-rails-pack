@@ -655,7 +655,13 @@ module RubyAgentSkills
           "rationale" => "ArchSpec explicitly declares the vanilla Rails architecture.",
         }
       end
-               "rationale" => "ArchSpec explicitly declares the vanilla Rails architecture." } if discovery["architecture_kind"] == "vanilla_rails"
+      if discovery["architecture_kind"] == "vanilla_rails"
+        return {
+          "id" => "vanilla-rails-monolith",
+          "confidence" => "medium",
+          "rationale" => "ArchSpec explicitly declares the vanilla Rails architecture.",
+        }
+      end
       nil
     end
 
