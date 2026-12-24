@@ -105,7 +105,8 @@ jobs:
         run: bash bin/validate
 
       - name: Report Minitest runtime version
-        run: ruby -rminitest -e 'puts "Minitest #{Minitest::VERSION}"'
+        run: |
+          ruby -rminitest -e 'puts "Minitest #{Minitest::VERSION}"'
 
       - name: Execute RSpec and Minitest handbook examples
         run: bundle exec ruby scripts/execute_testing_handbook_examples.rb

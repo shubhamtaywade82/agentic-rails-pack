@@ -25,8 +25,8 @@ module TestingHandbookAuditSupport
   def ci_workflow_runs_handbook_examples?
     workflow_path = File.join(ROOT_DIR, ".github", "workflows", "reusable-ruby-ci.yml")
     workflow = File.read(workflow_path, encoding: "UTF-8")
-    expected_step = "      - name: Execute RSpec and Minitest handbook examples\n" \
-      "        run: bundle exec ruby scripts/execute_testing_handbook_examples.rb"
+    expected_step = "      - name: Execute RSpec and Minitest handbook examples\n        " \
+                    "run: bundle exec ruby scripts/execute_testing_handbook_examples.rb"
     workflow.include?(expected_step)
   end
 
@@ -67,7 +67,7 @@ RSpec.describe("TestingHandbookSystem") do
   it("rejects a README and handbook version mismatch") do
     result = validator_rejects_edit?("README.md", "does not match README release") do |text|
       text.sub(/\*\*Current documentation release: \d+\.\d+\.\d+\*\*/,
-               "**Current documentation release: 0.0.0**",)
+               "**Current documentation release: 0.0.0**")
     end
     expect(result).to(be(true))
   end
