@@ -1,7 +1,7 @@
 # Minitest Testing Guide for Ruby and Rails
 
 > **Status:** Living consolidated reference
-> **Version:** 2.42.0
+> **Version:** 2.44.0
 > **Last reviewed:** 2026-12-24
 > **Scope:** Minitest, Minitest::Test, Minitest::Assertions, Minitest::Mock, Minitest::Spec, reusable Ruby gems/libraries, and Rails engine testing with Minitest.
 
@@ -5966,6 +5966,23 @@ Search the README and both handbooks before adding a new explanation. Keep one c
 - [ ] Fences, numbering, local links, source references, README coverage, and release metadata pass checks.
 - [ ] Release notes describe validation limitations accurately.
 
+### 69.10. Execute the curated Minitest example suite
+
+The repository maintains a small executable Minitest suite that demonstrates a complete, deterministic test-case workflow without requiring Rails, a database, or external services. The shared subject is `docs/testing/examples/slug_normalizer.rb`; the framework-specific test is `docs/testing/examples/minitest/slug_normalizer_test.rb`.
+
+Run both curated framework suites from the repository root with:
+
+```bash
+bundle exec ruby scripts/execute_testing_handbook_examples.rb
+```
+
+The runner starts Minitest and RSpec in separate Ruby processes and fails if either suite fails. To run only the Minitest example directly:
+
+```bash
+ruby docs/testing/examples/minitest/slug_normalizer_test.rb
+```
+
+This curated suite is **isolated-executed** when the command passes. It does not upgrade the evidence status of other handbook snippets: Rails, browser, database, queue, storage, and provider examples still require their stated application or adapter environment.
 
 ## 70. Test architecture and reusable testing-pattern design
 
@@ -6444,6 +6461,10 @@ Check the consuming application's Rails version before applying configuration he
 - [W3C accessibility evaluation overview](https://www.w3.org/WAI/test-evaluate/) — accessibility requires human evaluation alongside automated checks.
 
 ## 74. Change log
+
+- **2026-12-24 — 2.44.0:** Added a curated executable Minitest example suite, a separate-process runner shared with RSpec, failure propagation coverage, and explicit isolated-execution instructions. The suite demonstrates deterministic behavior without Rails or external adapters.
+
+- **2026-12-24 — 2.43.0:** Hardened standalone handbook validation with local Markdown link integrity and duplicate heading-anchor detection, backed by RSpec regression coverage.
 
 - **2026-12-24 — 2.42.0:** Added final completeness and release-governance review: risk-based behavior inventory, test-layer mapping, negative/boundary/recovery paths, async/distributed contracts, security/privacy, coverage/mutation interpretation, CI evidence, and unresolved-gap register.
 
