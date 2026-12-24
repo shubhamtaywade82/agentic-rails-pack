@@ -104,6 +104,7 @@ Metrics/PerceivedComplexity:
 # Configuration parameters: Max, CountAsOne.
 RSpec/ExampleLength:
   Exclude:
+    - 'spec/testing_handbook_system_spec.rb'
     - 'spec/active_job_transactional_enqueue_verifier_spec.rb'
     - 'spec/agent_dispatch_system_spec.rb'
     - 'spec/ai_code_review_tools_system_spec.rb'
@@ -251,6 +252,7 @@ RSpec/ExampleLength:
 # Configuration parameters: Max.
 RSpec/MultipleExpectations:
   Exclude:
+    - 'spec/testing_handbook_system_spec.rb'
     - 'spec/active_job_transactional_enqueue_verifier_spec.rb'
     - 'spec/agent_dispatch_system_spec.rb'
     - 'spec/agent_workflow_contracts_system_spec.rb'

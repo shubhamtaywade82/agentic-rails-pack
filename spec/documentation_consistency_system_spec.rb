@@ -188,7 +188,7 @@ RSpec.describe("DocumentationConsistency") do
     it "test_documentation_audit_detects_stale_routing_inventory_in_publishing_guide" do
       stderr, status = audit_with(
         "docs/PUBLISHING.md" => lambda { |text|
-          text.sub("50 cases × 3 repetitions = 150", "33 cases × 3 repetitions = 99")
+          text.sub("51 cases × 3 repetitions = 153", "33 cases × 3 repetitions = 99")
         },
       )
 
