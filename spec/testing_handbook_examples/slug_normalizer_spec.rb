@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../slug_normalizer"
+require_relative "../../docs/testing/examples/slug_normalizer"
 
 RSpec.describe(TestingHandbookExamples::SlugNormalizer) do
   it "trims surrounding whitespace and normalizes case" do
