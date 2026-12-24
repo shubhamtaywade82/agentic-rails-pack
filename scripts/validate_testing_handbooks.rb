@@ -228,7 +228,7 @@ release, rspec_core_version = extract_release(readme, rspec, minitest, root, err
 ruby_counts = {}
 syntax_counts = Hash.new(0)
 { "RSpec" => rspec, "Minitest" => minitest }.each do |label, text|
-  ruby_counts[label] = validate_document_blocks(label, text, syntax_counts, errors)["Ruby"]
+  ruby_counts[label] = validate_document_blocks(label, text, syntax_counts, errors)
   validate_section_numbers(label, text, errors)
 end
 validate_index(readme, rspec, minitest, errors)
