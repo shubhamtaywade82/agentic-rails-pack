@@ -50,9 +50,9 @@ begin
     config_path: options[:config],
   )
   puts JSON.pretty_generate(result)
-  exit 2 if %w[invalid_catalog invalid_declaration discovery_error].include?(
-    result.dig("profile_selection", "status"),
-  )
+  status = result.dig("profile_selection", "status")
+  exit 2 if %w[invalid_catalog invalid_declaration discovery_error].include?(status)
+  exit 3 if %w[ambiguous declared_conflict].include?(status)
 rescue OptionParser::ParseError, ArgumentError => e
   warn e.message
   warn parser
