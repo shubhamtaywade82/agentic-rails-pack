@@ -21,7 +21,7 @@ commands = {
   ],
   "Minitest" => [
     RbConfig.ruby, File.join(examples_dir, "minitest", "slug_normalizer_test.rb")
-  ]
+  ],
 }
 
 missing = [
@@ -31,9 +31,17 @@ missing = [
 ].reject { |path| File.file?(path) }
 abort "Missing executable handbook example files: #{missing.join(', ')}" unless missing.empty?
 
+def run_examples(framework, command, root)
+  if framework == "Minitest" && defined?(Bundler) && Bundler.respond_to?(:with_unbundled_env)
+    Bundler.with_unbundled_env { Open3.capture3(*command, chdir: root) }
+  else
+    Open3.capture3(*command, chdir: root)
+  end
+end
+
 failed = false
 commands.each do |framework, command|
-  stdout, stderr, status = Open3.capture3(*command, chdir: options[:root])
+  stdout, stderr, status = run_examples(framework, command, options[:root])
   $stdout.write(stdout)
   $stderr.write(stderr)
   result = status.success? ? "PASS" : "FAIL"
