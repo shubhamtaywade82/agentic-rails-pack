@@ -127,5 +127,6 @@ Before adding hooks:
 
 ## References
 
+- [Rails Architecture Enforcement Matrix](../../docs/RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md) — maps strong_migrations and Bullet adoption to RA-008/RA-014, including the limits of those checks.
 - [Lefthook + verification tools](references/lefthook-config.md) — the
   complete lefthook.yml with strong_migrations and Bullet wiring.
