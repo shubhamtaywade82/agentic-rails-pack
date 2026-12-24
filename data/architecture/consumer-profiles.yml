@@ -44,14 +44,14 @@ profiles:
       - "Conventional Rails organization is sufficient."
       - "No deliberate package/engine boundary is being enforced."
     requiredStandards:
+      - RA-003
       - RA-007
       - RA-011
     recommendedStandards:
-      - RA-003
-      - RA-008
       - RA-014
-      - RA-018
     conditionalStandards:
+      - id: RA-008
+        when: "A production schema change affects live tables or old/new application versions overlap."
       - id: RA-009
         when: "Multiple database connections, replicas, shards, or independent stores are used."
       - id: RA-010
@@ -68,6 +68,8 @@ profiles:
         when: "WebSocket, SSE, or other realtime delivery is used."
       - id: RA-019
         when: "Time-zone-sensitive schedules, localized data, currency, or financial arithmetic exists."
+      - id: RA-018
+        when: "The application is deployed to production or the change has production operational impact."
       - id: RA-020
         when: "The application introduces packages, engines, shards, or separate services."
     notImplied:
@@ -111,15 +113,14 @@ profiles:
       - "Dependencies must point in declared directions."
       - "Layer constraints are reviewed or mechanically enforced."
     requiredStandards:
-      - RA-003
       - RA-004
     recommendedStandards:
       - RA-005
       - RA-006
-      - RA-008
       - RA-014
-      - RA-018
     conditionalStandards:
+      - id: RA-008
+        when: "A production schema change affects live tables or old/new application versions overlap."
       - id: RA-009
         when: "Multiple database connections, replicas, shards, or independent stores are used."
       - id: RA-010
@@ -136,6 +137,8 @@ profiles:
         when: "Realtime transport is used."
       - id: RA-019
         when: "Time-zone, locale, currency, or financial semantics exist."
+      - id: RA-018
+        when: "The application is deployed to production or the change has production operational impact."
       - id: RA-020
         when: "The application adds packages, engines, shards, or separate services."
     minimumControls:
@@ -169,15 +172,13 @@ profiles:
       - "Each context has an owner and explicit public interface."
       - "Dependencies between contexts are declared and intended to be acyclic."
     requiredStandards:
-      - RA-003
-      - RA-004
       - RA-020
     recommendedStandards:
       - RA-005
       - RA-006
-      - RA-008
-      - RA-018
     conditionalStandards:
+      - id: RA-008
+        when: "A production schema change affects live tables or old/new application versions overlap."
       - id: RA-009
         when: "Contexts use different connections/databases/shards or cross-store workflows."
       - id: RA-010
@@ -194,6 +195,8 @@ profiles:
         when: "Realtime subscriptions or event delivery cross contexts."
       - id: RA-019
         when: "Temporal, locale, currency, or financial data crosses context boundaries."
+      - id: RA-018
+        when: "The application is deployed to production or the change has production operational impact."
     minimumControls:
       design:
         - bounded_context_owner_and_public_api
@@ -236,8 +239,9 @@ profiles:
     recommendedStandards:
       - RA-010
       - RA-014
-      - RA-018
     conditionalStandards:
+      - id: RA-008
+        when: "A production schema change affects live tables or old/new application versions overlap."
       - id: RA-009
         when: "The API workflow spans multiple databases or independent stores."
       - id: RA-015
@@ -250,6 +254,8 @@ profiles:
         when: "The wire contract contains dates, local times, currency, or financial values."
       - id: RA-020
         when: "The platform has independently owned integration/domain modules."
+      - id: RA-018
+        when: "The platform is deployed to production or the change has production operational impact."
     minimumControls:
       pullRequest:
         - api_or_event_contract_artifact
@@ -282,10 +288,7 @@ profiles:
       - "Partial success, independent deployment, or independent persistence is possible."
       - "Consistency, retry, reconciliation, and operational ownership are explicit design concerns."
     requiredStandards:
-      - RA-003
-      - RA-004
       - RA-007
-      - RA-008
       - RA-009
       - RA-010
       - RA-011
@@ -298,6 +301,8 @@ profiles:
       - RA-015
       - RA-017
     conditionalStandards:
+      - id: RA-008
+        when: "A production schema change affects live tables or old/new application versions overlap."
       - id: RA-016
         when: "Files/object storage cross a process, service, or trust boundary."
       - id: RA-019
