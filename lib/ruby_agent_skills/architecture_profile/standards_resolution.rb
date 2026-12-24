@@ -44,13 +44,13 @@ module RubyAgentSkills
       end
     end
 
-    def profile_chain(id, profile_map, visited = Set.new)
+    def profile_chain(id, profile_map, visited = [])
       return [] if id.nil?
 
       raise(ArgumentError, "profile inheritance cycle at #{id}") if visited.include?(id)
 
       profile = profile_map.fetch(id)
-      visited.add(id)
+      visited << id
       parents = Array(profile["extends"]).flat_map do |parent|
         profile_chain(parent, profile_map, visited)
       end
