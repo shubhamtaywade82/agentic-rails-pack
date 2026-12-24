@@ -23,14 +23,27 @@ module RubyAgentSkills
 
     def validate_composition_profiles(profile, id, base_ids, overlay_ids, errors)
       compatible = Array(profile["composesWith"])
+      validate_compatible_base_profiles(compatible, id, base_ids, errors)
+      validate_overlay_composition(id, profile, overlay_ids, compatible, errors)
+      validate_base_composition(id, base_ids, compatible, errors)
+    end
+
+    def validate_compatible_base_profiles(compatible, id, base_ids, errors)
       compatible.each do |base|
         next if base_ids.include?(base)
 
         errors << "#{PROFILE_CATALOG}: overlay #{id} composes with unknown/non-base profile #{base}"
       end
-      if overlay_ids.include?(id) && (Array(profile["extends"]).any? || compatible.empty?)
-        errors << "#{PROFILE_CATALOG}: overlay #{id} must use composesWith and cannot extend"
-      end
+    end
+
+    def validate_overlay_composition(id, profile, overlay_ids, compatible, errors)
+      return unless overlay_ids.include?(id)
+      return unless Array(profile["extends"]).any? || compatible.empty?
+
+      errors << "#{PROFILE_CATALOG}: overlay #{id} must use composesWith and cannot extend"
+    end
+
+    def validate_base_composition(id, base_ids, compatible)
       return unless base_ids.include?(id) && compatible.any?
 
       errors << "#{PROFILE_CATALOG}: base profile #{id} cannot declare composesWith"
