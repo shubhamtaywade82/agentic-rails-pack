@@ -4,6 +4,25 @@ module RubyAgentSkills
   module ArchitectureProfile
     private
 
+    def resolve_repository_report(root, pack_root, config_path, validation)
+      catalogs = load_catalogs(pack_root).first
+      discovery = discover(root)
+      runtime = RuntimeProfile.call(root)
+      declaration_path = call_declaration_path(root, config_path)
+      declaration = read_declaration(declaration_path, catalogs.fetch("profiles"))
+
+      return declaration_error_report(root, declaration, discovery, runtime, validation,
+                                       declaration_path) if declaration["status"] == "invalid"
+      return non_rails_report(root, discovery, runtime, validation) unless discovery["rails_repository"]
+
+      selection = resolve_selection(discovery, declaration, catalogs.fetch("profiles"))
+      base_id = selection.dig("base_profile", "id")
+      overlay_ids = Array(selection["overlays"]).map { |item| item["id"] }
+      effective = resolve_effective_standards(catalogs.fetch("profiles"), base_id, overlay_ids)
+      plan = build_enforcement_plan(effective, catalogs.fetch("enforcement"))
+      build_report(root, discovery, selection, effective, plan, runtime, validation)
+    end
+
     def build_report(root, discovery, selection, effective, plan, runtime, validation)
       {
         "schema_version" => 1,
