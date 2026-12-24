@@ -130,6 +130,37 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
   assert("enforcement remains unassessed until consumer controls actually run",
          declared_report.fetch("enforcement_plan").all? { |entry| entry["outcome"] == "not_assessed" })
 
+  matching_declaration = File.join(workspace, "matching-declaration")
+  make_rails_app(matching_declaration)
+  File.write(File.join(matching_declaration, "Archspec.rb"), "architecture :vanilla_rails\\n")
+  File.write(File.join(matching_declaration, ".rails-architecture.yml"), <<~YAML)
+    schema_version: 1
+    base_profile: vanilla-rails-monolith
+    rationale: The application follows conventional Rails structure.
+  YAML
+  matching_report = report(matching_declaration)
+  assert("matching explicit and ArchSpec profiles are not a conflict",
+         matching_report.dig("profile_selection", "status") == "declared" &&
+           matching_report.dig("profile_selection", "conflicts").empty?)
+
+  conflicting_declaration = File.join(workspace, "conflicting-declaration")
+  make_rails_app(conflicting_declaration)
+  File.write(File.join(conflicting_declaration, "packwerk.yml"), "package_paths:\\n  - packages/*\\n")
+  %w[billing catalog].each do |name|
+    package = File.join(conflicting_declaration, "packages", name)
+    FileUtils.mkdir_p(package)
+    File.write(File.join(package, "package.yml"), "enforce_dependencies: strict\\n")
+  end
+  File.write(File.join(conflicting_declaration, ".rails-architecture.yml"), <<~YAML)
+    schema_version: 1
+    base_profile: layered-rails-application
+    rationale: The project intends to keep domain packages inside the layered monolith.
+  YAML
+  conflict_report = report(conflicting_declaration)
+  assert("weaker explicit profile conflicts with stronger Packwerk evidence",
+         conflict_report.dig("profile_selection", "status") == "declared_conflict" &&
+           conflict_report.dig("profile_selection", "conflicts").any?)
+
   invalid = File.join(workspace, "invalid")
   make_rails_app(invalid)
   File.write(File.join(invalid, ".rails-architecture.yml"), <<~YAML)
