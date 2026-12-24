@@ -190,15 +190,88 @@ end
     match && match[1]
   end
   counts = Hash.new(0)
-  slugs = headings.to_set do |heading|
+  slugs = {}
+  headings.each do |heading|
     slug = heading_slug(heading)
     count = counts[slug]
     counts[slug] += 1
-    count.zero? ? slug : "#{slug}-#{count}"
+    slugs[count.zero? ? slug : "#{slug}-#{count}"] = true
   end
 
   readme.scan(/\]\(#{Regexp.escape(filename)}#([^\s)]+)\)/).flatten.each do |anchor|
-    errors << "README link #{filename}##{anchor} does not match a handbook heading" unless slugs.include?(anchor)
+    errors << "README link #{filename}##{anchor} does not match a handbook heading" unless slugs.key?(anchor)
+  end
+end
+
+def markdown_without_fenced_code(text)
+  text.gsub(/^\x60\x60\x60.*?^\x60\x60\x60\s*$/m, "")
+end
+
+def markdown_destination_targets(text)
+  markdown_without_fenced_code(text).scan(/!?\[[^\]]*\]\(([^)]+)\)/).flatten.map do |destination|
+    destination.strip.split(/[ \t]+/, 2).first.to_s
+  end
+end
+
+def external_or_anchor_target?(target)
+  return true if target.empty? || target.start_with?("#") || target.start_with?("//")
+
+  target.match?(/\A[a-z][a-z0-9+.-]*:/i)
+end
+
+def validate_local_markdown_links(label, text, source_path, errors)
+  markdown_destination_targets(text).each do |target|
+    next if external_or_anchor_target?(target)
+
+    relative_path = target.split("#", 2).first
+    next if relative_path.empty?
+
+    resolved = File.expand_path(relative_path, File.dirname(source_path))
+    next if File.file?(resolved) || Dir.exist?(resolved)
+
+    errors << "#{label}: broken local Markdown link #{target.inspect}"
+  end
+end
+
+def duplicate_heading_anchors(text)
+  parent_by_level = {}
+  seen = Hash.new(0)
+  duplicates = []
+
+  text.lines.each_with_index do |line, index|
+    match = line.match(/^(#+)\s+(.+?)\s*#*\s*$/)
+    next unless match
+
+    duplicate = record_heading_anchor(match, index, parent_by_level, seen)
+    duplicates << duplicate if duplicate
+  end
+
+  duplicates
+end
+
+def record_heading_anchor(match, index, parent_by_level, seen)
+  level = match[1].length
+  slug = heading_slug(match[2])
+  key = [parent_by_level[level - 1], slug]
+  duplicate = seen[key].positive? ? { slug:, line: index + 1 } : nil
+  seen[key] += 1
+  update_parent_levels(parent_by_level, level, slug)
+  duplicate
+end
+
+def update_parent_levels(parent_by_level, level, slug)
+  parent_by_level.delete_if { |parent_level, _| parent_level >= level }
+  parent_by_level[level] = slug
+end
+
+source_labels = { "README.md" => "README", "RSPEC.md" => "RSpec", "MINITEST.md" => "Minitest" }
+{ "README.md" => readme, "RSPEC.md" => rspec, "MINITEST.md" => minitest }.each do |filename, text|
+  source_path = paths.fetch(source_labels.fetch(filename))
+  validate_local_markdown_links(filename, text, source_path, errors)
+  next if filename == "README.md"
+
+  duplicate_heading_anchors(text).each do |duplicate|
+    errors << "#{filename}: duplicate heading anchor #{duplicate[:slug].inspect} at line #{duplicate[:line]}"
   end
 end
 
