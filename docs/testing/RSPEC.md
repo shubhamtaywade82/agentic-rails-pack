@@ -1,7 +1,7 @@
 # RSpec Testing Guide for Ruby and Rails
 
 > **Status:** Living consolidated reference
-> **Version:** 2.44.0
+> **Version:** 2.45.0
 > **Last reviewed:** 2026-12-24
 > **Scope:** RSpec Core, RSpec Expectations, RSpec Mocks, RSpec Rails, reusable Ruby gems/libraries, Rails engines, and common Rails testing integrations.
 
@@ -6815,7 +6815,7 @@ Classify gaps as: **not applicable**, **covered elsewhere**, **deferred with own
 - [ ] Every deferred gap has a classification, owner, and review date.
 
 
-## 72. Sources and provenance
+### 71.9. Coverage audit: documented patterns versus executable evidence\n\nThe RSpec handbook covers the testing domains listed in the README coverage audit. Its section map is intentionally RSpec-specific; the corresponding Minitest chapter may use a different number or API. The curated executable RSpec example is a pure-Ruby baseline, not proof of Rails, database, browser, queue, storage, or external-provider behavior.\n\nCurrent evidence must be labeled precisely:\n\n- The pack lockfile resolves RSpec Core 3.13.2. Verify the consuming application's RSpec Rails and Rails versions independently.\n- The executable RSpec example and runner regression spec are part of the repository checks; runtime confirmation is established only by a successful CI run for the relevant commit.\n- Rails integration and adapter-specific patterns remain documented guidance until executed in a consuming application with the named dependencies and adapters.\n- Optional tools such as Mutant, PropCheck, VCR, WebMock, Capybara, and FactoryBot are not universal dependencies; validate their APIs against the consumer lockfile.\n\nDo not report topic presence as runtime verification or infer adapter confidence from a pure-Ruby spec.\n\n## 72. Sources and provenance
 
 ### Framework/API version verification references
 
@@ -7098,7 +7098,7 @@ Check the Rails version in the consuming application's lockfile. Configuration h
 
 ## 73. Change log
 
-- **2026-12-24 — 2.44.0:** Added a curated executable RSpec example suite, a separate-process runner shared with Minitest, failure propagation coverage, and explicit isolated-execution instructions. The suite demonstrates deterministic behavior without Rails or external adapters.
+- **2026-12-24 — 2.45.0:** Audited RSpec topic coverage and documented the boundary between handbook coverage, curated runtime evidence, consumer dependency compatibility, and adapter-specific verification.\n\n- **2026-12-24 — 2.44.0:** Added a curated executable RSpec example suite, a separate-process runner shared with Minitest, failure propagation coverage, and explicit isolated-execution instructions. The suite demonstrates deterministic behavior without Rails or external adapters.
 
 - **2026-12-24 — 2.43.0:** Hardened standalone handbook validation with local Markdown link integrity and duplicate heading-anchor detection, backed by RSpec regression coverage.
 
