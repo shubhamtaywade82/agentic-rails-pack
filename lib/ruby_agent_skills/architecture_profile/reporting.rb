@@ -88,5 +88,4 @@ module RubyAgentSkills
       path
     end
   end
-  end
 end
