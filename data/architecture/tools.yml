@@ -9,10 +9,12 @@ documentation:
   standards: docs/RAILS_ARCHITECTURE_STANDARDS.md
   decisions: docs/RAILS_ARCHITECTURE_DECISION_CATALOG.md
   enforcement: docs/RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md
+  consumer_profiles: docs/RAILS_CONSUMER_ARCHITECTURE_PROFILES.md
 registry:
   standards: data/architecture/standards.yml
   decisions: data/architecture/decisions.yml
   enforcement: data/architecture/enforcement.yml
+  consumer_profiles: data/architecture/consumer-profiles.yml
 
 source:
   rubrowser: https://github.com/emad-elsaid/rubrowser
@@ -110,3 +112,5 @@ selection:
     - "Never report an unrun graph as evidence."
     - "Use the standards and enforcement matrix to classify controls; tool availability in this pack does not mean the consuming application has installed or configured it."
     - "Record unconfigured, skipped, or unavailable checks as unverified rather than passed."
+    - "Select one base consumer architecture profile and add the API/integration overlay only when its consumer and trust-boundary signals apply."
+    - "Profile catalogs are architecture applicability data, not command or test-runner configuration."
