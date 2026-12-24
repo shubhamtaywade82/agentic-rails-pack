@@ -109,7 +109,7 @@ The resolver merges requirements in this order:
 
 Requirement precedence is `required > recommended > conditional`. A child may promote an inherited conditional/recommended rule, but the catalog validator rejects a downgrade of an inherited requirement. Duplicate rule IDs are merged; sources and conditional explanations are retained.
 
-When no base profile can be selected (for example, `ambiguous`), the report does not invent a profile's requirements. It can still expose a universally applicable baseline and independently supported overlays if the discovery contract later adds that behavior; the current implementation leaves ambiguous selection without a base profile and does not infer an overlay for it.
+When no base profile can be selected (for example, `ambiguous`), the report leaves `base_profile` empty and does not apply any base-profile or overlay requirements. It still returns the universal baseline standards because those apply independently of the selected architecture. No API/integration overlay is inferred for an ambiguous multi-application repository.
 
 ## Enforcement plan and evidence
 
