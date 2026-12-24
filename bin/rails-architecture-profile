@@ -36,8 +36,14 @@ end
 
 begin
   parser.parse!
-  abort("unexpected arguments: #{ARGV.join(' ')}") unless ARGV.empty?
-  abort("repository path does not exist: #{options[:root]}") unless Dir.exist?(options[:root])
+  unless ARGV.empty?
+    warn("unexpected arguments: #{ARGV.join(' ')}")
+    exit(2)
+  end
+  unless Dir.exist?(options[:root])
+    warn("repository path does not exist: #{options[:root]}")
+    exit(2)
+  end
 
   if options[:validate_catalogs]
     result = RubyAgentSkills::ArchitectureProfile.validate_catalogs
