@@ -172,6 +172,18 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
   assert("invalid explicit declaration fails closed",
          invalid_report.dig("profile_selection", "status") == "invalid_declaration")
 
+  null_overlay = File.join(workspace, "null-overlay")
+  make_rails_app(null_overlay)
+  File.write(File.join(null_overlay, ".rails-architecture.yml"), <<~YAML)
+    schema_version: 1
+    base_profile: vanilla-rails-monolith
+    overlays: null
+    rationale: An explicit null overlay list must not be treated as an omitted list.
+  YAML
+  null_overlay_report = report(null_overlay)
+  assert("explicit null overlays are rejected",
+         null_overlay_report.dig("profile_selection", "status") == "invalid_declaration")
+
   webhook = File.join(workspace, "webhook")
   make_rails_app(webhook)
   controller = File.join(webhook, "app/controllers/webhooks")
