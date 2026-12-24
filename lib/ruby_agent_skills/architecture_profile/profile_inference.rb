@@ -55,11 +55,11 @@ module RubyAgentSkills
     def profile_is_descendant?(candidate_id, ancestor_id, profile_catalog)
       profiles = profile_catalog.fetch("profiles").to_h { |profile| [profile["id"], profile] }
       current = candidate_id
-      visited = Set.new
+      visited = []
       until current.nil? || visited.include?(current)
         return true if current == ancestor_id
 
-        visited.add(current)
+        visited << current
         current = Array(profiles.dig(current, "extends")).first
       end
       false
