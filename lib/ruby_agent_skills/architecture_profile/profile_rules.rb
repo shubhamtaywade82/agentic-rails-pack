@@ -57,7 +57,7 @@ module RubyAgentSkills
     end
 
     def validate_standard_list(profile, id, key, standard_ids, seen, errors)
-      values = profile[key] || []
+      values = profile.key?(key) ? profile[key] : []
       unless values.is_a?(Array) && values.all?(String)
         errors << "#{PROFILE_CATALOG}: #{id}.#{key} must be an array of standard IDs"
         return
@@ -69,7 +69,7 @@ module RubyAgentSkills
     end
 
     def validate_conditional_standards(profile, id, standard_ids, seen, errors)
-      conditionals = profile["conditionalStandards"] || []
+      conditionals = profile.key?("conditionalStandards") ? profile["conditionalStandards"] : []
       unless conditionals.is_a?(Array)
         errors << "#{PROFILE_CATALOG}: #{id}.conditionalStandards must be an array"
         return
