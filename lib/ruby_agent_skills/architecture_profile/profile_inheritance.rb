@@ -82,6 +82,5 @@ module RubyAgentSkills
     def requirement_weaker?(requirement, previous)
       REQUIREMENT_RANK.fetch(requirement["level"]) < REQUIREMENT_RANK.fetch(previous["level"])
     end
-
   end
 end
