@@ -2,8 +2,6 @@
 
 module RubyAgentSkills
   module ArchitectureProfile
-    private
-
     ENFORCEMENT_REQUIRED_FIELDS = %w[
       classification primary_owner controls consumer_setup stage failure_policy blind_spot
     ].freeze
@@ -29,7 +27,7 @@ module RubyAgentSkills
       missing = standards - enforcement
       extra = enforcement - standards
       errors << "enforcement rules differ from standards " \
-        "(missing: #{missing.to_a.sort.join(', ')}; extra: #{extra.to_a.sort.join(', ')})"
+                "(missing: #{missing.to_a.sort.join(', ')}; extra: #{extra.to_a.sort.join(', ')})"
     end
 
     def validate_catalog_presence(ids, errors)
@@ -48,9 +46,7 @@ module RubyAgentSkills
       missing = ENFORCEMENT_REQUIRED_FIELDS.reject do |key|
         rule.key?(key) && !rule[key].nil?
       end
-      unless missing.empty?
-        errors << "#{ENFORCEMENT_CATALOG}: #{rule['id']} missing #{missing.join(', ')}"
-      end
+      errors << "#{ENFORCEMENT_CATALOG}: #{rule['id']} missing #{missing.join(', ')}" unless missing.empty?
       validate_enforcement_classification(rule, errors)
       validate_enforcement_list_fields(rule, errors)
     end
@@ -77,7 +73,7 @@ module RubyAgentSkills
     end
 
     def validate_decision_id(decision, errors)
-      return if decision["id"].to_s.match?(/\\ADEC-RA-\\d{3}\\z/)
+      return if decision["id"].to_s.match?(/\ADEC-RA-\d{3}\z/)
 
       errors << "#{DECISIONS_CATALOG}: invalid decision ID #{decision['id'].inspect}"
     end
@@ -98,15 +94,24 @@ module RubyAgentSkills
     end
 
     def owner_skill_ids(catalogs)
-      standard_owners = Array(catalog_array(catalogs, "standards", "rules"))
+      standard_owners(catalogs) + enforcement_owners(catalogs) + profile_owners(catalogs)
+    end
+
+    def standard_owners(catalogs)
+      Array(catalog_array(catalogs, "standards", "rules"))
         .grep(Hash).flat_map { |rule| Array(rule["owner_skills"]) }
-      enforcement_owners = Array(catalog_array(catalogs, "enforcement", "rules"))
+    end
+
+    def enforcement_owners(catalogs)
+      Array(catalog_array(catalogs, "enforcement", "rules"))
         .grep(Hash).flat_map do |rule|
-          [rule["primary_owner"], *Array(rule["supporting_owners"])]
-        end
-      profile_owners = Array(catalog_array(catalogs, "profiles", "profiles"))
+        [rule["primary_owner"], *Array(rule["supporting_owners"])]
+      end
+    end
+
+    def profile_owners(catalogs)
+      Array(catalog_array(catalogs, "profiles", "profiles"))
         .grep(Hash).flat_map { |profile| Array(profile["ownerSkills"]) }
-      standard_owners + enforcement_owners + profile_owners
     end
 
     def validate_owner_skill(owner, root, errors)
@@ -115,6 +120,5 @@ module RubyAgentSkills
 
       errors << "unknown owner skill: #{owner}"
     end
-
   end
 end

@@ -34,7 +34,6 @@ module RubyAgentSkills
     def inferred_selection(discovery)
       return ambiguous_selection(discovery) if discovery["nested_rails_applications"].any?
 
-
       candidate = detected_base_candidate(discovery)
       base = candidate ? candidate.merge("source" => "inferred") : provisional_vanilla
       status = candidate ? "inferred" : "provisional"

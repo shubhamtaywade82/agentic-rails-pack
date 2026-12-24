@@ -12,7 +12,7 @@ ROOT = File.expand_path("..", __dir__)
 
 def assert(checks, name, condition, detail = nil)
   message = detail ? "#{name} — #{detail}" : name
-  raise(RuntimeError, "FAIL: #{message}") unless condition
+  raise(StandardError, "FAIL: #{message}") unless condition
 
   checks << name
 end
@@ -115,7 +115,7 @@ def verify_ambiguous_apps(workspace, checks)
            result.dig("profile_selection", "base_profile").nil?)
 end
 
-def verify_declared_overlay(workspace, checks)
+def setup_declared_overlay(workspace)
   root = File.join(workspace, "declared")
   make_rails_app(root)
   api_root = File.join(root, "app/controllers/api")
@@ -128,6 +128,11 @@ def verify_declared_overlay(workspace, checks)
       - rails-api-integration-platform
     rationale: The API has supported external consumers and a stable contract.
   YAML
+  root
+end
+
+def verify_declared_overlay(workspace, checks)
+  root = setup_declared_overlay(workspace)
   result = architecture_report(root)
   selected_overlays = result.dig("profile_selection", "overlays").map { |item| item["id"] }
   assert(checks, "explicit profile and API overlay are respected",
@@ -216,13 +221,18 @@ def verify_signed_webhook_overlay(workspace, checks)
   assert(checks, "signed webhook evidence selects integration overlay", selected)
 end
 
-def verify_api_candidate(workspace, checks)
+def setup_api_candidate(workspace)
   root = File.join(workspace, "api-candidate")
   make_rails_app(root)
   controllers = File.join(root, "app/controllers/api")
   FileUtils.mkdir_p(controllers)
   File.write(File.join(controllers, "health_controller.rb"), "class HealthController; end\n")
   File.write(File.join(root, "openapi.yml"), "openapi: 3.1.0\n")
+  root
+end
+
+def verify_api_candidate(workspace, checks)
+  root = setup_api_candidate(workspace)
   result = architecture_report(root)
   candidates = result.dig("profile_selection", "candidate_profiles")
   candidate = candidates.any? do |item|

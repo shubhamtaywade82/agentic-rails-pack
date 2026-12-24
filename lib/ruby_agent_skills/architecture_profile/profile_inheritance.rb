@@ -38,7 +38,7 @@ module RubyAgentSkills
       return unless REQUIREMENT_RANK.fetch(requirement["level"]) < REQUIREMENT_RANK.fetch(inherited["level"])
 
       errors << "#{PROFILE_CATALOG}: #{profile_id} downgrades inherited #{rule_id} " \
-        "from #{inherited['level']} to #{requirement['level']}"
+                "from #{inherited['level']} to #{requirement['level']}"
     end
 
     def own_profile_contributions(profile)
@@ -81,6 +81,5 @@ module RubyAgentSkills
     def requirement_weaker?(requirement, previous)
       REQUIREMENT_RANK.fetch(requirement["level"]) < REQUIREMENT_RANK.fetch(previous["level"])
     end
-
   end
 end
