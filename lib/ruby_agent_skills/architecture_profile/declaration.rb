@@ -93,6 +93,5 @@ module RubyAgentSkills
         errors << "unknown or incompatible overlay #{overlay}" unless allowed.include?(overlay) && compatible
       end
     end
-
   end
 end
