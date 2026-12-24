@@ -52,7 +52,7 @@ Allowed base profiles are:
 
 The current optional overlay is `rails-api-integration-platform`. It may be combined with any allowed base profile, subject to the machine-readable compatibility list.
 
-The declaration requires a non-empty rationale. Unknown keys, invalid IDs, duplicate overlays, malformed YAML, and incompatible overlays fail closed. A declaration does not override a stronger contradictory repository signal silently: the report becomes `declared_conflict` and records the conflicting signal for review.
+The declaration requires a non-empty rationale. Unknown keys, invalid IDs, duplicate overlays, malformed YAML, and incompatible overlays fail closed. Declaration paths must remain inside the repository root; existing symlink targets that resolve outside it are rejected. Missing or unreadable catalog roots return a structured validation failure. A declaration does not override a stronger contradictory repository signal silently: the report becomes `declared_conflict` and records the conflicting signal for review.
 
 The JSON Schema validates field shape and allowed IDs. The resolver additionally checks overlay compatibility against the current profile registry; JSON Schema alone is not the compatibility authority.
 
