@@ -13,7 +13,7 @@ RSpec.describe("RailsFlowExplorerRfeMcpSystem") do
   end
 
   it "reference documents rails flow explorer read only contract" do
-    expect(guide).to(include("Twelve `rfe_*` tools"))
+    expect(guide).to(include("Thirteen `rfe_*` tools"))
     expect(guide).to(include("rfe-mcp --check"))
     expect(guide).to(include("static call paths are never labelled as runtime traces"))
   end
@@ -28,7 +28,7 @@ RSpec.describe("RailsFlowExplorerRfeMcpSystem") do
   end
 
   it "permissions policy classifies every rails flow explorer tool" do
-    %w[rfe_list_repositories rfe_search_feature rfe_get_feature_graph
+    %w[rfe_list_repositories rfe_get_repository rfe_search_feature rfe_get_feature_graph
        rfe_get_symbol rfe_get_source rfe_find_path rfe_impact_analysis
        rfe_explain_edge rfe_get_changed_impact rfe_refresh_graph
        rfe_get_capabilities rfe_health].each do |tool|
