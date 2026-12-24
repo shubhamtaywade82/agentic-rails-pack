@@ -20,7 +20,10 @@ end
 def make_rails_app(root)
   FileUtils.mkdir_p(File.join(root, "config"))
   File.write(File.join(root, "Gemfile"), "source 'https://rubygems.org'\ngem 'rails'\n")
-  File.write(File.join(root, "config/application.rb"), "module Fixture; class Application < Rails::Application; end; end\n")
+  File.write(
+    File.join(root, "config/application.rb"),
+    "module Fixture; class Application < Rails::Application; end; end\n",
+  )
 end
 
 def report(root)
@@ -83,7 +86,9 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
 
   declared = File.join(workspace, "declared")
   make_rails_app(declared)
-  File.write(File.join(declared, "app/controllers/api"), "")
+  declared_controllers = File.join(declared, "app/controllers/api")
+  FileUtils.mkdir_p(declared_controllers)
+  File.write(File.join(declared_controllers, "health_controller.rb"), "class HealthController; end\n")
   File.write(File.join(declared, ".rails-architecture.yml"), <<~YAML)
     schema_version: 1
     base_profile: vanilla-rails-monolith
