@@ -559,7 +559,7 @@ module RubyAgentSkills
         signals << signal("partial_package_boundary", "medium", paths,
                           "Package evidence exists but is insufficient to confirm a modular monolith.")
       end
-      package_paths.length
+      packwerk && package_paths.length >= 2 ? package_paths.length : 0
     end
 
     def discover_archspec(root, signals)
