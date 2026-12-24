@@ -22,13 +22,9 @@ module RubyAgentSkills
       catalogs, errors = load_catalogs(root)
       return validation_result(errors, catalogs) if errors.any?
 
-      validate_catalog_headers(catalogs, errors)
-      return validation_result(errors, catalogs) unless catalogs.values.all?(Hash)
-
-      ids = validate_catalog_entries(catalogs, root, errors)
-      validation_result(errors, catalogs).merge("counts" => ids.transform_values(&:length))
-    rescue KeyError, TypeError => e
-      validation_result(["catalog structure error: #{e.message}"], catalogs || {})
+      validate_catalog_documents(catalogs, root, errors)
+    rescue Errno::EACCES, Errno::ENOENT, KeyError, TypeError => e
+      validation_result(["catalog validation error: #{e.message}"], catalogs || {})
     end
 
     def call(root, pack_root: PACK_ROOT, config_path: nil)
@@ -47,13 +43,16 @@ module RubyAgentSkills
 
     private
 
-    def validate_catalog_entries(catalogs, root, errors)
+    def validate_catalog_documents(catalogs, root, errors)
+      validate_catalog_headers(catalogs, errors)
+      return validation_result(errors, catalogs) unless catalogs.values.all?(Hash)
+
       ids = catalog_ids(catalogs, errors)
       validate_profile_catalog(catalogs.fetch("profiles"), ids.fetch("standards"), errors)
       validate_decisions_and_enforcement(catalogs, ids, errors)
       validate_owner_skills(catalogs, root, errors)
       validate_catalog_paths(catalogs.fetch("profiles"), root, errors)
-      ids
+      validation_result(errors, catalogs).merge("counts" => ids.transform_values(&:length))
     end
   end
 end
@@ -72,4 +71,5 @@ require_relative "architecture_profile/discovery_api"
 require_relative "architecture_profile/profile_selection"
 require_relative "architecture_profile/profile_inference"
 require_relative "architecture_profile/standards_resolution"
+require_relative "architecture_profile/enforcement_plan"
 require_relative "architecture_profile/reporting"

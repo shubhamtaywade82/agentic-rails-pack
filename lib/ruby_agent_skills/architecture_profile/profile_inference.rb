@@ -9,10 +9,6 @@ module RubyAgentSkills
         return { "id" => "modular-monolith", "confidence" => "high",
                  "rationale" => "Packwerk and multiple package manifests declare domain boundaries." }
       end
-      if discovery["isolated_engine_count"] >= 2
-        return { "id" => "modular-monolith", "confidence" => "medium",
-                 "rationale" => "Multiple isolated Rails engines indicate separate components." }
-      end
       if discovery["layered_constraints"]
         return { "id" => "layered-rails-application", "confidence" => "high",
                  "rationale" => "ArchSpec declares a layered Rails architecture." }
@@ -26,6 +22,18 @@ module RubyAgentSkills
       end
 
       nil
+    end
+
+    def inferred_base_candidates(discovery, selected_base)
+      return [] if selected_base["id"] == "modular-monolith"
+      return [] unless discovery["isolated_engine_count"] >= 2
+
+      [{
+        "id" => "modular-monolith",
+        "kind" => "base_candidate",
+        "confidence" => "medium",
+        "reason" => "Multiple isolated engines exist; confirm bounded-context ownership and public interfaces.",
+      }]
     end
 
     def inferred_overlays(discovery)
@@ -55,11 +63,11 @@ module RubyAgentSkills
     def profile_is_descendant?(candidate_id, ancestor_id, profile_catalog)
       profiles = profile_catalog.fetch("profiles").to_h { |profile| [profile["id"], profile] }
       current = candidate_id
-      visited = Set.new
+      visited = []
       until current.nil? || visited.include?(current)
         return true if current == ancestor_id
 
-        visited.add(current)
+        visited << current
         current = Array(profiles.dig(current, "extends")).first
       end
       false

@@ -128,7 +128,6 @@ The `rails-test-engineering` skill is supported by complete, framework-specific 
 | Skills | **99** |
 | Implementation patterns | **430** |
 | Evaluation cases | **704** |
-| Evaluation cases | **704** |
 | Dedicated system/contract tests | **134** |
 | Manifest version | **2** (cross-pack schema v3) |
 
