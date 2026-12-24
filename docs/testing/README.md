@@ -167,7 +167,8 @@ Repository-specific workflow rules belong in the executable skill and focused pa
 
 | Version | Summary |
 |---|---|
-| **2.45.0** | Audited RSpec/Minitest topic coverage against framework-specific section inventories; documented the distinction between topic coverage, curated runtime evidence, consumer-version compatibility, and adapter-dependent verification. |\n| **2.44.0** | Added isolated executable RSpec and Minitest example suites, separate-process execution, failure propagation, and a CI regression spec; clarified the boundary between curated executable examples and illustrative/application-dependent snippets. |
+| **2.45.0** | Audited RSpec/Minitest topic coverage against framework-specific section inventories; documented the distinction between topic coverage, curated runtime evidence, consumer-version compatibility, and adapter-dependent verification. |
+| **2.44.0** | Added isolated executable RSpec and Minitest example suites, separate-process execution, failure propagation, and a CI regression spec; clarified the boundary between curated executable examples and illustrative/application-dependent snippets. |
 | **2.43.0** | Hardened the handbook validator: standalone Ruby startup, relative local Markdown link checks, and duplicate heading-anchor detection with regression coverage. |
 | **2.42.0** | Final completeness and release-governance review: risk-based behavior inventory, test-layer mapping, negative/boundary/recovery paths, async/distributed contracts, security/privacy, coverage/mutation interpretation, CI evidence, and unresolved-gap register. |
 | **2.41.0** | Advanced test-data reliability: minimal datasets, reference-data lifecycle, deterministic factories/fixtures, persistence semantics, time/locale identity, tenant/shard/worker isolation, anonymized production-shaped data, cleanup, and reproducibility. |
@@ -320,7 +321,13 @@ RSpec and Minitest testing only. General Ruby/Rails implementation, application 
 - Local Markdown destinations are checked across the three handbooks; duplicate generated heading anchors are checked within their parent section.
 - GitHub Actions passed the repository Ruby CI matrix for Ruby 3.2, 3.3, and 3.4 on main after the validator change.
 
-## 2.45.0 validation\n\n- Audited all top-level RSpec and Minitest testing domains and reconciled the coverage index with their framework-specific section numbering.\n- Classified evidence separately as documented, curated isolated execution, consumer-application execution, or adapter verification.\n- Recorded deferred runtime and dependency-matrix gaps; no Rails/adapter execution is inferred from pure-Ruby examples.\n\n## 2.44.0 validation
+## 2.45.0 validation
+
+- Audited all top-level RSpec and Minitest testing domains and reconciled the coverage index with their framework-specific section numbering.
+- Classified evidence separately as documented, curated isolated execution, consumer-application execution, or adapter verification.
+- Recorded deferred runtime and dependency-matrix gaps; no Rails/adapter execution is inferred from pure-Ruby examples.
+
+## 2.44.0 validation
 
 - The curated Minitest example suite passed locally under Minitest 5.20.0: 3 runs, 3 assertions, 0 failures.
 - The shared Ruby example, Minitest suite, RSpec suite, runner, and runner regression spec are syntax-checked with Ruby 3.3.8.
