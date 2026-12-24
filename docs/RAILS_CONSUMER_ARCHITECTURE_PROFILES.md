@@ -112,7 +112,8 @@ Evidence for selection should include the current call/dependency graph, persist
 | Level | Rules | Application |
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
-| Required (cumulative) | RA-003, RA-004, RA-007, RA-011 | Directed layers, explicit cross-layer contracts, persisted invariants, and authorization |
+| Required (cumulative) | RA-003, RA-004 | Directed layers and explicit cross-layer contracts |
+| Required when persisted/resource-bearing | RA-007, RA-011 | Durable invariants and authorization from the universal applicability baseline |
 | Recommended | RA-005, RA-006, RA-014 | Responsibility allocation, abstraction restraint, and workload evidence |
 | Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-009 | Multiple DB connections, replicas, shards, or independent stores |
@@ -160,7 +161,8 @@ Evidence for selection should include the current call/dependency graph, persist
 | Level | Rules | Application |
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
-| Required (cumulative) | RA-003, RA-004, RA-007, RA-011, RA-020 | Acyclic boundaries, explicit public interfaces, durable data invariants, authorization, and justified modularization |
+| Required (cumulative) | RA-003, RA-004, RA-020 | Acyclic boundaries, explicit public interfaces, and justified modularization |
+| Required when persisted/resource-bearing | RA-007, RA-011 | Durable invariants and authorization from the universal applicability baseline |
 | Recommended (cumulative) | RA-005, RA-006, RA-014 | Ownership, abstraction discipline, and workload evidence |
 | Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-009 | Multiple connections/databases/shards or cross-store workflows |
@@ -257,7 +259,8 @@ Evidence for selection should include the current call/dependency graph, persist
 | Level | Rules | Application |
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
-| Required (cumulative) | RA-003, RA-004, RA-007, RA-009, RA-010, RA-011, RA-012, RA-013, RA-018, RA-020 | Dependency ownership, contracts, data integrity, consistency, replay safety, authorization, integration safety, operations and justified boundaries |
+| Required (cumulative) | RA-003, RA-004, RA-009, RA-010, RA-012, RA-013, RA-018, RA-020 | Dependency ownership, contracts, consistency, replay safety, integration safety, operations and justified boundaries |
+| Required when persisted/resource-bearing | RA-007, RA-011 | Durable invariants and authorization from the universal applicability baseline |
 | Recommended (cumulative) | RA-005, RA-006, RA-014, RA-015, RA-017 | Responsibility/abstraction discipline, workload evidence, scoped caching, and realtime recovery guidance where relevant |
 | Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-016 | Files/object storage cross a process, service, or trust boundary |
