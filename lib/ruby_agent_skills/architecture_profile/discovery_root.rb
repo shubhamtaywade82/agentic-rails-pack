@@ -88,6 +88,5 @@ module RubyAgentSkills
                           "Package evidence exists but is insufficient to confirm a modular monolith.")
       end
     end
-
   end
 end
