@@ -393,7 +393,7 @@ bundle exec packwerk check
 
 ## Applying enforcement by consumer profile
 
-Use [Rails Consumer Architecture Adoption Profiles](RAILS_CONSUMER_ARCHITECTURE_PROFILES.md) to determine which RA-* rules apply to the target application shape. The selected base profile contributes its requirements; the API/integration overlay may be composed separately. Conditional rules activate when their feature/risk is present. Profile selection does not make an unconfigured control pass and does not select command argv or a test framework.
+Use [Rails Consumer Architecture Adoption Profiles](RAILS_CONSUMER_ARCHITECTURE_PROFILES.md) to determine which RA-* rules apply to the target application shape. Select exactly one base architecture profile and optionally compose the API/integration overlay. Requirements are accumulated through profile inheritance; a child can promote an inherited conditional rule but cannot weaken a parent's requirement. Conditional rules activate when their feature/risk is present. Profile selection does not make an unconfigured control pass and does not select command argv or a test framework.
 
 ## CI and lifecycle placement
 
