@@ -18,21 +18,20 @@ RSpec.describe("TestingHandbookExecutableExamples") do
     Dir.mktmpdir("testing-handbook-examples") do |root|
       examples_source = File.join(ROOT_DIR, "docs", "testing", "examples")
       examples_target = File.join(root, "docs", "testing", "examples")
-      FileUtils.mkdir_p(File.dirname(examples_target))
-      FileUtils.cp_r(examples_source, examples_target)
+      spec_source = File.join(ROOT_DIR, "spec", "testing_handbook_examples", "slug_normalizer_spec.rb")
+      spec_target = File.join(root, "spec", "testing_handbook_examples", "slug_normalizer_spec.rb")
 
-      spec_source = File.join(ROOT_DIR, "spec", "testing_handbook_examples")
-      spec_target = File.join(root, "spec", "testing_handbook_examples")
+      FileUtils.mkdir_p(File.dirname(examples_target))
       FileUtils.mkdir_p(File.dirname(spec_target))
-      FileUtils.cp_r(spec_source, spec_target)
-      yield root
+      FileUtils.cp_r(examples_source, examples_target)
+      FileUtils.cp(spec_source, spec_target)
+      yield root, examples_target, spec_target
     end
   end
 
   def failing_rspec_result
-    with_temporary_examples do |root|
-      failing_spec = File.join(root, "spec", "testing_handbook_examples", "slug_normalizer_spec.rb")
-      File.write(failing_spec, <<~RUBY)
+    with_temporary_examples do |root, _examples_target, spec_target|
+      File.write(spec_target, <<~RUBY)
         RSpec.describe("deliberately failing example") do
           it("reports a failed expectation") do
             expect(1).to(eq(2))
@@ -47,8 +46,8 @@ RSpec.describe("TestingHandbookExecutableExamples") do
   end
 
   def failing_minitest_result
-    with_temporary_examples do |root|
-      failing_test = File.join(root, "docs", "testing", "examples", "minitest", "slug_normalizer_test.rb")
+    with_temporary_examples do |root, examples_target, _spec_target|
+      failing_test = File.join(examples_target, "minitest", "slug_normalizer_test.rb")
       File.write(failing_test, <<~RUBY)
         require "minitest/autorun"
 
@@ -67,13 +66,11 @@ RSpec.describe("TestingHandbookExecutableExamples") do
 
   it "executes the curated RSpec and Minitest examples successfully" do
     stdout, stderr, status = run_examples(ROOT_DIR)
-    result = [
-      status.success?,
-      stdout.include?("RSpec executable examples: PASS"),
-      stdout.include?("Minitest executable examples: PASS"),
-      stdout.include?("Testing handbook executable examples passed.")
-    ]
-    expect(result).to(eq([true, true, true, true]), "stdout:\n#{stdout}\nstderr:\n#{stderr}")
+    expect([status.success?, stdout.include?("RSpec executable examples: PASS"),
+            stdout.include?("Minitest executable examples: PASS"),
+            stdout.include?("Testing handbook executable examples passed.")]).to(
+              eq([true, true, true, true]), "stdout:\n#{stdout}\nstderr:\n#{stderr}"
+            )
   end
 
   it "returns a failing status when a curated RSpec example fails" do
