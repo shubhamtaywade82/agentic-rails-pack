@@ -39,7 +39,7 @@ For persisted Rails applications, apply **RA-007** (durable data invariants) and
 | **Conditional** | Becomes required when the stated feature or risk is present. |
 | **Not implied** | The profile does not require the feature or its infrastructure. |
 
-Profile requirements are additive: a selected profile never weakens the universal baseline or an accepted ADR.
+Profile requirements are additive. In the machine-readable registry, each profile lists only the standards it contributes; its `extends` parents are accumulated recursively and duplicate IDs are removed. The API/integration overlay contributes requirements to whichever base profile is selected. A selected profile never weakens the universal baseline or an accepted ADR.
 
 ## Profile selection
 
@@ -63,7 +63,8 @@ Evidence for selection should include the current call/dependency graph, persist
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
 | Required for persisted/resource-bearing apps | RA-007, RA-011 | Database invariants and access authorization |
-| Recommended | RA-003, RA-008, RA-014, RA-018 | Add focused layer checks where useful; review production migrations; measure performance; provide operational visibility |
+| Recommended | RA-014 | Measure query/runtime cost and optimize from workload evidence |
+| Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-009 | Multiple DB connections, replicas, shards, or independent stores |
 | Conditional | RA-010 | Jobs, external side effects, webhooks, or retryable workflows |
 | Conditional | RA-012 | Outbound integrations, untrusted URLs, file processors, or provider boundaries |
@@ -72,6 +73,7 @@ Evidence for selection should include the current call/dependency graph, persist
 | Conditional | RA-016 | Active Storage or other user-controlled file/object storage |
 | Conditional | RA-017 | WebSocket, SSE, or other realtime delivery |
 | Conditional | RA-019 | Time-zone-sensitive schedules, localized data, currency, or financial arithmetic |
+| Conditional | RA-018 | The app is deployed to production or the change has production operational impact |
 | Conditional | RA-020 | A deliberate move to packages, engines, shards, or separate services |
 
 ### Minimum controls
@@ -109,10 +111,10 @@ Evidence for selection should include the current call/dependency graph, persist
 | Level | Rules | Application |
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
-| Required | RA-003, RA-004 | Directed dependencies and explicit boundary contracts |
+| Required (cumulative) | RA-003, RA-004, RA-007, RA-011 | Layer direction, explicit boundary contracts, persisted invariants, and authorization |
 | Required for persisted/resource-bearing apps | RA-007, RA-011 | Database invariants and authorization |
-| Recommended | RA-005, RA-006, RA-008, RA-014, RA-018 | Responsibility allocation, abstraction restraint, migration safety, workload evidence, operations |
-| Conditional | RA-009, RA-010, RA-012–RA-019 | Apply when the corresponding DB, job, integration, API, cache, file, realtime, temporal or production feature exists |
+| Recommended | RA-005, RA-006, RA-014 | Responsibility allocation, abstraction restraint, workload evidence |
+| Conditional | RA-008–RA-020 as listed in the registry | Apply when the corresponding production schema, database, job, integration, API, cache, file, realtime, temporal or modularization feature exists |
 | Conditional | RA-020 | Apply when introducing packages, engines, shards, or service extraction |
 
 ### Minimum controls
@@ -149,9 +151,10 @@ Evidence for selection should include the current call/dependency graph, persist
 | Level | Rules | Application |
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
-| Required | RA-003, RA-004, RA-020 | Acyclic boundaries, explicit public interfaces, justified modularization |
+| Required (cumulative) | RA-003, RA-004, RA-007, RA-011, RA-020 | Acyclic boundaries, explicit public interfaces, persisted invariants, authorization, and justified modularization |
 | Required for persisted/resource-bearing apps | RA-007, RA-011 | Durable invariants and authorization |
-| Recommended | RA-005, RA-006, RA-008, RA-018 | Ownership and abstraction discipline, compatible migrations, operations |
+| Recommended | RA-005, RA-006 | Ownership and abstraction discipline |
+| Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-009 | Multiple connections/databases/shards or cross-store workflows |
 | Conditional | RA-010 | Cross-module events, background jobs, outbox/inbox, or retryable side effects |
 | Conditional | RA-012–RA-019 | Apply external, API, performance, cache, storage, realtime, observability and temporal rules when those features exist |
@@ -192,14 +195,16 @@ Evidence for selection should include the current call/dependency graph, persist
 | Level | Rules | Application |
 |---|---|---|
 | Universal | RA-001, RA-002 | Always |
-| Required | RA-004, RA-011, RA-012, RA-013 | Explicit contracts, authorization, trust/failure boundaries and compatibility |
+| Required (overlay contribution) | RA-004, RA-011, RA-012, RA-013 | Explicit contracts, authorization, trust/failure boundaries and compatibility; combine with the selected base profile |
 | Required for persisted/resource-bearing apps | RA-007 | Durable state invariants |
-| Recommended | RA-010, RA-014, RA-018 | Idempotency/replay, workload evidence, production diagnosis |
+| Recommended | RA-010, RA-014 | Idempotency/replay and workload evidence |
+| Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-009 | Multi-database or cross-store workflows |
 | Conditional | RA-015 | Cached API representations or shared cached results |
 | Conditional | RA-016 | File upload/download or object storage API |
 | Conditional | RA-017 | Realtime subscriptions/broadcasts |
 | Conditional | RA-019 | Dates, times, locale, currency or financial representation |
+| Conditional | RA-018 | The platform is deployed to production or the change has production operational impact |
 | Conditional | RA-020 | Multiple domain teams/modules or independent integration ownership |
 
 ### Minimum controls
@@ -240,6 +245,7 @@ Evidence for selection should include the current call/dependency graph, persist
 | Universal | RA-001, RA-002 | Always |
 | Required | RA-003, RA-004, RA-007, RA-008, RA-009, RA-010, RA-011, RA-012, RA-013, RA-018, RA-020 | Dependency ownership, contracts, data integrity, safe evolution, consistency, replay-safe effects, security, integration failure and operations |
 | Recommended | RA-014, RA-015, RA-017 | Workload evidence, scoped caching, durable/recoverable realtime behavior where used |
+| Conditional | RA-008 | A production schema change affects live tables or old/new application versions overlap |
 | Conditional | RA-016 | Files/object storage cross service or trust boundaries |
 | Conditional | RA-019 | Schedules, local-time rules, locale, currency or financial values cross services |
 | Conditional | RA-017 | Realtime/WebSocket/SSE delivery is used |
