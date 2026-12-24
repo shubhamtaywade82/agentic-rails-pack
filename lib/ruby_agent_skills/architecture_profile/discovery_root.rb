@@ -10,20 +10,32 @@ module RubyAgentSkills
       signals = []
       warnings = []
       add_root_signals(root, root_app, nested_apps, signals)
-      packaging = discover_packaging(root, signals)
-      archspec = discover_archspec(root, signals)
-      engines = discover_engines(root, signals)
-      api = discover_api(root, signals, warnings)
+      evidence = discover_repository_boundaries(root, signals, warnings)
+      repository_discovery_report(root, root_app, nested_apps, signals, warnings, evidence)
+    end
+
+    def discover_repository_boundaries(root, signals, warnings)
+      {
+        "package_count" => discover_packaging(root, signals),
+        "archspec" => discover_archspec(root, signals),
+        "engine_count" => discover_engines(root, signals),
+        "api" => discover_api(root, signals, warnings),
+      }
+    end
+
+    def repository_discovery_report(root, root_app, nested_apps, signals, warnings, evidence)
+      archspec = evidence.fetch("archspec")
+      api = evidence.fetch("api")
       {
         "rails_application" => root_app,
         "rails_repository" => root_app || nested_apps.any?,
         "nested_rails_applications" => nested_apps.map { |path| relative_path(root, path) },
         "signals" => signals,
         "warnings" => warnings,
-        "package_count" => packaging,
+        "package_count" => evidence.fetch("package_count"),
         "architecture_kind" => archspec["kind"],
         "layered_constraints" => archspec["layered"],
-        "isolated_engine_count" => engines,
+        "isolated_engine_count" => evidence.fetch("engine_count"),
         "api_entrypoint" => api["entrypoint"],
         "openapi_present" => api["openapi"],
         "signed_webhook_handler" => api["signed_webhook"],
@@ -40,14 +52,32 @@ module RubyAgentSkills
                           "Rails applications exist below the repository root.")
       end
       return if nested_apps.empty?
+
       paths = nested_apps.map { |path| relative_path(root, path) }
       signals << signal("multiple_deployable_rails_apps", "medium", paths,
                         "Multiple Rails application roots need explicit relationship confirmation.")
     end
 
     def discover_packaging(root, signals)
-      packwerk = %w[packwerk.yml packwerk.yaml].find { |name| File.file?(File.join(root, name)) }
-      package_paths = Dir.glob(File.join(root, "{packages,packs}/**/package.yml"), File::FNM_EXTGLOB)
+      packwerk = packwerk_config(root)
+      package_paths = package_manifest_paths(root)
+      add_packaging_signals(root, signals, packwerk, package_paths)
+      return 0 unless packwerk && package_paths.length >= 2
+
+      package_paths.length
+    end
+
+    def packwerk_config(root)
+      %w[packwerk.yml packwerk.yaml].find do |name|
+        File.file?(File.join(root, name))
+      end
+    end
+
+    def package_manifest_paths(root)
+      Dir.glob(File.join(root, "{packages,packs}/**/package.yml"), File::FNM_EXTGLOB)
+    end
+
+    def add_packaging_signals(root, signals, packwerk, package_paths)
       if packwerk && package_paths.length >= 2
         paths = [packwerk] + relative_paths(root, package_paths)
         signals << signal("packwerk_packages", "high", paths,
@@ -57,7 +87,7 @@ module RubyAgentSkills
         signals << signal("partial_package_boundary", "medium", paths,
                           "Package evidence exists but is insufficient to confirm a modular monolith.")
       end
-      packwerk && package_paths.length >= 2 ? package_paths.length : 0
     end
+
   end
 end
