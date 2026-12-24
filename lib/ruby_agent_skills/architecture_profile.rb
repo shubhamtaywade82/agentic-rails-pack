@@ -132,7 +132,9 @@ module RubyAgentSkills
       errors << "#{PROFILE_CATALOG}: no overlays declared" if overlay_ids.empty?
       errors << "#{PROFILE_CATALOG}: base/overlay IDs overlap" unless (base_ids & overlay_ids).empty?
       expected = (base_ids + overlay_ids).sort
-      errors << "#{PROFILE_CATALOG}: profile IDs do not match selection allowlists" unless profile_map.keys.sort == expected
+      unless profile_map.keys.sort == expected
+        errors << "#{PROFILE_CATALOG}: profile IDs do not match selection allowlists"
+      end
 
       base_ids.each do |id|
         next if profile_map.dig(id, "role") == "base_architecture"
@@ -170,13 +172,17 @@ module RubyAgentSkills
     def validate_profile_role_rules(profile, id, base_ids, overlay_ids, errors)
       parents = Array(profile["extends"])
       parents.each do |parent|
-        errors << "#{PROFILE_CATALOG}: #{id} extends unknown/non-base profile #{parent}" unless base_ids.include?(parent)
+        next if base_ids.include?(parent)
+
+        errors << "#{PROFILE_CATALOG}: #{id} extends unknown/non-base profile #{parent}"
       end
       errors << "#{PROFILE_CATALOG}: #{id} may extend at most one base profile" if parents.length > 1
 
       compatible = Array(profile["composesWith"])
       compatible.each do |base|
-        errors << "#{PROFILE_CATALOG}: overlay #{id} composes with unknown/non-base profile #{base}" unless base_ids.include?(base)
+        next if base_ids.include?(base)
+
+        errors << "#{PROFILE_CATALOG}: overlay #{id} composes with unknown/non-base profile #{base}"
       end
       if overlay_ids.include?(id) && (parents.any? || compatible.empty?)
         errors << "#{PROFILE_CATALOG}: overlay #{id} must use composesWith and cannot extend"
@@ -380,8 +386,11 @@ module RubyAgentSkills
       errors << "base_profile must be one allowed base profile" unless allowed_base.include?(data["base_profile"])
       overlays = data["overlays"] || []
       errors << "overlays must be an array" unless overlays.is_a?(Array)
-      errors << "rationale must be a non-empty string" unless data["rationale"].is_a?(String) && !data["rationale"].strip.empty?
-      validate_declared_overlays(overlays, allowed_overlays, profiles, data["base_profile"], errors) if overlays.is_a?(Array)
+      rationale = data["rationale"]
+      errors << "rationale must be a non-empty string" unless rationale.is_a?(String) && !rationale.strip.empty?
+      if overlays.is_a?(Array)
+        validate_declared_overlays(overlays, allowed_overlays, profiles, data["base_profile"], errors)
+      end
       unknown = data.keys - %w[schema_version base_profile overlays rationale]
       errors << "unknown declaration key(s): #{unknown.join(', ')}" unless unknown.empty?
       errors
@@ -457,7 +466,9 @@ module RubyAgentSkills
       content = File.read(File.join(root, path), encoding: "UTF-8")
       kind = content[/^\s*architecture\s+:([a-z0-9_]+)/, 1]
       components = content.scan(/^\s*component\s+:/).length
-      rules = content.scan(/^\s*(?:[a-z_]+\.)?(?:cannot_use|can_only_use|cannot_call|cannot_reference_constants)\b/).length
+      rules = content.scan(
+        /^\s*(?:[a-z_]+\.)?(?:cannot_use|can_only_use|cannot_call|cannot_reference_constants)\b/,
+      ).length
       layered = kind == "rails" && components >= 4 && rules.positive?
       add_archspec_signal(signals, path, kind, layered)
       { "kind" => kind, "layered" => layered }
@@ -499,7 +510,10 @@ module RubyAgentSkills
       signed_webhook = webhook_paths.any? do |path|
         File.read(path, encoding: "UTF-8").match?(/signature|\bHMAC\b|verify.*payload|verify.*webhook/i)
       end
-      add_api_signals(root, signals, warnings, controllers, routes, entrypoint, openapi_paths, signed_webhook, webhook_paths)
+      add_api_signals(
+        root, signals, warnings, controllers, routes, entrypoint, openapi_paths,
+        signed_webhook, webhook_paths,
+      )
       { "entrypoint" => entrypoint, "openapi" => openapi_paths.any?, "signed_webhook" => signed_webhook }
     end
 
@@ -561,7 +575,11 @@ module RubyAgentSkills
         "candidate_profiles" => detected ? [detected.merge("kind" => "base")] : [],
         "signals" => discovery["signals"],
         "conflicts" => conflicts,
-        "warnings" => conflicts.empty? ? [] : ["Declared base profile conflicts with stronger repository boundary evidence."],
+        "warnings" => if conflicts.empty?
+                       []
+                     else
+                       ["Declared base profile conflicts with stronger repository boundary evidence."]
+                     end,
       }
     end
 
@@ -630,7 +648,13 @@ module RubyAgentSkills
         return { "id" => "layered-rails-application", "confidence" => "high",
                  "rationale" => "ArchSpec declares a layered Rails architecture." }
       end
-      return { "id" => "vanilla-rails-monolith", "confidence" => "medium",
+      if discovery["architecture_kind"] == "vanilla_rails"
+        return {
+          "id" => "vanilla-rails-monolith",
+          "confidence" => "medium",
+          "rationale" => "ArchSpec explicitly declares the vanilla Rails architecture.",
+        }
+      end
                "rationale" => "ArchSpec explicitly declares the vanilla Rails architecture." } if discovery["architecture_kind"] == "vanilla_rails"
       nil
     end
@@ -646,9 +670,16 @@ module RubyAgentSkills
                     { "confidence" => "medium",
                       "reason" => "API routes and OpenAPI exist; external consumer obligations need confirmation." }
                   elsif discovery["api_entrypoint"]
-                    { "confidence" => "low", "reason" => "API routes exist but external consumer status is not proven." }
+                    {
+                      "confidence" => "low",
+                      "reason" => "API routes exist but external consumer status is not proven.",
+                    }
                   end
-      candidates = candidate ? [{ "id" => "rails-api-integration-platform", "kind" => "overlay_candidate" }.merge(candidate)] : []
+      candidates = if candidate
+                     [{ "id" => "rails-api-integration-platform", "kind" => "overlay_candidate" }.merge(candidate)]
+                   else
+                     []
+                   end
       [[], candidates]
     end
 
