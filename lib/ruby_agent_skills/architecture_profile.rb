@@ -24,6 +24,8 @@ module RubyAgentSkills
       return validation_result(errors, catalogs) if errors.any?
 
       validate_catalog_headers(catalogs, errors)
+      return validation_result(errors, catalogs) unless catalogs.values.all? { |value| value.is_a?(Hash) }
+
       ids = catalog_ids(catalogs, errors)
       validate_profile_catalog(catalogs.fetch("profiles"), ids.fetch("standards"), errors)
       validate_decisions_and_enforcement(catalogs, ids, errors)
@@ -43,7 +45,7 @@ module RubyAgentSkills
       catalogs = load_catalogs(pack_root).first
       discovery = discover(repository_root)
       runtime = RuntimeProfile.call(repository_root)
-      declaration_path = resolve_config_path(repository_root, config_path)
+      declaration_path = call_declaration_path(repository_root, config_path)
       declaration = read_declaration(declaration_path, catalogs.fetch("profiles"))
 
       return declaration_error_report(repository_root, declaration, discovery, runtime, validation,
@@ -363,18 +365,24 @@ module RubyAgentSkills
           errors << "#{DECISIONS_CATALOG}: invalid decision ID #{decision['id'].inspect}"
         end
       end
-      decision_owner = catalogs.dig("decisions", "owner")
+      decision_catalog = catalogs["decisions"]
+      decision_owner = decision_catalog.is_a?(Hash) ? decision_catalog["owner"] : nil
       errors << "#{DECISIONS_CATALOG}: owner must be rails-design-decision" unless decision_owner == "rails-design-decision"
     end
 
     def validate_owner_skills(catalogs, root, errors)
       owners = []
-      Array(catalogs.dig("standards", "rules")).each { |rule| owners.concat(Array(rule["owner_skills"])) }
-      Array(catalogs.dig("enforcement", "rules")).each do |rule|
+      Array(catalog_array(catalogs, "standards", "rules")).each do |rule|
+        owners.concat(Array(rule["owner_skills"])) if rule.is_a?(Hash)
+      end
+      Array(catalog_array(catalogs, "enforcement", "rules")).each do |rule|
+        next unless rule.is_a?(Hash)
         owners << rule["primary_owner"]
         owners.concat(Array(rule["supporting_owners"]))
       end
-      Array(catalogs.dig("profiles", "profiles")).each { |profile| owners.concat(Array(profile["ownerSkills"])) }
+      Array(catalog_array(catalogs, "profiles", "profiles")).each do |profile|
+        owners.concat(Array(profile["ownerSkills"])) if profile.is_a?(Hash)
+      end
       owners.compact.uniq.each do |owner|
         path = safe_path(root, "skills/#{owner}/SKILL.md")
         errors << "unknown owner skill: #{owner}" unless path && File.file?(path)
