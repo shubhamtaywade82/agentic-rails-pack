@@ -64,4 +64,33 @@ RSpec.describe "testing handbook validator" do
     expect(status).to be_success, "stdout:\n#{stdout}\nstderr:\n#{stderr}"
     expect(stdout).to include("Testing handbook validation passed.")
   end
+  it "rejects duplicate headings that create ambiguous generated anchors" do
+    handbook_path = File.join(repository_root, "docs", "testing", "RSPEC.md")
+    File.write(
+      handbook_path,
+      File.read(handbook_path) + "\n## Repeated topic\n\n## Repeated topic\n"
+    )
+
+    _stdout, stderr, status = Open3.capture3(
+      RbConfig.ruby, validator_path, "--root", repository_root
+    )
+
+    expect(status).not_to be_success
+    expect(stderr).to include("duplicate heading anchor")
+    expect(stderr).to include("repeated-topic")
+  end
+
+  it "rejects broken relative Markdown links in the handbooks and README" do
+    readme_path = File.join(repository_root, "docs", "testing", "README.md")
+    File.write(readme_path, File.read(readme_path) + "\n[Missing](DOES_NOT_EXIST.md)\n")
+
+    _stdout, stderr, status = Open3.capture3(
+      RbConfig.ruby, validator_path, "--root", repository_root
+    )
+
+    expect(status).not_to be_success
+    expect(stderr).to include("broken local Markdown link")
+    expect(stderr).to include("DOES_NOT_EXIST.md")
+  end
+
 end
