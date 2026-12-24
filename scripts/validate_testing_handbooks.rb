@@ -203,6 +203,62 @@ end
   end
 end
 
+
+def markdown_without_fenced_code(text)
+  text.gsub(/^\x60\x60\x60.*?^\x60\x60\x60\s*$/m, "")
+end
+
+def validate_local_markdown_links(label, text, source_path, errors)
+  markdown_without_fenced_code(text).scan(/!?\[[^\]]*\]\(([^)]+)\)/).flatten.each do |destination|
+    target = destination.strip.split(/[ \t]+/, 2).first.to_s
+    next if target.empty? || target.start_with?("#") || target.match?(/\A[a-z][a-z0-9+.-]*:/i) || target.start_with?("//")
+
+    relative_path = target.split("#", 2).first
+    next if relative_path.empty?
+
+    resolved = File.expand_path(relative_path, File.dirname(source_path))
+    unless File.file?(resolved) || Dir.exist?(resolved)
+      errors << "#{label}: broken local Markdown link #{target.inspect}"
+    end
+  end
+end
+
+def duplicate_heading_anchors(text)
+  parent_by_level = {}
+  seen = Hash.new(0)
+  duplicates = []
+
+  text.lines.each_with_index do |line, index|
+    match = line.match(/^(#+)\s+(.+?)\s*#*\s*$/)
+    next unless match
+
+    level = match[1].length
+    heading = match[2]
+    parent = parent_by_level[level - 1]
+    slug = heading_slug(heading)
+    key = [parent, slug]
+    duplicates << { slug:, line: index + 1 } if seen[key].positive?
+    seen[key] += 1
+
+    parent_by_level.keys.select { |parent_level| parent_level >= level }.each do |parent_level|
+      parent_by_level.delete(parent_level)
+    end
+    parent_by_level[level] = slug
+  end
+
+  duplicates
+end
+
+{ "README.md" => readme, "RSPEC.md" => rspec, "MINITEST.md" => minitest }.each do |filename, text|
+  source_path = paths.fetch(filename == "README.md" ? "README" : filename == "RSPEC.md" ? "RSpec" : "Minitest")
+  validate_local_markdown_links(filename, text, source_path, errors)
+  next if filename == "README.md"
+
+  duplicate_heading_anchors(text).each do |duplicate|
+    errors << "#{filename}: duplicate heading anchor #{duplicate[:slug].inspect} at line #{duplicate[:line]}"
+  end
+end
+
 unless readme.include?("RSpec") && readme.include?("Minitest")
   errors << "README coverage index must identify both test frameworks"
 end
