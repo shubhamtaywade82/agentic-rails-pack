@@ -22,9 +22,16 @@ module RubyAgentSkills
       return unless path && File.file?(path)
 
       schema = JSON.parse(File.read(path, encoding: "UTF-8"))
-      base_ids = Array(profile_data.dig("selection", "baseProfile", "allowed"))
-      overlay_ids = Array(profile_data.dig("selection", "capabilityOverlays", "allowed"))
+      selection = profile_data["selection"]
+      base_definition = selection.is_a?(Hash) ? selection["baseProfile"] : nil
+      overlay_definition = selection.is_a?(Hash) ? selection["capabilityOverlays"] : nil
+      base_ids = base_definition.is_a?(Hash) ? Array(base_definition["allowed"]) : []
+      overlay_ids = overlay_definition.is_a?(Hash) ? Array(overlay_definition["allowed"]) : []
       properties = schema.fetch("properties")
+      unless properties.is_a?(Hash)
+        errors << "profile config schema properties must be a mapping"
+        return
+      end
       required = Array(schema["required"])
       expected = %w[schema_version base_profile rationale]
       errors << "profile config schema must reject additional properties" unless schema["additionalProperties"] == false
