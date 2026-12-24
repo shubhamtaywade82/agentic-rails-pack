@@ -252,6 +252,8 @@ A directory split is not a boundary. An engine, pack, shard, separate database, 
 | Runtime correctness | Focused behavior checks and the repository's existing quality gates | The consuming repository's chosen test framework remains authoritative |
 | Architecture trade-offs | IDD/ADR and human review | Not reducible to one universal score |
 
+For the rule-by-rule status, consumer setup, CI placement, failure policy, and blind spots, see the [Rails Architecture Enforcement Matrix](RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md) and its machine-readable companion at `data/architecture/enforcement.yml`.
+
 Do not add a tool or CI gate solely because it appears in this table. Inspect the consuming repository, estimate false-positive and maintenance costs, baseline legacy violations, and ratchet only new violations where appropriate.
 
 ## Exception and change policy
