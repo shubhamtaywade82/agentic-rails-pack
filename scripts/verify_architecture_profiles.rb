@@ -81,7 +81,7 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
   %w[billing catalog].each do |name|
     package = File.join(unconfigured_packages, "packages", name)
     FileUtils.mkdir_p(package)
-    File.write(File.join(package, "package.yml"), "enforce_dependencies: strict\\n")
+    File.write(File.join(package, "package.yml"), "enforce_dependencies: strict\n")
   end
   unconfigured_report = report(unconfigured_packages)
   assert("package manifests without packwerk do not imply modular monolith",
@@ -132,7 +132,7 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
 
   matching_declaration = File.join(workspace, "matching-declaration")
   make_rails_app(matching_declaration)
-  File.write(File.join(matching_declaration, "Archspec.rb"), "architecture :vanilla_rails\\n")
+  File.write(File.join(matching_declaration, "Archspec.rb"), "architecture :vanilla_rails\n")
   File.write(File.join(matching_declaration, ".rails-architecture.yml"), <<~YAML)
     schema_version: 1
     base_profile: vanilla-rails-monolith
@@ -145,11 +145,11 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
 
   conflicting_declaration = File.join(workspace, "conflicting-declaration")
   make_rails_app(conflicting_declaration)
-  File.write(File.join(conflicting_declaration, "packwerk.yml"), "package_paths:\\n  - packages/*\\n")
+  File.write(File.join(conflicting_declaration, "packwerk.yml"), "package_paths:\n  - packages/*\n")
   %w[billing catalog].each do |name|
     package = File.join(conflicting_declaration, "packages", name)
     FileUtils.mkdir_p(package)
-    File.write(File.join(package, "package.yml"), "enforce_dependencies: strict\\n")
+    File.write(File.join(package, "package.yml"), "enforce_dependencies: strict\n")
   end
   File.write(File.join(conflicting_declaration, ".rails-architecture.yml"), <<~YAML)
     schema_version: 1
