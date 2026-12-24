@@ -10,9 +10,11 @@ require_relative "../lib/ruby_agent_skills/architecture_profile"
 
 ROOT = File.expand_path("..", __dir__).freeze
 
+class VerificationFailure < StandardError; end
+
 def assert(checks, name, condition, detail = nil)
   message = detail ? "#{name} — #{detail}" : name
-  raise("FAIL: #{message}") unless condition
+  raise(VerificationFailure, "FAIL: #{message}") unless condition
 
   checks << name
 end
