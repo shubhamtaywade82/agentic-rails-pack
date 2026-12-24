@@ -367,7 +367,9 @@ module RubyAgentSkills
       end
       decision_catalog = catalogs["decisions"]
       decision_owner = decision_catalog.is_a?(Hash) ? decision_catalog["owner"] : nil
-      errors << "#{DECISIONS_CATALOG}: owner must be rails-design-decision" unless decision_owner == "rails-design-decision"
+      unless decision_owner == "rails-design-decision"
+        errors << "#{DECISIONS_CATALOG}: owner must be rails-design-decision"
+      end
     end
 
     def validate_owner_skills(catalogs, root, errors)
@@ -414,9 +416,15 @@ module RubyAgentSkills
       expected = %w[schema_version base_profile rationale]
       errors << "profile config schema must reject additional properties" unless schema["additionalProperties"] == false
       errors << "profile config schema required fields are invalid" unless (expected - required).empty?
-      errors << "profile config schema base_profile enum differs from catalog" unless properties.dig("base_profile", "enum") == base_ids
-      errors << "profile config schema overlay enum differs from catalog" unless properties.dig("overlays", "items", "enum") == overlay_ids
-      errors << "profile config schema schema_version must be const 1" unless properties.dig("schema_version", "const") == 1
+      unless properties.dig("base_profile", "enum") == base_ids
+        errors << "profile config schema base_profile enum differs from catalog"
+      end
+      unless properties.dig("overlays", "items", "enum") == overlay_ids
+        errors << "profile config schema overlay enum differs from catalog"
+      end
+      unless properties.dig("schema_version", "const") == 1
+        errors << "profile config schema schema_version must be const 1"
+      end
     rescue JSON::ParserError, KeyError, TypeError => e
       errors << "profile config schema is invalid: #{e.message}"
     end
