@@ -98,7 +98,7 @@ Load only the reference for the boundary being changed, before changing behavior
 | a change alters inbound queues, bounds, burst behavior, event ordering, duplicate handling, or the hand-off to downstream processing | [references/buffering-and-ordering.md](references/buffering-and-ordering.md) | Bounded buffering; Backpressure; Burst handling; Ordering and duplicates; Downstream hand-off | `message-handler-boundary` |
 | a change adds or alters staleness detection, missing-event handling, timestamps, gap recovery, or the behavior when data is unavailable | [references/freshness-and-recovery.md](references/freshness-and-recovery.md) | Freshness contract; Stale-feed detection; Missing events and gaps; Event time versus processing time; Failure semantics | `broker-capacity` |
 | a change touches subscription registry state, cache consistency, thread-safe feed state, or the tests and fakes for any of the above | [references/state-and-testing.md](references/state-and-testing.md) | Subscription state; Thread-safe registry; Cache consistency; Deterministic fake-client tests | `message-observability` |
-| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
+| Need a worked example | [examples.md](references/examples.md) | Moved example. | none |
 
 
 ## Agent review checklist

@@ -226,8 +226,8 @@ Do not treat the incident document as the final artifact if the failure can be p
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
 | writing executable first-five-minute evidence tasks or detailed post-incident checklists | [references/runbook-and-checklists.md](references/runbook-and-checklists.md) | `incident:evidence` rake example and full operational readiness checklist | `operational-runbook`, `diagnostic-context` |
-| Load when needed | [safe-production-debugging.md](references/safe-production-debugging.md) | Moved deep content. | none |
-| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Need safe production debugging guidance | [safe-production-debugging.md](references/safe-production-debugging.md) | Moved guidance. | none |
+| Need the exhaustive change checklist | [changes.md](references/changes.md) | Moved checklist. | none |
 | Runbooks depth | [runbooks.md](references/runbooks.md) | Moved runbook guidance. | none |
 
 ## Agent review checklist

@@ -307,7 +307,7 @@ Never claim that caching improved production performance without measurement or 
 
 | Load when | Reference | Purpose |
 |---|---|---|
-| Load when needed | [examples.md](references/examples.md) | Moved deep content. |
+| Need a worked example | [examples.md](references/examples.md) | Moved example. |
 
 ## Source foundation
 Primary Rails guidance:

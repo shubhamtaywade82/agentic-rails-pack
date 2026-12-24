@@ -247,7 +247,7 @@ Always include negative cases when relevant: wrong verb, mismatched constraint, 
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
 | drafting nested/concern/mount/direct `routes.rb` blocks or running the full routing checklist | [references/examples-and-checks.md](references/examples-and-checks.md) | `Rails.application.routes.draw` example with concerns, constraints, mounts, and full review checklist | `route-precedence-contract`, `mounted-endpoint-boundary` |
-| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Need the exhaustive change checklist | [changes.md](references/changes.md) | Moved checklist. | none |
 
 ## Agent review checklist
 Verify Ruby/Rails version, effective `bin/rails routes`, route declaration precedence, resource hierarchy/shallow depth, namespace/scope dimensions, cheap non-authorizing constraints, stable helpers, bounded catch-alls, mounted auth, and positive/negative route assertions.

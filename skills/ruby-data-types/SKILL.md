@@ -207,3 +207,11 @@ Use stdlib JSON deliberately at boundaries where Ruby objects, API payloads, and
 - [ ] dynamic regexp fragments are escaped or constrained
 - [ ] JSON parse/generate options and error behavior are explicit
 - [ ] serialized representation excludes sensitive/internal data
+
+## References
+
+Load only when needed; each reference is one level deep.
+
+| Load when | Reference | Covers |
+|---|---|---|
+| choosing between Struct, Data.define, and OpenStruct | [references/openstruct-and-struct.md](references/openstruct-and-struct.md) | Container selection, mutability, equality, serialization, concurrency hazards |

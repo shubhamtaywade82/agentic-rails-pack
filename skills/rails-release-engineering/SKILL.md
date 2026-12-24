@@ -298,8 +298,8 @@ Load only when needed; one level deep:
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
 | preparing Kamal 2 / Thruster production deployment configuration or designing feature-flag rollout, targeting, kill-switch, and retirement rules | [references/deployment-and-feature-flags.md](references/deployment-and-feature-flags.md) | Secret/config separation, Kamal 2 deploy contract, runtime verification, and feature-flag lifecycle (targeting, kill switches, job/auth interaction, retirement) | `progressive-delivery`, `environment-parity` |
-| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
-| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Need a worked example | [examples.md](references/examples.md) | Moved example. | none |
+| Need the exhaustive change checklist | [changes.md](references/changes.md) | Moved checklist. | none |
 
 ## Rails release engineering changes
 

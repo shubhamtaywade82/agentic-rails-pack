@@ -5,8 +5,8 @@ Reference for the `rails-test-engineering` skill. Load when the consuming reposi
 ## Detect and run the existing suite
 
 - Identify `test/`, `test/test_helper.rb`, `test/application_system_test_case.rb`, and `minitest` / `rails/test_help` requires.
-- Inspect `Gemfile.lock`, `bin/rails test`, Rake tasks, CI workflows, and any custom test runner before choosing commands.
-- Rails applications normally use `bin/rails test`; focused examples include `bin/rails test test/models/order_test.rb` and `bin/rails test test/models/order_test.rb:42`. Confirm syntax against the installed Rails version and repository tasks.
+- Inspect `Gemfile.lock`, the Rails test runner, Rake tasks, CI workflows, and any custom test runner before choosing commands.
+- Rails applications normally use the Rails test runner (see `agentic-rails-pack#commands.test`); focused examples include a single test file and a line number. Confirm syntax against the installed Rails version and repository tasks.
 - Plain Ruby suites commonly run with `ruby -Itest test/path/to/example_test.rb` or the project's Rake task.
 - Use Minitest's `--help` for runner options. Preserve and report the random seed when diagnosing order-dependent failures; reproduce with the same seed using the runner's supported seed option.
 - Do not run a test file by guessing its load path. Follow the project's `test_helper`, `lib`, and Bundler conventions.
@@ -50,7 +50,7 @@ Use assertions that state the contract directly. For equality, the expected valu
 | predicate / operator | `assert_predicate(value, :valid?)`, `assert_operator(actual, :>, minimum)` |
 | matching / collection | `assert_match(pattern, string)`, `assert_includes(collection, item)` |
 | exception contract | `error = assert_raises(DomainError) { operation }` |
-| output | `assert_output("expected\\n") { operation }`, `assert_silent { operation }` |
+| output | `assert_output("expected<newline>") { operation }`, `assert_silent { operation }` |
 | explicit failure | `flunk("reason")` |
 
 - Use `refute_equal`, `refute_nil`, `refute_empty`, `refute_includes`, `refute_match`, and other matching refutations when the negative condition is the contract.

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "reviewProtocol": "skill-review-v1",
+  "units": {
+    "acceptance-contracts": {
+      "reviewedDigest": "6576cb0a7e753250173b7187f81e9805de9ffe5b6ce9aebaebc5a6512d1c512f",
+      "lastReviewedAt": "2026-12-24T04:19:21Z",
+      "status": "reviewed",
+      "findings": 0
+    }
+  }
+}

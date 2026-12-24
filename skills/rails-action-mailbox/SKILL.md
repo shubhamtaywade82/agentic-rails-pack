@@ -110,7 +110,7 @@ Load only the reference for the boundary being changed, before changing behavior
 | a change trusts sender identity, deduplicates deliveries, or associates email with tenants or resources | [references/security-and-idempotency.md](references/security-and-idempotency.md) | Authenticity and security; Idempotency and duplicate delivery; Tenant and resource association | `action-mailbox-authenticity-security`, `action-mailbox-idempotency`, `action-mailbox-tenant-association` |
 | a change stores attachments, alters retention or incineration, or affects operations, capacity, or provider/MTA behavior | [references/attachments-retention-operations.md](references/attachments-retention-operations.md) | Attachments and Active Storage; Retention, privacy, and incineration; Observability and operations; Capacity and performance; Provider and MTA compatibility | none |
 | exercising mailboxes locally or choosing and writing Action Mailbox tests | [references/testing.md](references/testing.md) | Local development and testing | `action-mailbox-testing` |
-| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
+| Need a worked example | [examples.md](references/examples.md) | Moved example. | none |
 
 
 ## Reference example
