@@ -9,7 +9,7 @@ Current inventory:
 - 99 skills
 - 430 implementation patterns
 - 704 evaluation cases
-- 133 system/contract tests
+- 134 system/contract tests
 
 ## Corpus quality and evaluation coverage
 
