@@ -39,7 +39,7 @@ module RubyAgentSkills
           "requirement" => entry["level"],
           "conditions" => entry["conditions"],
           "sources" => entry["sources"],
-          "applicability_requires_review" => entry["level"] == "conditional"
+          "applicability_requires_review" => entry["level"] == "conditional",
         }
       end
     end
@@ -109,9 +109,8 @@ module RubyAgentSkills
         "consumer_setup" => Array(rule["consumer_setup"]),
         "stage" => rule["stage"],
         "failure_policy" => rule["failure_policy"],
-        "outcome" => "not_assessed"
+        "outcome" => "not_assessed",
       }
     end
-
   end
 end

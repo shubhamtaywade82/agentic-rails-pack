@@ -5,16 +5,27 @@ module RubyAgentSkills
     private
 
     def resolve_repository_report(root, pack_root, config_path, validation)
+      catalogs, discovery, runtime, declaration, declaration_path = prepare_report_inputs(root, pack_root, config_path)
+      if declaration["status"] == "invalid"
+        return declaration_error_report(root, declaration, discovery, runtime, validation,
+                                        declaration_path)
+      end
+
+      return non_rails_report(root, discovery, runtime, validation) unless discovery["rails_repository"]
+
+      finalize_report(root, discovery, declaration, catalogs, runtime, validation)
+    end
+
+    def prepare_report_inputs(root, pack_root, config_path)
       catalogs = load_catalogs(pack_root).first
       discovery = discover(root)
       runtime = RuntimeProfile.call(root)
       declaration_path = call_declaration_path(root, config_path)
       declaration = read_declaration(declaration_path, catalogs.fetch("profiles"))
+      [catalogs, discovery, runtime, declaration, declaration_path]
+    end
 
-      return declaration_error_report(root, declaration, discovery, runtime, validation,
-                                       declaration_path) if declaration["status"] == "invalid"
-      return non_rails_report(root, discovery, runtime, validation) unless discovery["rails_repository"]
-
+    def finalize_report(root, discovery, declaration, catalogs, runtime, validation)
       selection = resolve_selection(discovery, declaration, catalogs.fetch("profiles"))
       base_id = selection.dig("base_profile", "id")
       overlay_ids = Array(selection["overlays"]).map { |item| item["id"] }
@@ -40,7 +51,7 @@ module RubyAgentSkills
     def declaration_error_report(root, declaration, discovery, runtime, validation, path)
       empty_report(root, "invalid_declaration", declaration["errors"]).merge(
         "signals" => discovery["signals"], "runtime_context" => runtime,
-        "catalog_validation" => validation, "declaration_path" => relative_path(root, path),
+        "catalog_validation" => validation, "declaration_path" => relative_path(root, path)
       )
     end
 
@@ -53,7 +64,7 @@ module RubyAgentSkills
     def empty_report(root, status, errors)
       selection = {
         "status" => status, "base_profile" => nil, "overlays" => [],
-        "candidate_profiles" => [], "signals" => [], "conflicts" => [], "warnings" => errors,
+        "candidate_profiles" => [], "signals" => [], "conflicts" => [], "warnings" => errors
       }
       { "schema_version" => 1, "repository" => { "root" => root, "is_rails_application" => false,
                                                  "nested_rails_applications" => [] },
@@ -66,12 +77,12 @@ module RubyAgentSkills
     end
 
     def nested_rails_app_roots(root)
-      %w[apps services].flat_map do |folder|
+      %w[apps services].flat_map { |folder|
         Dir.glob(File.join(root, folder, "*/config/application.rb")).filter_map do |path|
-          app_root = File.dirname(File.dirname(path))
+          app_root = File.dirname(path, 2)
           app_root if File.file?(File.join(app_root, "Gemfile"))
         end
-      end.uniq.sort
+      }.uniq.sort
     end
 
     def signal(id, confidence, paths, interpretation)
@@ -83,9 +94,11 @@ module RubyAgentSkills
     end
 
     def relative_path(root, path)
+      return path.to_s if path.nil? || root.nil?
+
       Pathname.new(path).relative_path_from(Pathname.new(root)).to_s
-    rescue ArgumentError
-      path
+    rescue ArgumentError, TypeError
+      path.to_s
     end
   end
 end

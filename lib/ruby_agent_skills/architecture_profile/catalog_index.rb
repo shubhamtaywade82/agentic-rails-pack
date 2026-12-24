@@ -54,7 +54,7 @@ module RubyAgentSkills
       errors << "#{relative}: blank #{key}" if values.any?(&:empty?)
     end
 
-    def report_duplicate_ids(values, key, relative, errors)
+    def report_duplicate_ids(values, _key, relative, errors)
       duplicates = values.reject(&:empty?).tally.select { |_id, count| count > 1 }.keys
       return if duplicates.empty?
 

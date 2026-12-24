@@ -30,7 +30,7 @@ parser = OptionParser.new do |opts|
   end
   opts.on("-h", "--help", "Show this help") do
     puts(opts)
-    exit 0
+    exit(0)
   end
 end
 
@@ -51,10 +51,10 @@ begin
   )
   puts(JSON.pretty_generate(result))
   status = result.dig("profile_selection", "status")
-  exit 2 if %w[invalid_catalog invalid_declaration discovery_error].include?(status)
-  exit 3 if %w[ambiguous declared_conflict].include?(status)
+  exit(2) if %w[invalid_catalog invalid_declaration discovery_error].include?(status)
+  exit(3) if %w[ambiguous declared_conflict].include?(status)
 rescue OptionParser::ParseError, ArgumentError => e
   warn(e.message)
   warn(parser)
-  exit 2
+  exit(2)
 end

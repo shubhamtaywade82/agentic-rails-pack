@@ -7,6 +7,7 @@ module RubyAgentSkills
     def discover_archspec(root, signals)
       path = %w[Archspec.rb archspec.rb].find { |name| File.file?(File.join(root, name)) }
       return { "kind" => nil, "layered" => false } unless path
+
       content = File.read(File.join(root, path), encoding: "UTF-8")
       kind = content[/^\s*architecture\s+:([a-z0-9_]+)/, 1]
       components = content.scan(/^\s*component\s+:/).length
@@ -34,7 +35,7 @@ module RubyAgentSkills
     def discover_engines(root, signals)
       pattern = File.join(root, "{engines,components,packages}/**/lib/**/engine.rb")
       paths = Dir.glob(pattern, File::FNM_EXTGLOB).select do |path|
-        File.read(path, encoding: "UTF-8").match?(/isolate_namespace/)
+        File.read(path, encoding: "UTF-8").include?("isolate_namespace")
       end
       if paths.length >= 2
         signals << signal("isolated_rails_engines", "medium", relative_paths(root, paths),
