@@ -69,7 +69,7 @@ RSpec.describe("TestingHandbookExecutableExamples") do
     expect([status.success?, stdout.include?("RSpec executable examples: PASS"),
             stdout.include?("Minitest executable examples: PASS"),
             stdout.include?("Testing handbook executable examples passed.")]).to(
-              eq([true, true, true, true]), "stdout:\n#{stdout}\nstderr:\n#{stderr}"
+              eq([true, true, true, true]), "stdout:\n#{stdout}\nstderr:\n#{stderr}",
             )
   end
 
