@@ -65,7 +65,7 @@ The resolver currently inspects:
 | Root `Gemfile` + `config/application.rb` | Rails application root |
 | Rails applications below `apps/*` or `services/*` | Multiple application roots; relationship may be distributed or workspace-based |
 | `packwerk.yml` plus multiple `package.yml` files under `packs/` or `packages/` | Declared package boundaries; strong modular-monolith signal |
-| Multiple isolated Rails engines | Candidate modular boundary; owner and domain boundaries still require confirmation |
+| Multiple isolated Rails engines | Medium-confidence modular-monolith candidate only; not selected automatically |
 | `Archspec.rb` with `architecture :rails`, multiple components and dependency rules | Layered Rails application |
 | `Archspec.rb` with `architecture :vanilla_rails` | Explicit vanilla-monolith declaration |
 | API routes/controllers | API entry-point candidate only |
@@ -74,7 +74,7 @@ The resolver currently inspects:
 
 Directories such as `app/services`, the presence of Redis, or a background-job adapter do not establish an architecture profile. Multiple Rails applications are not automatically labelled a distributed system; their relationship must be confirmed.
 
-The discovery set is intentionally evidence-based and conservative. It does not infer business ownership, security correctness, production topology, supported external consumers, or the absence of undocumented boundaries.
+The discovery set is intentionally evidence-based and conservative. Multiple isolated engines are surfaced as a candidate but do not select a modular monolith without stronger package/layer evidence or an explicit declaration. It does not infer business ownership, security correctness, production topology, supported external consumers, or the absence of undocumented boundaries.
 
 ## Resolution states
 
