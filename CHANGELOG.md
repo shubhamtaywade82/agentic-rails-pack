@@ -4,7 +4,7 @@
 - Add `scripts/validate_testing_handbooks.rb`, a standard-library validator for release metadata, balanced Markdown fences, contiguous numbered sections, Ruby example syntax, framework-specific example separation, repository-local paths, and heading anchors.
 - Add `spec/testing_handbooks_spec.rb` with positive validation and regression cases for version drift, malformed fences, invalid Ruby, framework leakage, broken links, and section-number gaps.
 - Wire the documentation validator into `bin/validate`; the existing reusable Ruby CI workflow therefore runs it on Ruby 3.2, 3.3, and 3.4.
-- Add README navigation and record this repository integration in `docs/ITERATIONS.md`.
+- Add README navigation, synchronize the implementation-handoff milestone to Iteration 215, and record the work in `docs/ITERATIONS.md`.
 - Verification: handbook validator reports 73 RSpec sections, 74 Minitest sections, 152 RSpec Ruby examples, and 148 Minitest Ruby examples. Ruby syntax and focused validator checks pass. Full RSpec and canonical repository validation are delegated to CI; no application runtime examples are executed by this documentation validator.
 
 ## Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
