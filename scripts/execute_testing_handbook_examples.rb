@@ -17,14 +17,14 @@ examples_dir = File.join(options[:root], "docs", "testing", "examples")
 commands = {
   "RSpec" => [
     RbConfig.ruby, "-S", "rspec", "--format", "progress",
-    File.join(examples_dir, "rspec", "slug_normalizer_spec.rb")
+    File.join(options[:root], "spec", "testing_handbook_examples", "slug_normalizer_spec.rb")
   ],
   "Minitest" => [
     RbConfig.ruby, File.join(examples_dir, "minitest", "slug_normalizer_test.rb")
   ]
 }
 
-missing = commands.values.flatten.grep(%r{\A#{Regexp.escape(examples_dir)}/}).reject { |path| File.file?(path) }
+missing = [File.join(examples_dir, "slug_normalizer.rb"),\n           File.join(examples_dir, "minitest", "slug_normalizer_test.rb"),\n           File.join(options[:root], "spec", "testing_handbook_examples", "slug_normalizer_spec.rb")].reject { |path| File.file?(path) }
 abort "Missing executable handbook example files: #{missing.join(', ')}" unless missing.empty?
 
 failed = false
