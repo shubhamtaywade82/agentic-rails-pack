@@ -9,7 +9,7 @@ Current inventory:
 - 99 skills
 - 430 implementation patterns
 - 704 evaluation cases
-- 132 system/contract tests
+- 133 system/contract tests
 
 ## Corpus quality and evaluation coverage
 
@@ -117,7 +117,7 @@ Run the generated campaign on the machine that has Ollama access:
 
     ./routing-handoff/run-campaign.sh
 
-The campaign is 50 public cases × 3 repetitions = 150 model decisions.
+The campaign is 51 public cases × 3 repetitions = 153 model decisions.
 
 If interrupted, rerun the generated launcher. When a checkpoint exists, it automatically resumes verified completed repetitions.
 
