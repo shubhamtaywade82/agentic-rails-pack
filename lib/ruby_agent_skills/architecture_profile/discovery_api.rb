@@ -29,7 +29,7 @@ module RubyAgentSkills
       return false unless File.file?(routes_path)
 
       content = File.read(routes_path, encoding: "UTF-8")
-      content.match?(/\\bnamespace\\s+:api\\b|\\bscope\\s+:api\\b/)
+      content.match?(/\bnamespace\s+:api\b|\bscope\s+:api\b/)
     end
 
     def signed_webhook?(paths)
