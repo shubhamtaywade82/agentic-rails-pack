@@ -49,8 +49,6 @@ profiles:
       - "No deliberate package/engine boundary is being enforced."
     requiredStandards:
       - RA-003
-      - RA-007
-      - RA-011
     recommendedStandards:
       - RA-014
     conditionalStandards:
@@ -248,10 +246,8 @@ profiles:
       - "Partial success, independent deployment, or independent persistence is possible."
       - "Consistency, retry, reconciliation, and operational ownership are explicit design concerns."
     requiredStandards:
-      - RA-007
       - RA-009
       - RA-010
-      - RA-011
       - RA-012
       - RA-013
       - RA-018
