@@ -8,7 +8,7 @@ require "fileutils"
 require "tmpdir"
 require_relative "../lib/ruby_agent_skills/architecture_profile"
 
-ROOT = File.expand_path("..", __dir__)
+ROOT = File.expand_path("..", __dir__).freeze
 
 def assert(checks, name, condition, detail = nil)
   message = detail ? "#{name} — #{detail}" : name
