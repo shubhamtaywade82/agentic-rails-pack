@@ -62,7 +62,8 @@ module RubyAgentSkills
       if standard_ids.to_set != enforcement_ids.to_set
         missing = standard_ids.to_set - enforcement_ids.to_set
         extra = enforcement_ids.to_set - standard_ids.to_set
-        errors << "enforcement rules differ from standards (missing: #{missing.to_a.sort.join(', ')}; extra: #{extra.to_a.sort.join(', ')})"
+        errors << "enforcement rules differ from standards " \
+          "(missing: #{missing.to_a.sort.join(', ')}; extra: #{extra.to_a.sort.join(', ')})"
       end
 
       owner_ids = []
@@ -228,12 +229,16 @@ module RubyAgentSkills
 
       base_allowed.each do |id|
         profile = profile_map[id]
-        errors << "#{PROFILE_CATALOG}: #{id} must have role base_architecture" unless profile && profile["role"] == "base_architecture"
+        next if profile && profile["role"] == "base_architecture"
+
+        errors << "#{PROFILE_CATALOG}: #{id} must have role base_architecture"
       end
 
       overlays_allowed.each do |id|
         profile = profile_map[id]
-        errors << "#{PROFILE_CATALOG}: #{id} must have role capability_overlay" unless profile && profile["role"] == "capability_overlay"
+        next if profile && profile["role"] == "capability_overlay"
+
+        errors << "#{PROFILE_CATALOG}: #{id} must have role capability_overlay"
       end
 
       Array(data.dig("universalBaseline", "requiredStandards")).each do |id|
@@ -364,9 +369,11 @@ module RubyAgentSkills
 
         own_profile_contributions(profile).each do |standard_id, requirement|
           previous = inherited[standard_id]
-          next unless previous && REQUIREMENT_RANK.fetch(requirement["level"]) < REQUIREMENT_RANK.fetch(previous["level"])
+          next unless previous
+          next unless REQUIREMENT_RANK.fetch(requirement["level"]) < REQUIREMENT_RANK.fetch(previous["level"])
 
-          errors << "#{PROFILE_CATALOG}: #{id} downgrades inherited #{standard_id} from #{previous['level']} to #{requirement['level']}"
+          errors << "#{PROFILE_CATALOG}: #{id} downgrades inherited #{standard_id} " \
+            "from #{previous['level']} to #{requirement['level']}"
         end
       end
     end
@@ -502,12 +509,20 @@ module RubyAgentSkills
       warnings = []
 
       if root_app
-        signals << signal("rails_application_root", "high", %w[Gemfile config/application.rb],
-                          "A Rails application root is present.")
+        signals << signal(
+          "rails_application_root",
+          "high",
+          %w[Gemfile config/application.rb],
+          "A Rails application root is present.",
+        )
       elsif nested_apps.any?
-        signals << signal("nested_rails_applications", "high",
-                          nested_apps.map { |path| relative_path(root, path) },
-                          "Rails applications exist below the repository root; pass an application root or declare a distributed system.")
+        signals << signal(
+          "nested_rails_applications",
+          "high",
+          nested_apps.map { |path| relative_path(root, path) },
+          "Rails applications exist below the repository root; pass an application root " \
+            "or declare a distributed system.",
+        )
       end
 
       packwerk = %w[packwerk.yml packwerk.yaml].find { |name| File.file?(File.join(root, name)) }
@@ -528,12 +543,21 @@ module RubyAgentSkills
         architecture_kind = content[/^\s*architecture\s+:([a-z0-9_]+)/, 1]
         component_count = content.scan(/^\s*component\s+:/).length
         boundary_rules = content.scan(/^\s*(?:[a-z_]+\.)?(?:cannot_use|can_only_use|cannot_call|cannot_reference_constants)\b/).length
+        layered_constraints = architecture_kind == "rails" && component_count >= 4 && boundary_rules.positive?
         if architecture_kind == "vanilla_rails"
-          signals << signal("archspec_vanilla_rails", "medium", [archspec_path],
-                            "ArchSpec explicitly names the vanilla Rails architecture.")
-        elsif architecture_kind == "rails" && component_count >= 4 && boundary_rules.positive?
-          signals << signal("archspec_layer_boundaries", "high", [archspec_path],
-                            "ArchSpec declares multiple application layers and dependency constraints.")
+          signals << signal(
+            "archspec_vanilla_rails",
+            "medium",
+            [archspec_path],
+            "ArchSpec explicitly names the vanilla Rails architecture.",
+          )
+        elsif layered_constraints
+          signals << signal(
+            "archspec_layer_boundaries",
+            "high",
+            [archspec_path],
+            "ArchSpec declares multiple application layers and dependency constraints.",
+          )
         elsif architecture_kind == "rails"
           signals << signal("archspec_architecture", "medium", [archspec_path],
                             "ArchSpec is present but explicit layer constraints are incomplete.")
@@ -552,9 +576,13 @@ module RubyAgentSkills
 
       nested_count = nested_apps.length
       if nested_count.positive?
-        signals << signal("multiple_deployable_rails_apps", "medium",
-                          nested_apps.map { |path| relative_path(root, path) },
-                          "Multiple Rails application roots require explicit confirmation of their system relationship.")
+        signals << signal(
+          "multiple_deployable_rails_apps",
+          "medium",
+          nested_apps.map { |path| relative_path(root, path) },
+          "Multiple Rails application roots require explicit confirmation " \
+            "of their system relationship.",
+        )
       end
 
       api_paths = Dir.glob(File.join(root, "app/controllers/api/**/*.rb"))
@@ -588,7 +616,8 @@ module RubyAgentSkills
       end
 
       if api_entrypoint && openapi_paths.any?
-        warnings << "API/integration overlay is a candidate; confirm whether the documented API has supported external consumers."
+        warnings << "API/integration overlay is a candidate; confirm whether the documented API " \
+          "has supported external consumers."
       elsif api_entrypoint
         warnings << "API routes alone do not prove an external API/integration platform."
       end
@@ -600,6 +629,7 @@ module RubyAgentSkills
         "signals" => signals,
         "warnings" => warnings,
         "architecture_kind" => architecture_kind,
+        "layered_constraints" => layered_constraints,
         "package_count" => package_paths.length,
         "isolated_engine_count" => isolated_engines.length,
         "api_entrypoint" => api_entrypoint,
@@ -657,7 +687,8 @@ module RubyAgentSkills
             "declared" => base_id,
             "detected" => detected["id"],
           }
-          warnings << "Declared base profile #{base_id} conflicts with stronger repository boundary evidence for #{detected['id']}."
+          warnings << "Declared base profile #{base_id} conflicts with stronger repository " \
+            "boundary evidence for #{detected['id']}."
         end
         status = conflicts.any? ? "declared_conflict" : "declared"
       elsif !discovery["rails_repository"]
@@ -667,9 +698,14 @@ module RubyAgentSkills
         status = "ambiguous"
         conflicts = [{ "type" => "multiple_rails_application_roots",
                        "paths" => discovery["nested_rails_applications"] }]
-        candidates << { "id" => "distributed-rails-system", "confidence" => "medium",
-                        "reason" => "Multiple independently bootable Rails application roots were found; their relationship must be confirmed." }
-        warnings << "Select an application root or add a repository-level .rails-architecture.yml declaration to resolve the multi-application topology."
+        candidates << {
+          "id" => "distributed-rails-system",
+          "confidence" => "medium",
+          "reason" => "Multiple independently bootable Rails application roots were found; " \
+            "their relationship must be confirmed.",
+        }
+        warnings << "Select an application root or add a repository-level " \
+          ".rails-architecture.yml declaration to resolve the multi-application topology."
       else
         detected = detected_base_candidate(discovery)
         if detected
@@ -685,7 +721,8 @@ module RubyAgentSkills
           }
           status = "provisional"
           candidates << base
-          warnings << "Vanilla Rails is a provisional fallback, not proof that the application has no undocumented architecture boundaries."
+          warnings << "Vanilla Rails is a provisional fallback, not proof that the application " \
+            "has no undocumented architecture boundaries."
         end
         conflicts = []
       end
@@ -694,8 +731,12 @@ module RubyAgentSkills
                             { "id" => "rails-api-integration-platform", "confidence" => "high",
                               "reason" => "A signed webhook handler was detected." }
                           elsif discovery["api_entrypoint"] && discovery["openapi_present"]
-                            { "id" => "rails-api-integration-platform", "confidence" => "medium",
-                              "reason" => "API routes and an OpenAPI contract exist; confirm external consumer obligations." }
+                            {
+                              "id" => "rails-api-integration-platform",
+                              "confidence" => "medium",
+                              "reason" => "API routes and an OpenAPI contract exist; " \
+                                "confirm external consumer obligations.",
+                            }
                           elsif discovery["api_entrypoint"]
                             { "id" => "rails-api-integration-platform", "confidence" => "low",
                               "reason" => "API routes exist, but external consumer status is not proven." }
@@ -727,7 +768,7 @@ module RubyAgentSkills
       elsif discovery["isolated_engine_count"] >= 2
         { "id" => "modular-monolith", "confidence" => "medium",
           "rationale" => "Multiple isolated Rails engines were detected; confirm bounded-context ownership." }
-      elsif discovery["architecture_kind"] == "rails"
+      elsif discovery["layered_constraints"]
         { "id" => "layered-rails-application", "confidence" => "high",
           "rationale" => "ArchSpec declares a layered Rails architecture." }
       elsif discovery["architecture_kind"] == "vanilla_rails"
@@ -761,14 +802,14 @@ module RubyAgentSkills
         add_requirement(merged, entry["id"], "conditional", "universalBaseline", entry["when"])
       end
 
+      profile_map = profile_catalog.fetch("profiles").to_h { |profile| [profile["id"], profile] }
       if base_id
-        profile_map = profile_catalog.fetch("profiles").to_h { |profile| [profile["id"], profile] }
         profile_chain(base_id, profile_map).each do |profile|
           apply_profile_requirements(merged, profile)
         end
-        overlay_ids.each do |overlay_id|
-          apply_profile_requirements(merged, profile_map.fetch(overlay_id))
-        end
+      end
+      overlay_ids.each do |overlay_id|
+        apply_profile_requirements(merged, profile_map.fetch(overlay_id))
       end
 
       merged.sort.map do |id, entry|
