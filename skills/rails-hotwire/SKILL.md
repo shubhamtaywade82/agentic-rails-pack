@@ -232,8 +232,8 @@ Load only the reference for the boundary being changed. Each reference is self-c
 | Load when | Reference | Covers | Patterns |
 |---|---|---|---|
 | a change chooses or alters JavaScript delivery, Turbo, Stimulus, import maps, or bundling strategy | [references/javascript-strategy.md](references/javascript-strategy.md) | Strategy choices; decision rules; verification | none |
-| Need a complete Hotwire example | [references/examples.md](references/examples.md) | Moved deep content. | none |
-| Deep change checklist | [references/changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Need a complete Hotwire example | [references/examples.md](references/examples.md) | Moved example. | none |
+| Need the exhaustive change checklist | [references/changes.md](references/changes.md) | Moved checklist. | none |
 
 ## Source foundation
 

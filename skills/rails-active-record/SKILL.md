@@ -106,8 +106,8 @@ Load only the reference for the boundary being changed, before changing behavior
 | a query crosses tenant, authorization, unscoped, raw SQL, or dynamic identifier boundaries | [references/security-and-tenant-scope.md](references/security-and-tenant-scope.md) | Security and tenant scope | none |
 | choosing or writing tests for Active Record behavior | [references/testing.md](references/testing.md) | Testing | `active-record-testing` |
 | the change is a routine model, migration, scope, callback, or query edit | [references/routine-changes.md](references/routine-changes.md) | Routine model, migration, and query changes | none |
-| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
-| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Need a worked example | [examples.md](references/examples.md) | Moved example. | none |
+| Need the exhaustive change checklist | [changes.md](references/changes.md) | Moved checklist. | none |
 
 
 ## Agent review checklist

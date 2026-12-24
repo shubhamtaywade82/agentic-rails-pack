@@ -292,7 +292,7 @@ Never claim Rails model compatibility because valid? works alone. Verify the pro
 
 | Load when | Reference | Purpose |
 |---|---|---|
-| Load when needed | [examples.md](references/examples.md) | Moved deep content. |
+| Need a worked example | [examples.md](references/examples.md) | Moved example. |
 | Security/testing depth | [security-and-testing.md](references/security-and-testing.md) | Moved security and testing guidance. |
 
 ## Source foundation

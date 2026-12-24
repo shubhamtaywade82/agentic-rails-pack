@@ -111,8 +111,8 @@ Load only the reference for the boundary being changed, before changing behavior
 | a change alters password reset, login throttling or lockout, re-authentication for sensitive operations, or compromise handling | [references/recovery-and-abuse.md](references/recovery-and-abuse.md) | Password reset and recovery; Login abuse controls; Security-sensitive operations; Compromise response | `password-recovery-contract`, `login-abuse-controls`, `authentication-freshness-boundary` |
 | a change adds API/token authentication, propagates the actor to jobs or services, adds authentication hooks, or changes failure responses | [references/browser-api-and-propagation.md](references/browser-api-and-propagation.md) | Browser authentication versus API authentication; Authentication context propagation; Authentication callbacks and hooks; Failure contracts | `browser-api-auth-boundary`, `authentication-context-propagation` |
 | adding authentication audit/telemetry, reviewing capacity, or choosing and writing authentication tests | [references/operations-and-testing.md](references/operations-and-testing.md) | Observability and audit; Performance and capacity; Performance and reliability; Testing strategy | none |
-| Load when needed | [examples.md](references/examples.md) | Moved deep content. | none |
-| Deep change checklist | [changes.md](references/changes.md) | Exhaustive Rails changes checklist moved out of SKILL.md. | none |
+| Need a worked example | [examples.md](references/examples.md) | Moved example. | none |
+| Need the exhaustive change checklist | [changes.md](references/changes.md) | Moved checklist. | none |
 
 ## Anti-patterns / failure modes
 
