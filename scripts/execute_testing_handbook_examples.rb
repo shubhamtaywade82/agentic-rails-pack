@@ -6,25 +6,25 @@ require "open3"
 require "rbconfig"
 
 options = { root: File.expand_path("..", __dir__) }
-OptionParser.new do |opts|
+OptionParser.new { |opts|
   opts.banner = "usage: ruby scripts/execute_testing_handbook_examples.rb [--root PATH]"
   opts.on("--root PATH", "Repository root containing the curated examples") do |value|
     options[:root] = File.expand_path(value)
   end
-end.parse!
+}.parse!
 
 examples_dir = File.join(options[:root], "docs", "testing", "examples")
 commands = {
   "RSpec" => [
     RbConfig.ruby, "-S", "rspec", "--format", "progress",
-    File.join(examples_dir, "rspec", "slug_normalizer_spec.rb"),
+    File.join(examples_dir, "rspec", "slug_normalizer_spec.rb")
   ],
   "Minitest" => [
-    RbConfig.ruby, File.join(examples_dir, "minitest", "slug_normalizer_test.rb"),
-  ],
+    RbConfig.ruby, File.join(examples_dir, "minitest", "slug_normalizer_test.rb")
+  ]
 }
 
-missing = commands.values.flatten.grep(/\A#{Regexp.escape(examples_dir)}\//).reject { |path| File.file?(path) }
+missing = commands.values.flatten.grep(%r{\A#{Regexp.escape(examples_dir)}/}).reject { |path| File.file?(path) }
 abort "Missing executable handbook example files: #{missing.join(', ')}" unless missing.empty?
 
 failed = false
