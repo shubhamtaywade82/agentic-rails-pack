@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
+> **Current milestone:** Iteration 215 — Consolidated RSpec and Minitest Testing Handbooks
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -762,3 +762,11 @@ Extends `ruby-oop`, `ruby-object-composition` and `ruby-tdd-refactoring` in plac
 ## Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
 
 Adds the six remaining `rails-adversarial` fixtures from issue #94: unsafe migration, context/schema hallucination, RSpec isolation failure, STI/polymorphic boundary errors, replica/shard consistency, and agent context gate. Each fixture includes a visible Minitest contract, withheld production-condition test, naive negative control, reference solution, eval contract, and campaign/registry/manifest registration. Evaluation files rise from 182 to 188; evaluation cases rise from 688 to 700. Details are in `CHANGELOG.md` under Iteration 213.
+
+## Iteration 215 — Consolidated RSpec and Minitest Testing Handbooks
+
+Integrates the v2.42.0 RSpec and Minitest references into `docs/testing/` as the long-form learning/reference layer. The existing `rails-test-engineering` skill remains the concise operational guide and the repository's own suite remains RSpec-only.
+
+Adds a standard-library documentation validator and an RSpec system/contract spec covering release-version alignment, code fences, Ruby syntax, framework-specific examples, local paths/anchors, and top-level section numbering. The validator is wired into `bin/validate`, which the existing Ruby 3.2/3.3/3.4 CI matrix executes.
+
+The README links the new handbooks. Exact changes and verification evidence are recorded in `CHANGELOG.md`.

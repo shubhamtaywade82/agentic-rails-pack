@@ -1,3 +1,12 @@
+## Iteration 215 — Consolidated RSpec and Minitest Testing Handbooks
+
+- Add the v2.42.0 framework-specific handbooks under `docs/testing/` as the long-form reference layer, while preserving `skills/rails-test-engineering/` as the concise operational skill and the existing RSpec-only repository test dependency.
+- Add `scripts/validate_testing_handbooks.rb`, a standard-library validator for release metadata, balanced Markdown fences, contiguous numbered sections, Ruby example syntax, framework-specific example separation, repository-local paths, and heading anchors.
+- Add `spec/testing_handbooks_spec.rb` with positive validation and regression cases for version drift, malformed fences, invalid Ruby, framework leakage, broken links, and section-number gaps.
+- Wire the documentation validator into `bin/validate`; the existing reusable Ruby CI workflow therefore runs it on Ruby 3.2, 3.3, and 3.4.
+- Add README navigation and record this repository integration in `docs/ITERATIONS.md`.
+- Verification: handbook validator reports 73 RSpec sections, 74 Minitest sections, 152 RSpec Ruby examples, and 148 Minitest Ruby examples. Ruby syntax and focused validator checks pass. Full RSpec and canonical repository validation are delegated to CI; no application runtime examples are executed by this documentation validator.
+
 ## Iteration 214 — Six remaining rails-adversarial fixtures (issue #94)
 
 - Closes the issue #94 behavioral-evaluation expansion by adding the six remaining `rails-adversarial` fixtures: unsafe migration, context/schema hallucination, RSpec isolation failure, STI/polymorphic boundary errors, replica/shard consistency, and agent context gate.

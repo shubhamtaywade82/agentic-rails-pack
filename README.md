@@ -62,6 +62,15 @@ After a public routing campaign completes, the campaign finalization path regene
 
 The analyzer recomputes completion and routing metrics from the recorded runs and rejects structurally inconsistent or incomplete campaigns rather than filling missing measurements.
 
+## Ruby/Rails testing handbooks
+
+The maintained, framework-specific testing references live in [`docs/testing/README.md`](docs/testing/README.md):
+
+- [`docs/testing/RSPEC.md`](docs/testing/RSPEC.md) — RSpec Core, RSpec Rails, Ruby library, and Rails integration testing.
+- [`docs/testing/MINITEST.md`](docs/testing/MINITEST.md) — Minitest and Rails' default test stack.
+
+These are alternative test-framework references, not a recommendation to add both frameworks. This pack's own test suite uses RSpec 3.13 (locked in `Gemfile.lock`); the Minitest handbook supports consuming Rails applications that use Minitest. The canonical `bin/validate` command checks release metadata, Ruby examples, section numbering, framework boundaries, and repository-local handbook links. The same command runs in the Ruby CI matrix.
+
 ## What this repository contains
 
 The skill system is built from five connected layers:
