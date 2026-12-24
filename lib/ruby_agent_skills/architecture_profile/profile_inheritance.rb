@@ -6,14 +6,14 @@ module RubyAgentSkills
 
     def validate_profile_inheritance(profile_map, base_ids, errors)
       base_ids.each do |id|
-        visited = Set.new
+        visited = []
         current = id
         until current.nil?
           if visited.include?(current)
             errors << "#{PROFILE_CATALOG}: inheritance cycle involving #{current}"
             break
           end
-          visited.add(current)
+          visited << current
           current = Array(profile_map.dig(current, "extends")).first
         end
       end
