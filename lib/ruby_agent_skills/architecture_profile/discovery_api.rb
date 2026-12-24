@@ -7,8 +7,8 @@ module RubyAgentSkills
     def discover_api(root, signals, warnings)
       controllers = Dir.glob(File.join(root, "app/controllers/api/**/*.rb"))
       routes_path = File.join(root, "config/routes.rb")
-      route_api = File.file?(routes_path) &&
-        File.read(routes_path, encoding: "UTF-8").match?(/\bnamespace\s+:api\b|\bscope\s+:api\b/)
+      route_api = File.file?(routes_path) && File.read(routes_path, encoding: "UTF-8")
+        .match?(/\bnamespace\s+:api\b|\bscope\s+:api\b/)
       openapi_paths = openapi_files(root)
       webhook_paths = webhook_files(root)
       evidence = {
@@ -81,12 +81,12 @@ module RubyAgentSkills
       has_entrypoint = evidence["controllers"].any? || evidence["route_api"]
       return unless has_entrypoint
 
-      if evidence["openapi_paths"].any?
-        warnings << "API/integration overlay is a candidate; confirm that the API has supported external consumers."
-      else
-        warnings << "API routes alone do not prove an external API/integration platform."
-      end
+      message = if evidence["openapi_paths"].any?
+                  "API/integration overlay is a candidate; confirm that the API has supported external consumers."
+                else
+                  "API routes alone do not prove an external API/integration platform."
+                end
+      warnings << message
     end
-
   end
 end
