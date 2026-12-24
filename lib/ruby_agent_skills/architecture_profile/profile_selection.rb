@@ -40,6 +40,7 @@ module RubyAgentSkills
       overlays, overlay_candidates = inferred_overlays(discovery)
       candidates = []
       candidates << base.merge("kind" => "base")
+      candidates.concat(inferred_base_candidates(discovery, base))
       candidates.concat(overlay_candidates)
       {
         "status" => status,
