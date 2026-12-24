@@ -47,8 +47,8 @@ RSpec.describe("TestingHandbookSystem") do
 
   it("rejects a README and handbook version mismatch") do
     result = validator_rejects_edit?("README.md", "does not match README release") do |text|
-      text.sub("Current documentation release: 2.42.0",
-               "Current documentation release: 2.41.0")
+      text.sub(/\*\*Current documentation release: \d+\.\d+\.\d+\*\*/,
+               "**Current documentation release: 0.0.0**")
     end
     expect(result).to(be(true))
   end
@@ -72,6 +72,18 @@ RSpec.describe("TestingHandbookSystem") do
       text.sub("RSPEC.md#1-purpose-and-boundaries", "RSPEC.md#missing-anchor")
     end
     expect(result).to(be(true))
+  end
+
+
+  it("executes the RSpec and Minitest handbook examples in the Ruby CI matrix") do
+    workflow = File.read(
+      File.join(ROOT_DIR, ".github", "workflows", "reusable-ruby-ci.yml"),
+      encoding: "UTF-8"
+    )
+    expect(workflow).to(include(
+      "      - name: Execute RSpec and Minitest handbook examples\n" \
+      "        run: bundle exec ruby scripts/execute_testing_handbook_examples.rb"
+    ))
   end
 
   it("is part of the repository's standard validation entry point") do
