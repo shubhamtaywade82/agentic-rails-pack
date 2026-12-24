@@ -11,11 +11,13 @@ documentation:
   enforcement: docs/RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md
   consumer_profiles: docs/RAILS_CONSUMER_ARCHITECTURE_PROFILES.md
   profile_resolution: docs/RAILS_ARCHITECTURE_PROFILE_RESOLUTION.md
+  profile_resolution: docs/RAILS_ARCHITECTURE_PROFILE_RESOLUTION.md
 registry:
   standards: data/architecture/standards.yml
   decisions: data/architecture/decisions.yml
   enforcement: data/architecture/enforcement.yml
   consumer_profiles: data/architecture/consumer-profiles.yml
+  consumer_profile_config_schema: data/architecture/consumer-profile-config.schema.json
   consumer_profile_config_schema: data/architecture/consumer-profile-config.schema.json
 
 source:
