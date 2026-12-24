@@ -1,7 +1,7 @@
 # Minitest Testing Guide for Ruby and Rails
 
 > **Status:** Living consolidated reference
-> **Version:** 2.46.0
+> **Version:** 2.47.0
 > **Last reviewed:** 2026-12-24
 > **Scope:** Minitest, Minitest::Test, Minitest::Assertions, Minitest::Mock, Minitest::Spec, reusable Ruby gems/libraries, and Rails engine testing with Minitest.
 
@@ -6474,6 +6474,8 @@ Check the consuming application's Rails version before applying configuration he
 - [W3C accessibility evaluation overview](https://www.w3.org/WAI/test-evaluate/) — accessibility requires human evaluation alongside automated checks.
 
 ## 74. Change log
+
+- **2026-12-24 — 2.47.0:** Completed the final documentation release-readiness audit and clarified that standalone execution requires preserving the repository-relative RSpec example, shared subject, Minitest example, and runner paths.
 
 - **2026-12-24 — 2.46.0:** Added an explicit per-Ruby-matrix CI execution gate for the curated RSpec and Minitest examples, with Minitest runtime-version reporting and a regression check for the workflow step.
 

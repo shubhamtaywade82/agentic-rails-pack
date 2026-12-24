@@ -35,6 +35,17 @@ module TestingHandbookAuditSupport
     status.success? && stdout.include?("Testing handbook validation passed.")
   end
 
+  def standalone_archive_guidance_complete?
+    readme = File.read(File.join(ROOT_DIR, "docs", "testing", "README.md"), encoding: "UTF-8")
+    guidance = readme.lines.find { |line| line.include?("standalone documentation archive") }
+    required_paths = %w[
+      docs/testing/examples/
+      scripts/execute_testing_handbook_examples.rb
+      spec/testing_handbook_examples/slug_normalizer_spec.rb
+    ]
+    guidance && required_paths.all? { |path| guidance.include?(path) }
+  end
+
   def validator_rejects_edit?(relative_path, expected_error)
     with_handbook_workspace do |root|
       path = File.join(root, "docs", "testing", relative_path)
@@ -84,6 +95,10 @@ RSpec.describe("TestingHandbookSystem") do
 
   it("executes the RSpec and Minitest handbook examples in the Ruby CI matrix") do
     expect(ci_workflow_runs_handbook_examples?).to(be(true))
+  end
+
+  it("documents every support path required by the standalone executable-example archive") do
+    expect(standalone_archive_guidance_complete?).to(be(true))
   end
 
   it("is part of the repository's standard validation entry point") do

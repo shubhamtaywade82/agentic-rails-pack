@@ -1,6 +1,6 @@
 # Testing Documentation for `agentic-rails-pack`
 
-**Current documentation release: 2.46.0** · Last reviewed: 2026-12-24
+**Current documentation release: 2.47.0** · Last reviewed: 2026-12-24
 
 This directory contains the maintained, consolidated testing references for Ruby and Rails. The handbooks are deliberately framework-specific: use the RSpec guide for RSpec syntax and the Minitest guide for Minitest syntax. Do not introduce a second test framework into a repository merely because both references are available.
 
@@ -9,7 +9,7 @@ This directory contains the maintained, consolidated testing references for Ruby
 | [RSPEC.md](RSPEC.md) | RSpec Core, Expectations, Mocks, RSpec Rails, Rails integration types, reusable Ruby gems, engines, and the testing integrations covered in the index below. |
 | [MINITEST.md](MINITEST.md) | Minitest assertions, lifecycle, mocks/stubs, Rails test cases, reusable contract modules, gems, engines, and the corresponding Rails testing integrations. |
 
-## Current release — 2.46.0
+## Current release — 2.47.0
 
 This release adds a curated, isolated-execution suite for representative RSpec and Minitest examples, plus a runner that reports each framework independently and propagates failures. It also records the v2.43 validator hardening for standalone execution, local Markdown link integrity, and duplicate heading anchors. The curated suite is deliberately small and dependency-light; it does not claim that Rails- or adapter-dependent snippets have been executed.
 
@@ -161,12 +161,13 @@ Before adding or changing guidance:
 
 These handbooks are the consolidated learning/reference layer. The agent-executable operational guidance remains in [`skills/rails-test-engineering/SKILL.md`](../../skills/rails-test-engineering/SKILL.md) and its focused references. Use that skill to select test boundaries, inspect a target repository, preserve its existing test framework, and choose the right specialized reference. Focused implementation patterns live in [`patterns/testing/`](../../patterns/testing/).
 
-Repository-specific workflow rules belong in the executable skill and focused patterns. The handbooks explain testing concepts and framework APIs; they do not replace repository inspection, CI policy, or the target application's installed dependencies. The `../../skills/` and `../../patterns/` links resolve in a full `agentic-rails-pack` checkout. A standalone documentation archive must include the `examples/` directory alongside the three Markdown files so its executable-example links remain usable; the companion `skills/` and `patterns/` directories remain pack-only.
+Repository-specific workflow rules belong in the executable skill and focused patterns. The handbooks explain testing concepts and framework APIs; they do not replace repository inspection, CI policy, or the target application's installed dependencies. The `../../skills/` and `../../patterns/` links resolve in a full `agentic-rails-pack` checkout. A standalone documentation archive that must keep the examples runnable must preserve repository-relative paths from the repository root: `docs/testing/README.md`, `docs/testing/RSPEC.md`, `docs/testing/MINITEST.md`, `docs/testing/examples/`, `scripts/execute_testing_handbook_examples.rb`, and `spec/testing_handbook_examples/slug_normalizer_spec.rb`. The README's relative links and runner command assume this layout. An archive containing only the three Markdown files is a reading-only copy; do not describe it as an executable package. The companion `skills/` and `patterns/` directories remain pack-only.
 
 ## Release history
 
 | Version | Summary |
 |---|---|
+| **2.47.0** | Completed the final release-readiness audit and corrected standalone archive guidance to preserve every path required by the executable examples. |
 | **2.46.0** | Added an explicit RSpec/Minitest executable-example CI gate to every supported Ruby matrix leg and records the Minitest runtime version used by each leg. |
 | **2.45.0** | Audited RSpec/Minitest topic coverage against framework-specific section inventories; documented the distinction between topic coverage, curated runtime evidence, consumer-version compatibility, and adapter-dependent verification. |
 | **2.44.0** | Added isolated executable RSpec and Minitest example suites, separate-process execution, failure propagation, and a CI regression spec; clarified the boundary between curated executable examples and illustrative/application-dependent snippets. |
@@ -321,6 +322,12 @@ RSpec and Minitest testing only. General Ruby/Rails implementation, application 
 - The standalone handbook validator and its regression coverage are included in the main branch.
 - Local Markdown destinations are checked across the three handbooks; duplicate generated heading anchors are checked within their parent section.
 - GitHub Actions passed the repository Ruby CI matrix for Ruby 3.2, 3.3, and 3.4 on main after the validator change.
+
+## 2.47.0 validation
+
+- Corrected the standalone archive manifest to include the shared subject, Minitest example, RSpec spec, and runner at their repository-relative paths.
+- Added a regression spec requiring all executable-example support paths to be named in the archive guidance.
+- The handbook validator remains responsible for local links, heading anchors, section numbering, framework separation, and syntax checks; full release readiness still requires successful CI on the final commit.
 
 ## 2.46.0 validation
 
