@@ -90,7 +90,10 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
 
   incomplete_layers = File.join(workspace, "incomplete-layers")
   make_rails_app(incomplete_layers)
-  File.write(File.join(incomplete_layers, "Archspec.rb"), "architecture :rails\\ncomponent :models, in: \\"app/models/**/*.rb\\"\\n")
+  File.write(File.join(incomplete_layers, "Archspec.rb"), <<~RUBY)
+    architecture :rails
+    component :models, in: "app/models/**/*.rb"
+  RUBY
   incomplete_report = report(incomplete_layers)
   assert("ArchSpec architecture without explicit dependency constraints is not layered",
          incomplete_report.dig("profile_selection", "status") == "provisional")
