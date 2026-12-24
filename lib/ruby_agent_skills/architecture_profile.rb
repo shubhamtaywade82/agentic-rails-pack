@@ -25,7 +25,6 @@ module RubyAgentSkills
 
       validate_catalog_headers(catalogs, errors)
       return validation_result(errors, catalogs) unless catalogs.values.all? { |value| value.is_a?(Hash) }
-      return validation_result(errors, catalogs) unless catalogs.values.all? { |value| value.is_a?(Hash) }
 
       ids = catalog_ids(catalogs, errors)
       validate_profile_catalog(catalogs.fetch("profiles"), ids.fetch("standards"), errors)
