@@ -5,17 +5,31 @@ module RubyAgentSkills
     private
 
     def resolve_repository_report(root, pack_root, config_path, validation)
-      catalogs = load_catalogs(pack_root).first
       discovery = discover(root)
       runtime = RuntimeProfile.call(root)
       declaration_path = call_declaration_path(root, config_path)
-      declaration = read_declaration(declaration_path, catalogs.fetch("profiles"))
+      profile_catalog = load_profile_catalog(pack_root)
+      declaration = read_declaration(declaration_path, profile_catalog)
 
-      return declaration_error_report(root, declaration, discovery, runtime, validation,
-                                       declaration_path) if declaration["status"] == "invalid"
+      if declaration["status"] == "invalid"
+        return declaration_error_report(root, declaration, discovery, runtime, validation, declaration_path)
+      end
       return non_rails_report(root, discovery, runtime, validation) unless discovery["rails_repository"]
 
+      assemble_selected_profile_report(root, pack_root, discovery, declaration, runtime, validation)
+    end
+
+    def load_profile_catalog(pack_root)
+      load_catalogs(pack_root).first.fetch("profiles")
+    end
+
+    def assemble_selected_profile_report(root, pack_root, discovery, declaration, runtime, validation)
+      catalogs = load_catalogs(pack_root).first
       selection = resolve_selection(discovery, declaration, catalogs.fetch("profiles"))
+      assemble_resolved_profile_report(root, discovery, selection, catalogs, runtime, validation)
+    end
+
+    def assemble_resolved_profile_report(root, discovery, selection, catalogs, runtime, validation)
       base_id = selection.dig("base_profile", "id")
       overlay_ids = Array(selection["overlays"]).map { |item| item["id"] }
       effective = resolve_effective_standards(catalogs.fetch("profiles"), base_id, overlay_ids)
