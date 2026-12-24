@@ -23,8 +23,8 @@ module RubyAgentSkills
       return validation_result(errors, catalogs) if errors.any?
 
       validate_catalog_documents(catalogs, root, errors)
-    rescue KeyError, TypeError => e
-      validation_result(["catalog structure error: #{e.message}"], catalogs || {})
+    rescue Errno::EACCES, Errno::ENOENT, KeyError, TypeError => e
+      validation_result(["catalog validation error: #{e.message}"], catalogs || {})
     end
 
     def call(root, pack_root: PACK_ROOT, config_path: nil)
