@@ -42,23 +42,7 @@ module RubyAgentSkills
       return empty_report(repository_root, "invalid_catalog", validation["errors"])
         .merge("catalog_validation" => validation) unless validation["status"] == "passed"
 
-      catalogs = load_catalogs(pack_root).first
-      discovery = discover(repository_root)
-      runtime = RuntimeProfile.call(repository_root)
-      declaration_path = call_declaration_path(repository_root, config_path)
-      declaration = read_declaration(declaration_path, catalogs.fetch("profiles"))
-
-      return declaration_error_report(repository_root, declaration, discovery, runtime, validation,
-                                       declaration_path) if declaration["status"] == "invalid"
-      return non_rails_report(repository_root, discovery, runtime, validation) unless discovery["rails_repository"]
-
-      selection = resolve_selection(discovery, declaration, catalogs.fetch("profiles"))
-      base_id = selection.dig("base_profile", "id")
-      overlay_ids = Array(selection["overlays"]).map { |item| item["id"] }
-      effective = resolve_effective_standards(catalogs.fetch("profiles"), base_id, overlay_ids)
-      enforcement_plan = build_enforcement_plan(effective, catalogs.fetch("enforcement"))
-
-      build_report(repository_root, discovery, selection, effective, enforcement_plan, runtime, validation)
+      resolve_repository_report(repository_root, pack_root, config_path, validation)
     rescue Errno::EACCES, Errno::ENOENT, Psych::Exception, KeyError, TypeError, ArgumentError => e
       empty_report(repository_root, "discovery_error", [e.message])
     end
