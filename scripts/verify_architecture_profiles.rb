@@ -275,6 +275,17 @@ def verify_api_candidate_result(result, checks)
          candidate && overlays.empty?)
 end
 
+def verify_external_declaration_symlink(workspace, checks)
+  root = File.join(workspace, "symlink-declaration")
+  make_rails_app(root)
+  external = File.join(workspace, "external-architecture.yml")
+  File.write(external, "schema_version: 1\\nbase_profile: vanilla-rails-monolith\\nrationale: external\\n")
+  File.symlink(external, File.join(root, ".rails-architecture.yml"))
+  result = architecture_report(root)
+  assert(checks, "declaration symlink outside repository is rejected",
+         result.dig("profile_selection", "status") == "discovery_error")
+end
+
 def verify_catalogs(checks)
   result = RubyAgentSkills::ArchitectureProfile.validate_catalogs(ROOT)
   assert(checks, "architecture catalogs validate", result["status"] == "passed",
@@ -300,6 +311,7 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
   verify_null_overlays(workspace, checks)
   verify_signed_webhook_overlay(workspace, checks)
   verify_api_candidate(workspace, checks)
+  verify_external_declaration_symlink(workspace, checks)
 end
 
 puts("Architecture profile verification passed (#{checks.length} checks).")
