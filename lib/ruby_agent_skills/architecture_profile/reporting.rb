@@ -81,10 +81,10 @@ module RubyAgentSkills
 
     def nested_rails_app_roots(root)
       %w[apps services].flat_map { |folder|
-        Dir.glob(File.join(root, folder, "*/config/application.rb")).filter_map { |path|
+        Dir.glob(File.join(root, folder, "*/config/application.rb")).filter_map do |path|
           app_root = File.dirname(path, 2)
           app_root if File.file?(File.join(app_root, "Gemfile"))
-        }
+        end
       }.uniq.sort
     end
 
