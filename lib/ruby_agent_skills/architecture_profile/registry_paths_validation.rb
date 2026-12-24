@@ -62,7 +62,9 @@ module RubyAgentSkills
       required = Array(schema["required"])
       expected = %w[schema_version base_profile rationale]
       errors << "profile config schema required fields are invalid" unless (expected - required).empty?
-      errors << "profile config schema schema_version must be const 1" unless properties.dig("schema_version", "const") == 1
+      unless properties.dig("schema_version", "const") == 1
+        errors << "profile config schema schema_version must be const 1"
+      end
     end
 
     def validate_config_schema_profile_ids(profile_data, properties, errors)
