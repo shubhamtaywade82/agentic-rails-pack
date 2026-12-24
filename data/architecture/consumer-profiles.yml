@@ -1,0 +1,292 @@
+schemaVersion: 1
+catalog: rails-consumer-architecture-profiles
+version: "1.0"
+status: proposed
+documentation: docs/RAILS_CONSUMER_ARCHITECTURE_PROFILES.md
+configSchema: data/architecture/consumer-profile-config.schema.json
+relatedCatalogs:
+  standards: data/architecture/standards.yml
+  decisions: data/architecture/decisions.yml
+  enforcement: data/architecture/enforcement.yml
+selection:
+  baseProfile:
+    cardinality: exactly_one
+    allowed:
+      - vanilla-rails-monolith
+      - layered-rails-application
+      - modular-monolith
+      - distributed-rails-system
+  capabilityOverlays:
+    cardinality: zero_or_more
+    allowed:
+      - rails-api-integration-platform
+  rules:
+    - "Profiles are architecture shapes/capability overlays, not maturity rankings."
+    - "Select from deployment boundaries, data ownership, dependency rules, and public contracts—not folder names."
+    - "One base profile is selected; capability overlays may be composed with it."
+    - "Conditional standards activate whenever their stated capability/risk is present, regardless of selected base profile."
+    - "The selected profile never weakens an accepted ADR or the universal baseline."
+    - "Missing tools do not make a standard not_applicable."
+  inheritanceRules:
+    - "Base profile parents are accumulated recursively; duplicate standard IDs are normalized."
+    - "Requirement precedence is required, then recommended, then conditional; a child may promote an inherited conditional/recommended rule to required but may not downgrade a parent requirement."
+    - "A capability overlay is merged with the selected base profile using the same precedence rules."
+universalBaseline:
+  requiredStandards:
+    - RA-001
+    - RA-002
+  requiredWhenApplicable:
+    - id: RA-007
+      when: "The application persists business or user state."
+    - id: RA-011
+      when: "The application exposes resources or execution boundaries to an actor, tenant, job, webhook, or client."
+profiles:
+  - id: vanilla-rails-monolith
+    role: base_architecture
+    description: "One conventional Rails application/deployment without intentionally enforced domain-package boundaries."
+    selectionSignals:
+      - "One primary Rails deployable unit."
+      - "Conventional Rails organization is sufficient."
+      - "No deliberate package/engine boundary is being enforced."
+    requiredStandards:
+      - RA-003
+    recommendedStandards:
+      - RA-014
+    conditionalStandards:
+      - id: RA-008
+        when: "A production schema change affects live tables or old/new application versions overlap."
+      - id: RA-009
+        when: "Multiple database connections, replicas, shards, or independent stores are used."
+      - id: RA-010
+        when: "Jobs, webhooks, external side effects, or retryable workflows exist."
+      - id: RA-012
+        when: "Outbound integrations, provider boundaries, untrusted URLs, or file processors exist."
+      - id: RA-013
+        when: "Public/partner APIs, webhooks, or published event contracts exist."
+      - id: RA-015
+        when: "Application/shared caching is used."
+      - id: RA-016
+        when: "Active Storage or other user-controlled file/object storage is used."
+      - id: RA-017
+        when: "WebSocket, SSE, or other realtime delivery is used."
+      - id: RA-019
+        when: "Time-zone-sensitive schedules, localized data, currency, or financial arithmetic exists."
+      - id: RA-018
+        when: "The application is deployed to production or the change has production operational impact."
+      - id: RA-020
+        when: "The application introduces packages, engines, shards, or separate services."
+    notImplied:
+      - "Redis, brokers, microservices, Rails Engines, or repository frameworks."
+      - "A specific API, serializer, job adapter, cache store, or observability vendor."
+    minimumControls:
+      preflight:
+        - runtime_and_lockfile_inspection
+        - accepted_adr_review
+      pullRequest:
+        - consumer_quality_gate
+        - database_invariant_review
+        - authorization_boundary_review
+        - security_and_dependency_review
+      release:
+        - production_migration_review_when_schema_changes
+        - recovery_owner_for_production_impacting_changes
+    toolAdoption:
+      recommended:
+        - "ArchSpec only for stable, valuable layer prohibitions."
+        - "strong_migrations for supported production migration workflows."
+        - "Bullet or strict_loading for relevant query/N+1 risks."
+      conditional:
+        - "Packwerk only when actual domain packages exist."
+    ownerSkills:
+      - rails-architecture
+      - rails-active-record
+      - rails-data-modeling
+      - rails-security
+      - rails-authorization
+      - rails-database-engineering
+
+  - id: layered-rails-application
+    role: base_architecture
+    extends:
+      - vanilla-rails-monolith
+    inheritance: additive
+    description: "One Rails deployable with deliberate presentation/application/domain/infrastructure layers and declared dependency direction."
+    selectionSignals:
+      - "Responsibilities are explicitly divided across layers."
+      - "Dependencies must point in declared directions."
+      - "Layer constraints are reviewed or mechanically enforced."
+    requiredStandards:
+      - RA-004
+    recommendedStandards:
+      - RA-005
+      - RA-006
+      - RA-014
+    minimumControls:
+      design:
+        - layer_map_and_allowed_dependency_directions
+      pullRequest:
+        - archspec_or_equivalent_for_stable_vertical_boundaries
+        - explicit_cross_layer_contract_review
+        - zeitwerk_check_when_namespace_or_loading_changes
+    toolAdoption:
+      expected:
+        - "ArchSpec or equivalent for critical vertical boundaries."
+      conditional:
+        - "Packwerk when the application also has domain packages."
+        - "Zeitwerk/eager-load checks when namespaces or load paths change."
+    ownerSkills:
+      - rails-architecture
+      - rails-executable-architecture
+      - rails-zeitwerk
+      - ruby-domain-modeling
+      - ruby-object-composition
+
+  - id: modular-monolith
+    role: base_architecture
+    extends:
+      - layered-rails-application
+    inheritance: additive
+    description: "One deployable application containing bounded contexts with named owners, public interfaces, and controlled dependencies."
+    selectionSignals:
+      - "Multiple bounded contexts have distinct language or invariants."
+      - "Each context has an owner and explicit public interface."
+      - "Dependencies between contexts are declared and intended to be acyclic."
+    requiredStandards:
+      - RA-020
+    recommendedStandards:
+      - RA-005
+      - RA-006
+    minimumControls:
+      design:
+        - bounded_context_owner_and_public_api
+        - data_ownership_and_write_path_map
+      pullRequest:
+        - archspec_for_vertical_boundaries
+        - packwerk_for_adopted_domain_packages
+        - dependency_cycle_check
+        - cross_context_contract_review
+    toolAdoption:
+      expected:
+        - "ArchSpec for vertical layer constraints."
+        - "Packwerk when package boundaries and its constant-reference/privacy model are adopted."
+      conditional:
+        - "Rails Engines when route/namespace/middleware/assets/generator/packaging isolation has a concrete benefit."
+    ownerSkills:
+      - rails-architecture
+      - rails-executable-architecture
+      - rails-engines-railties-engineering
+      - rails-distributed-systems
+      - rails-database-engineering
+
+  - id: rails-api-integration-platform
+    role: capability_overlay
+    composesWith:
+      - vanilla-rails-monolith
+      - layered-rails-application
+      - modular-monolith
+      - distributed-rails-system
+    description: "A Rails application that exposes supported APIs, consumes provider APIs, receives webhooks, or publishes integration events."
+    selectionSignals:
+      - "External or partner consumers rely on API/event semantics."
+      - "The application calls external providers or accepts webhooks."
+      - "Compatibility, authentication, retries, or event delivery must be governed."
+    requiredStandards:
+      - RA-004
+      - RA-011
+      - RA-012
+      - RA-013
+    recommendedStandards:
+      - RA-010
+      - RA-014
+    conditionalStandards:
+      - id: RA-008
+        when: "A production schema change affects live tables or old/new application versions overlap."
+      - id: RA-009
+        when: "The API workflow spans multiple databases or independent stores."
+      - id: RA-015
+        when: "API representations or shared results are cached."
+      - id: RA-016
+        when: "API endpoints accept, attach, serve, or delete uploaded files."
+      - id: RA-017
+        when: "API state is pushed to realtime clients."
+      - id: RA-019
+        when: "The wire contract contains dates, local times, currency, or financial values."
+      - id: RA-020
+        when: "The platform has independently owned integration/domain modules."
+      - id: RA-018
+        when: "The platform is deployed to production or the change has production operational impact."
+    minimumControls:
+      pullRequest:
+        - api_or_event_contract_artifact
+        - authentication_and_resource_authorization_review
+        - api_input_bounds_and_rate_limit_review
+        - outbound_timeout_retry_and_error_contract
+        - webhook_signature_and_replay_review_when_applicable
+      release:
+        - consumer_compatibility_and_deprecation_review
+    toolAdoption:
+      recommended:
+        - "OpenAPI, Apipie, or equivalent versioned contract artifacts where external consumers exist."
+        - "Consumer contract checks where consumer schemas are available."
+      notMandated:
+        - "GraphQL, OAuth2, API versioning, or any specific serializer/documentation generator."
+    ownerSkills:
+      - rails-api-integration
+      - rails-security
+      - rails-authorization
+      - rails-event-driven-messaging
+      - rails-distributed-systems
+
+  - id: distributed-rails-system
+    role: base_architecture
+    extends:
+      - modular-monolith
+    inheritance: additive
+    description: "Business workflows cross independently deployed processes/services, databases, brokers, or other independently failing stores."
+    selectionSignals:
+      - "Network/process boundaries are part of normal business workflows."
+      - "Partial success, independent deployment, or independent persistence is possible."
+      - "Consistency, retry, reconciliation, and operational ownership are explicit design concerns."
+    requiredStandards:
+      - RA-009
+      - RA-010
+      - RA-012
+      - RA-013
+      - RA-018
+      - RA-020
+    recommendedStandards:
+      - RA-014
+      - RA-015
+      - RA-017
+    minimumControls:
+      design:
+        - authoritative_writer_and_data_owner_map
+        - consistency_and_partial_failure_model
+        - service_contract_and_operational_owner
+      pullRequest:
+        - idempotency_and_outbox_inbox_contract
+        - timeout_retry_reconciliation_review
+        - compatibility_and_mixed_version_review
+      release:
+        - migration_forward_recovery_plan
+        - service_readiness_and_rollback_plan
+      runtime:
+        - service_level_indicators_and_alerts
+        - queue_database_and_dependency_saturation_signals
+        - incident_runbook_and_reconciliation_path
+    toolAdoption:
+      expected:
+        - "ArchSpec/Packwerk or equivalent for in-process boundaries where relevant."
+        - "API/event contracts for process boundaries."
+        - "Operational signals and recovery ownership for each production service."
+      conditional:
+        - "Broker, multiple databases, replicas, or shards only when delivery, scale, ownership, or consistency requirements justify them."
+        - "Resilience/load/failure-injection exercises for critical workflows based on risk."
+    ownerSkills:
+      - rails-distributed-systems
+      - rails-event-driven-messaging
+      - rails-active-job
+      - rails-database-engineering
+      - rails-reliability-engineering
+      - rails-observability
+      - rails-production-runtime

@@ -5,10 +5,33 @@ owner: rails-architecture
 # Registered from docs/SOURCE_COVERAGE.md. This pack does not run Rubrowser;
 # the entry records what it is for and, importantly, what it is not.
 
+documentation:
+  standards: docs/RAILS_ARCHITECTURE_STANDARDS.md
+  decisions: docs/RAILS_ARCHITECTURE_DECISION_CATALOG.md
+  enforcement: docs/RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md
+  consumer_profiles: docs/RAILS_CONSUMER_ARCHITECTURE_PROFILES.md
+  profile_resolution: docs/RAILS_ARCHITECTURE_PROFILE_RESOLUTION.md
+  profile_resolution: docs/RAILS_ARCHITECTURE_PROFILE_RESOLUTION.md
+registry:
+  standards: data/architecture/standards.yml
+  decisions: data/architecture/decisions.yml
+  enforcement: data/architecture/enforcement.yml
+  consumer_profiles: data/architecture/consumer-profiles.yml
+  consumer_profile_config_schema: data/architecture/consumer-profile-config.schema.json
+  consumer_profile_config_schema: data/architecture/consumer-profile-config.schema.json
+
 source:
   rubrowser: https://github.com/emad-elsaid/rubrowser
 
 tools:
+  rails_architecture_profile_resolver:
+    category: architecture_discovery
+    command: ruby bin/rails-architecture-profile --root PATH
+    optional: true
+    notes:
+      - "Discovers Rails application topology and resolves the consumer architecture profile from catalog evidence or an explicit .rails-architecture.yml declaration."
+      - "Emits a JSON report with profile confidence, effective RA-* standards, and enforcement controls initially marked not_assessed."
+      - "Does not install consumer tools, run quality gates, choose a test framework, or modify Stack Pack command configuration."
   rubrowser:
     category: dependency_graphing
     command: bundle exec rubrowser
@@ -99,3 +122,7 @@ selection:
     - "Use the graph to inform a review, not as proof that a boundary is correct."
     - "Record uncovered dependents in the spec's Notes as gaps to close, not as assumptions of safety."
     - "Never report an unrun graph as evidence."
+    - "Use the standards and enforcement matrix to classify controls; tool availability in this pack does not mean the consuming application has installed or configured it."
+    - "Record unconfigured, skipped, or unavailable checks as unverified rather than passed."
+    - "Select one base consumer architecture profile and add the API/integration overlay only when its consumer and trust-boundary signals apply."
+    - "Profile catalogs are architecture applicability data, not command or test-runner configuration."

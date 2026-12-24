@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rails Architecture Profile Declaration",
+  "description": "Optional repository-level architecture profile selection. The resolver validates overlay compatibility against data/architecture/consumer-profiles.yml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "base_profile",
+    "rationale"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "base_profile": {
+      "type": "string",
+      "enum": [
+        "vanilla-rails-monolith",
+        "layered-rails-application",
+        "modular-monolith",
+        "distributed-rails-system"
+      ]
+    },
+    "overlays": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "rails-api-integration-platform"
+        ]
+      },
+      "default": []
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  }
+}

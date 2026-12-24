@@ -1,0 +1,82 @@
+schema_version: 1
+catalog: rails-architecture-decisions
+version: "1.0"
+status: proposed
+owner: rails-design-decision
+documentation: docs/RAILS_ARCHITECTURE_DECISION_CATALOG.md
+decisions:
+  - id: DEC-RA-001
+    question: Domain method or application service?
+    default: Keep a cohesive invariant or behavior with its owning domain object.
+    select_alternative_when: A use case coordinates multiple collaborators, transaction or authorization context, or side effects.
+    owner_skills: [rails-architecture, rails-active-record, ruby-service-objects, ruby-domain-modeling]
+  - id: DEC-RA-002
+    question: Relation scope or query object?
+    default: Use a composable scope or direct Active Record relation.
+    select_alternative_when: The read has a stable named contract, multiple inputs, complex projection/aggregation, or reuse beyond one model.
+    owner_skills: [rails-active-record, rails-performance]
+  - id: DEC-RA-003
+    question: Callback or explicit workflow?
+    default: Use callbacks for local lifecycle invariants only.
+    select_alternative_when: Work coordinates multiple objects, external operations, jobs, or business steps.
+    owner_skills: [rails-active-record, rails-database-engineering, rails-active-job]
+  - id: DEC-RA-004
+    question: Concern/module or composed collaborator?
+    default: Use a cohesive module for a stable shared role; otherwise keep behavior with one object.
+    select_alternative_when: Behavior owns state, lifecycle, dependencies, replaceability, or an independent responsibility.
+    owner_skills: [rails-architecture, ruby-modules-mixins, ruby-object-composition]
+  - id: DEC-RA-005
+    question: Active Record or repository abstraction?
+    default: Use Active Record and Relation directly when persistence is conventional and local.
+    select_alternative_when: Multiple persistence implementations or an explicit persistence port is a real volatility boundary.
+    owner_skills: [rails-active-record, ruby-dependency-injection, rails-distributed-systems]
+  - id: DEC-RA-006
+    question: Model validation or database constraint?
+    default: Use application validation for feedback and database constraints for durable invariants.
+    select_alternative_when: A rule is purely contextual/presentation-specific and cannot be represented as a database invariant.
+    owner_skills: [rails-data-modeling, rails-validations, rails-database-engineering]
+  - id: DEC-RA-007
+    question: Database transaction or outbox/saga?
+    default: Use a transaction for atomic writes on one connection.
+    select_alternative_when: Publication or workflow crosses independent stores, providers, or transaction boundaries.
+    owner_skills: [rails-database-engineering, rails-event-driven-messaging, rails-distributed-systems]
+  - id: DEC-RA-008
+    question: Synchronous request or background job/event?
+    default: Keep bounded work synchronous when the response needs its result.
+    select_alternative_when: Work is slow, retryable, scheduled, bursty, or independently observable.
+    owner_skills: [rails-active-job, rails-event-driven-messaging, rails-reliability-engineering]
+  - id: DEC-RA-009
+    question: Single database, multiple databases, replica, or shard?
+    default: Start with one primary database and explicit data ownership.
+    select_alternative_when: Measured read load, data residency, tenant scale, workload isolation, or failure isolation justifies additional topology.
+    owner_skills: [rails-database-engineering, rails-distributed-systems, rails-production-runtime]
+  - id: DEC-RA-010
+    question: Fix query or add cache?
+    default: Fix incorrect or inefficient queries/computation first.
+    select_alternative_when: Repeated expensive reads remain after measurement and freshness/invalidation can be defined.
+    owner_skills: [rails-performance, rails-caching, rails-database-engineering]
+  - id: DEC-RA-011
+    question: Namespace/module, Rails Engine, or microservice?
+    default: Use in-process modules and explicit public interfaces.
+    select_alternative_when: Engine packaging/isolation or independent deployment/scaling/ownership creates measurable benefit.
+    owner_skills: [rails-architecture, rails-engines-railties-engineering, rails-executable-architecture, rails-distributed-systems]
+  - id: DEC-RA-012
+    question: Add API version or evolve existing contract?
+    default: Prefer backward-compatible additive evolution.
+    select_alternative_when: Wire semantics cannot remain compatible or consumers require independently supported contracts.
+    owner_skills: [rails-api-integration]
+  - id: DEC-RA-013
+    question: Active Storage attachment or domain Document model?
+    default: Use Active Storage for bytes and ordinary attachment mechanics.
+    select_alternative_when: Approval, ownership, retention, classification, versioning, legal hold, or audit creates a domain lifecycle.
+    owner_skills: [rails-active-storage, rails-data-modeling, rails-security]
+  - id: DEC-RA-014
+    question: Action Cable, SSE, Turbo Streams, or polling?
+    default: Choose the simplest transport satisfying interaction and freshness needs.
+    select_alternative_when: Bidirectional low-latency interaction, one-way streaming, server-rendered updates, or connection scale changes the trade-off.
+    owner_skills: [rails-action-cable, rails-hotwire, rails-production-runtime]
+  - id: DEC-RA-015
+    question: UTC instant, date-only value, or local appointment/recurrence?
+    default: Store globally meaningful events as instants; date-only facts as dates.
+    select_alternative_when: Future local wall-clock intent requires local date/time, IANA zone, and explicit DST policy.
+    owner_skills: [rails-i18n, rails-data-modeling, rails-api-integration]

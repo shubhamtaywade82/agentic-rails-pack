@@ -1,0 +1,154 @@
+schema_version: 1
+catalog: rails-architecture-standards
+version: "1.0"
+status: proposed
+owner: rails-architecture
+decision_owner: rails-design-decision
+executable_enforcement_owner: rails-executable-architecture
+documentation:
+  standards: docs/RAILS_ARCHITECTURE_STANDARDS.md
+  decisions: docs/RAILS_ARCHITECTURE_DECISION_CATALOG.md
+normative_levels: [MUST, SHOULD, MAY]
+severities: [BLOCKER, MAJOR, REVIEW, INFO]
+verification_modes: [deterministic, hybrid, agent_review, approval]
+rules:
+  - id: RA-001
+    title: Repository and runtime context first
+    normative: MUST
+    severity: BLOCKER
+    owner_skills: [rails-architecture, rails-design-decision]
+    verification: [deterministic_preflight, agent_review]
+    exception_requires: [reason, evidence, approver]
+  - id: RA-002
+    title: Respect capability ownership; do not duplicate skill boundaries
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-architecture]
+    verification: [agent_review]
+    exception_requires: [reason, owner_skill]
+  - id: RA-003
+    title: Keep dependencies directed and boundaries acyclic
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-architecture, rails-executable-architecture, rails-zeitwerk]
+    verification: [archspec_when_configured, packwerk_when_configured, agent_review]
+    exception_requires: [rule_id, affected_boundary, compensating_control, expiry]
+  - id: RA-004
+    title: Make cross-boundary contracts explicit
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-architecture, rails-api-integration, rails-engines-railties-engineering, rails-distributed-systems]
+    verification: [agent_review, contract_check_when_available]
+    exception_requires: [reason, affected_consumers]
+  - id: RA-005
+    title: Keep domain invariants with their owner; keep orchestration at the use-case boundary
+    normative: SHOULD
+    severity: MAJOR
+    owner_skills: [rails-architecture, rails-active-record, ruby-domain-modeling, ruby-service-objects, rails-action-controller, rails-active-job]
+    verification: [agent_review]
+    exception_requires: [reason, responsibility_map]
+  - id: RA-006
+    title: Use the least powerful abstraction that solves the demonstrated problem
+    normative: SHOULD
+    severity: REVIEW
+    owner_skills: [rails-architecture, rails-design-decision, ruby-object-composition, rails-structural-analysis]
+    verification: [agent_review, idd_for_s2_s3]
+    exception_requires: [problem, alternatives, trade_off]
+  - id: RA-007
+    title: Enforce durable data invariants at the database boundary
+    normative: MUST
+    severity: BLOCKER
+    owner_skills: [rails-data-modeling, rails-validations, rails-associations, rails-database-engineering]
+    verification: [schema_inspection, migration_review]
+    exception_requires: [invariant, reason_database_constraint_not_possible, compensating_control]
+  - id: RA-008
+    title: Evolve production schemas compatibly
+    normative: MUST
+    severity: BLOCKER
+    owner_skills: [rails-database-engineering, rails-production-runtime, rails-release-engineering]
+    verification: [migration_review, release_gate]
+    exception_requires: [table_workload_evidence, lock_analysis, recovery_plan, approver]
+  - id: RA-009
+    title: State transaction scope and concurrency guarantees honestly
+    normative: MUST
+    severity: BLOCKER
+    owner_skills: [rails-database-engineering, rails-distributed-systems, rails-reliability-engineering]
+    verification: [transaction_scope_review, concurrency_analysis]
+    exception_requires: [consistency_model, partial_failure_plan, approver]
+  - id: RA-010
+    title: Make asynchronous work and side effects replay-safe
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-active-job, rails-event-driven-messaging, rails-distributed-systems, rails-database-engineering, rails-api-integration]
+    verification: [idempotency_review, retry_policy_review, replay_review]
+    exception_requires: [delivery_semantics, duplicate_effect_risk, approver]
+  - id: RA-011
+    title: Authorize at every execution and data-access boundary
+    normative: MUST
+    severity: BLOCKER
+    owner_skills: [rails-security, rails-authorization, rails-active-storage, rails-action-cable, rails-active-job]
+    verification: [authorization_boundary_review, abuse_case_review]
+    exception_requires: [rule_id, residual_risk, authorized_risk_acceptance]
+  - id: RA-012
+    title: Treat external systems as explicit failure and trust boundaries
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-api-integration, rails-security, rails-distributed-systems, rails-active-storage]
+    verification: [integration_contract_review, timeout_retry_review, ssrf_review_when_applicable]
+    exception_requires: [provider_contract, failure_mode, recovery_plan]
+  - id: RA-013
+    title: Preserve API and event compatibility deliberately
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-api-integration, rails-event-driven-messaging, rails-distributed-systems]
+    verification: [contract_review, consumer_compatibility_review]
+    exception_requires: [breaking_change, consumer_migration_plan, deprecation_window]
+  - id: RA-014
+    title: Optimize queries and runtime from workload evidence
+    normative: SHOULD
+    severity: MAJOR
+    owner_skills: [rails-performance, rails-database-engineering, rails-observability, ruby-performance]
+    verification: [baseline, query_plan_or_profile, before_after_measurement]
+    exception_requires: [workload, evidence, target]
+  - id: RA-015
+    title: Treat caches as derived, scoped, disposable data
+    normative: MUST
+    severity: BLOCKER
+    owner_skills: [rails-caching, rails-authorization, rails-performance]
+    verification: [cache_key_review, freshness_review, isolation_review]
+    exception_requires: [data_sensitivity, freshness_bound, compensating_control]
+  - id: RA-016
+    title: Protect file and object-storage lifecycle
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-active-storage, rails-security, rails-authorization, rails-production-runtime]
+    verification: [upload_download_boundary_review, retention_review, integrity_review]
+    exception_requires: [file_classification, access_model, retention_policy]
+  - id: RA-017
+    title: Do not confuse real-time transport with durable state delivery
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-action-cable, rails-hotwire, rails-event-driven-messaging, rails-observability]
+    verification: [subscription_authorization_review, reconnect_recovery_review]
+    exception_requires: [delivery_guarantee, recovery_path]
+  - id: RA-018
+    title: Design for operations, diagnosis, and recovery
+    normative: MUST
+    severity: MAJOR
+    owner_skills: [rails-observability, rails-production-runtime, rails-reliability-engineering, rails-incident-engineering]
+    verification: [telemetry_review, health_semantics_review, recovery_review]
+    exception_requires: [owner, operational_risk, recovery_path]
+  - id: RA-019
+    title: Model time, locale, and money using their real semantics
+    normative: MUST
+    severity: BLOCKER
+    owner_skills: [rails-i18n, rails-active-record, rails-data-modeling, rails-api-integration]
+    verification: [temporal_model_review, precision_review, api_contract_review]
+    exception_requires: [domain_semantics, rounding_or_timezone_policy]
+  - id: RA-020
+    title: Introduce modules, engines, shards, and services only for real boundaries
+    normative: SHOULD
+    severity: REVIEW
+    owner_skills: [rails-architecture, rails-engines-railties-engineering, rails-executable-architecture, rails-distributed-systems, rails-design-decision]
+    verification: [idd, adr_when_s3, dependency_boundary_check_when_configured]
+    exception_requires: [boundary_owner, public_contract, data_ownership, rejected_alternatives]

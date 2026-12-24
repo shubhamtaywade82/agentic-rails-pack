@@ -188,5 +188,6 @@ Do not duplicate an existing gate; extend the one that exists.
 
 ## References
 
+- [Rails Architecture Enforcement Matrix](../../docs/RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md) — shows where the consuming application's deterministic quality/security gates fit across the RA-* standards and where human review remains necessary.
 - [Gate script template](references/gate-script-template.md) — a Bash
   template the consuming project adapts for its own gate entrypoint.

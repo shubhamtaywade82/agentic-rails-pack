@@ -162,6 +162,7 @@ Before establishing executable architecture:
 
 ## References
 
+- [Rails Architecture Enforcement Matrix](../../docs/RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md) — maps RA-* rules to ArchSpec/Packwerk adoption, CI placement, and the limits of deterministic enforcement.
 - [ArchSpec + Packwerk template](references/archspec-packwerk-template.md)
   — reference configurations for both tools, with vanilla-rails and
   layered-rails ArchSpec variants and a Packwerk package.yml example.
