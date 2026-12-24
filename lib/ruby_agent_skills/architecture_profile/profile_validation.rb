@@ -120,6 +120,5 @@ module RubyAgentSkills
 
       errors << "#{PROFILE_CATALOG}: #{id}.ownerSkills must be an array of skill IDs"
     end
-
   end
 end
