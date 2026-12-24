@@ -228,7 +228,7 @@ Evidence for selection should include the current call/dependency graph, persist
 - Define API/event schemas and supported compatibility/deprecation policy.
 - Authenticate callers and authorize each resource/action independently.
 - Validate signatures, timestamps and replay controls for signed webhooks.
-- Apply timeouts, rate limits, error translation and retry eligibility to outbound calls.
+- Bound and rate-limit inbound API traffic where exposed; apply timeouts, provider rate-limit handling, error translation and retry eligibility to outbound calls.
 - Use idempotency keys or durable deduplication for operations that can be retried.
 - Do not expose Active Record models as accidental wire contracts.
 - Treat API documentation as a contract artifact, not proof that consumers are compatible.
