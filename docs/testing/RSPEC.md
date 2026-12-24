@@ -6603,7 +6603,7 @@ Before adding a topic, search both handbooks and the README index. Extend the ca
 
 ### 68.10. Execute the curated RSpec example suite
 
-The repository maintains a small executable RSpec suite that demonstrates a complete, deterministic unit-spec workflow without requiring Rails, a database, or external services. The shared subject is `docs/testing/examples/slug_normalizer.rb`; the framework-specific spec is `docs/testing/examples/rspec/slug_normalizer_spec.rb`.
+The repository maintains a small executable RSpec suite that demonstrates a complete, deterministic unit-spec workflow without requiring Rails, a database, or external services. The shared subject is `docs/testing/examples/slug_normalizer.rb`; the framework-specific spec is `spec/testing_handbook_examples/slug_normalizer_spec.rb`.
 
 Run both curated framework suites from the repository root with:
 
@@ -6614,7 +6614,7 @@ bundle exec ruby scripts/execute_testing_handbook_examples.rb
 The runner starts RSpec and Minitest in separate Ruby processes and fails if either suite fails. To run only the RSpec example directly:
 
 ```bash
-bundle exec rspec docs/testing/examples/rspec/slug_normalizer_spec.rb
+bundle exec rspec spec/testing_handbook_examples/slug_normalizer_spec.rb
 ```
 
 This curated suite is **isolated-executed** when the command passes. It does not upgrade the evidence status of other handbook snippets: Rails, browser, database, queue, storage, and provider examples still require their stated application or adapter environment.
