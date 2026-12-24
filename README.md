@@ -670,7 +670,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **704 evaluation cases**, and **132 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **704 evaluation cases**, and **131 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 
