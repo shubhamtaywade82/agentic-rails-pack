@@ -103,7 +103,7 @@ Run the curated, dependency-light examples from the repository root:
 bundle exec ruby scripts/execute_testing_handbook_examples.rb
 ```
 
-The runner launches RSpec and Minitest in separate Ruby processes and returns a non-zero exit status if either framework's examples fail. The shared subject is [slug_normalizer.rb](examples/slug_normalizer.rb), with framework-specific suites in [RSpec](examples/rspec/slug_normalizer_spec.rb) and [Minitest](examples/minitest/slug_normalizer_test.rb). The runner is also exercised by `spec/testing_handbook_examples_spec.rb`, which checks success reporting and failure propagation.
+The runner launches RSpec and Minitest in separate Ruby processes and returns a non-zero exit status if either framework's examples fail. The shared subject is [slug_normalizer.rb](examples/slug_normalizer.rb), with framework-specific suites in [RSpec](../../spec/testing_handbook_examples/slug_normalizer_spec.rb) and [Minitest](examples/minitest/slug_normalizer_test.rb). The runner is also exercised by `spec/testing_handbook_examples_spec.rb`, which checks success reporting and failure propagation.
 
 This is a curated executable baseline, not a blanket claim that every fenced snippet in either handbook is runnable. Continue to label other examples according to the evidence hierarchy in the framework-specific documentation: syntax-checked, isolated-executed, application-executed, adapter-verified, or illustrative.
 
