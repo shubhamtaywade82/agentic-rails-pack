@@ -108,13 +108,6 @@ module RubyAgentSkills
       catalogs = load_catalogs(pack_root)
       discovery = discover(repository_root)
       runtime = RuntimeProfile.call(repository_root)
-
-      unless discovery["rails_repository"]
-        return empty_report(repository_root, "not_rails_application", discovery["warnings"])
-          .merge("signals" => discovery["signals"], "runtime_context" => runtime,
-                 "catalog_validation" => validation)
-      end
-
       declaration_path = resolve_config_path(repository_root, config_path)
       declaration = read_declaration(declaration_path, catalogs.fetch("profiles"))
 
@@ -123,6 +116,12 @@ module RubyAgentSkills
           .merge("signals" => discovery["signals"], "runtime_context" => runtime,
                  "catalog_validation" => validation,
                  "declaration_path" => relative_path(repository_root, declaration_path))
+      end
+
+      unless discovery["rails_repository"]
+        return empty_report(repository_root, "not_rails_application", discovery["warnings"])
+          .merge("signals" => discovery["signals"], "runtime_context" => runtime,
+                 "catalog_validation" => validation)
       end
 
       selection = resolve_selection(discovery, declaration, catalogs.fetch("profiles"))
