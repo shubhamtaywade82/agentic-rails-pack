@@ -4,6 +4,7 @@
 require "optparse"
 require "open3"
 require "rbconfig"
+require "set"
 require "yaml"
 
 options = { root: File.expand_path("..", __dir__) }
