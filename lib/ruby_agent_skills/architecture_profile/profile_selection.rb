@@ -13,12 +13,17 @@ module RubyAgentSkills
       base_id = declaration["base_profile"]
       detected = detected_base_candidate(discovery)
       conflicts = []
-      if detected && profile_is_descendant?(detected["id"], base_id, profile_catalog)
+      if detected && detected["id"] != base_id &&
+          profile_is_descendant?(detected["id"], base_id, profile_catalog)
         conflicts << { "type" => "declared_profile_is_less_specific_than_detected_boundary",
                        "declared" => base_id, "detected" => detected["id"] }
       end
       overlays = declaration["overlays"].map do |id|
         { "id" => id, "source" => "declared", "confidence" => "high" }
+      end
+      warnings = discovery["warnings"].dup
+      if conflicts.any?
+        warnings << "Declared base profile conflicts with stronger repository boundary evidence."
       end
       {
         "status" => conflicts.empty? ? "declared" : "declared_conflict",
@@ -28,11 +33,7 @@ module RubyAgentSkills
         "candidate_profiles" => detected ? [detected.merge("kind" => "base")] : [],
         "signals" => discovery["signals"],
         "conflicts" => conflicts,
-        "warnings" => if conflicts.empty?
-                       []
-                     else
-                       ["Declared base profile conflicts with stronger repository boundary evidence."]
-                     end,
+        "warnings" => warnings.uniq,
       }
     end
 
