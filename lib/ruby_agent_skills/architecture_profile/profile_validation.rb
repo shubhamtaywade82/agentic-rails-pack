@@ -18,8 +18,16 @@ module RubyAgentSkills
         errors << "#{PROFILE_CATALOG}: selection must be a mapping"
         return
       end
-      base_ids = selection.dig("baseProfile", "allowed")
-      overlay_ids = selection.dig("capabilityOverlays", "allowed")
+      base_definition = selection["baseProfile"]
+      overlay_definition = selection["capabilityOverlays"]
+      base_ids = base_definition.is_a?(Hash) ? base_definition["allowed"] : nil
+      overlay_ids = overlay_definition.is_a?(Hash) ? overlay_definition["allowed"] : nil
+      unless base_definition.is_a?(Hash) && base_definition["cardinality"] == "exactly_one"
+        errors << "#{PROFILE_CATALOG}: selection.baseProfile cardinality must be exactly_one"
+      end
+      unless overlay_definition.is_a?(Hash) && overlay_definition["cardinality"] == "zero_or_more"
+        errors << "#{PROFILE_CATALOG}: selection.capabilityOverlays cardinality must be zero_or_more"
+      end
       unless base_ids.is_a?(Array) && base_ids.all? { |id| id.is_a?(String) }
         errors << "#{PROFILE_CATALOG}: selection.baseProfile.allowed must be an array of IDs"
         base_ids = []
