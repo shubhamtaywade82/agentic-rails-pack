@@ -12,7 +12,7 @@ ROOT = File.expand_path("..", __dir__).freeze
 
 def assert(checks, name, condition, detail = nil)
   message = detail ? "#{name} — #{detail}" : name
-  raise(RuntimeError, "FAIL: #{message}") unless condition
+  raise("FAIL: #{message}") unless condition
 
   checks << name
 end
@@ -116,11 +116,16 @@ def verify_ambiguous_apps(workspace, checks)
 end
 
 def verify_declared_overlay(workspace, checks)
+  root = create_declared_overlay_fixture(workspace)
+  verify_declared_overlay_result(architecture_report(root), checks)
+end
+
+def create_declared_overlay_fixture(workspace)
   root = File.join(workspace, "declared")
   make_rails_app(root)
   api_root = File.join(root, "app/controllers/api")
   FileUtils.mkdir_p(api_root)
-  File.write(File.join(api_root, "health_controller.rb"), "class HealthController; end\n")
+  File.write(File.join(api_root, "health_controller.rb"), "class HealthController; end\\n")
   File.write(File.join(root, ".rails-architecture.yml"), <<~YAML)
     schema_version: 1
     base_profile: vanilla-rails-monolith
@@ -128,7 +133,10 @@ def verify_declared_overlay(workspace, checks)
       - rails-api-integration-platform
     rationale: The API has supported external consumers and a stable contract.
   YAML
-  result = architecture_report(root)
+  root
+end
+
+def verify_declared_overlay_result(result, checks)
   selected_overlays = result.dig("profile_selection", "overlays").map { |item| item["id"] }
   assert(checks, "explicit profile and API overlay are respected",
          result.dig("profile_selection", "status") == "declared" &&
@@ -217,19 +225,28 @@ def verify_signed_webhook_overlay(workspace, checks)
 end
 
 def verify_api_candidate(workspace, checks)
+  root = create_api_candidate_fixture(workspace)
+  verify_api_candidate_result(architecture_report(root), checks)
+end
+
+def create_api_candidate_fixture(workspace)
   root = File.join(workspace, "api-candidate")
   make_rails_app(root)
   controllers = File.join(root, "app/controllers/api")
   FileUtils.mkdir_p(controllers)
-  File.write(File.join(controllers, "health_controller.rb"), "class HealthController; end\n")
-  File.write(File.join(root, "openapi.yml"), "openapi: 3.1.0\n")
-  result = architecture_report(root)
+  File.write(File.join(controllers, "health_controller.rb"), "class HealthController; end\\n")
+  File.write(File.join(root, "openapi.yml"), "openapi: 3.1.0\\n")
+  root
+end
+
+def verify_api_candidate_result(result, checks)
   candidates = result.dig("profile_selection", "candidate_profiles")
   candidate = candidates.any? do |item|
     item["id"] == "rails-api-integration-platform" && item["kind"] == "overlay_candidate"
   end
+  overlays = result.dig("profile_selection", "overlays")
   assert(checks, "API route/schema evidence remains a candidate pending confirmation",
-         candidate && result.dig("profile_selection", "overlays").empty?)
+         candidate && overlays.empty?)
 end
 
 def verify_catalogs(checks)
