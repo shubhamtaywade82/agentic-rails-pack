@@ -5,6 +5,15 @@ owner: rails-architecture
 # Registered from docs/SOURCE_COVERAGE.md. This pack does not run Rubrowser;
 # the entry records what it is for and, importantly, what it is not.
 
+documentation:
+  standards: docs/RAILS_ARCHITECTURE_STANDARDS.md
+  decisions: docs/RAILS_ARCHITECTURE_DECISION_CATALOG.md
+  enforcement: docs/RAILS_ARCHITECTURE_ENFORCEMENT_MATRIX.md
+registry:
+  standards: data/architecture/standards.yml
+  decisions: data/architecture/decisions.yml
+  enforcement: data/architecture/enforcement.yml
+
 source:
   rubrowser: https://github.com/emad-elsaid/rubrowser
 
@@ -99,3 +108,5 @@ selection:
     - "Use the graph to inform a review, not as proof that a boundary is correct."
     - "Record uncovered dependents in the spec's Notes as gaps to close, not as assumptions of safety."
     - "Never report an unrun graph as evidence."
+    - "Use the standards and enforcement matrix to classify controls; tool availability in this pack does not mean the consuming application has installed or configured it."
+    - "Record unconfigured, skipped, or unavailable checks as unverified rather than passed."
