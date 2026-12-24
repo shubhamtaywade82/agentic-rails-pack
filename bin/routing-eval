@@ -387,7 +387,7 @@ selected.each do |entry|
     execution = execute_agent(env, options[:command], run_dir, options[:timeout])
     validation_errors = []
 
-    unless execution["exit_code"].zero? && !execution["timed_out"]
+    unless execution["exit_code"]&.zero? && !execution["timed_out"]
       validation_errors << "agent process did not exit successfully"
     end
 
