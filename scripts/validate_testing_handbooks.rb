@@ -32,74 +32,129 @@ readme = contents.fetch("README")
 rspec = contents.fetch("RSpec")
 minitest = contents.fetch("Minitest")
 
-def validate_document_versions(release, rspec, minitest, errors)
-  { "RSpec" => rspec, "Minitest" => minitest }.each do |label, text|
-    version = text[/^> \*\*Version:\*\*\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$/, 1]
-    next if version == release
+release = readme[/\*\*Current documentation release:\s*([0-9]+\.[0-9]+\.[0-9]+)\*\*/, 1]
+errors << "README is missing a semantic current documentation release" unless release
 
+{ "RSpec" => rspec, "Minitest" => minitest }.each do |label, text|
+  version = text[/^> \*\*Version:\*\*\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$/, 1]
+  unless version == release
     errors << "#{label} handbook version #{version.inspect} does not match README release #{release.inspect}"
   end
 end
 
-def pinned_rspec_core_version(root, errors)
-  lock_path = File.join(root, "Gemfile.lock")
-  unless File.file?(lock_path)
-    errors << "missing Gemfile.lock; cannot verify the repository's RSpec compatibility baseline"
-    return
-  end
-
+lock_path = File.join(root, "Gemfile.lock")
+if File.file?(lock_path)
   lock = File.read(lock_path, encoding: "UTF-8")
-  version = lock[/^    rspec-core \(([^)]+)\)$/, 1]
-  errors << "Gemfile.lock does not pin rspec-core" unless version
-  if version && version.split(".").first(2) != %w[3 13]
+  rspec_core_version = lock[/^    rspec-core \(([^)]+)\)$/, 1]
+  errors << "Gemfile.lock does not pin rspec-core" unless rspec_core_version
+  if rspec_core_version && rspec_core_version.split(".").first(2) != %w[3 13]
     errors << "handbook compatibility audit expects the repository's RSpec 3.13 line; " \
-              "Gemfile.lock pins #{version}"
+              "Gemfile.lock pins #{rspec_core_version}"
   end
-  version
+else
+  errors << "missing Gemfile.lock; cannot verify the repository's RSpec compatibility baseline"
 end
 
-def extract_release(readme, rspec, minitest, root, errors)
-  release = readme[/\*\*Current documentation release:\s*([0-9]+\.[0-9]+\.[0-9]+)\*\*/, 1]
-  errors << "README is missing a semantic current documentation release" unless release
-  validate_document_versions(release, rspec, minitest, errors)
-  [release, pinned_rspec_core_version(root, errors)]
-end
+RSPEC_MINITEST_LEAK = Regexp.union(
+  /Minitest::(?:Test|Mock|Unit)/,
+  /^\s*class\s+\w+Test\s*<\s*(?:ActiveSupport::TestCase|Minitest::Test)/,
+  /^\s*assert(?:_[a-z]+)?\s*\(/,
+)
+MINITEST_RSPEC_LEAK = Regexp.union(
+  /\bRSpec\.describe\b/,
+  /\bRSpec::(?:Expectations|Mocks)\b/,
+  /\binstance_double\s*\(/,
+  /\bhave_enqueued_(?:job|mail)\s*\(/,
+)
 
-def fence_language(line)
-  match = line.match(/\A\x60\x60\x60([^\s\x60]*)/)
-  match && match[1].downcase
-end
-
-def read_fence(lines, start_index, language)
-  body = +""
-  index = start_index + 1
-  while index < lines.length && !lines[index].match?(/^\x60\x60\x60\s*$/)
-    body << lines[index]
-    index += 1
-  end
-
-  block = { language:, body:, line: start_index + 1, unclosed: index >= lines.length }
-  [block, index + 1]
-end
-
+# rubocop:disable-next Metrics/AbcSize
 def code_blocks(text)
-  lines = text.lines
   blocks = []
+  lines = text.lines
   index = 0
   while index < lines.length
-    language = fence_language(lines[index])
-    if language
-      block, index = read_fence(lines, index, language)
-      blocks << block
-      break if block[:unclosed]
-    else
+    opening = lines[index].match(/^\x60\x60\x60([^` ]*(?: [^`]*)?)\s*$/)
+    unless opening
+      index += 1
+      next
+    end
+
+    start_line = index + 1
+    language = opening[1].strip.split(/\s+/, 2).first.to_s.downcase
+    index += 1
+    body = +""
+    while index < lines.length && !lines[index].match?(/^\x60\x60\x60\s*$/)
+      body << lines[index]
       index += 1
     end
+
+    if index >= lines.length
+      blocks << { language:, body:, line: start_line, unclosed: true }
+      break
+    end
+
+    blocks << { language:, body:, line: start_line, unclosed: false }
+    index += 1
   end
   blocks
 end
 
-def validate_ruby_syntax(code, location, errors)
+ruby_counts = {}
+syntax_counts = Hash.new(0)
+
+def validate_code_block(label, block, errors, ruby_counts, syntax_counts)
+  location = "#{label}.md:#{block[:line]}"
+  if block[:unclosed]
+    errors << "#{location}: unclosed fenced code block"
+    return
+  end
+
+  dispatch_code_validation(label, block, location, errors, ruby_counts, syntax_counts)
+end
+
+def dispatch_code_validation(label, block, location, errors, ruby_counts, syntax_counts)
+  code = block[:body]
+  case block[:language]
+  when "ruby", "rb" then validate_ruby_handbook_block(label, code, location, errors, ruby_counts, syntax_counts)
+  when "bash" then validate_bash_handbook_block(location, code, errors, syntax_counts)
+  when "sh", "shell" then validate_shell_handbook_block(location, code, errors, syntax_counts)
+  when "yaml", "yml" then validate_yaml_handbook_block(location, code, errors, syntax_counts)
+  end
+end
+
+def validate_ruby_handbook_block(label, code, location, errors, ruby_counts, syntax_counts)
+  ruby_counts[label] = ruby_counts.fetch(label, 0) + 1
+  syntax_counts["Ruby"] += 1
+  validate_ruby_code(location, code, errors)
+  if label == "RSpec" && code.match?(RSPEC_MINITEST_LEAK)
+    errors << "#{location}: Minitest example/API embedded in RSpec handbook"
+  elsif label == "Minitest" && code.match?(MINITEST_RSPEC_LEAK)
+    errors << "#{location}: RSpec example/API embedded in Minitest handbook"
+  end
+end
+
+def validate_bash_handbook_block(location, code, errors, syntax_counts)
+  syntax_counts["Bash"] += 1
+  _out, err, status = Open3.capture3("bash", "-n", stdin_data: code)
+  errors << "#{location}: Bash syntax error: #{err.lines.first&.strip}" unless status.success?
+end
+
+def validate_shell_handbook_block(location, code, errors, syntax_counts)
+  syntax_counts["Shell"] += 1
+  _out, err, status = Open3.capture3("sh", "-n", stdin_data: code)
+  errors << "#{location}: shell syntax error: #{err.lines.first&.strip}" unless status.success?
+end
+
+def validate_yaml_handbook_block(location, code, errors, syntax_counts)
+  syntax_counts["YAML"] += 1
+  begin
+    YAML.parse(code)
+  rescue Psych::Exception => e
+    errors << "#{location}: YAML syntax error: #{e.message.lines.first.strip}"
+  end
+end
+
+def validate_ruby_code(location, code, errors)
   if defined?(RubyVM::InstructionSequence)
     RubyVM::InstructionSequence.compile(code, location, location)
   else
@@ -110,79 +165,17 @@ rescue SyntaxError => e
   errors << "#{location}: Ruby syntax error: #{e.message.lines.first.strip}"
 end
 
-def validate_framework_boundary(label, code, location, errors)
-  minitest_api = /Minitest::(?:Test|Mock|Unit)|^\s*class\s+\w+Test\s*<\s*(?:ActiveSupport::TestCase|Minitest::Test)|^\s*assert(?:_[a-z]+)?\s*\(/
-  rspec_api = /
-    \bRSpec\.describe\b
-    |\bRSpec::(?:Expectations|Mocks)\b
-    |\binstance_double\s*\(
-    |\bhave_enqueued_(?:job|mail)\s*\(
-  /x
-  if label == "RSpec" && code.match?(minitest_api)
-    errors << "#{location}: Minitest example/API embedded in RSpec handbook"
-  elsif label == "Minitest" && code.match?(rspec_api)
-    errors << "#{location}: RSpec example/API embedded in Minitest handbook"
-  end
-end
-
-def validate_ruby_block(label, code, location, counts, errors)
-  counts["Ruby"] += 1
-  validate_ruby_syntax(code, location, errors)
-  validate_framework_boundary(label, code, location, errors)
-end
-
-def validate_shell_block(language, code, location, counts, errors)
-  command = language == "bash" ? "bash" : "sh"
-  counts[language == "bash" ? "Bash" : "Shell"] += 1
-  _out, err, status = Open3.capture3(command, "-n", stdin_data: code)
-  errors << "#{location}: #{command} syntax error: #{err.lines.first&.strip}" unless status.success?
-end
-
-def validate_yaml_block(code, location, counts, errors)
-  counts["YAML"] += 1
-  YAML.parse(code)
-rescue Psych::Exception => e
-  errors << "#{location}: YAML syntax error: #{e.message.lines.first.strip}"
-end
-
-def validate_code_block(label, block, counts, errors)
-  location = "#{label}.md:#{block[:line]}"
-  if block[:unclosed]
-    errors << "#{location}: unclosed fenced code block"
-    return
-  end
-
-  code = block[:body]
-  case block[:language]
-  when "ruby", "rb"
-    validate_ruby_block(label, code, location, counts, errors)
-  when "bash", "sh", "shell"
-    validate_shell_block(block[:language], code, location, counts, errors)
-  when "yaml", "yml"
-    validate_yaml_block(code, location, counts, errors)
-  end
-end
-
-RUBY_LANGUAGES = %w[ruby rb].freeze
-
-def validate_document_blocks(label, text, syntax_counts, errors)
-  ruby_count = 0
+{ "RSpec" => rspec, "Minitest" => minitest }.each do |label, text|
   code_blocks(text).each do |block|
-    ruby_count += 1 if RUBY_LANGUAGES.include?(block[:language])
-    validate_code_block(label, block, syntax_counts, errors)
+    validate_code_block(label, block, errors, ruby_counts, syntax_counts)
   end
-  ruby_count
-end
-
-def validate_section_numbers(label, text, errors)
   numbers = text.scan(/^## (\d+)\./).flatten.map(&:to_i)
-  return if numbers == (1..numbers.length).to_a
-
-  errors << "#{label} top-level numbered sections are not contiguous"
+  errors << "#{label} top-level numbered sections are not contiguous" unless numbers == (1..numbers.length).to_a
 end
 
 def heading_slug(heading)
-  heading.sub(/\s+#+\s*\z/, "").downcase
+  heading = heading.sub(/\s+#+\s*\z/, "")
+  heading.downcase
          .gsub(/[`*_~]/, "")
          .gsub("&", "and")
          .gsub(/[^\p{Alnum}\p{M}\s-]/u, "")
@@ -191,47 +184,27 @@ def heading_slug(heading)
          .squeeze("-")
 end
 
-def heading_slugs(text)
-  counts = Hash.new(0)
-  slugs = []
-  text.lines.each do |line|
+{ "RSPEC.md" => rspec, "MINITEST.md" => minitest }.each do |filename, text|
+  headings = text.lines.filter_map do |line|
     match = line.match(/^#+\s+(.+?)\s*#*\s*$/)
-    next unless match
-
-    slug = heading_slug(match[1])
+    match && match[1]
+  end
+  counts = Hash.new(0)
+  slugs = headings.to_set do |heading|
+    slug = heading_slug(heading)
     count = counts[slug]
     counts[slug] += 1
-    slugs << (count.zero? ? slug : "#{slug}-#{count}")
+    count.zero? ? slug : "#{slug}-#{count}"
   end
-  slugs
-end
 
-def validate_readme_anchors(readme, documents, errors)
-  documents.each do |filename, text|
-    slugs = heading_slugs(text)
-    readme.scan(/\]\(#{Regexp.escape(filename)}#([^\s)]+)\)/).flatten.each do |anchor|
-      next if slugs.include?(anchor)
-
-      errors << "README link #{filename}##{anchor} does not match a handbook heading"
-    end
+  readme.scan(/\]\(#{Regexp.escape(filename)}#([^\s)]+)\)/).flatten.each do |anchor|
+    errors << "README link #{filename}##{anchor} does not match a handbook heading" unless slugs.include?(anchor)
   end
 end
 
-def validate_index(readme, rspec, minitest, errors)
-  validate_readme_anchors(readme, { "RSPEC.md" => rspec, "MINITEST.md" => minitest }, errors)
-  return if readme.include?("RSpec") && readme.include?("Minitest")
-
+unless readme.include?("RSpec") && readme.include?("Minitest")
   errors << "README coverage index must identify both test frameworks"
 end
-
-release, rspec_core_version = extract_release(readme, rspec, minitest, root, errors)
-ruby_counts = {}
-syntax_counts = Hash.new(0)
-{ "RSpec" => rspec, "Minitest" => minitest }.each do |label, text|
-  ruby_counts[label] = validate_document_blocks(label, text, syntax_counts, errors)
-  validate_section_numbers(label, text, errors)
-end
-validate_index(readme, rspec, minitest, errors)
 
 puts "Testing handbook validation"
 puts "  release: #{release || 'missing'}"
