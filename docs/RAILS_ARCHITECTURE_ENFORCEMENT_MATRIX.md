@@ -40,6 +40,9 @@ Every consuming-application check recorded against an RA-* rule uses one of thes
 | `unavailable` | The control could not run because of missing tools, infrastructure, or access | No; report the blocker |
 | `not_applicable` | The rule does not apply to this change, with a reason | Not applicable; retain the rationale |
 | `risk_accepted` | An authorized owner accepted a documented residual risk/exception | Not a pass; it is an approved exception |
+| `not_assessed` | The profile resolver mapped a control but no consuming-repository check has been executed yet | No; it is an initial planning state, not an observed outcome |
+
+The profile resolver emits `not_assessed` in its initial enforcement plan. Replace it only after the consumer control runs and its evidence is recorded; do not treat resolver output as an enforcement result.
 
 A check record should contain at least: rule ID, target repository and revision, tool/version, exact command or review artifact, outcome, result/evidence location, skipped/unavailable reason, owner, and exception reference where applicable. Never convert `not_configured`, `skipped`, or `unavailable` into `passed`.
 
