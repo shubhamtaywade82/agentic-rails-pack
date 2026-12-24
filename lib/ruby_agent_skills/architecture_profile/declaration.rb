@@ -34,7 +34,7 @@ module RubyAgentSkills
       errors = []
       errors << "schema_version must equal 1" unless data["schema_version"] == 1
       errors << "base_profile must be one allowed base profile" unless allowed_base.include?(data["base_profile"])
-      overlays = data["overlays"] || []
+      overlays = data.key?("overlays") ? data["overlays"] : []
       errors << "overlays must be an array" unless overlays.is_a?(Array)
       rationale = data["rationale"]
       errors << "rationale must be a non-empty string" unless rationale.is_a?(String) && !rationale.strip.empty?
