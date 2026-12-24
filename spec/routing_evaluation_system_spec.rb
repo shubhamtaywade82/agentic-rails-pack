@@ -21,7 +21,7 @@ RSpec.describe("RoutingEvaluationSystem") do
       )
 
       cases = Array(data.fetch("cases"))
-      expect(cases.length).to(eq(50))
+      expect(cases.length).to(eq(51))
       expect(cases).to(all(satisfy { |entry| valid_routing_case?(entry) }))
     end
 

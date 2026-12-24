@@ -117,6 +117,10 @@ skills/rails-active-record/
 
 `scripts/validate_skills.rb` enforces the budget from the Agent Skills specification: at most 500 lines and about 5,000 estimated tokens per `SKILL.md`, reference files at most 500 lines, directly under `references/`, never linking to another reference, and every reference linked from `SKILL.md`. The repository target of 350 lines / about 3,500 tokens is reported but not enforced. Patterns stay in the shared `patterns/` catalog; a skill names the pattern to consult rather than copying it.
 
+### Comprehensive Rails testing handbooks
+
+The `rails-test-engineering` skill is supported by complete, framework-specific testing handbooks maintained in [docs/testing](docs/testing/README.md). The [coverage index](docs/testing/README.md) maps testing concerns to the corresponding [RSpec guide](docs/testing/RSPEC.md) and [Minitest guide](docs/testing/MINITEST.md). These long-form references supplement—not replace—the concise, skill-local references used for progressive disclosure. They are available in a full repository checkout and are not copied by an individual-skill installation.
+
 ### Current validated inventory
 
 | Capability | Count |
@@ -125,7 +129,7 @@ skills/rails-active-record/
 | Implementation patterns | **430** |
 | Evaluation cases | **704** |
 | Evaluation cases | **704** |
-| Dedicated system/contract tests | **131** |
+| Dedicated system/contract tests | **133** |
 | Manifest version | **2** (cross-pack schema v3) |
 
 The exact inventory is governed by `skill-manifest.yml`; `bin/validate` is the source of truth for library-contract validation.
@@ -670,7 +674,7 @@ Validation covers:
 - adversarial routing quality contracts
 - benchmark fixture consistency
 
-The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **704 evaluation cases**, and **132 dedicated system/contract tests**.
+The validation suite currently reports the same inventory shown above: **99 skills**, **430 implementation patterns**, **704 evaluation cases**, and **133 dedicated system/contract tests**.
 
 The exact counts are enforced by `scripts/audit_repository_completeness.rb` and `bin/validate`.
 
