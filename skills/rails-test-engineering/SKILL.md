@@ -114,12 +114,6 @@ Load only the reference for the boundary being changed, before changing behavior
 | the repository uses Minitest | [references/minitest.md](references/minitest.md) | Minitest test cases, lifecycle, assertions, fixtures, doubles, Rails test helpers, parallelism | none |
 | deciding where a test belongs for a routine model, controller, job, or mailer change | [references/routine-test-placement.md](references/routine-test-placement.md) | Test placement for routine changes | `test-boundary-selection` |
 
-## Comprehensive framework handbooks
-
-The skill-local references above are the compact, standalone operating guides. When working in a full `agentic-rails-pack` repository checkout, use the [comprehensive testing handbook index](../../docs/testing/README.md) to locate deeper framework-specific guidance, then read only the relevant sections from [RSPEC.md](../../docs/testing/RSPEC.md) or [MINITEST.md](../../docs/testing/MINITEST.md). Do not load either full handbook for a routine test change when a focused skill reference is sufficient.
-
-The `docs/testing/` handbooks are repository-level documentation and are not included when an individual skill folder is installed by a skills CLI. In a standalone skill installation, use the skill-local references above.
-
 ## Test anti-patterns
 - sleep-based synchronization
 - global disable of transactional tests

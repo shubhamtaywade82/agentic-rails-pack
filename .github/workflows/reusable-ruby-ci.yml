@@ -101,7 +101,7 @@ jobs:
       - name: Audit GitHub governance
         run: ruby scripts/audit_github_governance.rb
 
-      - name: Validate skill library and testing handbooks
+      - name: Validate skill library
         run: bash bin/validate
 
       # The official Agent Skills validator, pinned to the commit
