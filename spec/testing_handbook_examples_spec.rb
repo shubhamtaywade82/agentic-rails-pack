@@ -14,68 +14,67 @@ RSpec.describe("TestingHandbookExecutableExamples") do
     Open3.capture3(RbConfig.ruby, runner_path, "--root", root)
   end
 
+  def with_temporary_examples
+    Dir.mktmpdir("testing-handbook-examples") do |root|
+      examples_source = File.join(ROOT_DIR, "docs", "testing", "examples")
+      examples_target = File.join(root, "docs", "testing", "examples")
+      FileUtils.mkdir_p(File.dirname(examples_target))
+      FileUtils.cp_r(examples_source, examples_target)
+      yield examples_target
+    end
+  end
+
+  def failing_rspec_result
+    with_temporary_examples do |examples_target|
+      failing_spec = File.join(examples_target, "rspec", "slug_normalizer_spec.rb")
+      File.write(failing_spec, <<~RUBY)
+        RSpec.describe("deliberately failing example") do
+          it("reports a failed expectation") do
+            expect(1).to(eq(2))
+          end
+        end
+      RUBY
+
+      stdout, stderr, status = run_examples(File.dirname(File.dirname(File.dirname(examples_target))))
+      output = stdout + stderr
+      [status.success?, output.include?("RSpec executable examples: FAIL"), output.include?("1 example")]
+    end
+  end
+
+  def failing_minitest_result
+    with_temporary_examples do |examples_target|
+      failing_test = File.join(examples_target, "minitest", "slug_normalizer_test.rb")
+      File.write(failing_test, <<~RUBY)
+        require "minitest/autorun"
+
+        class DeliberatelyFailingExampleTest < Minitest::Test
+          def test_reports_a_failed_assertion
+            assert_equal 1, 2
+          end
+        end
+      RUBY
+
+      root = File.dirname(File.dirname(File.dirname(examples_target)))
+      stdout, stderr, status = run_examples(root)
+      [status.success?, (stdout + stderr).include?("Minitest executable examples: FAIL"),
+       stderr.include?("Testing handbook executable examples failed.")]
+    end
+  end
+
   it "executes the curated RSpec and Minitest examples successfully" do
     stdout, stderr, status = run_examples(ROOT_DIR)
-
-    expect(status).to(be_success, "stdout:\n#{stdout}\nstderr:\n#{stderr}")
-    expect(stdout).to(include("RSpec executable examples: PASS"))
-    expect(stdout).to(include("Minitest executable examples: PASS"))
-    expect(stdout).to(include("Testing handbook executable examples passed."))
+    expect([status.success?, stdout.include?("RSpec executable examples: PASS"),
+            stdout.include?("Minitest executable examples: PASS"),
+            stdout.include?("Testing handbook executable examples passed.")]).to(
+              eq([true, true, true, true]), "stdout:\n#{stdout}\nstderr:\n#{stderr}"
+            )
   end
 
   it "returns a failing status when a curated RSpec example fails" do
-    Dir.mktmpdir("testing-handbook-examples") do |root|
-      examples_source = File.join(ROOT_DIR, "docs", "testing", "examples")
-      examples_target = File.join(root, "docs", "testing", "examples")
-      FileUtils.mkdir_p(File.dirname(examples_target))
-      FileUtils.cp_r(examples_source, examples_target)
-
-      failing_spec = File.join(examples_target, "rspec", "slug_normalizer_spec.rb")
-      File.write(
-        failing_spec,
-        <<~RUBY
-          RSpec.describe("deliberately failing example") do
-            it("reports a failed expectation") do
-              expect(1).to(eq(2))
-            end
-          end
-        RUBY
-      )
-
-      stdout, stderr, status = run_examples(root)
-
-      expect(status).not_to(be_success)
-      expect(stdout + stderr).to(include("RSpec executable examples: FAIL"))
-      expect(stdout + stderr).to(include("1 example"))
-    end
+    expect(failing_rspec_result).to(eq([false, true, true]))
   end
+
   it "returns a failing status when a curated Minitest example fails" do
-    Dir.mktmpdir("testing-handbook-examples") do |root|
-      examples_source = File.join(ROOT_DIR, "docs", "testing", "examples")
-      examples_target = File.join(root, "docs", "testing", "examples")
-      FileUtils.mkdir_p(File.dirname(examples_target))
-      FileUtils.cp_r(examples_source, examples_target)
-
-      failing_test = File.join(examples_target, "minitest", "slug_normalizer_test.rb")
-      File.write(
-        failing_test,
-        <<~RUBY
-          require "minitest/autorun"
-
-          class DeliberatelyFailingExampleTest < Minitest::Test
-            def test_reports_a_failed_assertion
-              assert_equal 1, 2
-            end
-          end
-        RUBY
-      )
-
-      stdout, stderr, status = run_examples(root)
-
-      expect(status).not_to(be_success)
-      expect(stdout + stderr).to(include("Minitest executable examples: FAIL"))
-      expect(stderr).to(include("Testing handbook executable examples failed."))
-    end
+    expect(failing_minitest_result).to(eq([false, true, true]))
   end
-
 end
