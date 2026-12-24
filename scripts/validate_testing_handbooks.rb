@@ -112,12 +112,12 @@ end
 
 def validate_framework_boundary(label, code, location, errors)
   minitest_api = /Minitest::(?:Test|Mock|Unit)|^\s*class\s+\w+Test\s*<\s*(?:ActiveSupport::TestCase|Minitest::Test)|^\s*assert(?:_[a-z]+)?\s*\(/
-  rspec_api = %r{
+  rspec_api = /
     \bRSpec\.describe\b
     |\bRSpec::(?:Expectations|Mocks)\b
     |\binstance_double\s*\(
     |\bhave_enqueued_(?:job|mail)\s*\(
-  }x
+  /x
   if label == "RSpec" && code.match?(minitest_api)
     errors << "#{location}: Minitest example/API embedded in RSpec handbook"
   elsif label == "Minitest" && code.match?(rspec_api)
