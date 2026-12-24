@@ -95,6 +95,30 @@ def verify_unconfigured_packages(workspace, checks)
            selected == "vanilla-rails-monolith")
 end
 
+def verify_isolated_engine_candidate(workspace, checks)
+  root = File.join(workspace, "isolated-engines")
+  make_rails_app(root)
+  %w[billing catalog].each do |name|
+    engine = File.join(root, "engines", name, "lib", name)
+    FileUtils.mkdir_p(engine)
+    namespace = name.capitalize
+    File.write(
+      File.join(engine, "engine.rb"),
+      "module #{namespace}; class Engine < Rails::Engine; isolate_namespace #{namespace}; end; end\\n",
+    )
+  end
+  result = architecture_report(root)
+  selection = result.fetch("profile_selection")
+  candidate = selection.fetch("candidate_profiles").any? do |item|
+    item["id"] == "modular-monolith" && item["kind"] == "base_candidate" &&
+      item["confidence"] == "medium"
+  end
+  assert(checks, "isolated engines remain a candidate without package ownership evidence",
+         selection["status"] == "provisional" &&
+           selection.dig("base_profile", "id") == "vanilla-rails-monolith" &&
+           candidate)
+end
+
 def verify_incomplete_archspec(workspace, checks)
   root = File.join(workspace, "incomplete-layers")
   make_rails_app(root)
@@ -267,6 +291,7 @@ Dir.mktmpdir("rails-architecture-profile-") do |workspace|
   verify_packwerk_profile(workspace, checks)
   verify_unconfigured_packages(workspace, checks)
   verify_incomplete_archspec(workspace, checks)
+  verify_isolated_engine_candidate(workspace, checks)
   verify_ambiguous_apps(workspace, checks)
   verify_declared_overlay(workspace, checks)
   verify_matching_declaration(workspace, checks)
