@@ -56,7 +56,7 @@ RSpec.describe("TestingHandbookSystem") do
   it("rejects a README and handbook version mismatch") do
     result = validator_rejects_edit?("README.md", "does not match README release") do |text|
       text.sub(/\*\*Current documentation release: \d+\.\d+\.\d+\*\*/,
-               "**Current documentation release: 0.0.0**")
+               "**Current documentation release: 0.0.0**",)
     end
     expect(result).to(be(true))
   end
@@ -81,7 +81,6 @@ RSpec.describe("TestingHandbookSystem") do
     end
     expect(result).to(be(true))
   end
-
 
   it("executes the RSpec and Minitest handbook examples in the Ruby CI matrix") do
     expect(ci_workflow_runs_handbook_examples?).to(be(true))
