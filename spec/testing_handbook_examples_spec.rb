@@ -45,7 +45,7 @@ RSpec.describe("TestingHandbookExecutableExamples") do
       stdout, stderr, status = run_examples(root)
 
       expect(status).not_to(be_success)
-      expect(stderr).to(include("RSpec executable examples: FAIL"))
+      expect(stdout + stderr).to(include("RSpec executable examples: FAIL"))
       expect(stdout + stderr).to(include("1 example"))
     end
   end
