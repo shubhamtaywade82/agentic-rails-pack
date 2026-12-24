@@ -54,7 +54,7 @@ module RubyAgentSkills
     def declaration_error_report(root, declaration, discovery, runtime, validation, path)
       empty_report(root, "invalid_declaration", declaration["errors"]).merge(
         "signals" => discovery["signals"], "runtime_context" => runtime,
-        "catalog_validation" => validation, "declaration_path" => relative_path(root, path),
+        "catalog_validation" => validation, "declaration_path" => relative_path(root, path)
       )
     end
 
@@ -67,7 +67,7 @@ module RubyAgentSkills
     def empty_report(root, status, errors)
       selection = {
         "status" => status, "base_profile" => nil, "overlays" => [],
-        "candidate_profiles" => [], "signals" => [], "conflicts" => [], "warnings" => errors,
+        "candidate_profiles" => [], "signals" => [], "conflicts" => [], "warnings" => errors
       }
       { "schema_version" => 1, "repository" => { "root" => root, "is_rails_application" => false,
                                                  "nested_rails_applications" => [] },
@@ -80,12 +80,12 @@ module RubyAgentSkills
     end
 
     def nested_rails_app_roots(root)
-      %w[apps services].flat_map do |folder|
+      %w[apps services].flat_map { |folder|
         Dir.glob(File.join(root, folder, "*/config/application.rb")).filter_map { |path|
           app_root = File.dirname(path, 2)
           app_root if File.file?(File.join(app_root, "Gemfile"))
         }
-      end.uniq.sort
+      }.uniq.sort
     end
 
     def signal(id, confidence, paths, interpretation)
