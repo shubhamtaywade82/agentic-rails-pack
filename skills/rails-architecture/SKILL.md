@@ -200,6 +200,7 @@ The traditional thin-controller/richer-domain guidance is useful, but do not tur
 |---|---|---|---|
 | evaluating modular monoliths, bounded contexts, data ownership, extraction readiness, or ADR tradeoffs | [references/staff-principal-tradeoffs.md](references/staff-principal-tradeoffs.md) | 10-step architecture sequence, bounded contexts vs shared kernels, extraction criteria, CI dependency-direction check | `architecture-problem-statement`, `bounded-context-contract`, `modular-monolith-boundary`, `data-ownership-contract`, `shared-kernel-contract`, `application-service-boundary` |
 | reviewing RailsBestPractices smells across controllers, models, views, routes, dead code, and modern Rails equivalents | [references/rails-code-quality-review.md](references/rails-code-quality-review.md) | Controller/model/view/route/dead-code checks, historical rule adaptation, and `PlaceOrder` split example | `request-flow`, `dependency-direction-contract` |
+| discovering the consumer's architecture profile before planning a cross-layer change | [Rails Architecture Profile Resolution](../../docs/RAILS_ARCHITECTURE_PROFILE_RESOLUTION.md) | Explicit declaration, filesystem and boundary signals, confidence, ambiguity states, effective standards, and enforcement-plan output | `dependency-direction-contract`, `modular-monolith-boundary` |
 
 ## Agent review checklist
 
