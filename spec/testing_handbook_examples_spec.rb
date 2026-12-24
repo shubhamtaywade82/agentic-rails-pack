@@ -25,7 +25,7 @@ RSpec.describe("TestingHandbookExecutableExamples") do
   end
 
   def failing_rspec_result
-    with_temporary_examples do |examples_target|
+    with_temporary_examples do |root, examples_target|
       failing_spec = File.join(examples_target, "rspec", "slug_normalizer_spec.rb")
       File.write(failing_spec, <<~RUBY)
         RSpec.describe("deliberately failing example") do
@@ -35,7 +35,7 @@ RSpec.describe("TestingHandbookExecutableExamples") do
         end
       RUBY
 
-      stdout, stderr, status = run_examples(File.dirname(File.dirname(File.dirname(examples_target))))
+      stdout, stderr, status = run_examples(root)
       output = stdout + stderr
       [status.success?, output.include?("RSpec executable examples: FAIL"), output.include?("1 example")]
     end
