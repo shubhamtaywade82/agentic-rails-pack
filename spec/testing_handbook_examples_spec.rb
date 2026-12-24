@@ -17,7 +17,7 @@ RSpec.describe("TestingHandbookExecutableExamples") do
   it "executes the curated RSpec and Minitest examples successfully" do
     stdout, stderr, status = run_examples(ROOT_DIR)
 
-    expect(status).to(be_success), "stdout:\n#{stdout}\nstderr:\n#{stderr}"
+    expect(status).to(be_success, "stdout:\n#{stdout}\nstderr:\n#{stderr}")
     expect(stdout).to(include("RSpec executable examples: PASS"))
     expect(stdout).to(include("Minitest executable examples: PASS"))
     expect(stdout).to(include("Testing handbook executable examples passed."))
