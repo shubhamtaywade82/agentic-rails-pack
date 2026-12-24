@@ -8,7 +8,7 @@ module RubyAgentSkills
       controllers = Dir.glob(File.join(root, "app/controllers/api/**/*.rb"))
       routes_path = File.join(root, "config/routes.rb")
       route_api = File.file?(routes_path) &&
-        File.read(routes_path, encoding: "UTF-8").match?(/\\bnamespace\\s+:api\\b|\\bscope\\s+:api\\b/)
+        File.read(routes_path, encoding: "UTF-8").match?(/\bnamespace\s+:api\b|\bscope\s+:api\b/)
       openapi_paths = openapi_files(root)
       webhook_paths = webhook_files(root)
       evidence = {
@@ -29,7 +29,7 @@ module RubyAgentSkills
     def signed_webhook?(paths)
       paths.any? do |path|
         content = File.read(path, encoding: "UTF-8")
-        content.match?(/signature|\\bHMAC\\b|verify.*payload|verify.*webhook/i)
+        content.match?(/signature|\bHMAC\b|verify.*payload|verify.*webhook/i)
       end
     end
 
