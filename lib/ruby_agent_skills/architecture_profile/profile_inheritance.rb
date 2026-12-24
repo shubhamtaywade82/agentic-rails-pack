@@ -37,8 +37,8 @@ module RubyAgentSkills
       return unless inherited
       return unless REQUIREMENT_RANK.fetch(requirement["level"]) < REQUIREMENT_RANK.fetch(inherited["level"])
 
-      message = "#{PROFILE_CATALOG}: #{profile_id} downgrades inherited #{rule_id} " \
-        "from #{inherited['level']} to #{requirement['level']}"
+      message = "#{PROFILE_CATALOG}: #{profile_id} downgrades inherited #{rule_id}"
+      message << " from #{inherited['level']} to #{requirement['level']}"
       errors << message
     end
 
