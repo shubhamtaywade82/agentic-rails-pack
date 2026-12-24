@@ -117,6 +117,10 @@ skills/rails-active-record/
 
 `scripts/validate_skills.rb` enforces the budget from the Agent Skills specification: at most 500 lines and about 5,000 estimated tokens per `SKILL.md`, reference files at most 500 lines, directly under `references/`, never linking to another reference, and every reference linked from `SKILL.md`. The repository target of 350 lines / about 3,500 tokens is reported but not enforced. Patterns stay in the shared `patterns/` catalog; a skill names the pattern to consult rather than copying it.
 
+### Comprehensive Rails testing handbooks
+
+The `rails-test-engineering` skill is supported by complete, framework-specific testing handbooks maintained in [docs/testing](docs/testing/README.md). The [coverage index](docs/testing/README.md) maps testing concerns to the corresponding [RSpec guide](docs/testing/RSPEC.md) and [Minitest guide](docs/testing/MINITEST.md). These long-form references supplement—not replace—the concise, skill-local references used for progressive disclosure. They are available in a full repository checkout and are not copied by an individual-skill installation.
+
 ### Current validated inventory
 
 | Capability | Count |
