@@ -5,92 +5,80 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-RSpec.describe "testing handbook validator" do
-  let(:repository_root) { Dir.mktmpdir("testing-handbook-validator") }
-  let(:validator_path) { File.expand_path("../scripts/validate_testing_handbooks.rb", __dir__) }
+module TestingHandbookValidatorSupport
+  VALIDATOR = File.join(ROOT_DIR, "scripts", "validate_testing_handbooks.rb")
 
-  before do
-    docs_dir = File.join(repository_root, "docs", "testing")
+  def with_validator_workspace
+    Dir.mktmpdir("testing-handbook-validator") do |root|
+      write_validator_fixture(root)
+      yield(root)
+    end
+  end
+
+  def write_validator_fixture(root)
+    docs_dir = File.join(root, "docs", "testing")
     FileUtils.mkdir_p(docs_dir)
-
     File.write(
       File.join(docs_dir, "README.md"),
-      <<~MARKDOWN
-        # Testing documentation
-
-        **Current documentation release: 1.0.0**
-
-        RSpec and Minitest references.
-      MARKDOWN
+      "# Testing documentation\n\n**Current documentation release: 1.0.0**\n\nRSpec and Minitest references.\n",
     )
-
     %w[RSPEC MINITEST].each do |framework|
       File.write(
         File.join(docs_dir, "#{framework}.md"),
-        <<~MARKDOWN
-          # #{framework} testing guide
-
-          > **Version:** 1.0.0
-
-          ## 1. Purpose and boundaries
-
-          Framework-specific testing guidance.
-        MARKDOWN
+        "# #{framework} testing guide\n\n> **Version:** 1.0.0\n\n## 1. Purpose and boundaries\n\nGuidance.\n",
       )
     end
-
-    File.write(
-      File.join(repository_root, "Gemfile.lock"),
-      <<~LOCK
-        GEM
-          specs:
-            rspec-core (3.13.7)
-      LOCK
-    )
+    File.write(File.join(root, "Gemfile.lock"), "GEM\n  specs:\n    rspec-core (3.13.7)\n")
   end
 
-  after do
-    FileUtils.remove_entry(repository_root) if File.directory?(repository_root)
+  def run_standalone_validator(root)
+    Open3.capture3(RbConfig.ruby, VALIDATOR, "--root", root)
   end
 
-  it "runs successfully in a fresh Ruby process without ambient Set loading" do
-    stdout, stderr, status = Open3.capture3(
-      RbConfig.ruby,
-      validator_path,
-      "--root",
-      repository_root
-    )
-
-    expect(status).to be_success, "stdout:\n#{stdout}\nstderr:\n#{stderr}"
-    expect(stdout).to include("Testing handbook validation passed.")
-  end
-  it "rejects duplicate headings that create ambiguous generated anchors" do
-    handbook_path = File.join(repository_root, "docs", "testing", "RSPEC.md")
-    File.write(
-      handbook_path,
-      File.read(handbook_path) + "\n## Repeated topic\n\n## Repeated topic\n"
-    )
-
-    _stdout, stderr, status = Open3.capture3(
-      RbConfig.ruby, validator_path, "--root", repository_root
-    )
-
-    expect(status).not_to be_success
-    expect(stderr).to include("duplicate heading anchor")
-    expect(stderr).to include("repeated-topic")
+  def validator_succeeds_standalone?(root)
+    stdout, _stderr, status = run_standalone_validator(root)
+    status.success? && stdout.include?("Testing handbook validation passed.")
   end
 
-  it "rejects broken relative Markdown links in the handbooks and README" do
-    readme_path = File.join(repository_root, "docs", "testing", "README.md")
-    File.write(readme_path, File.read(readme_path) + "\n[Missing](DOES_NOT_EXIST.md)\n")
-
-    _stdout, stderr, status = Open3.capture3(
-      RbConfig.ruby, validator_path, "--root", repository_root
-    )
-
-    expect(status).not_to be_success
-    expect(stderr).to include("broken local Markdown link")
-    expect(stderr).to include("DOES_NOT_EXIST.md")
+  def validator_rejects_edit?(relative_path, message, appendix)
+    with_validator_workspace do |root|
+      path = File.join(root, "docs", "testing", relative_path)
+      File.write(path, File.read(path) + appendix)
+      _stdout, stderr, status = run_standalone_validator(root)
+      !status.success? && stderr.include?(message)
+    end
   end
 
+  def duplicate_heading_rejected?(message)
+    validator_rejects_edit?("RSPEC.md", message, "\n## Repeated topic\n\n## Repeated topic\n")
+  end
+
+  def broken_link_rejected?(message)
+    validator_rejects_edit?("README.md", message, "\n[Missing](DOES_NOT_EXIST.md)\n")
+  end
+end
+
+RSpec.describe("TestingHandbookValidator") do
+  include TestingHandbookValidatorSupport
+
+  it("runs successfully in a fresh Ruby process without ambient Set loading") do
+    result = with_validator_workspace { |root| validator_succeeds_standalone?(root) }
+    expect(result).to(be(true))
+  end
+
+  it("rejects duplicate headings that create ambiguous generated anchors") do
+    expect(duplicate_heading_rejected?("duplicate heading anchor")).to(be(true))
+  end
+
+  it("names the duplicated heading slug in the error") do
+    expect(duplicate_heading_rejected?("repeated-topic")).to(be(true))
+  end
+
+  it("rejects broken relative Markdown links in the handbooks and README") do
+    expect(broken_link_rejected?("broken local Markdown link")).to(be(true))
+  end
+
+  it("names the broken Markdown link target in the error") do
+    expect(broken_link_rejected?("DOES_NOT_EXIST.md")).to(be(true))
+  end
 end
