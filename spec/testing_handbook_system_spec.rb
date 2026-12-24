@@ -47,8 +47,8 @@ RSpec.describe("TestingHandbookSystem") do
 
   it("rejects a README and handbook version mismatch") do
     result = validator_rejects_edit?("README.md", "does not match README release") do |text|
-      text.sub("Current documentation release: 2.42.0",
-               "Current documentation release: 2.41.0")
+      text.sub(/\*\*Current documentation release: \d+\.\d+\.\d+\*\*/,
+               "**Current documentation release: 0.0.0**")
     end
     expect(result).to(be(true))
   end
