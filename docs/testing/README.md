@@ -1,6 +1,6 @@
 # Testing Documentation for `agentic-rails-pack`
 
-**Current documentation release: 2.44.0** · Last reviewed: 2026-12-24
+**Current documentation release: 2.45.0** · Last reviewed: 2026-12-24
 
 This directory contains the maintained, consolidated testing references for Ruby and Rails. The handbooks are deliberately framework-specific: use the RSpec guide for RSpec syntax and the Minitest guide for Minitest syntax. Do not introduce a second test framework into a repository merely because both references are available.
 
@@ -9,7 +9,7 @@ This directory contains the maintained, consolidated testing references for Ruby
 | [RSPEC.md](RSPEC.md) | RSpec Core, Expectations, Mocks, RSpec Rails, Rails integration types, reusable Ruby gems, engines, and the testing integrations covered in the index below. |
 | [MINITEST.md](MINITEST.md) | Minitest assertions, lifecycle, mocks/stubs, Rails test cases, reusable contract modules, gems, engines, and the corresponding Rails testing integrations. |
 
-## Current release — 2.44.0
+## Current release — 2.45.0
 
 This release adds a curated, isolated-execution suite for representative RSpec and Minitest examples, plus a runner that reports each framework independently and propagates failures. It also records the v2.43 validator hardening for standalone execution, local Markdown link integrity, and duplicate heading anchors. The curated suite is deliberately small and dependency-light; it does not claim that Rails- or adapter-dependent snippets have been executed.
 
@@ -64,6 +64,43 @@ The handbook section numbers intentionally differ because the introductory RSpec
 | Advanced test-data reliability and reference-dataset lifecycle | [70](RSPEC.md#70-advanced-test-data-reliability-reproducibility-and-reference-dataset-lifecycle) | [71](MINITEST.md#71-advanced-test-data-reliability-reproducibility-and-reference-dataset-lifecycle) |
 | Final testing coverage assessment and release governance | [71](RSPEC.md#71-final-testing-coverage-assessment-release-gates-and-maintenance-governance) | [72](MINITEST.md#72-final-testing-coverage-assessment-release-gates-and-maintenance-governance) |
 | Sources/provenance and change log | [72–73](RSPEC.md#72-sources-and-provenance) | [73–74](MINITEST.md#73-sources-and-provenance) |
+
+## Coverage audit — 2.45.0
+
+This audit separates **topic documentation** from **runtime evidence**. A topic is considered documented when its behavior, test boundary, failure paths, and review guidance are addressed in the relevant framework handbook. That does not mean every example has been executed against every Rails version, database, browser, queue, cache, or external adapter.
+
+| Coverage domain | RSpec handbook | Minitest handbook | Evidence classification |
+|---|---|---|---|
+| Test structure, assertions/expectations, doubles, setup, isolation, TDD | Sections 1–14 | Sections 1–15 | Documented; curated pure-Ruby example baseline |
+| Services, jobs, mailers, HTTP boundaries, persistence, transactions, idempotency | Sections 15–19 | Sections 16–20 | Documented; application/adapter execution is consumer-dependent |
+| Review quality, flakiness, performance, coverage, mutation, property and fuzz testing | Sections 20–23 | Sections 21–24 | Documented; optional tooling must be verified in the consumer bundle |
+| Authentication, authorization, privacy, browser/API security | Sections 24–25 and 43–44 | Sections 25–26 and 44–45 | Documented; security claims require host-application tests |
+| Rails feature integrations: Cable, Storage, Mailbox, Mailer, GraphQL, caching, Turbo, webhooks | Sections 26 and 47–55 | Sections 27 and 48–56 | Documented; Rails and adapter versions are consumer-dependent |
+| Database lifecycle, migrations, sharding, query/performance contracts | Sections 18, 32, 41–42, 56–59 | Sections 19, 33, 42–43, 57–60 | Documented; production database semantics require adapter verification |
+| Gems, engines, public contracts, boot/reload, CLI and Rake | Sections 28–29, 31, 60–62 | Sections 29–30, 32, 61–63 | Documented; package and host-app execution is consumer-dependent |
+| CI, parallelism, compatibility, accessibility, feature rollout | Sections 27, 30, 39, 63–67 | Sections 28, 31, 40, 64–68 | Documented; consuming-project pipeline evidence is required |
+| Documentation quality, reusable test architecture, data reliability, release governance | Sections 68–71 | Sections 69–72 | Documented; reviewed as framework-specific guidance |
+
+### Findings and explicit gaps
+
+- **No major testing domain is absent from the top-level inventories.** Both handbooks cover unit and integration boundaries, Rails features, data/persistence, asynchronous and distributed behavior, security/privacy, operational behavior, suite quality, and release governance. The framework-specific section numbers intentionally diverge.
+- **Executable-example breadth is narrow.** The curated suite exercises one deterministic pure-Ruby subject in each framework. It proves the basic runner and failure-propagation path; it does not runtime-verify the Rails, database, browser, queue, storage, mail, cache, concurrency, security, or distributed-system examples.
+- **Consumer-version coverage remains open.** The pack lockfile identifies RSpec Core 3.13.2, but RSpec Rails compatibility is determined by the consuming Rails/RSpec Rails bundle. Minitest is not a direct dependency of this pack; its installed version must be read from the consumer's lockfile/runtime.
+- **Optional test-tool coverage is conditional.** Mutant, PropCheck, VCR, WebMock, Capybara, FactoryBot, Appraisal, and adapter-specific integrations must be validated against the versions actually installed by a consuming application.
+- **Cross-framework parity is conceptual, not syntactic.** The boundary map aligns the behavior being tested; it does not assert that RSpec matchers/hooks/shared examples and Minitest assertions/setup/teardown/parallelization are interchangeable.
+- **Host-application verification is deferred by design.** A standalone handbook runner cannot prove application-specific factories, authentication helpers, database constraints, browser drivers, or production adapter semantics.
+
+### Gap disposition
+
+| Gap | Classification | Required evidence before claiming closure |
+|---|---|---|
+| Broader executable coverage beyond pure Ruby | Deferred | Add focused, isolated examples for additional framework behaviors and execute them in CI |
+| Rails/RSpec Rails/Minitest compatibility matrix | Consumer-dependent | Run against named, supported dependency sets and record the exact versions |
+| Database, queue, cache, storage, mail and browser adapter behavior | Consumer-dependent | Adapter-specific integration tests in a consuming Rails application |
+| Optional property/mutation/HTTP/browser tooling | Consumer-dependent | Lockfile-backed installation and focused runtime checks |
+| One-to-one RSpec/Minitest syntax mapping | Not a goal | Preserve separate framework-native guidance; compare observable contracts only |
+
+The next quality-gate iteration should improve the evidence pipeline and make the distinction between documentation coverage, isolated execution, application execution, and adapter verification machine-checkable. It should not inflate the handbooks with duplicate pattern chapters merely to make the section counts match.
 
 ## Framework boundary map
 
@@ -130,6 +167,7 @@ Repository-specific workflow rules belong in the executable skill and focused pa
 
 | Version | Summary |
 |---|---|
+| **2.45.0** | Audited RSpec/Minitest topic coverage against framework-specific section inventories; documented the distinction between topic coverage, curated runtime evidence, consumer-version compatibility, and adapter-dependent verification. |
 | **2.44.0** | Added isolated executable RSpec and Minitest example suites, separate-process execution, failure propagation, and a CI regression spec; clarified the boundary between curated executable examples and illustrative/application-dependent snippets. |
 | **2.43.0** | Hardened the handbook validator: standalone Ruby startup, relative local Markdown link checks, and duplicate heading-anchor detection with regression coverage. |
 | **2.42.0** | Final completeness and release-governance review: risk-based behavior inventory, test-layer mapping, negative/boundary/recovery paths, async/distributed contracts, security/privacy, coverage/mutation interpretation, CI evidence, and unresolved-gap register. |
@@ -282,6 +320,12 @@ RSpec and Minitest testing only. General Ruby/Rails implementation, application 
 - The standalone handbook validator and its regression coverage are included in the main branch.
 - Local Markdown destinations are checked across the three handbooks; duplicate generated heading anchors are checked within their parent section.
 - GitHub Actions passed the repository Ruby CI matrix for Ruby 3.2, 3.3, and 3.4 on main after the validator change.
+
+## 2.45.0 validation
+
+- Audited all top-level RSpec and Minitest testing domains and reconciled the coverage index with their framework-specific section numbering.
+- Classified evidence separately as documented, curated isolated execution, consumer-application execution, or adapter verification.
+- Recorded deferred runtime and dependency-matrix gaps; no Rails/adapter execution is inferred from pure-Ruby examples.
 
 ## 2.44.0 validation
 
