@@ -1,6 +1,6 @@
 # Testing Documentation for `agentic-rails-pack`
 
-**Current documentation release: 2.42.0** · Last reviewed: 2026-12-24
+**Current documentation release: 2.44.0** · Last reviewed: 2026-12-24
 
 This directory contains the maintained, consolidated testing references for Ruby and Rails. The handbooks are deliberately framework-specific: use the RSpec guide for RSpec syntax and the Minitest guide for Minitest syntax. Do not introduce a second test framework into a repository merely because both references are available.
 
@@ -9,9 +9,9 @@ This directory contains the maintained, consolidated testing references for Ruby
 | [RSPEC.md](RSPEC.md) | RSpec Core, Expectations, Mocks, RSpec Rails, Rails integration types, reusable Ruby gems, engines, and the testing integrations covered in the index below. |
 | [MINITEST.md](MINITEST.md) | Minitest assertions, lifecycle, mocks/stubs, Rails test cases, reusable contract modules, gems, engines, and the corresponding Rails testing integrations. |
 
-## Current release — 2.42.0
+## Current release — 2.44.0
 
-This release adds final completeness and release-governance review: risk-based behavior inventory, test-layer mapping, negative/boundary/recovery paths, async/distributed contracts, security/privacy, coverage/mutation interpretation, CI evidence, and unresolved-gap register. It completes the planned consolidation cycle by making coverage and maintenance decisions explicit. RSpec examples remain in `RSPEC.md`; Minitest examples remain in `MINITEST.md`.
+This release adds a curated, isolated-execution suite for representative RSpec and Minitest examples, plus a runner that reports each framework independently and propagates failures. It also records the v2.43 validator hardening for standalone execution, local Markdown link integrity, and duplicate heading anchors. The curated suite is deliberately small and dependency-light; it does not claim that Rails- or adapter-dependent snippets have been executed.
 
 ## v2.31 review outcome (historical snapshot)
 
@@ -95,6 +95,18 @@ Do not mechanically translate `expect(...).to` into `assert_*` by name alone. Pr
 
 The pack's checked-in lockfile resolves RSpec Core **3.13.2** and `rubocop-rspec` **3.10.2**. It does not currently list Minitest as a direct dependency. `MINITEST.md` is a consumer reference for Minitest-based Ruby/Rails applications, not a recommendation to add Minitest to the pack.
 
+## Executable example suite
+
+Run the curated, dependency-light examples from the repository root:
+
+```bash
+bundle exec ruby scripts/execute_testing_handbook_examples.rb
+```
+
+The runner launches RSpec and Minitest in separate Ruby processes and returns a non-zero exit status if either framework's examples fail. The shared subject is [slug_normalizer.rb](examples/slug_normalizer.rb), with framework-specific suites in [RSpec](examples/rspec/slug_normalizer_spec.rb) and [Minitest](examples/minitest/slug_normalizer_test.rb). The runner is also exercised by `spec/testing_handbook_examples_spec.rb`, which checks success reporting and failure propagation.
+
+This is a curated executable baseline, not a blanket claim that every fenced snippet in either handbook is runnable. Continue to label other examples according to the evidence hierarchy in the framework-specific documentation: syntax-checked, isolated-executed, application-executed, adapter-verified, or illustrative.
+
 ## Documentation quality gate
 
 Before adding or changing guidance:
@@ -118,6 +130,8 @@ Repository-specific workflow rules belong in the executable skill and focused pa
 
 | Version | Summary |
 |---|---|
+| **2.44.0** | Added isolated executable RSpec and Minitest example suites, separate-process execution, failure propagation, and a CI regression spec; clarified the boundary between curated executable examples and illustrative/application-dependent snippets. |
+| **2.43.0** | Hardened the handbook validator: standalone Ruby startup, relative local Markdown link checks, and duplicate heading-anchor detection with regression coverage. |
 | **2.42.0** | Final completeness and release-governance review: risk-based behavior inventory, test-layer mapping, negative/boundary/recovery paths, async/distributed contracts, security/privacy, coverage/mutation interpretation, CI evidence, and unresolved-gap register. |
 | **2.41.0** | Advanced test-data reliability: minimal datasets, reference-data lifecycle, deterministic factories/fixtures, persistence semantics, time/locale identity, tenant/shard/worker isolation, anonymized production-shaped data, cleanup, and reproducibility. |
 | **2.40.0** | Test architecture and reusable patterns: test-boundary selection, shared examples/contracts, support-helper design, verifying doubles/fakes, lifecycle cleanup, adapter-specific contracts, and anti-overengineering guidance. |
@@ -261,3 +275,16 @@ RSpec and Minitest testing only. General Ruby/Rails implementation, application 
 - Bash/shell and YAML examples were parsed with local tools where applicable.
 - The release archive contains exactly `README.md`, `RSPEC.md`, and `MINITEST.md` and passed ZIP integrity verification.
 - These are static documentation checks; runtime behavior remains subject to verification in the consuming application's locked Rails, RSpec, Minitest, database, and external-adapter environment.
+
+
+## 2.43.0 validation
+
+- The standalone handbook validator and its regression coverage are included in the main branch.
+- Local Markdown destinations are checked across the three handbooks; duplicate generated heading anchors are checked within their parent section.
+- GitHub Actions passed the repository Ruby CI matrix for Ruby 3.2, 3.3, and 3.4 on main after the validator change.
+
+## 2.44.0 validation
+
+- The curated Minitest example suite passed locally under Minitest 5.20.0: 3 runs, 3 assertions, 0 failures.
+- The shared Ruby example, Minitest suite, RSpec suite, runner, and runner regression spec are syntax-checked with Ruby 3.3.8.
+- RSpec runtime execution and the full repository CI matrix are pending this change's pull-request checks; no Rails application or production adapter execution is claimed.
