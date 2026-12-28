@@ -24,6 +24,22 @@ This file is a Claude Code pointer. The canonical contract lives in `AGENTS.md`.
 @import ./path/to/agentic-rails-pack/AGENTS.md
 ```
 
+## Claude Code operating layer (this repository)
+
+This repository ships a Claude Code operating layer under `.claude/`:
+- `.claude/skills/agentic-task/SKILL.md` — outcome-first delegation workflow.
+- `.claude/skills/verify/SKILL.md` — deterministic verification ladder.
+- `.claude/skills/implementation-review/SKILL.md` — evidence-based review.
+- `.claude/agents/` — investigator, implementer, independent-reviewer.
+- `.claude/settings.json` — permissions and PreToolUse guard (no broad auto-approval).
+- `scripts/agent-verification/` — deterministic verification scripts.
+- `docs/agentic-coding-guide.md` — full agentic coding reference (keep out of CLAUDE.md).
+
+Operating conventions:
+- Persistent instructions stay short here; detailed procedures live in skills.
+- Increase delegation scope only as verification strength increases.
+- Human approval remains mandatory for commits, pushes, merges, deploys.
+
 ## Skill content standard (binding for any change)
 
 Every `SKILL.md` in this pack must:
