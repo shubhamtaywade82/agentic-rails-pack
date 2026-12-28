@@ -1,3 +1,11 @@
+## Iteration 216 — Uploaded engineering-source coverage and agentic coding knowledge index
+
+- Adds `docs/AGENTIC_CODING_KNOWLEDGE_INDEX.md` as a maintainer navigation layer for the agentic coding guide, skill router, Ruby/Rails domain skills, pattern catalog, test handbooks, source maps, and validation entry points. It does not create a duplicate skill or competing operational rulebook.
+- Extends `docs/SOURCE_COVERAGE.md` with mappings for the uploaded Clean Ruby, Design Patterns in Ruby, Dive Into Design Patterns, Dive Into Refactoring, Pro Active Record, Learn Rails 6, and code-reasoning/benchmark sources to their existing skill, pattern, test, and evaluation owners. Java examples and historical Rails/Active Record material are explicitly marked as conceptual/version-bounded.
+- Adds an engineering knowledge provenance entry point to README and aligns the book reference map's current-facing identity with `agentic-rails-pack`, retaining historical names only as historical references.
+- Advances the current milestone in `docs/ITERATIONS.md`. No skill, pattern, evaluation, manifest entry, or inventory count is added in this iteration.
+- Verification status: GitHub file writes and targeted content read-backs completed. The local `bin/validate` gate and repository test suite have not been run in this GitHub-only editing session.
+
 ## Iteration 215 — Version-aware Rails Minitest consumer evaluation
 
 - Complete the existing Minitest consumer reference/evaluation wiring under `rails-test-engineering`; no duplicate skill or framework suite is introduced.
