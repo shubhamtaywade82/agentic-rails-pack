@@ -15,7 +15,8 @@
       "Bash(ls *)",
       "Bash(cat *)"
     ],
-    "deny": [
+    "deny": [],
+    "ask": [
       "Bash(git push *)",
       "Bash(git push)",
       "Bash(git reset --hard *)",
@@ -24,9 +25,7 @@
       "Bash(rm -rf *)",
       "Bash(sudo *)",
       "Bash(curl * | sh)",
-      "Bash(wget * | sh)"
-    ],
-    "ask": [
+      "Bash(wget * | sh)",
       "Bash(git commit *)",
       "Bash(git merge *)",
       "Bash(git rebase *)",
