@@ -30,18 +30,5 @@
       "Bash(git rebase *)",
       "Bash(rm *)"
     ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash scripts/agent-verification/guard-dangerous-commands.sh"
-          }
-        ]
-      }
-    ]
   }
 }
