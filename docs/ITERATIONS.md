@@ -766,3 +766,7 @@ Adds the six remaining `rails-adversarial` fixtures from issue #94: unsafe migra
 ## Iteration 215 — Version-aware Rails Minitest consumer evaluation
 
 Iteration 215 completes the Minitest consumer reference and benchmark wiring under `rails-test-engineering`. It documents Minitest 5 versus Minitest 6 mock/stub packaging, adds a Minitest 6 consumer fixture/reference solution, extends the verifier and system-spec guard, and corrects the executable TDD example spec's lint issues. The pack's own implementation tests remain RSpec-only.
+
+## Iteration 216 — Uploaded engineering-source coverage and agentic coding knowledge index
+
+Adds a maintainer-facing knowledge index at `docs/AGENTIC_CODING_KNOWLEDGE_INDEX.md), linking the agentic coding guide, router, existing Ruby/Rails skills, design-pattern catalog, RSpec/Minitest handbooks, source maps, and validation commands. Extends `docs/SOURCE_COVERAGE.md` to map the newly uploaded Clean Ruby, object-design, design-pattern, refactoring, Active Record, Rails 6, and code-reasoning material to existing owners, with historical/version boundaries. Adds a README provenance entry point and clarifies the current repository identity in the book reference map. No skills, patterns, evaluations, manifest entries, or inventory counts are added; operational rules remain in their existing owners. Details are in `CHANGELOG.md` under Iteration 216.
