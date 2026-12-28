@@ -109,6 +109,70 @@ The book-derived benchmark family is evals/ruby-workshop and benchmarks/ruby-wor
 | Cypress and end-to-end testing | rails-test-engineering and the appropriate frontend skills |
 | Version caveat | The 2nd edition is Rails 7-era and discusses React 17. Use architecture comparisons, but check current Rails guides, installed package versions, asset configuration, and test setup before applying commands or APIs. |
 
+## Additional uploaded source set — Clean Ruby, design patterns, refactoring, and Active Record
+
+This section maps the additional source material supplied for the Agentic AI Coding Master Knowledge Base into the existing pack. It extends the provenance map; it does not create a second set of operational rules. The owning skill, pattern, router, and evaluation contracts remain authoritative.
+
+### Clean Ruby and object design
+
+| Source | Concepts supported | Existing owner |
+|---|---|---|
+| *Clean Ruby* (Carleton DiLeo, 2019) | naming, readable methods, parameter/return contracts, boolean logic, focused classes, TDD, incremental refactoring | `ruby-clean-code`, `ruby-method-design`, `ruby-boolean-logic`, `ruby-tdd-refactoring` |
+| *Practical Object-Oriented Design* (Sandi Metz, 2nd ed., 2019) | responsibility assignment, dependencies, public messages, duck typing, roles, inheritance, composition, cost-effective tests | `ruby-oop`, `ruby-dependency-injection`, `ruby-object-composition`, `ruby-api-design`, `ruby-tdd-refactoring` |
+| *Design Patterns in Ruby* (uploaded PDF) | pattern selection, collaboration, role-based behavior, object creation, structural and behavioral composition | Existing `patterns/ruby-design/` catalog and the relevant Ruby design skills |
+| *Dive Into Design Patterns* (Alexander Shvets, 2019; uploaded archive/source collection) | creational, structural, and behavioral pattern families; trade-offs and applicability | Existing pattern catalog; only patterns with an explicit Ruby/Rails implementation contract should be added to the pack catalog |
+| *Dive Into Refactoring* (Alexander Shvets, 2019; Java examples) | code-smell recognition, composing methods, moving responsibilities, conditional simplification, safe refactoring sequences | `ruby-clean-code`, `ruby-tdd-refactoring`, `ruby-oop`; source language is Java, so adapt concepts rather than copying syntax |
+| *Ruby - Code Reasoning & Benchmark* (uploaded PDF) | specification interpretation, algorithmic correctness, edge cases, complexity constraints, performance reasoning and code evaluation | Existing algorithm skills, `ruby-tdd-refactoring`, evaluation fixtures/verifiers; treat assessment-specific criteria as such, not universal Rails rules |
+
+### Design-pattern families and destination
+
+The pack already contains concrete Ruby pattern implementations under `patterns/ruby-design/`, including adapter, application-service, builder, command-object, composition-over-inheritance, decorator, dependency-injection, facade, factory, null-object, policy-object, repository, service-composition, service-object, specification, state-object, strategy-object, and value-object. The uploaded pattern sources are therefore used to audit coverage and improve selection guidance, not to duplicate the catalog.
+
+Use this decision flow:
+
+1. Identify the change pressure (variation, construction, integration, state, responsibility, or collaboration).
+2. Check whether an existing repository pattern or framework primitive already solves it.
+3. Select a pattern only when its trade-off reduces coupling or clarifies a stable boundary.
+4. Keep the smallest public interface and test the caller-visible contract.
+5. Reject pattern introduction when one cohesive method or existing object is clearer.
+
+The pattern names alone are not source evidence that every pattern is appropriate for every Ruby/Rails codebase.
+
+### Refactoring source mapping
+
+| Refactoring topic from *Dive Into Refactoring* | Existing owner / treatment |
+|---|---|
+| Long method, extract/inline method, extracted expression, temporary-variable simplification | `ruby-clean-code`, `ruby-tdd-refactoring` |
+| Large class, extract/inline class, move method/field | `ruby-oop`, `ruby-clean-code` |
+| Primitive obsession, data clumps, parameter objects | `ruby-oop`, `ruby-api-design`, relevant value-object pattern |
+| Switch statements and type-code conditionals | `ruby-boolean-logic`, `ruby-object-composition`, strategy/state patterns when earned |
+| Duplicate code, divergent change, shotgun surgery | `ruby-clean-code`, `ruby-tdd-refactoring`, responsibility-focused design skills |
+| Feature envy, message chains, inappropriate intimacy, middle man | `ruby-oop`, `ruby-api-design`, `ruby-object-composition` |
+| Dead code, lazy classes, speculative generality | `ruby-clean-code`, `stack-minimality` |
+| Characterization, safe incremental changes, algorithm substitution | `ruby-tdd-refactoring` and its test-quality reference |
+
+The Java edition is useful for identifying smells and refactoring moves. Ruby implementation must follow current Ruby semantics, repository conventions, and the pack's test-first change contract.
+
+### Active Record source mapping
+
+| Source | Concepts supported | Existing owner |
+|---|---|---|
+| *Pro Active Record: Databases with Ruby and Rails* (2007) | historical Active Record model/association/persistence/query concepts | `rails-active-record`, `rails-associations`, `rails-database-engineering`, `rails-validations`, `rails-test-engineering` |
+| *Learn Rails 6* (Adam Notodikromo, 2021) | historical Rails MVC, routes/controllers, models, persistence, forms, application workflow | Existing Rails architecture, routing, controller, Active Record and test-engineering skills |
+
+The 2007 book and Rails 6 book are historical references. Resolve Ruby/Rails versions from the consuming repository and verify callbacks, association behavior, query APIs, migrations, and framework semantics against the installed Rails version and current official Rails documentation before acting.
+
+### Testing and evaluation boundary
+
+The pack's framework-specific references are the operational test owners:
+
+- `docs/testing/RSPEC.md` for RSpec syntax, expectations, mocks, RSpec Rails and testing integrations.
+- `docs/testing/MINITEST.md` for Minitest syntax, assertions, lifecycle, doubles and Rails integration.
+- `skills/rails-test-engineering/SKILL.md` for selecting the repository's existing test runner and the correct test boundary.
+- `skills/ruby-tdd-refactoring/SKILL.md` and `skills/ruby-tdd-refactoring/references/test-quality.md` for characterization, behavior contracts, avoiding tautological tests, and boundary-aware doubles.
+
+Do not add a second testing framework just because both handbooks exist. Benchmark criteria must be graded by independent verifiers and must not be weakened by the implementation being evaluated.
+
 ## Design-pattern layer
 
 The repository now separates design knowledge into:
