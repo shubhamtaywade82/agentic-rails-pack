@@ -62,6 +62,12 @@ After a public routing campaign completes, the campaign finalization path regene
 
 The analyzer recomputes completion and routing metrics from the recorded runs and rejects structurally inconsistent or incomplete campaigns rather than filling missing measurements.
 
+## Engineering knowledge provenance
+
+The pack's uploaded learning sources are synthesized into executable skills, focused implementation patterns, routing decisions, and evaluations. The [book reference map](docs/BOOK_REFERENCE_MAP.md) records the original Ruby and Rails source material; the [source coverage map](docs/SOURCE_COVERAGE.md) maps the additional Clean Ruby, object-design, design-pattern, refactoring, Active Record, and algorithm-reasoning materials to their existing owners. The [agentic coding guide](docs/agentic-coding-guide.md) defines the outcome-first delegation and verification model.
+
+These documents are reference and provenance indexes—not a second operational ruleset. Agents must route to the owning skill and pattern, preserve repository conventions, and verify version-sensitive APIs against the consuming application's lockfile and official framework documentation.
+
 ## What this repository contains
 
 The skill system is built from five connected layers:
