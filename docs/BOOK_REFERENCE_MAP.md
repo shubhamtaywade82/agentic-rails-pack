@@ -4,6 +4,8 @@ This map records how the uploaded books inform the skills in this repository. Th
 
 ## Sources and applicability
 
+The current pack identity is **agentic-rails-pack**. Historical references to “Ruby Agent Skills” in older source material and iteration records are retained as historical naming; current-facing docs and links use the renamed repository.
+
 | Book | Scope used in this pack | Version boundary |
 |---|---|---|
 | David A. Black, *The Well-Grounded Rubyist*, 2nd edition (Manning, 2014) | Ruby object model, methods, classes/modules, scope, control flow, built-ins, collections, IO, blocks/Procs/lambdas, threads, metaprogramming, hooks and introspection | The preface identifies Ruby 2.1 as the edition's target. Use it for conceptual foundations; resolve the project's Ruby version and check current docs before using version-specific syntax or APIs. |
