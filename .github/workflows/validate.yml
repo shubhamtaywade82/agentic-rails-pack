@@ -175,15 +175,7 @@ jobs:
 
       - name: Execute nine prepared RSpec Core examples
         working-directory: benchmarks/test-engineering/runtime/rspec-core
-        run: |
-          mkdir -p tmp
-          bundle _2.5.22_ exec rspec \
-            --format progress \
-            --format json --out tmp/rspec-core-results.json \
-            --require ./spec/support/fence_010_matcher.rb \
-            --require ./spec/support/fence_156.rb \
-            spec/fence_010_matcher_spec.rb spec/fence_012_mocks_spec.rb \
-            spec/fence_077_spec.rb spec/fence_083_spec.rb spec/fence_150_rake_spec.rb spec/fence_157_spec.rb
+        run: bundle _2.5.22_ exec ruby scripts/run_rspec.rb
 
       - name: Verify exact RSpec result counts
         working-directory: benchmarks/test-engineering/runtime/rspec-core
