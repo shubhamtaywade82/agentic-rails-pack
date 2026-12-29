@@ -1,3 +1,10 @@
+## Iteration 218 — Enforce shrink-only RuboCop baseline
+
+- Adds `scripts/audit_rubocop_todo_ratchet.rb`, a fail-closed Git-diff audit that rejects added non-comment configuration lines in `.rubocop_todo.yml`; one-for-one exclusion replacements are blocked, while comments and removals are allowed.
+- Adds focused RSpec system coverage for unchanged, shrinking, expanding, replacement, comment-only, and unavailable-base scenarios. Registers the new system spec through the existing full `bundle exec rspec` validation path and updates the current test inventory from 134 to 135.
+- Wires the audit into the pack-specific Validate workflow using the pull-request base SHA or previous push SHA and full Git history. The reusable downstream Rails workflow remains unchanged.
+- Verification: focused tests are authored first; final execution and regression status are determined by the PR's Validate workflow. No local test result is claimed.
+
 ## Iteration 217 — Ruby design-pattern selection skill
 
 - Adds `ruby-design-pattern` as the Ruby/Rails pattern-selection and pattern-restraint skill. It owns problem-first selection, repository inspection, GoF pattern comparison, framework-native alternatives, explicit collaborator contracts, and the valid choice to use no pattern.
