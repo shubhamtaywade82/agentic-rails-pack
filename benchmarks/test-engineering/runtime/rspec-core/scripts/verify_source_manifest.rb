@@ -6,7 +6,7 @@ require "json"
 root = File.expand_path("..", __dir__)
 manifest = JSON.parse(File.read(File.join(root, "source-manifest.json"), encoding: "UTF-8"))
 abort "Unexpected handbook version" unless manifest.fetch("handbook_version") == "2.77.0"
-abort "Unexpected source-fence inventory" unless manifest.fetch("source_fences").map { |item| item.fetch("ordinal") } == [10, 12, 77, 83, 150, 156, 157]
+abort "Unexpected source-fence inventory" unless manifest.fetch("source_fences").map { |item| item.fetch("ordinal") } == [7, 8, 9, 10, 12, 77, 83, 150, 156, 157]
 
 manifest.fetch("source_fences").each do |item|
   path = File.join(root, item.fetch("path"))
