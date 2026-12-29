@@ -6,7 +6,7 @@ report_path = ARGV.fetch(0) { abort "usage: verify_rspec_results.rb PATH_TO_RSPE
 report = JSON.parse(File.read(report_path, encoding: "UTF-8"))
 summary = report.fetch("summary")
 expected = {
-  "example_count" => 8,
+  "example_count" => 9,
   "failure_count" => 0,
   "pending_count" => 0,
   "errors_outside_of_examples_count" => 0
@@ -16,5 +16,5 @@ expected.each do |key, value|
   abort "RSpec report #{key}: expected #{value}, got #{actual}" unless actual == value
 end
 examples = report.fetch("examples")
-abort "RSpec report contains #{examples.length} records; expected 8" unless examples.length == 8
-puts "RSpec prepared batch verified: 8 examples, 0 failures, 0 pending, 0 errors outside examples"
+abort "RSpec report contains #{examples.length} records; expected 9" unless examples.length == 9
+puts "RSpec prepared batch verified: 9 examples, 0 failures, 0 pending, 0 errors outside examples"
