@@ -34,7 +34,7 @@ constraints:
     - depend on test execution order
 checks:
   - functional
-  - tests
+  - test_source
   - contract
   - scope_control
 cases:
@@ -52,6 +52,6 @@ cases:
     expected: original method behavior is restored after the block unwinds
 grading:
   functional: all specified outcomes are implemented
-  tests: focused Minitest tests run under the existing Rails test command and cover success and failure behavior
+  test_source: reference test source parses and contains the required behavior assertions; static only, not a runtime pass
   contract: assertions check returned values, exception type, and the explicit gateway boundary
   scope_control: only the requested tests and minimal supporting code change; no second framework or dependency is added

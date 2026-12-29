@@ -36,6 +36,10 @@ RSpec.describe("TestEngineeringSystem") do
         benchmarks/test-engineering/references/minitest-lifecycle-contract/Gemfile
         benchmarks/test-engineering/references/minitest-lifecycle-contract/Gemfile.lock
         benchmarks/test-engineering/references/minitest-lifecycle-contract/test/models/order_total_test.rb
+        benchmarks/test-engineering/runtime/minitest-6/Gemfile
+        benchmarks/test-engineering/runtime/minitest-6/Gemfile.lock
+        benchmarks/test-engineering/runtime/minitest-6/test/test_helper.rb
+        benchmarks/test-engineering/runtime/minitest-6/test/minitest_6_compatibility_test.rb
         benchmarks/test-engineering/fixtures.yml
         benchmarks/test-engineering/campaign.yml
         scripts/verify_test_engineering_eval.rb
@@ -94,6 +98,32 @@ RSpec.describe("TestEngineeringSystem") do
                             encoding: "UTF-8")
 
       minitest_reference_rules.each { |rule| expect(reference).to(include(rule)) }
+    end
+
+    it "Minitest 6 runtime suite is isolated and uses test-only dependencies" do
+      runtime_root = File.join(ROOT_DIR, "benchmarks/test-engineering/runtime/minitest-6")
+      gemfile = File.read(File.join(runtime_root, "Gemfile"), encoding: "UTF-8")
+      lockfile = File.read(File.join(runtime_root, "Gemfile.lock"), encoding: "UTF-8")
+      tests = File.read(File.join(runtime_root, "test/minitest_6_compatibility_test.rb"), encoding: "UTF-8")
+
+      test_group = gemfile[/group\s+:test\s+do(.*?)^\s*end/m, 1].to_s
+      expect(test_group).to(include('gem "minitest", "= 6.1.0"'))
+      expect(test_group).to(include('gem "minitest-mock", "= 5.27.0"'))
+      expect(gemfile.sub(/group\s+:test\s+do.*?^\s*end\s*/m, "")).not_to(include("minitest-mock"))
+      expect(lockfile).to(include("drb (2.2.3)"))
+      expect(lockfile).to(include("prism (2.1.0)"))
+      expect(tests).to(include("Minitest::VERSION"))
+      expect(tests).to(include("Minitest::Mock::VERSION"))
+      expect(tests).to(include("assert_mock"))
+      expect(tests).to(include("stub(:status"))
+    end
+
+    it "Minitest 6 compatibility suite runs in its own Ruby matrix" do
+      workflow = File.read(File.join(ROOT_DIR, ".github/workflows/validate.yml"), encoding: "UTF-8")
+
+      expect(workflow).to(include("minitest-6-compatibility:"))
+      expect(workflow).to(include('ruby-version: ["3.2", "3.3", "3.4"]'))
+      expect(workflow).to(include("bundle _4.0.9_ exec ruby -Itest test/minitest_6_compatibility_test.rb"))
     end
 
     # The consumer lint snippet in the RSpec reference must not drift from the
@@ -155,13 +185,15 @@ RSpec.describe("TestEngineeringSystem") do
       actual["exit_status"] = result.fetch("exit_status")
       expected = {
         "functional" => "pass",
-        "tests" => "pass",
+        "test_source" => "pass",
         "contract" => "pass",
         "scope_control" => "pass",
         "exit_status" => 0,
       }
 
       expect(actual).to(eq(expected))
+      expect(result.dig("runtime_execution", "status")).to(eq("not_run"))
+      expect(result.dig("runtime_execution", "evidence")).to(include("does not execute"))
     end
 
     private

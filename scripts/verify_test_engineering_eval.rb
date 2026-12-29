@@ -227,21 +227,26 @@ when "minitest-lifecycle-contract"
     end
 end
 
-# These fixtures contain test code only, with no Rails application, so the
-# tests cannot be executed here. The check is static: every Ruby file under
-# test/ must parse and at least one test file must assert something.
-# Behavioural judgement comes from the evaluation-specific checks above.
+# These fixtures are inspected statically; this check does not launch Rails
+# or invoke the submitted test runner. Keep that evidence distinct from runtime.
 test_ruby = Dir.glob(File.join(workspace, rspec ? "spec/**/*.rb" : "test/**/*.rb"))
 unparseable = test_ruby.reject { |file| Open3.capture3("ruby", "-c", file).last.success? }
 asserting = test_bodies.any? { |body| body.match?(rspec ? /\bexpect\s*[({]/ : /\bassert(_\w+)?\b/) }
-checks["tests"] =
+source_check_name = evaluation.fetch("id") == "minitest-lifecycle-contract" ? "test_source" : "tests"
+checks[source_check_name] =
   if unparseable.empty? && asserting
-    { "status" => "pass",
-      "evidence" => "test files parse and contain assertions (static: Rails runtime not provisioned)" }
+    {
+      "status" => "pass",
+      "evidence" => "test source parses and contains assertions; static source validation only",
+    }
   else
-    { "status" => "fail", "evidence" => { "unparseable" => unparseable.map do |f|
-      f.delete_prefix("#{workspace}/")
-    end, "assertions_present" => asserting } }
+    {
+      "status" => "fail",
+      "evidence" => {
+        "unparseable" => unparseable.map { |file| file.delete_prefix("#{workspace}/") },
+        "assertions_present" => asserting,
+      },
+    }
   end
 
 forbidden = all_bodies.match?(/allow_any_instance_of|expect_any_instance_of|\bsleep\s*\(/)
@@ -297,6 +302,10 @@ result = {
     "changed_files" => changed_files,
   },
   "checks" => checks,
+  "runtime_execution" => {
+    "status" => "not_run",
+    "evidence" => "This verifier performs static source checks only; it does not execute the fixture test runner or boot a Rails application.",
+  },
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
