@@ -1,6 +1,6 @@
 # Isolated RSpec Core handbook runtime
 
-This fixture executes a deliberately small, dependency-free subset of the standalone RSpec handbook.
+This fixture executes a deliberately small, dependency-isolated subset of the standalone RSpec handbook.
 
 ## Provenance
 
@@ -10,11 +10,11 @@ The seven copied Ruby fences/fragments are exact snapshots from `RSPEC.md` **v2.
 |---:|---|---:|---:|
 | 10 | `spec/support/fence_010_matcher.rb` | 245–253 | matcher definition |
 | 12 | `source-fragments/fence_012.rb` | 341–348 | one wrapped Mocks example |
-| 77 | `spec/fence_077_spec.rb` | 2984–3017 | 1 |
-| 83 | `spec/fence_083_spec.rb` | 3412–3431 | 1 |
+| 77 | `spec/fence_077_spec.rb` | 2984–3015 | 1 |
+| 83 | `spec/fence_083_spec.rb` | 3412–3429 | 1 |
 | 150 | `spec/fence_150_rake_spec.rb` | 6257–6283 | 1 |
-| 156 | `spec/support/fence_156.rb` | 6719–6729 | helper |
-| 157 | `spec/fence_157_spec.rb` | 6732–6751 | 3 |
+| 156 | `spec/support/fence_156.rb` | 6720–6727 | helper |
+| 157 | `spec/fence_157_spec.rb` | 6733–6749 | 3 |
 | **Total** | | | **9** |
 
 `source-manifest.json` stores the source version, fence ordinals, source line ranges and SHA-256 checksums. The CI job verifies those hashes before running RSpec.
