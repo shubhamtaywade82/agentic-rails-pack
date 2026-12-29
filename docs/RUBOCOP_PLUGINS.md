@@ -98,6 +98,12 @@ Chef cookbook                -> cookstyle
 
 Do not enable all plugins simply because they are catalogued.
 
+## Pack-level baseline guard
+
+The repository's own `.rubocop_todo.yml` is a legacy-offense baseline, not a plugin-selection mechanism. The pack-specific `.github/workflows/validate.yml` invokes `scripts/audit_rubocop_todo_ratchet.rb` against the pull-request or push base commit. The audit rejects every added non-comment YAML configuration line, including one-for-one replacements that would leave the file's line count unchanged. Comment-only explanations are allowed; removing existing exclusions is allowed.
+
+This guard applies to this pack's baseline. Downstream Rails applications should use the `rails-quality-gate` contract and adapt its gate script to their own repository rather than copying this pack-specific path.
+
 ## Standardized target-application configuration
 
 `data/rubocop/reference-config.yml` is a version-parameterized `.rubocop.yml` template for a target Rails application: core plus rubocop-rails and rubocop-rspec by default, with the optional plugins kept as commented, applicability-gated blocks. `docs/RUBOCOP_REFERENCE_CONFIG.md` documents the substitution procedure, the version-gate decision table, and the Gemfile/CI/bin-lint companions. It is template data, not a config this repository loads.
