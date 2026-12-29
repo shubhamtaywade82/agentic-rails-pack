@@ -6,7 +6,7 @@ The skill library, pattern library, corpus-quality audit, routing infrastructure
 
 Current inventory:
 
-- 99 skills
+- 100 skills
 - 430 implementation patterns
 - 704 evaluation cases
 - 134 system/contract tests
@@ -117,7 +117,7 @@ Run the generated campaign on the machine that has Ollama access:
 
     ./routing-handoff/run-campaign.sh
 
-The campaign is 51 public cases × 3 repetitions = 153 model decisions.
+The campaign is 55 public cases × 3 repetitions = 165 model decisions.
 
 If interrupted, rerun the generated launcher. When a checkpoint exists, it automatically resumes verified completed repetitions.
 
@@ -271,7 +271,7 @@ See [MCP governance and preflight](../skills/agent-workflow/references/mcp-gover
 
 ## Remaining non-implementation work
 
-1. Execute the real 78-run public routing campaign.
+1. Execute the real 165-run public routing campaign.
 2. Analyze observed confusion and repetition instability.
 3. Perform evidence-based routing remediation where failures are observed.
 4. Run compatible baseline/candidate experiments.
@@ -283,4 +283,4 @@ These steps depend on an externally reachable Ollama runtime/model and real mode
 
 ## PR handoff
 
-The repository-side implementation line is complete through Iteration 216. The remaining work is empirical execution and evidence analysis using a reachable Ollama runtime/model, or a locally authenticated `claude`, Cursor `agent`, Antigravity `agy`, or OpenCode CLI (see `docs/LOCAL_BENCHMARKING.md`).
+The repository-side implementation line is complete through Iteration 217. The remaining work is empirical execution and evidence analysis using a reachable Ollama runtime/model, or a locally authenticated `claude`, Cursor `agent`, Antigravity `agy`, or OpenCode CLI (see `docs/LOCAL_BENCHMARKING.md`).
