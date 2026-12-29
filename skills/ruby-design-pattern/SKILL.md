@@ -68,14 +68,14 @@ Use references/pattern-map.md when translating one of the 22 GoF patterns, compa
 
 For non-trivial choices, report:
 
-~~~text
+```text
 Problem and evidence:
 Stable behavior and axis of variation:
 Existing mechanism or pattern reused:
 Selected design and alternatives rejected:
 Protocol, ownership, lifecycle, and failure semantics:
 Tests, verification, costs, and remaining risks:
-~~~
+```
 
 ## Ruby and Rails changes
 

@@ -87,6 +87,9 @@ The current RuboCop documentation lists:
 - `rubocop-graphql` — GraphQL-specific analysis
 - `rubocop-changed` — changed-files-only analysis
 - `rubocop-sketchup` — SketchUp Ruby API analysis
+- `rubocop-exception_messages` — raised exception message style (conditional)
+- `rubocop-spellcheck` — offline spell-checking for comments, strings, and docs (conditional)
+- `rubocop-guardrails` — opinionated Rails golden-path convention cops (conditional)
 
 Keep this list synchronized with `data/rubocop/plugins.yml` and the current upstream documentation.
 

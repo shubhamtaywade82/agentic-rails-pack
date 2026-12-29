@@ -120,7 +120,7 @@ This section maps the additional source material supplied for the Agentic AI Cod
 | *Clean Ruby* (Carleton DiLeo, 2019) | naming, readable methods, parameter/return contracts, boolean logic, focused classes, TDD, incremental refactoring | `ruby-clean-code`, `ruby-method-design`, `ruby-boolean-logic`, `ruby-tdd-refactoring` |
 | *Practical Object-Oriented Design* (Sandi Metz, 2nd ed., 2019) | responsibility assignment, dependencies, public messages, duck typing, roles, inheritance, composition, cost-effective tests | `ruby-oop`, `ruby-dependency-injection`, `ruby-object-composition`, `ruby-api-design`, `ruby-tdd-refactoring` |
 | *Design Patterns in Ruby* (uploaded PDF) | pattern selection, collaboration, role-based behavior, object creation, structural and behavioral composition | Existing `patterns/ruby-design/` catalog and the relevant Ruby design skills |
-| *Dive Into Design Patterns* (Alexander Shvets, 2019; uploaded archive/source collection) | creational, structural, and behavioral pattern families; trade-offs and applicability | Existing pattern catalog; only patterns with an explicit Ruby/Rails implementation contract should be added to the pack catalog |
+| *Dive Into Design Patterns* (Alexander Shvets, 2019; uploaded archive + `design-patterns-en` Ruby examples) | creational, structural, and behavioral pattern families; trade-offs and applicability (`design-patterns-en/Ruby/src/` verified: 22 GoF patterns, 28 `.rb` source files, 5 `real_world` examples, no `interpreter`) | Existing pattern catalog and `ruby-design-pattern`; only patterns with an explicit Ruby/Rails implementation contract should be added to the pack catalog |
 | *Dive Into Refactoring* (Alexander Shvets, 2019; Java examples) | code-smell recognition, composing methods, moving responsibilities, conditional simplification, safe refactoring sequences | `ruby-clean-code`, `ruby-tdd-refactoring`, `ruby-oop`; source language is Java, so adapt concepts rather than copying syntax |
 | *Ruby - Code Reasoning & Benchmark* (uploaded PDF) | specification interpretation, algorithmic correctness, edge cases, complexity constraints, performance reasoning and code evaluation | Existing algorithm skills, `ruby-tdd-refactoring`, evaluation fixtures/verifiers; treat assessment-specific criteria as such, not universal Rails rules |
 
@@ -172,6 +172,8 @@ The pack's framework-specific references are the operational test owners:
 - `skills/ruby-tdd-refactoring/SKILL.md` and `skills/ruby-tdd-refactoring/references/test-quality.md` for characterization, behavior contracts, avoiding tautological tests, and boundary-aware doubles.
 
 Do not add a second testing framework just because both handbooks exist. Benchmark criteria must be graded by independent verifiers and must not be weakened by the implementation being evaluated.
+
+*Effective Testing with RSpec 3* is **deferred** pending inspection of the primary-source PDF against `docs/testing/RSPEC.md`; no chapter coverage is claimed until that audit completes.
 
 ## Design-pattern layer
 
@@ -345,7 +347,7 @@ The repository incorporates the documented review taxonomy from [flyerhzm/rails_
 Historical checks are treated as review signals. The agent must translate them to the actual Rails version and repository contract instead of introducing deprecated APIs merely to satisfy an old rule.
 ## RuboCop and plugin ecosystem
 
-The repository now incorporates the current RuboCop plugin taxonomy from the official Plugins documentation. The current documentation page lists 11 official plugins and 7 third-party plugins, in addition to the core rubocop gem. The plugin system was introduced in RuboCop 1.72 and is the recommended extension-loading mechanism for compatible plugins.
+The repository now incorporates the current RuboCop plugin taxonomy from the official Plugins documentation. The current documentation page lists 11 official plugins and 10 third-party plugins, in addition to the core rubocop gem. The plugin system was introduced in RuboCop 1.72 and is the recommended extension-loading mechanism for compatible plugins.
 
 Coverage is implemented through:
 
@@ -376,7 +378,7 @@ Two review-oriented analysis tools are registered here because neither has a cop
 
 | Tool | Catalog | Owning skill | Category |
 |---|---|---|---|
-| Rubycritic | `data/clean-code/tools.yml` | `ruby-clean-code` | code smell, complexity, and LOC aggregation |
+| Rubycritic | `data/clean-code/tools.yml` | `ruby-clean-code` | code smell, complexity, and LOC aggregation (optional provider `rfe_rubycritic_report` in Rails Flow Explorer) |
 | Rubrowser | `data/architecture/tools.yml` | `rails-architecture` | dependency graph rendering |
 
 A Rubrowser graph is a dependency map, not a regression matrix: it shows what points at what, not which dependents existing tests already cover. The regression surface stays with `planning-spec` decision 5, *Name the regression surface*.

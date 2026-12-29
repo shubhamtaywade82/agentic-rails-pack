@@ -70,6 +70,15 @@ third_party:
   - name: rubocop-sketchup
     purpose: SketchUp Ruby API-specific analysis
     triggers: [SketchUp, SketchUp API]
+  - name: rubocop-exception_messages
+    purpose: Standardize style of raised exception messages (casing, punctuation, wording)
+    triggers: [exception messages, raise, ArgumentError, RuntimeError]
+  - name: rubocop-spellcheck
+    purpose: Offline spell-checking for Ruby comments, strings, identifiers, and docs
+    triggers: [spellcheck, comments, documentation spelling]
+  - name: rubocop-guardrails
+    purpose: Opinionated Rails golden-path convention cops
+    triggers: [Rails guardrails, golden path, conventional Rails]
 
 selection:
   rules:

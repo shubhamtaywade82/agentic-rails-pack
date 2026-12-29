@@ -59,6 +59,9 @@ RuboCop recommends the plugin system for compatible extensions starting with 1.7
 - rubocop-graphql
 - rubocop-changed
 - rubocop-sketchup
+- rubocop-exception_messages
+- rubocop-spellcheck
+- rubocop-guardrails
 
 ## Agent usage
 

@@ -108,6 +108,19 @@ Before adding structural analysis to a project:
 - The consuming project's `bundle exec rubycritic --mode-ci` exits 0 on a
   clean branch and exits 2 when a branch introduces duplication
 
+## Complementary tool boundaries
+
+Keep each analysis layer distinct; never combine outputs into a single fabricated quality score.
+
+| Tool | Responsibility |
+|---|---|
+| **RuboCop** | Deterministic syntax, lint, style, security, and framework-specific cops |
+| **RubyCritic** | Flay duplication, Reek OO smells, Flog complexity, ratings, and git churn |
+| **Rails Flow Explorer (RFE)** | Feature graph, callers/dependencies, impact, dead code, SOLID signals, and Prism cyclomatic complexity |
+| **RSpec / Minitest** | Behavioral correctness and regression protection |
+
+When Rails Flow Explorer is configured with its optional RubyCritic provider (`rubycritic_enabled: true` or `RFE_RUBYCRITIC_ENABLED=true`, default disabled), it invokes RubyCritic via `child_process.spawn` with `--no-browser --format json` into an external scratch directory so the analyzed repository stays untouched. Use `rfe_rubycritic_report` to read normalized findings independently, and keep Prism cyclomatic complexity separate from RubyCritic Flog complexity. Start advisory with a recorded baseline; enable `rubycritic_required: true` or `--maximum-decrease 0` only after exclusions and baseline scope are verified.
+
 ## Source foundation
 
 - GitClear 2026: +81% rise in duplicated code blocks; agents are ~5x more
