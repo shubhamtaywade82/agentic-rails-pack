@@ -631,3 +631,53 @@ cases:
       - ruby-oop
       - ruby-concurrency
     boundary: data-container-selection
+
+  - id: strategy-selection-for-independent-policy
+    prompt: >
+      Shipping price has standard, express, and a new international policy.
+      Select a design that keeps the checkout workflow stable and lets each
+      pricing policy be tested independently.
+    primary_skills:
+      - ruby-design-pattern
+    secondary_skills:
+      - ruby-object-composition
+      - ruby-dependency-injection
+      - ruby-tdd-refactoring
+    boundary: pattern-selection-vs-implementation
+
+  - id: no-pattern-for-trivial-method
+    prompt: >
+      Add User#full_name, which joins first_name and last_name. The behavior
+      is simple and stable; explain whether any design pattern is justified.
+    primary_skills:
+      - ruby-design-pattern
+    secondary_skills:
+      - ruby-method-design
+      - ruby-clean-code
+      - ruby-tdd-refactoring
+    boundary: pattern-vs-no-pattern
+
+  - id: adapter-for-provider-boundary
+    prompt: >
+      Two payment providers expose different method names and error classes.
+      Keep provider-specific behavior out of the order workflow and expose
+      one normalized application contract.
+    primary_skills:
+      - ruby-design-pattern
+    secondary_skills:
+      - ruby-dependency-injection
+      - ruby-gems-io-services
+      - ruby-tdd-refactoring
+    boundary: pattern-selection-vs-external-interface
+
+  - id: rails-native-mechanism-before-custom-pattern
+    prompt: >
+      A Rails application needs request-wide middleware behavior. Decide
+      whether to use the existing Rack middleware pipeline or create a custom
+      chain-of-responsibility framework.
+    primary_skills:
+      - ruby-design-pattern
+    secondary_skills:
+      - rails-architecture
+      - rails-test-engineering
+    boundary: custom-pattern-vs-framework-native

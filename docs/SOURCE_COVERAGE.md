@@ -182,17 +182,13 @@ The repository now separates design knowledge into:
 - **router**: task-shape selection and composition
 - **evaluations**: executable evidence that an agent can apply the guidance
 
-The new design skills are:
+The design skills now include ruby-design-pattern as the selection and restraint layer alongside ruby-poro, ruby-service-objects, ruby-domain-modeling, ruby-dependency-injection, and ruby-object-composition.
 
-- ruby-poro
-- ruby-service-objects
-- ruby-domain-modeling
-- ruby-dependency-injection
-- ruby-object-composition
+The ruby-design-pattern skill maps the 22 GoF patterns described in Alexander Shvets, *Dive Into Design Patterns* (2019), to the existing Ruby/Rails catalogue and to Ruby/Rails-native mechanisms. It deliberately distinguishes a concept-level GoF pattern from a repository implementation pattern; it does not add 22 duplicate implementation documents.
 
-The design-pattern catalog includes service/application objects, commands, strategies, policies, adapters, dependency injection, null objects, factories, builders, decorators, facades, repositories, specifications, state objects, presenters, and the existing Rails and algorithm patterns.
+The design-pattern catalogue continues to own concrete implementation shapes: service/application objects, commands, strategies, policies, adapters, dependency injection, null objects, factories, builders, decorators, facades, repositories, specifications, state objects, presenters, and existing Rails and algorithm patterns. The skill owns the decision process: identify the problem and variation axis, inspect existing mechanisms, select the smallest suitable design, and reject unnecessary patterns.
 
-The source books directly support service objects/POROs, responsibility boundaries, OOP, modules, refactoring, testing, and Rails application structure. Other pattern names are explicitly repository synthesis and should not be attributed to the books unless source evidence is added.
+The source book directly supports the 22-pattern taxonomy, design principles, SOLID, OOP relationships, and pattern trade-offs. Ruby/Rails examples, framework mappings, testing procedures, and the no-pattern decision policy are repository synthesis/adaptation, not claims that the book prescribes Rails architecture.
 
 ## Allerin training / assessment material
 

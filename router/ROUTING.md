@@ -36,6 +36,7 @@ This file defines how an agent should select and compose skills.
 | Business concept/invariant modeling | ruby-domain-modeling | ruby-poro, ruby-oop, ruby-clean-code, ruby-tdd-refactoring |
 | Replaceable/external collaborator | ruby-dependency-injection | ruby-poro, ruby-api-design, pattern:dependency-injection, ruby-tdd-refactoring |
 | Inheritance/coupling refactor | ruby-object-composition | ruby-oop, ruby-dependency-injection, pattern:composition-over-inheritance, ruby-tdd-refactoring |
+| Design-pattern selection or deciding whether a pattern is warranted | ruby-design-pattern | ruby-oop, ruby-object-composition, ruby-dependency-injection, ruby-tdd-refactoring, stack-minimality |
 | Complex boolean predicates | ruby-boolean-logic | ruby-control-flow, ruby-method-design, ruby-clean-code |
 | New/refactored method | ruby-method-design | ruby-clean-code, ruby-tdd-refactoring |
 | Class/domain design | ruby-oop | ruby-method-design, ruby-clean-code |

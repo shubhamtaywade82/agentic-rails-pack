@@ -4,6 +4,7 @@ title: Use a Factory for type-based construction
 category: design-patterns
 source: design-pattern-system-v1
 skills:
+  - ruby-design-pattern
   - ruby-object-composition
   - ruby-poro
   - ruby-api-design
