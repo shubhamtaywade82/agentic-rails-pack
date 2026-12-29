@@ -41,17 +41,11 @@ No production domain class has been invented: the `Discount` class is part of th
 
 ## Reproduction
 
-From this directory, with the pinned bundle installed:
+From this directory, with the pinned bundle installed. The wrapper calls the public `RSpec::Core::Runner.run(args)` API so RSpec formatter options do not remain in process `ARGV`; the Rake example calls `Rake.application.init` in the same process.
 
 ```sh
 ruby scripts/verify_source_manifest.rb
-BUNDLE_GEMFILE="$PWD/Gemfile" bundle exec rspec \
-  --format progress \
-  --format json --out tmp/rspec-core-results.json \
-  --require ./spec/support/fence_010_matcher.rb \
-  --require ./spec/support/fence_156.rb \
-  spec/fence_010_matcher_spec.rb spec/fence_012_mocks_spec.rb \
-  spec/fence_077_spec.rb spec/fence_083_spec.rb spec/fence_150_rake_spec.rb spec/fence_157_spec.rb
+BUNDLE_GEMFILE="$PWD/Gemfile" bundle exec ruby scripts/run_rspec.rb
 ruby scripts/verify_rspec_results.rb tmp/rspec-core-results.json
 ```
 
