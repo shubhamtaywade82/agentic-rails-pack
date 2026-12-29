@@ -173,14 +173,16 @@ jobs:
         working-directory: benchmarks/test-engineering/runtime/rspec-core
         run: ruby scripts/verify_source_manifest.rb
 
-      - name: Execute five prepared RSpec Core examples
+      - name: Execute eight prepared RSpec Core examples
         working-directory: benchmarks/test-engineering/runtime/rspec-core
         run: |
           mkdir -p tmp
           bundle _2.5.22_ exec rspec \
             --format progress \
             --format json --out tmp/rspec-core-results.json \
+            --require ./spec/support/fence_010_matcher.rb \
             --require ./spec/support/fence_156.rb \
+            spec/fence_010_matcher_spec.rb spec/fence_012_mocks_spec.rb \
             spec/fence_077_spec.rb spec/fence_083_spec.rb spec/fence_157_spec.rb
 
       - name: Verify exact RSpec result counts
