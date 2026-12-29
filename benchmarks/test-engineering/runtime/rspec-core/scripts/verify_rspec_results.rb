@@ -16,5 +16,5 @@ expected.each do |key, value|
   abort "RSpec report #{key}: expected #{value}, got #{actual}" unless actual == value
 end
 examples = report.fetch("examples")
-abort "RSpec report contains #{examples.length} records; expected 8" unless examples.length == 5
+abort "RSpec report contains #{examples.length} records; expected 8" unless examples.length == 8
 puts "RSpec prepared batch verified: 8 examples, 0 failures, 0 pending, 0 errors outside examples"
