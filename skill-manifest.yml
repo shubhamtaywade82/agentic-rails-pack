@@ -468,6 +468,10 @@ skills:
     family: design
     path: skills/ruby-dependency-injection/SKILL.md
     triggers: [dependency injection, injected collaborator, dependency boundary, test double, replaceable collaborator]
+  ruby-design-pattern:
+    family: design
+    path: skills/ruby-design-pattern/SKILL.md
+    triggers: [design pattern, design-pattern, GoF, Gang of Four, pattern selection, pattern restraint, choose a pattern, Strategy pattern, Adapter pattern, Factory pattern, Builder pattern, Decorator pattern, Facade pattern, State pattern, Command pattern, Rails-native pattern]
   ruby-object-composition:
     family: design
     path: skills/ruby-object-composition/SKILL.md

@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 216 — Uploaded engineering-source coverage and agentic coding knowledge index
+> **Current milestone:** Iteration 217 — Ruby design-pattern selection skill
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -770,3 +770,8 @@ Iteration 215 completes the Minitest consumer reference and benchmark wiring und
 ## Iteration 216 — Uploaded engineering-source coverage and agentic coding knowledge index
 
 Adds a maintainer-facing knowledge index at `docs/AGENTIC_CODING_KNOWLEDGE_INDEX.md), linking the agentic coding guide, router, existing Ruby/Rails skills, design-pattern catalog, RSpec/Minitest handbooks, source maps, and validation commands. Extends `docs/SOURCE_COVERAGE.md` to map the newly uploaded Clean Ruby, object-design, design-pattern, refactoring, Active Record, Rails 6, and code-reasoning material to existing owners, with historical/version boundaries. Adds a README provenance entry point and clarifies the current repository identity in the book reference map. No skills, patterns, evaluations, manifest entries, or inventory counts are added; operational rules remain in their existing owners. Details are in `CHANGELOG.md` under Iteration 216.
+
+## Iteration 217 — Ruby design-pattern selection skill
+
+Adds `ruby-design-pattern` as the decision and restraint layer for Ruby/Rails design patterns. It maps the 22 GoF patterns from Alexander Shvets (2019) to the existing catalogue and Ruby/Rails-native mechanisms without duplicating pattern implementations. Registers the skill and routing, adds four routing cases, links the new skill from the engineering knowledge index and source-coverage map, and composes it into five existing design-pattern evaluations, including the no-pattern case. Current inventory is 100 skills, 430 implementation patterns, 704 evaluation cases, and 134 system/contract tests. Public routing grows to 55 cases × 3 repetitions = 165 decisions. Details are in `CHANGELOG.md` under Iteration 217.
+

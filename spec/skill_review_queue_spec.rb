@@ -184,7 +184,7 @@ RSpec.describe("SkillReviewQueue") do
     it "repository registry excludes retired skills and matches the manifest" do
       repository = RubyAgentSkills::SkillReviewQueue.from_repository(ROOT_DIR)
 
-      expect(repository.skill_ids.length).to(eq(99))
+      expect(repository.skill_ids.length).to(eq(100))
       expect(repository.skill_ids & retired).to(be_empty)
       expect(repository.skill_ids.sort).to(eq(repository.skill_ids))
     end

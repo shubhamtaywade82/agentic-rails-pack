@@ -55,7 +55,7 @@ This is a conceptual view of the existing repository architecture, not a replace
 | Ruby OOP and responsibility | [`ruby-oop`](../skills/ruby-oop/SKILL.md) | `ruby-api-design`, `ruby-domain-modeling`, `ruby-object-composition` |
 | Dependencies and composition | `ruby-dependency-injection`, `ruby-object-composition` | `patterns/ruby-design/dependency-injection.md`, `composition-over-inheritance.md` |
 | TDD and refactoring | [`ruby-tdd-refactoring`](../skills/ruby-tdd-refactoring/SKILL.md) | `references/test-quality.md`, AST refactoring reference |
-| Design-pattern selection | [`patterns/README.md`](../patterns/README.md) | `patterns/ruby-design/` |
+| Design-pattern selection | [`ruby-design-pattern`](../skills/ruby-design-pattern/SKILL.md) | [`patterns/README.md`](../patterns/README.md), `patterns/ruby-design/`, design-pattern evaluations |
 | Rails Active Record | `rails-active-record` | associations, validations, database engineering, performance |
 | Rails test engineering | [`rails-test-engineering`](../skills/rails-test-engineering/SKILL.md) | RSpec/Minitest reference, determinism, request/system/job/mail tests |
 | Agentic execution / tool governance | `agent-workflow` | MCP governance, adapters, resumable state, verification scripts |

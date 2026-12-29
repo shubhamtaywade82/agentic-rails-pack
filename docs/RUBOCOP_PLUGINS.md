@@ -5,7 +5,7 @@ This repository incorporates the current plugin taxonomy published by RuboCop.
 Source:
 https://docs.rubocop.org/rubocop/latest/plugins.html
 
-The documentation page cited here matches RuboCop 1.91 (the version pinned in this repository's Gemfile.lock) and lists 11 official plugins and 7 third-party plugins; the live latest page may catalogue newer third-party plugins.
+The documentation page cited here lists 11 official plugins and 10 third-party plugins (this repository's Gemfile.lock pins RuboCop 1.91); the live latest page may catalogue newer extensions.
 
 ## Loading model
 
@@ -61,6 +61,9 @@ The AI agent must inspect the installed extension version before changing requir
 | rubocop-graphql | GraphQL-specific analysis | GraphQL |
 | rubocop-changed | Changed-files-only analysis | CI optimization for diffs |
 | rubocop-sketchup | SketchUp Ruby API analysis | SketchUp extension code |
+| rubocop-exception_messages | Exception message style (casing, punctuation) | projects enforcing raised exception-message conventions (conditional) |
+| rubocop-spellcheck | Offline spell-checking for comments, strings, docs | projects wanting Ruby/doc spell-checking without system dictionaries (conditional) |
+| rubocop-guardrails | Opinionated Rails golden-path cops | Rails projects explicitly adopting its convention set (conditional) |
 
 ## Selection rules
 

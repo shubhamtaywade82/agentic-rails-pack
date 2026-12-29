@@ -4,6 +4,7 @@ title: Isolate a vendor API behind an Adapter
 category: design-patterns
 source: design-pattern-system-v1
 skills:
+  - ruby-design-pattern
   - ruby-dependency-injection
   - ruby-gems-io-services
   - ruby-api-design

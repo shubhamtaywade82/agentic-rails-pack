@@ -4,6 +4,7 @@ title: Keep a simple behavior as a direct method
 category: design-patterns
 source: design-pattern-system-v1
 skills:
+  - ruby-design-pattern
   - ruby-method-design
   - ruby-clean-code
   - ruby-tdd-refactoring
