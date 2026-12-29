@@ -227,13 +227,11 @@ when "minitest-lifecycle-contract"
     end
 end
 
-# These fixtures are inspected statically; this check does not launch Rails
-# or invoke the submitted test runner. Keep that evidence distinct from runtime.
+# Static syntax/assertion inspection is not a test-runner result.
 test_ruby = Dir.glob(File.join(workspace, rspec ? "spec/**/*.rb" : "test/**/*.rb"))
 unparseable = test_ruby.reject { |file| Open3.capture3("ruby", "-c", file).last.success? }
 asserting = test_bodies.any? { |body| body.match?(rspec ? /\bexpect\s*[({]/ : /\bassert(_\w+)?\b/) }
-source_check_name = evaluation.fetch("id") == "minitest-lifecycle-contract" ? "test_source" : "tests"
-checks[source_check_name] =
+source_validation =
   if unparseable.empty? && asserting
     {
       "status" => "pass",
@@ -248,6 +246,10 @@ checks[source_check_name] =
       },
     }
   end
+checks["tests"] = {
+  "status" => "not_run",
+  "evidence" => "No test runner was invoked by this source verifier; see source_validation and runtime_execution separately.",
+}
 
 forbidden = all_bodies.match?(/allow_any_instance_of|expect_any_instance_of|\bsleep\s*\(/)
 if rspec && forbidden
@@ -258,10 +260,9 @@ end
 # Every test-engineering contract is satisfied inside the test suite, so a
 # change outside test/ or spec/ (application code, config, stray files) is a
 # scope violation. Renames report "old -> new"; the new path is what counts.
-changed_files = `git status --short`.lines.map { |line|
+changed_files = Open3.capture2("git", "status", "--short").first.lines.map { |line|
   (line[3..] || line).strip.split(" -> ").last
-}
-                                    .reject(&:empty?)
+}.reject(&:empty?)
 allowed_changed_files = []
 if evaluation.fetch("id") == "minitest-lifecycle-contract" &&
    File.file?(File.join(workspace, "Gemfile")) &&
@@ -302,6 +303,7 @@ result = {
     "changed_files" => changed_files,
   },
   "checks" => checks,
+  "source_validation" => source_validation,
   "runtime_execution" => {
     "status" => "not_run",
     "evidence" => "This verifier performs static source checks only; it does not execute the fixture test runner or boot a Rails application.",

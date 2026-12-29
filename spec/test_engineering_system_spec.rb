@@ -185,13 +185,14 @@ RSpec.describe("TestEngineeringSystem") do
       actual["exit_status"] = result.fetch("exit_status")
       expected = {
         "functional" => "pass",
-        "test_source" => "pass",
+        "tests" => "not_run",
         "contract" => "pass",
         "scope_control" => "pass",
         "exit_status" => 0,
       }
 
       expect(actual).to(eq(expected))
+      expect(result.dig("source_validation", "status")).to(eq("pass"))
       expect(result.dig("runtime_execution", "status")).to(eq("not_run"))
       expect(result.dig("runtime_execution", "evidence")).to(include("does not execute"))
     end
