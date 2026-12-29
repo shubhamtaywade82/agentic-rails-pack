@@ -164,7 +164,7 @@ jobs:
       - name: Install the lockfile Bundler version
         run: |
           gem install bundler -v 2.5.22 --no-document
-          test "$(bundle _2.5.22_ --version)" = "2.5.22"
+          bundle _2.5.22_ --version | grep -Fx "Bundler version 2.5.22"
 
       - name: Install isolated RSpec Core bundle
         run: bundle _2.5.22_ install --jobs 4 --retry 3
