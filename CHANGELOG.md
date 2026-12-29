@@ -1,8 +1,8 @@
 ## Iteration 217 — Ruby design-pattern selection skill
 
-- Adds \`ruby-design-pattern\` as the Ruby/Rails pattern-selection and pattern-restraint skill. It owns problem-first selection, repository inspection, GoF pattern comparison, framework-native alternatives, explicit collaborator contracts, and the valid choice to use no pattern.
+- Adds `ruby-design-pattern` as the Ruby/Rails pattern-selection and pattern-restraint skill. It owns problem-first selection, repository inspection, GoF pattern comparison, framework-native alternatives, explicit collaborator contracts, and the valid choice to use no pattern.
 - Adds a progressive-disclosure reference mapping all 22 GoF patterns from Alexander Shvets, *Dive Into Design Patterns* (2019), to the existing Ruby/Rails pattern catalogue or native language/framework mechanisms. It does not duplicate the implementation catalogue or claim the book prescribes Rails architecture.
-- Registers the skill in \`skill-manifest.yml\`, adds design-pattern routing and four routing cases, updates source-coverage and engineering-knowledge indexes, and composes it into existing Strategy, Factory, Adapter, Composition, and negative pattern-restraint evaluation cases.
+- Registers the skill in `skill-manifest.yml`, adds design-pattern routing and four routing cases, updates source-coverage and engineering-knowledge indexes, and composes it into existing Strategy, Factory, Adapter, Composition, and negative pattern-restraint evaluation cases.
 - Reconciles current-facing inventory and public routing campaign documentation: 100 skills, 430 implementation patterns, 704 evaluation cases, 134 system/contract tests, and 55 public routing cases × 3 repetitions = 165 routing decisions.
 - Verification: skill, pattern, and evaluation validators passed in the Ruby 3.2–3.4 CI jobs. The first CI pass then failed only the documentation consistency audit because current-facing inventory and routing counts had not yet been synchronized; this iteration updates those counts. Full PR validation remains the completion gate.
 
