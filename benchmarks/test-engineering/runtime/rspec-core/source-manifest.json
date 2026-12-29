@@ -4,6 +4,24 @@
   "ruby_fence_total": 161,
   "source_fences": [
     {
+      "ordinal": 10,
+      "path": "spec/support/fence_010_matcher.rb",
+      "sha256": "6a31015b4c403a90ec95f526cdad58cf2cc6b4d6b00530b72f3681da06af014d",
+      "line_range": {
+        "start": 245,
+        "end": 253
+      }
+    },
+    {
+      "ordinal": 12,
+      "path": "source-fragments/fence_012.rb",
+      "sha256": "18b327ddd078af361b874dab53b2e5a72686ba09da3428bf5442c984ec20ba05",
+      "line_range": {
+        "start": 341,
+        "end": 348
+      }
+    },
+    {
       "ordinal": 77,
       "path": "spec/fence_077_spec.rb",
       "sha256": "305d13c8ee2e4b849505140af436ef38a0590d419bc124b232b516041a0fca96",
@@ -40,6 +58,6 @@
       }
     }
   ],
-  "expected_examples": 5,
+  "expected_examples": 8,
   "expected_pending": 0
 }
