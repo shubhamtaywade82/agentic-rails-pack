@@ -180,7 +180,7 @@ jobs:
           bundle _2.5.22_ exec rspec \
             --format progress \
             --format json --out tmp/rspec-core-results.json \
-            --require spec/support/fence_156.rb \
+            --require ./spec/support/fence_156.rb \
             spec/fence_077_spec.rb spec/fence_083_spec.rb spec/fence_157_spec.rb
 
       - name: Verify exact RSpec result counts
