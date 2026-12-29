@@ -173,7 +173,7 @@ jobs:
         working-directory: benchmarks/test-engineering/runtime/rspec-core
         run: ruby scripts/verify_source_manifest.rb
 
-      - name: Execute nine prepared RSpec Core examples
+      - name: Execute twelve prepared RSpec Core examples
         working-directory: benchmarks/test-engineering/runtime/rspec-core
         run: bundle _2.5.22_ exec ruby scripts/run_rspec.rb
 
