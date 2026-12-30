@@ -23,7 +23,11 @@ RSpec.describe "Handbook Rails batch two" do
       end
     end
 
-    class Invoice < ApplicationRecord; end unless defined?(Invoice)
+    ActiveRecord::Base.connection.add_column(:invoices, :status, :string) unless ActiveRecord::Base.connection.column_exists?(:invoices, :status)
+    ActiveRecord::Base.connection.change_column_null(:invoices, :account_id, true) if ActiveRecord::Base.connection.column_exists?(:invoices, :account_id)
+
+    Object.send(:remove_const, :Invoice) if defined?(Invoice)
+    class Invoice < ApplicationRecord; end
     class ReconcileInvoiceJob < ApplicationJob
       def perform(invoice_id)
         Invoice.find(invoice_id).update!(status: "reconciled")
