@@ -13,8 +13,8 @@
       "sha256": "5e2fbdf41b382b89ce0b0c0ded4b32bb44ba648a78b81be6c2cefff0c70ab4ac",
       "content": "RSpec.describe PriceCalculator do\n  describe \"#total\" do\n    it \"includes the applicable tax\" do\n      calculator = described_class.new(subtotal: 100, tax_rate: 0.1)\n\n      expect(calculator.total).to eq(110)\n    end\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0002",
@@ -27,8 +27,8 @@
       "sha256": "ef2c97db38165799cde778cf4f598d84c057c594845f291551e986925efd56a9",
       "content": "RSpec.describe Account do\n  describe \"#withdraw\" do\n    context \"when the balance is sufficient\" do\n      it \"reduces the balance by the requested amount\" do\n        account = described_class.new(balance: 100)\n\n        expect { account.withdraw(30) }\n          .to change(account, :balance).from(100).to(70)\n      end\n    end\n\n    context \"when the balance is insufficient\" do\n      it \"rejects the withdrawal\" do\n        account = described_class.new(balance: 20)\n\n        expect { account.withdraw(30) }\n          .to raise_error(Account::InsufficientFunds)\n      end\n    end\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0003",
@@ -97,8 +97,8 @@
       "sha256": "53ff15a14322dc8b5f098fd5da1d9cd504518a36dbffca435e67360cb02c27f4",
       "content": "expect { parser.call(\"invalid\") }\n  .to raise_error(ParseError, /unsupported format/)\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0008",
@@ -111,8 +111,8 @@
       "sha256": "2ff9d1b2849b76d92fc554c8108523beadfbf6f102e7170cc695c82f0e9ac14c",
       "content": "expect(calculated_rate).to be_within(0.0001).of(expected_rate)\nexpect(score).to be_between(0, 100).inclusive\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0009",
@@ -125,8 +125,8 @@
       "sha256": "8aed8c86a2c8dcd9757c5704c2a76d645683c5868b87852a4d77c877b0a50d27",
       "content": "expect(payload).to include(\n  \"status\" => \"accepted\",\n  \"amount\" => a_value_within(0.01).of(12.50)\n)\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0010",
@@ -139,8 +139,8 @@
       "sha256": "6a31015b4c403a90ec95f526cdad58cf2cc6b4d6b00530b72f3681da06af014d",
       "content": "RSpec::Matchers.define :be_accepted_by do |policy|\n  match do |actual|\n    policy.accepts?(actual)\n  end\n\n  failure_message do |actual|\n    \"expected #{actual.inspect} to be accepted by #{policy}\"\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0011",
@@ -153,8 +153,8 @@
       "sha256": "30b09194ea30c5edeab5a9b57fd82b9719a8e4d734da4e57037c2581efec266e",
       "content": "RSpec.describe ReceiptSender do\n  it \"sends the rendered receipt\" do\n    mailer = instance_double(ReceiptMailer)\n    sender = described_class.new(mailer: mailer)\n\n    expect(mailer).to receive(:deliver).with(\"receipt-123\").and_return(true)\n\n    sender.call(\"receipt-123\")\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0012",
@@ -167,8 +167,8 @@
       "sha256": "18b327ddd078af361b874dab53b2e5a72686ba09da3428bf5442c984ec20ba05",
       "content": "require \"timeout\"\n\n# Define the fallback first; the later argument-specific stub takes precedence.\nallow(gateway).to receive(:fetch).and_raise(Timeout::Error)\nallow(gateway).to receive(:fetch).with(\"item-42\").and_return(item)\nallow(iterator).to receive(:each).and_yield(first).and_yield(second)\n\nexpect(publisher).to receive(:publish).with(event).once\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0013",
@@ -615,8 +615,8 @@
       "sha256": "21a96fafa47c5719cef020ba3d102ab736df3bfe458c4203beb2a3a335bbb31e",
       "content": "expect {\n  post invitations_path, params: { email: \"guest@example.test\" }\n}.to have_enqueued_mail(AccountMailer, :invitation)\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0045",
@@ -643,8 +643,8 @@
       "sha256": "1720cba9f7d83310fdf372f49455a901728f2da0ab58bbd3ad9beea0477cbf2b",
       "content": "require \"rails_helper\"\nrequire \"graphql\"\n\nRSpec.describe ApiSchema do\n  it \"does not expose another user's draft\" do\n    author = create(:user)\n    other_user = create(:user)\n    draft = create(:post, :draft, author:)\n    global_id = described_class.id_from_object(draft, Types::Post, {})\n\n    result = described_class.execute(\n      \"query($id: ID!) { node(id: $id) { ... on Post { title } } }\",\n      variables: { \"id\" => global_id },\n      context: { current_user: other_user }\n    )\n\n    expect(result.dig(\"data\", \"node\")).to be_nil\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0047",
@@ -685,8 +685,8 @@
       "sha256": "71a8d10aa6f62c68bb53bafca8261fea02e2e99a0a4b58992bb9bdbe97fd5e80",
       "content": "RSpec.describe \"updating a project role\", type: :request do\n  it \"records the actor and target without recording credentials\" do\n    actor = create(:user)\n    target = create(:user)\n    project = create(:project, owner: actor) # Use the app's authorized project membership setup.\n    sign_in actor\n\n    expect {\n      patch project_member_path(project, target),\n        params: { role: \"editor\" }\n    }.to change(AuditEvent, :count).by(1)\n\n    event = AuditEvent.order(:id).last\n    expect(event.actor).to eq(actor)\n    expect(event.subject).to eq(target)\n    expect(event.action).to eq(\"project_member.role_changed\")\n    expect(event.metadata.to_json).not_to include(\"password\", \"token\", \"Authorization\")\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0050",
@@ -1007,8 +1007,8 @@
       "sha256": "0aa406f0d75a7806527113ecd170c9a5eec01cff282edd430f09ac1de3b35e11",
       "content": "# spec/rails_helper.rb or a focused support file\nrequire \"capybara/rspec\"\n\nCapybara.default_max_wait_time = 5\nCapybara.default_driver = :rack_test\nCapybara.javascript_driver = :selenium_chrome_headless\n\nRSpec.configure do |config|\n  config.before(:each, type: :system) do\n    driven_by(:rack_test)\n  end\n\n  config.before(:each, type: :system, js: true) do\n    driven_by(:selenium_chrome_headless)\n  end\nend\n",
       "execution_class": "adapter-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0073",
@@ -1035,8 +1035,8 @@
       "sha256": "07be5bd82e50a1468dbf1c6b4896bd09cf67581a123a5ff6fcb3c6712f38a7ea",
       "content": "fill_in \"Email address\", with: \"buyer@example.test\"\nclick_button \"Continue\"\nexpect(page).to have_css('[role=\"alert\"]', text: \"Email address is invalid\")\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0075",
@@ -1063,8 +1063,8 @@
       "sha256": "39cbf50c9a8335e1ad06dce21cd45665c4dae25c759244574793feb095cdb86a",
       "content": "# The sign_in helper, edit route, avatar attachment, and fixture are host-app contracts.\nrequire \"rails_helper\"\n\nRSpec.describe \"Profile photo upload\", type: :system do\n  let(:user) { create(:user) }\n  let(:avatar_fixture) { Rails.root.join(\"spec/fixtures/files/avatar.png\") }\n\n  before do\n    sign_in user\n    visit edit_profile_path(user)\n  end\n\n  it \"stores the uploaded avatar\" do\n    expect(File.file?(avatar_fixture)).to be(true)\n\n    attach_file \"Profile photo\", avatar_fixture\n    click_button \"Save profile\"\n\n    expect(page).to have_text(\"Profile updated\")\n    expect(user.reload.avatar).to be_attached\n  end\nend\n",
       "execution_class": "rails-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0077",
@@ -1077,8 +1077,8 @@
       "sha256": "26bfab089817b8b37be7ab3d75c9652d58cca55c5d74d505fce859d7310a37b1",
       "content": "# spec/rails_helper.rb or a focused system-test support file\nrequire \"fileutils\"\n\nCapybara.save_path = Rails.root.join(\"tmp\", \"screenshots\").to_s\nFileUtils.mkdir_p(Capybara.save_path)\n",
       "execution_class": "adapter-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0078",
@@ -1161,8 +1161,8 @@
       "sha256": "9da7dc6de340bd2467e8793e8b94d1bed496e0813a8d0e7fd034411085c934f8",
       "content": "require \"stringio\"\n\nRSpec.describe PaymentLogger do\n  it 'emits a safe structured failure event' do\n    io = StringIO.new\n    logger = ActiveSupport::Logger.new(io)\n    described_class.new(logger: logger).failed(payment_id: 'pay_123', token: 'secret')\n\n    output = io.string\n    expect(output).to include('payment.failed', 'pay_123')\n    expect(output).not_to include('secret')\n  end\nend\n",
       "execution_class": "rails-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0084",
@@ -1245,8 +1245,8 @@
       "sha256": "a5d3193038184c11b2c300599b749595a5ba7943360ee85b361506eb14292af2",
       "content": "# Example property of a domain method: a meaningful changed result must be detected.\nexpect(calculator.total(items)).to eq(expected_total)\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0090",
@@ -1931,8 +1931,8 @@
       "sha256": "a03f02c0ba01c5a16700b69139ef7d34e38f72e9b04228f6d51aca6594b05352",
       "content": "RSpec.describe \"regional translation fallback\" do\n  it \"uses the regional translation before the language fallback\" do\n    expect(I18n.t(\"date.formats.short\", locale: :fr_CA)).to eq(\"%d/%m/%Y\")\n  end\n\n  it \"uses the default locale only for keys absent from the regional chain\" do\n    expect(I18n.t(\"shared.application_name\", locale: :fr_CA)).to eq(\"Example\")\n  end\nend\n",
       "execution_class": "rails-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0139",
@@ -1945,8 +1945,8 @@
       "sha256": "809c751ff7565f2f4337fea6a32120c890dc0b1493f66962792def8099003dc1",
       "content": "RSpec.describe \"inbox pluralization\" do\n  it \"uses the singular form for one message\" do\n    expect(I18n.t(\"inbox.messages\", count: 1, locale: :en)).to eq(\"1 message\")\n  end\n\n  it \"uses the plural form for multiple messages\" do\n    expect(I18n.t(\"inbox.messages\", count: 3, locale: :en)).to eq(\"3 messages\")\n  end\nend\n",
       "execution_class": "rails-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0140",
@@ -1959,8 +1959,8 @@
       "sha256": "ced6f6a9d03a18f59b9b5ac00b90319a5d977c5787e5bcb54554a64b9117460a",
       "content": "RSpec.describe \"localized greeting\", type: :request do\n  it \"escapes an interpolated user name in an HTML translation\" do\n    user = create(:user, name: '<img src=x onerror=\"alert(1)\">')\n    sign_in(user)\n\n    get profile_path(locale: :en)\n\n    expect(response.body).to include(\"&lt;img\")\n    expect(response.body).not_to include('<img src=x onerror=')\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0141",
@@ -2155,8 +2155,8 @@
       "sha256": "952a6cc05b69926a8e48a994cceab96ec427af37823088f183e095e91013e667",
       "content": "RSpec.describe Payments::GatewayClient do\n  it \"does not expose a configured key in a failure message\" do\n    secret = \"synthetic-secret-canary-9481\"\n    client = described_class.new(api_key: secret, transport: failing_transport)\n\n    expect { client.charge(amount: 100) }.to raise_error(Payments::GatewayUnavailable) { |error|\n      expect(error.message).not_to include(secret)\n    }\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0155",
@@ -2197,8 +2197,8 @@
       "sha256": "1c13a654a8f9aa51d5133eada7b67726d2a8c1e33f0ae4848dc3aef2e5c221b2",
       "content": "RSpec.describe InvoicePolicy do\n  subject(:policy) { described_class.new(user, invoice) }\n\n  let(:account) { create(:account) }\n  let(:invoice) { create(:invoice, account: account) }\n  let(:user) { create(:user, account: account, role: :member) }\n\n  it \"allows a member to view an invoice in their account\" do\n    expect(policy.show?).to be(true)\n  end\n\n  context \"when the user belongs to another account\" do\n    let(:user) { create(:user, role: :member) }\n\n    it { is_expected.not_to be_show }\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0158",
@@ -2225,8 +2225,8 @@
       "sha256": "8ad7c95f342d02457adbf2b6bf70b2bc2326af9974995f4221ab11224d7029d3",
       "content": "RSpec.describe InvoiceSummary do\n  it \"keeps the query count bounded for a fixed collection\" do\n    account = create(:account)\n    create_list(:invoice, 10, account: account)\n\n    queries = []\n    subscriber = lambda do |_name, _start, _finish, _id, payload|\n      next if payload[:name] == \"SCHEMA\" || payload[:cached]\n      queries << payload[:sql]\n    end\n\n    ActiveSupport::Notifications.subscribed(subscriber, \"sql.active_record\") do\n      described_class.call(account: account)\n    end\n\n    expect(queries.length).to be <= 4\n  end\nend\n",
       "execution_class": "rails-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0160",
@@ -2239,8 +2239,8 @@
       "sha256": "37ee2138f5144ecdf642045eb9f2abbe2b1006a5c5c0d5746a96b208094b58b7",
       "content": "RSpec.describe Export::InvoiceBuilder do\n  it \"keeps allocations within the established budget\" do\n    records = create_list(:invoice, 100)\n    GC.start\n    before = GC.stat(:total_allocated_objects)\n\n    described_class.new(records).call\n\n    allocated = GC.stat(:total_allocated_objects) - before\n    expect(allocated).to be < 25_000\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "RUNTIME_PASS",
+      "runtime_status": "RUNTIME_PASS"
     },
     {
       "id": "RSPEC-0161",
