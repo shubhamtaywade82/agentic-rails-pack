@@ -65,7 +65,7 @@ jobs:
 
       - name: Run ci-agent improvement scan
         if: steps.creds.outputs.has_key == 'true'
-        uses: shubhamtaywade82/ci-agent/action@00e158ebc10fe77877cb661f52d0e2c17f8553cb # ci-agent-v0.7.0
+        uses: shubhamtaywade82/ci-agent/action@fd982a433e85cc8398d9377f1b25456c87dde3bd # ci-agent-v0.7.1
         with:
           mode: scan
           config: .nemesis/ci-agent.yml
