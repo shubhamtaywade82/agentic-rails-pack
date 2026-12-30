@@ -68,3 +68,7 @@ end
 group :test do
   gem "webmock"
 end
+
+group :test do
+  gem "redis"
+end
