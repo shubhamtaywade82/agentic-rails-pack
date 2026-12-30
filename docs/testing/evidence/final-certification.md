@@ -14,3 +14,18 @@
 ## Status
 
 All executed suites green. Source version: 2.78.0. Pending/skipped examples (2) documented as approved limitations. All adapters (PostgreSQL, WebMock, browser) have representative runtime evidence.
+
+## RSpec Core runtime (v2.78.0)
+
+- Runtime directory: `benchmarks/test-engineering/runtime/rspec-core`
+- Command: `ruby scripts/run_rspec.rb`
+- Result: 12 examples, 0 failures, 0 pending, 0 errors outside examples
+- Result verifier: `RSpec prepared batch verified: 12 examples, 0 failures, 0 pending, 0 errors outside examples`
+- Source manifest verifier: `RSpec handbook source provenance verified: 10 fences from v2.77.0`
+- Suites: exception matchers, numeric matchers, composed matchers, custom matcher, mocks, ordering/isolation, pending/skip, shared examples, Rake task, Discount boundary
+
+## Minitest 6 runtime (v2.78.0)
+
+- Runtime directory: `benchmarks/test-engineering/runtime/minitest-6`
+- Command: `bundle exec ruby -Itest -e 'require "minitest/autorun"; require "./test/minitest_6_compatibility_test"'`
+- Result: 6 runs, 14 assertions, 0 failures, 0 errors, 0 skips
