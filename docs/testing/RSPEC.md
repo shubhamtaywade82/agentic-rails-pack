@@ -1,8 +1,8 @@
 # RSpec Testing Guide for Ruby and Rails
 
 > **Status:** Living consolidated reference
-> **Version:** 2.47.0
-> **Last reviewed:** 2026-12-24
+> **Version:** 2.78.0
+> **Last reviewed:** 2026-12-29
 > **Scope:** RSpec Core, RSpec Expectations, RSpec Mocks, RSpec Rails, reusable Ruby gems/libraries, Rails engines, and common Rails testing integrations.
 
 ## 1. Purpose and boundaries
@@ -24,7 +24,7 @@ This handbook is the long-form learning and reference companion to the pack's ex
 - [`determinism-and-flakiness.md`](../../skills/rails-test-engineering/references/determinism-and-flakiness.md) and [`parallelism-performance-ci.md`](../../skills/rails-test-engineering/references/parallelism-performance-ci.md) for those specialized concerns.
 - [`patterns/testing/`](../../patterns/testing/) for focused, agent-loadable patterns.
 
-The pack's `Gemfile.lock` currently resolves RSpec **3.13.2** and `rubocop-rspec` **3.10.2**. Check the lockfile before relying on version-sensitive behavior. The pack's `.rubocop.yml` and `spec/test_engineering_system_spec.rb` enforce selected conventions; this handbook does not replace those executable checks.
+The pack’s checked-in `Gemfile.lock` resolves the `rspec` meta-gem **3.13.2**, `rspec-core` **3.13.7**, `rspec-expectations` **3.13.6**, `rspec-mocks` **3.13.9**, `rspec-support` **3.13.8**, and `rubocop-rspec` **3.10.2**. These are distinct gem versions; do not describe the meta-gem version as the Core version. Check the consuming repository’s own lockfile before relying on version-sensitive behavior. The pack’s `.rubocop.yml` and `spec/test_engineering_system_spec.rb` enforce selected conventions; this handbook does not replace those executable checks.
 
 ## 2. Normative language
 
@@ -119,6 +119,21 @@ end
 - Keep hooks small and local. Setup that is important to understanding the scenario should remain visible in the example or a clearly named helper.
 - Avoid `before(:context)` for mutable records, mocks, stubs, or objects that must be isolated per example. Context-scoped state is shared and can leak between examples.
 - Avoid complex hook chains whose execution order is difficult to infer.
+- Use `around(:example)` when a resource must be established before the example and reliably released afterward. Keep cleanup in an `ensure` path; use ordinary `before`/`after` hooks when they are clearer.
+- Scope hooks with metadata when only a defined class of examples needs the behavior. Avoid global hooks that silently affect unrelated examples.
+
+```ruby
+RSpec.configure do |config|
+  config.around(:example, :external_resource) do |example|
+    resource = TestResource.open
+    example.run
+  ensure
+    resource&.close
+  end
+end
+```
+
+The `TestResource` calls are illustrative; use the actual resource API and cleanup contract. If `close` can fail while the example is already failing, preserve and report both failures rather than allowing the cleanup exception to mask the original; see the cleanup-error guidance in §42.9.
 
 ### 4.4 Shared examples and shared contexts
 
@@ -131,6 +146,30 @@ Do not create shared examples for one-off behavior or force unrelated specs into
 Follow the repository's existing RSpec layout. In a typical Rails project, specs are grouped by behavior boundary under `spec/models`, `spec/requests`, `spec/jobs`, `spec/mailers`, `spec/system`, and related directories. Keep support helpers in `spec/support` and load them explicitly or through the project's established configuration.
 
 Do not introduce a new folder convention or global support-file loader without checking the existing suite and boot behavior.
+
+### 4.6 Metadata-scoped hooks and helpers
+
+RSpec metadata can classify example groups and examples with arbitrary key/value pairs. Use it to scope shared setup, cleanup, helper modules, or special execution behavior to the examples that need it. Keep metadata names meaningful and document project-specific tags such as `:db`, `:external_resource`, or `:slow`. Prefer explicit group metadata over inferring behavior from file paths or descriptions.
+
+```ruby
+RSpec.describe LegacyAdapter, :external_resource do
+  # Examples inherit the group metadata.
+end
+
+RSpec.configure do |config|
+  config.before(:example, :external_resource) do
+    # Set up only for tagged examples.
+  end
+end
+```
+
+Avoid turning metadata into a hidden policy language. A tag should have one documented meaning, one deliberate owner, and a clear command/configuration path.
+
+### 4.7 Nested groups: organize behavior without hiding setup
+
+Nested example groups inherit parent-group hooks and helper behavior. For the normal example lifecycle, parent `before` hooks run before child-group `before` hooks; `after` hooks unwind in the opposite direction. Use this hierarchy to organize meaningful behavior contexts, not to construct a scenario through a long chain of ancestor hooks. Keep the state and preconditions required by an example close enough to it that a reader can understand a failure without tracing a deep group tree.
+
+Prefer shallow nesting and local setup over deeply nested groups, progressive shared mutation, or clever inheritance used only to reduce line count.
 
 ## 5. Expectations and matchers
 
@@ -180,6 +219,42 @@ Use negative expectations to express a real contract, not as a substitute for a 
 
 Avoid expectations that only check truthiness when an exact value or meaningful predicate is available. Avoid asserting only that an object exists when its relevant attributes or effects are what matter.
 
+### 5.6 Numeric tolerance and matcher composition
+
+Use tolerance-aware matchers when the contract permits a numeric range rather than exact floating-point equality. Choose the tolerance from the domain requirement; do not add an arbitrary epsilon merely to make a test pass.
+
+```ruby
+expect(calculated_rate).to be_within(0.0001).of(expected_rate)
+expect(score).to be_between(0, 100).inclusive
+```
+
+Matchers can also be composed or nested to express only the relevant parts of a structured result. Use composition when it improves the contract's readability and failure output; avoid replacing simple, precise expectations with elaborate matcher expressions.
+
+```ruby
+expect(payload).to include(
+  "status" => "accepted",
+  "amount" => a_value_within(0.01).of(12.50)
+)
+```
+
+### 5.7 Custom matchers
+
+Create a custom matcher only for a recurring domain concept or a repeated expectation whose intent and diagnostics are materially clearer than the built-in matchers. Prefer composing existing matchers or a small helper when that is sufficient. A custom matcher SHOULD provide a meaningful description and failure message; test the matcher itself when its logic is non-trivial or shared. Keep it local to the specs that need it unless it is an established project-wide vocabulary.
+
+```ruby
+RSpec::Matchers.define :be_accepted_by do |policy|
+  match do |actual|
+    policy.accepts?(actual)
+  end
+
+  failure_message do |actual|
+    "expected #{actual.inspect} to be accepted by #{policy}"
+  end
+end
+```
+
+Do not hide a large business rule inside a matcher or use custom matchers merely to shorten examples.
+
 ## 6. Test doubles and collaboration testing
 
 ### 6.1 Choose the real object when practical
@@ -193,10 +268,10 @@ Prefer verifying doubles such as `instance_double`, `class_double`, and `object_
 ```ruby
 RSpec.describe ReceiptSender do
   it "sends the rendered receipt" do
-    mailer = instance_double(ReceiptMailer, deliver: true)
+    mailer = instance_double(ReceiptMailer)
     sender = described_class.new(mailer: mailer)
 
-    expect(mailer).to receive(:deliver).with("receipt-123")
+    expect(mailer).to receive(:deliver).with("receipt-123").and_return(true)
 
     sender.call("receipt-123")
   end
@@ -225,7 +300,73 @@ Prefer state/result assertions when they adequately prove behavior. Use message 
 
 ### 6.5 Contract testing
 
-When several objects implement the same role, test each against the same public contract. Verify required methods, input/output semantics, and failure behavior. A shared example can encode this contract when it stays readable.
+When several objects implement the same role, test each against the same public contract. Define the role by the messages consumers send, not by a concrete class name. Verify required methods, input/output semantics, and failure behavior. Use a shared example for a real role contract, and keep adapter-specific behavior in the adapter's own specs.
+
+Apply the contract to test fakes and doubles as well as production collaborators. A verifying double can check that a method exists and that its arguments are compatible with the loaded interface; it does not prove that a fake or adapter implements the role's semantics correctly. Where a fake or test-only subclass is reused, run the same role contract against it so it cannot silently drift.
+
+Test behavior at the boundary that owns it:
+
+- Test an object's incoming public messages for the state or result that the object promises.
+- For an outgoing command whose side effect is part of the sender's contract, assert that it is sent with the required arguments; assert count or order only when those are part of the contract.
+- Do not add a message expectation for an ordinary outgoing query merely to prove that it was called. Test the query's result behavior at the receiver and test the sender's observable decision based on the returned result. Test an external adapter's request shape separately when that request is itself the adapter's public contract.
+- Avoid duplicate state assertions at both sender and receiver when the receiver owns the returned-value contract and the sender's behavior can be proved through its own observable outcome.
+
+For inheritance, share tests for the common public interface and superclass-defined subclass obligations. Test a concrete subclass separately only for the behavior it specializes. Do not make subclass tests depend on inherited implementation details. When an abstract superclass needs a testable concrete instance, a small test-only subclass may provide the abstract methods; keep that test subclass subject to the same subclass-role contract.
+
+### 6.6 Double usage modes and construction types
+
+A test double has separate **usage-mode** (how the example uses it) and **construction-type** (how it is created and verified) dimensions.
+
+| Usage mode | Behavior | Appropriate use |
+|---|---|---|
+| Stub | Returns a predetermined response | Isolating a query/result dependency |
+| Mock | Verifies that an expected message is received | A command or side effect that is part of the contract |
+| Spy | Records messages for assertions after the action | When Arrange–Act–Assert order is clearer than setting expectations before the action |
+| Null object | Accepts otherwise-unconfigured messages and returns itself | Rarely, when permissive behavior is intentional and harmless |
+
+| Construction type | Meaning |
+|---|---|
+| Pure double | Framework-created object whose behavior is configured by the spec |
+| Partial double | Existing object/class whose method is temporarily stubbed or expected |
+| Verifying double | Framework-created double checked against a real object's public API when that constant/object is available |
+| Constant replacement | A separate `stub_const` operation; it replaces a constant and is not itself a kind of double |
+
+Prefer verifying doubles when the real collaborator can be loaded and verified. Use ordinary doubles when an interface is intentionally not loadable or the test is defining a new seam, but keep their expected messages explicit. A verifying double checks method availability and compatible arguments, not semantic correctness. Null objects can hide unexpected messages, so use them only when permissive no-op behavior is genuinely intended. Partial doubles mutate real objects during the example; avoid them for global or shared objects and keep their scope short. Prefer dependency injection over replacing constants or patching third-party classes.
+
+### 6.7 Configure responses and interaction constraints
+
+Use the response API that expresses the dependency boundary being simulated. RSpec Mocks supports predetermined return values, raised exceptions, yielded values, thrown symbols, and a block for custom responses. Use `with(...)` to constrain arguments when the arguments are part of the collaborator contract.
+
+```ruby
+require "timeout"
+
+# Define the fallback first; the later argument-specific stub takes precedence.
+allow(gateway).to receive(:fetch).and_raise(Timeout::Error)
+allow(gateway).to receive(:fetch).with("item-42").and_return(item)
+allow(iterator).to receive(:each).and_yield(first).and_yield(second)
+
+expect(publisher).to receive(:publish).with(event).once
+```
+
+When a method needs a fallback plus argument-specific responses, declare the default stub first and the constrained `with(...)` stub afterward. RSpec checks the most recently added matching stub first, so this order lets the specific response override the fallback. Use call-count constraints (`once`, `twice`, `exactly`, `at_least`, or `at_most`) and `.ordered` only when count or order is a real contract. Do not assert incidental internal choreography. For a partial double, an expectation or stub replaces the method's normal response unless it is configured to call the original implementation. Use `and_call_original` only when retaining that real behavior is intentional; use `and_wrap_original` only when wrapping a real implementation is the clearest boundary. Both are partial-double features.
+
+### 6.8 Verifying-double constant names
+
+A verifying double can check a method's existence and supported arguments only when RSpec can resolve the real class/module. Use the fully qualified constant name for namespaced collaborators, and ensure that the collaborator is loaded in the verification run. A string that names the wrong or unavailable constant can leave the double without the intended interface verification.
+
+Where the application can load the relevant classes, consider enabling `verify_doubled_constant_names` in a dedicated CI configuration or strict verification run. This catches misspelled/unresolved constant names; it does not replace the actual verification of methods and arguments. Keep the check aligned with the project's autoloading and dynamic-constant conventions.
+
+```ruby
+RSpec.configure do |config|
+  config.mock_with :rspec do |mocks|
+    mocks.verify_partial_doubles = true
+    # Enable only when the full application suite has loaded production constants.
+    mocks.verify_doubled_constant_names = true
+  end
+end
+```
+
+Do not enable strict constant-name checks blindly when the suite intentionally creates verifying doubles for classes that do not exist yet or are deliberately not loaded. Instead, make the strict mode an explicit, reproducible CI check.
 
 ## 7. Rails and RSpec Rails
 
@@ -356,12 +497,67 @@ bundle exec rspec --seed 12345
 
 Check `bundle exec rspec --help` and repository scripts for supported flags. Do not assume all RSpec versions expose identical options.
 
+### 13.1 Select examples with metadata and tags
+
+RSpec metadata is a hash attached to example groups and examples. Use project-specific tags to select meaningful subsets such as slow, external-service, database, or compatibility specs.
+
+```ruby
+RSpec.describe ExternalGateway, :external_service do
+  it "handles a successful response" do
+    # ...
+  end
+end
+```
+
+```bash
+bundle exec rspec spec/gateways/external_gateway_spec.rb:42
+bundle exec rspec --example "handles a successful response"
+bundle exec rspec --tag external_service
+bundle exec rspec --tag ~slow
+```
+
+For temporary focus, configure `config.filter_run_when_matching :focus` and tag the specific group/example with `:focus` (or use `fdescribe`, `fcontext`, or `fit` temporarily). Unlike an unconditional filter, `filter_run_when_matching` is ignored when no matching examples exist. Never leave a focused example committed: it can silently exclude the rest of the suite. Add a CI check or review rule that rejects focused specs.
+
+### 13.2 Rerun failures and mark unfinished examples honestly
+
+`--only-failures` and `--next-failure` use the example-status persistence file. Configure it in a generated, ignored location and run the suite normally once so RSpec can record example statuses. `--only-failures` reruns all previously failing examples; `--next-failure` runs the next recorded failure and stops at that failure.
+
+```ruby
+RSpec.configure do |config|
+  # Keep this generated status file under an ignored tmp/ path.
+  config.example_status_persistence_file_path = "tmp/rspec-example-status.txt"
+end
+```
+
+```bash
+bundle exec rspec
+bundle exec rspec --only-failures
+bundle exec rspec --next-failure
+```
+
+Use `pending("reason")` when an example is intentionally unfinished but should still execute and report whether its expectation fails. If a pending example unexpectedly passes, RSpec reports it as fixed and fails the run so the pending marker can be removed. Use `skip("reason")` only when the example must not execute; keep the reason explicit and avoid indefinite skipped coverage. Empty examples are also reported as pending, but a reasoned pending example is more informative.
+
+### 13.3 Choose built-in formatters before writing one
+
+Use RSpec's built-in `progress` formatter for compact suite feedback, `documentation` when readable example names help diagnose or review behavior, and `json` or `html` when a report artifact is useful. Multiple formatters can be used in one run, with output directed to a file when supported by the installed RSpec version.
+
+```bash
+bundle exec rspec --format documentation
+bundle exec rspec --format documentation --format json --out tmp/rspec.json
+```
+
+Write a custom formatter only when the built-in formatters cannot meet a real reporting or tooling integration requirement. Custom formatters are runner extensions, not a way to change test behavior. Use the public RSpec 3 formatter registration and notification API, keep the formatter independently tested, and do not copy the RSpec 1 formatter callback protocol from older material.
+
 ## 14. Suggested baseline configuration
 
 Adapt to the existing project rather than replacing configuration wholesale:
 
 ```ruby
 RSpec.configure do |config|
+  # Optional: temporary metadata-driven focus for local development.
+  # CI/review should reject committed :focus / fit / fdescribe markers.
+  config.filter_run_when_matching :focus
+
   config.expect_with :rspec do |expectations|
     expectations.syntax = :expect
   end
@@ -443,7 +639,7 @@ For behavior that must pass through Active Job's enqueue/serialization path, per
 RSpec.describe ReconcileInvoiceJob, type: :job do
   include ActiveJob::TestHelper
 
-  it "reconciles the invoice when enqueued" do
+  it "reconciles the invoice when the enqueued job is performed" do
     invoice = create(:invoice, status: "pending")
 
     perform_enqueued_jobs do
@@ -528,10 +724,11 @@ For a unique index, a database-level test can use a write path that does not sto
 ```ruby
 RSpec.describe WebhookEvent do
   it "enforces unique external references in the database" do
-    described_class.insert_all!([{ external_reference: "evt-123" }])
+    existing = create(:webhook_event, external_reference: "evt-123")
+    duplicate_attributes = existing.attributes.except("id")
 
     expect {
-      described_class.insert_all!([{ external_reference: "evt-123" }])
+      described_class.insert_all!([duplicate_attributes])
     }.to raise_error(ActiveRecord::RecordNotUnique)
   end
 end
@@ -996,7 +1193,6 @@ For each changed security-sensitive feature, ask:
 A security test suite is evidence about the covered paths, not proof that the entire application is secure. Pair these tests with code review, dependency/security scanning, configuration review, and appropriate penetration testing. Never weaken a production security control just to make a test pass.
 
 ## 25. Advanced browser and API security testing
-
 This section extends the security checks in §24 from individual request examples to complete browser/API security boundaries. Prefer request specs for HTTP contracts and system specs only when browser behavior, cookies, redirects, JavaScript, or cross-page workflows are material. Keep tests deterministic and assert security outcomes, not incidental framework internals.
 
 ### 25.1 Authentication flows and session lifecycle
@@ -1134,6 +1330,8 @@ end
 
 Adapt the route, authentication helper, fixture path, and redirect contract to the application. MIME headers alone do not prove file contents are safe: when the application relies on content inspection or malware scanning, test that policy at the application boundary. Use isolated storage cleanup and never clear a shared storage root while parallel examples are running.
 
+Rails' [Active Storage testing guide](https://guides.rubyonrails.org/v8.1/active_storage_overview.html#testing) warns that files written by integration and system tests are not necessarily removed when database transactions roll back. Configure one suite-level RSpec `after(:suite)` cleanup for a test-owned Disk-service root (using `FileUtils.rm_rf` only on that exact temporary root). Give each parallel worker a distinct storage root. Do not delete a shared root from an individual example or assume record rollback removes uploaded bytes. This shared cleanup policy applies to upload, attachment, variant, and inbound-email examples in §§26, 50, and 51.
+
 ### 26.3 Action Mailer: message content versus delivery behavior
 
 Keep mailer rendering specs separate from the request/job behavior that triggers delivery. A mailer spec should verify meaningful headers, recipients, subject, body, attachments, locale, and generated links. A request or job spec should verify that the correct mail is enqueued or delivered exactly as the product contract requires.
@@ -1190,6 +1388,9 @@ A system spec should additionally prove that the message becomes visible to the 
 Use `Schema.execute` integration tests to exercise GraphQL parsing, validation, authorization, argument coercion, field resolution, dataloading, and response shaping. Add request specs for Rails-specific transport behavior: authentication headers, JSON parsing, status codes, request limits, and context construction. Keep business rules in their owning application/service tests as well.
 
 ```ruby
+require "rails_helper"
+require "graphql"
+
 RSpec.describe ApiSchema do
   it "does not expose another user's draft" do
     author = create(:user)
@@ -1282,6 +1483,7 @@ RSpec.describe "updating a project role", type: :request do
   it "records the actor and target without recording credentials" do
     actor = create(:user)
     target = create(:user)
+    project = create(:project, owner: actor) # Use the app's authorized project membership setup.
     sign_in actor
 
     expect {
@@ -1298,7 +1500,7 @@ RSpec.describe "updating a project role", type: :request do
 end
 ```
 
-Replace names and audit schema with the real application contract. Do not assert internal callback order or framework instrumentation unless the order is externally significant. Decide explicitly whether audit failure should roll back the protected operation or be handled through a durable outbox; test the chosen atomicity/recovery guarantee, including failure cases.
+Replace names and audit schema with the real application contract. The sample creates a project owned by the actor so `project_member_path` receives a defined, authorized project. Do not assert internal callback order or framework instrumentation unless the order is externally significant. Decide explicitly whether audit failure should roll back the protected operation or be handled through a durable outbox; test the chosen atomicity/recovery guarantee, including failure cases.
 
 ### 26.9 Cross-feature integration review gate
 
@@ -1369,6 +1571,8 @@ Prefer `shared_context` when the reusable unit is context, setup, helper methods
 Use support modules for narrowly scoped, reusable test behavior: authentication helpers, JSON response parsing, stable test builders, or domain-specific matchers. Prefer explicit `include` at the group that needs the helper over global inclusion into every example group.
 
 ```ruby
+require "json"
+
 module JsonResponseHelpers
   def parsed_json
     JSON.parse(response.body)
@@ -1380,9 +1584,11 @@ RSpec.configure do |config|
 end
 ```
 
-The example assumes the application uses JSON request specs and `JSON` is required by its test bootstrap. Scope helper inclusion using metadata or direct inclusion. Do not create helpers that silently perform network calls, create large object graphs, mutate global configuration, or conceal important assertions.
+The helper explicitly requires the JSON standard library; the example also assumes the application uses JSON request specs. Scope helper inclusion using metadata or direct inclusion. Do not create helpers that silently perform network calls, create large object graphs, mutate global configuration, or conceal important assertions.
 
-Keep `spec_helper.rb` focused on RSpec configuration. Keep `rails_helper.rb` focused on loading the Rails environment and Rails-specific test configuration. Avoid loading Rails for pure Ruby specs when the project supports a lighter path.
+Use `config.include` for helper methods called from inside examples. Use `config.extend` only when a module supplies a small DSL method that is called while defining an example group (for example, a narrowly scoped group macro). Scope either mechanism with metadata when possible. Prefer shared examples for repeated behavioral contracts and ordinary helper methods for setup; do not generate large opaque example suites through custom macros.
+
+Keep `spec_helper.rb` focused on RSpec configuration. Keep `rails_helper.rb` focused on loading the Rails environment and Rails-specific test configuration. A Rails-dependent spec MUST require `rails_helper` itself or rely on a clearly documented suite-wide bootstrap that loads it; loading only `spec_helper` does not by itself establish RSpec Rails metadata, routes, fixtures, or Rails helpers. Avoid loading Rails for pure Ruby specs when the project supports a lighter path.
 
 ### 27.4 Keep the suite independent under process parallelism
 
@@ -1530,6 +1736,9 @@ Do not freeze private classes, helper methods, internal file layout, or incident
 Test the documented entry point in a clean Ruby process when load order or optional dependencies matter. A test that passes only because another spec already required a dependency is not reliable evidence that the gem's entry point is complete.
 
 ```ruby
+require "open3"
+require "rbconfig"
+
 RSpec.describe "the public require path" do
   it "loads the documented entry point in a fresh process" do
     stdout, stderr, status = Open3.capture3(
@@ -1544,7 +1753,7 @@ RSpec.describe "the public require path" do
 end
 ```
 
-This example needs `open3` and `rbconfig` loaded by the spec support or the example file. Keep subprocess tests narrow; use them for process-global state, load order, environment isolation, or exit behavior that cannot be proven reliably in-process.
+The spec file requires `open3` and `rbconfig` explicitly. The gem must already be installed into a test-owned isolated `GEM_HOME`/`GEM_PATH` (or the subprocess must receive an explicit test gem path); otherwise the child may test a developer's global installation or fail because the package is not installed. Keep subprocess tests narrow; use them for process-global state, load order, environment isolation, or exit behavior that cannot be proven reliably in-process.
 
 ### 28.3 Test supported extension points as contracts
 
@@ -1568,6 +1777,8 @@ end
 ```
 
 Make cleanup ownership explicit. A shared contract MUST NOT assume that all adapters support undocumented reset, close, transaction, or test-only methods. Use explicit capability-specific examples for optional features.
+
+The optional `close` call in this example is cleanup, not part of the required storage contract. If an adapter's `close` can raise, an exception from cleanup can replace an earlier write/read or expectation failure. Prefer a non-raising close contract for test adapters, or use the suite's exception-preserving cleanup helper when both failures must remain visible (see §42.9).
 
 ### 28.4 Validate gem metadata and the built artifact
 
@@ -1697,12 +1908,14 @@ Appraisal generates repeatable Gemfiles for named dependency combinations and le
 Illustrative `Appraisals` structure (replace the placeholder versions with the project's declared support boundaries):
 
 ```ruby
+# These are valid example constraints. Replace them with the exact Rails
+# versions/requirements in the library's published compatibility matrix.
 appraise "rails-minimum-supported" do
-  gem "rails", "<MINIMUM_SUPPORTED_RAILS_VERSION>"
+  gem "rails", "~> 7.2"
 end
 
 appraise "rails-current-supported" do
-  gem "rails", "<CURRENT_SUPPORTED_RAILS_VERSION>"
+  gem "rails", "~> 8.1"
 end
 ```
 
@@ -1765,6 +1978,8 @@ end
 
 Use shared examples for genuinely identical contracts. Keep implementation-specific behavior in local examples. A shared example MUST NOT make assumptions about undocumented internals.
 
+This concrete adapter example assumes `JsonDocumentAdapter` participates in the `DocumentAdapter` contract and raises the shared `DocumentAdapter::ParseError` for invalid input. If implementations expose distinct documented exception classes, pass the expected error class as a shared-example parameter instead of forcing a false common exception contract.
+
 ### 31.2 Backward compatibility and semantic versioning
 
 Test compatibility promises explicitly:
@@ -1782,6 +1997,8 @@ Prefer a small set of consumer-oriented regression examples over snapshotting ev
 For JSON, YAML, message payloads, or persisted representations, test round trips and compatibility across supported versions. Keep representative historical payload fixtures. Assert required keys, types, nullability, enum handling, and unknown-field policy; avoid brittle full-string comparisons when key order or formatting is not contractual.
 
 ```ruby
+require "json"
+
 RSpec.describe EventSerializer do
   it "reads a payload written by the previous supported version" do
     payload = JSON.parse(file_fixture("event-v1.json").read)
@@ -1849,9 +2066,16 @@ Test the behavior caused by a callback through the public operation that trigger
 RSpec.describe Order, type: :model do
   describe 'after commit behavior' do
     it 'enqueues fulfillment only after the order is committed' do
-      expect {
-        described_class.create!(status: :paid)
-      }.to have_enqueued_job(FulfillOrderJob)
+      # Run this example in a commit-capable test lane with transactional tests
+      # disabled for this group; delete the created row explicitly afterward.
+      order = nil
+      begin
+        expect {
+          order = described_class.create!(status: :paid)
+        }.to have_enqueued_job(FulfillOrderJob)
+      ensure
+        order&.delete
+      end
     end
   end
 end
@@ -1859,6 +2083,7 @@ end
 
 Guidance:
 - Distinguish `after_save` (inside the transaction lifecycle) from `after_commit` (after successful commit); test the externally observable consequence at the correct boundary.
+- Rails wraps tests in a database transaction by default and rolls that transaction back. An `after_commit` callback registered inside it does not prove a real outer commit. Run this example in a dedicated commit-capable lane with the relevant transactional-test wrapper disabled, and explicitly clean up created data.
 - Add rollback cases: a rolled-back write must not publish an irreversible external effect.
 - For callback aborts, assert both the operation result and persisted state; do not infer persistence from an in-memory object's attributes.
 - Do not assert the entire callback chain or private callback method calls. Assert the contract the callback protects.
@@ -1977,14 +2202,18 @@ Test accepted and rejected input through real requests. Include unknown attribut
 ```ruby
 RSpec.describe 'Projects API', type: :request do
   it 'does not allow a client to assign privileged attributes' do
-    project = create(:project, owner: create(:user), archived: false)
+    owner = create(:user)
+    project = create(:project, owner: owner, archived: false)
+    sign_in(owner)
 
     patch project_path(project), params: {
       project: { name: 'Renamed', archived: true, owner_id: create(:user).id }
     }
 
     expect(response).to have_http_status(:ok)
-    expect(project.reload).to have_attributes(name: 'Renamed', archived: false)
+    expect(project.reload).to have_attributes(
+      name: 'Renamed', archived: false, owner_id: owner.id
+    )
   end
 end
 ```
@@ -2094,6 +2323,7 @@ Use a system spec when correctness depends on the complete browser experience: J
 
 ```ruby
 # spec/system/checkout_spec.rb
+# The sign_in helper, user/product factories, routes, and UI controls are host-app contracts.
 require "rails_helper"
 
 RSpec.describe "Checkout", type: :system do
@@ -2162,32 +2392,45 @@ Prefer user-facing labels, roles, and accessible names. Use stable `data-testid`
 ```ruby
 fill_in "Email address", with: "buyer@example.test"
 click_button "Continue"
-expect(page).to have_role("alert", name: "Email address is invalid")
+expect(page).to have_css('[role="alert"]', text: "Email address is invalid")
 ```
 
 If the application lacks accessible labels or roles, treat that as a product/accessibility defect rather than hiding it behind a brittle selector. Keep selector helpers small and specific.
 
 ### 34.5 Browser sessions, authentication, and multi-user workflows
 
-Test session boundaries explicitly when the behavior depends on separate browser identities. Use named Capybara sessions for concurrent users; do not assume a second user can be represented by changing a database record while reusing the same browser cookie jar.
+Test session boundaries explicitly when the behavior depends on separate browser identities. Use named Capybara sessions to represent independent browser identities; do not assume a second user can be represented by changing a database record while reusing the same browser cookie jar. `Capybara.using_session` switches between sessions sequentially inside the example; it does not run the users concurrently. Test actual concurrency in a separately coordinated example with isolated workers and resources.
+
+When a browser-driven application server must observe a change made by another session, configure the database-cleaning strategy so the committed state is visible to that server. A normal example transaction or shared connection can make an apparent cross-session refresh test misleading; keep the setup aligned with the driver and Rails/RSpec Rails versions in the host application.
 
 ```ruby
-using_session(:buyer) do
-  sign_in buyer
-  visit order_path(order)
-  expect(page).to have_text("Pending")
-end
+# The :admin trait, sign_in helper, routes, and commit-visible DB setup are host-app contracts.
+require "rails_helper"
 
-using_session(:admin) do
-  sign_in admin
-  visit admin_order_path(order)
-  click_button "Approve"
-  expect(page).to have_text("Approved")
-end
+RSpec.describe "Multi-user order approval", type: :system do
+  let!(:buyer) { create(:user) }
+  let!(:admin) { create(:user, :admin) }
+  let!(:order) { create(:order, user: buyer, status: :pending) }
 
-using_session(:buyer) do
-  visit order_path(order)
-  expect(page).to have_text("Approved")
+  it "shows the committed approval in the buyer's separate browser session" do
+    Capybara.using_session("buyer") do
+      sign_in buyer
+      visit order_path(order)
+      expect(page).to have_text("Pending")
+    end
+
+    Capybara.using_session("admin") do
+      sign_in admin
+      visit admin_order_path(order)
+      click_button "Approve"
+      expect(page).to have_text("Approved")
+    end
+
+    Capybara.using_session("buyer") do
+      visit order_path(order)
+      expect(page).to have_text("Approved")
+    end
+  end
 end
 ```
 
@@ -2197,11 +2440,31 @@ Use this pattern for collaboration, approval, messaging, and permission workflow
 
 Use fixture files and the public upload control. Assert the resulting user-visible state and persisted attachment metadata when those are part of the contract. Avoid depending on a machine-specific absolute path.
 
+System-spec uploads can leave bytes in the storage service even when the example's database transaction rolls back. Use a test-owned local Disk service with an isolated root, then remove that exact root in one suite-level cleanup hook. Give each parallel worker a separate root. Do not recursively delete a shared/default storage root, and do not rely on attachment-row rollback to remove uploaded files. This follows the shared Active Storage cleanup policy in §50.2 and §51 for the browser upload example here.
+
 ```ruby
-attach_file "Profile photo", Rails.root.join("spec/fixtures/files/avatar.png")
-click_button "Save profile"
-expect(page).to have_text("Profile updated")
-expect(user.reload.avatar).to be_attached
+# The sign_in helper, edit route, avatar attachment, and fixture are host-app contracts.
+require "rails_helper"
+
+RSpec.describe "Profile photo upload", type: :system do
+  let(:user) { create(:user) }
+  let(:avatar_fixture) { Rails.root.join("spec/fixtures/files/avatar.png") }
+
+  before do
+    sign_in user
+    visit edit_profile_path(user)
+  end
+
+  it "stores the uploaded avatar" do
+    expect(File.file?(avatar_fixture)).to be(true)
+
+    attach_file "Profile photo", avatar_fixture
+    click_button "Save profile"
+
+    expect(page).to have_text("Profile updated")
+    expect(user.reload.avatar).to be_attached
+  end
+end
 ```
 
 For downloads, assert the response/attachment contract at the appropriate request boundary where possible. Browser-level download assertions are driver-specific; isolate them behind a helper and verify the downloaded filename/content without relying on a shared global download directory. Clean up temporary files even when an example fails.
@@ -2210,20 +2473,17 @@ For downloads, assert the response/attachment contract at the appropriate reques
 
 Capture screenshots and relevant browser/driver logs on failure. Preserve the failing URL, browser version, driver version, Capybara driver, seed/example ID, and CI worker identity. Screenshots are diagnostic artifacts, not proof that the assertion passed. Avoid storing secrets or personal data in screenshots and logs; use synthetic test accounts and scrub artifacts before external publication.
 
-```ruby
-RSpec.configure do |config|
-  config.after(:each, type: :system) do |example|
-    next unless example.exception
+RSpec Rails system specs integrate Rails' system-testing screenshot helper in their teardown lifecycle. Prefer that built-in failure capture rather than adding another `after` hook that can save a duplicate screenshot. Configure the output directory once in the Rails test bootstrap:
 
-    filename = "#{example.id.gsub(/[^a-zA-Z0-9_-]/, "_")}.png"
-    page.save_screenshot(Rails.root.join("tmp", "screenshots", filename))
-  rescue Capybara::NotSupportedByDriverError
-    # The configured driver cannot capture screenshots.
-  end
-end
+```ruby
+# spec/rails_helper.rb or a focused system-test support file
+require "fileutils"
+
+Capybara.save_path = Rails.root.join("tmp", "screenshots").to_s
+FileUtils.mkdir_p(Capybara.save_path)
 ```
 
-Create the screenshot directory during suite setup. Prefer Rails/RSpec Rails built-in failure screenshot behavior when already configured; do not install duplicate hooks that capture the same failure twice.
+Verify the screenshot-helper integration against the installed RSpec Rails and Rails versions. If a custom hook is genuinely required because the built-in capture is disabled, give it a single owner and ensure capture failures do not obscure the original example failure. Keep screenshots and browser logs free of secrets and personal data.
 
 ### 34.8 Accessibility and responsive behavior
 
@@ -2266,6 +2526,9 @@ Do not use a controller/request test as a substitute for domain tests, or a reso
 Exercise the real Rails endpoint with JSON encoding and assert the externally observable contract. Prefer parsed JSON and explicit key/value assertions over brittle full-body string comparisons.
 
 ```ruby
+require "rails_helper"
+require "json"
+
 RSpec.describe 'API articles', type: :request do
   describe 'POST /api/articles' do
     it 'accepts JSON and returns the documented representation' do
@@ -2326,6 +2589,9 @@ Cover unauthenticated and unauthorized callers, missing/invalid variables, valid
 Unit-test request construction and response interpretation with a stubbed HTTP adapter. Use a request-stubbing library such as WebMock for deterministic matching of method, URI, query, headers, and body. Use VCR only when a recorded interaction provides value; cassettes must be reviewed, sanitized, stable, and free of credentials or personal data.
 
 ```ruby
+require "webmock/rspec"
+require "json"
+
 RSpec.describe PartnerClient do
   it 'sends the expected request and maps a successful response' do
     stub_request(:post, 'https://partner.example.test/v1/events')
@@ -2413,7 +2679,7 @@ Test connection authentication/identification, rejected connections, channel sub
 
 ## 36. Time, time zones, scheduling, and cache-expiration testing
 
-Time-dependent behavior is a hidden input. Make it deterministic by controlling the clock, asserting boundaries explicitly, and testing the application-time-zone contract rather than the machine's local clock. Prefer Rails' `ActiveSupport::Testing::TimeHelpers` (`travel_to`, `travel`, `freeze_time`, and `travel_back`) when available in the installed Rails version. These helpers restore time after teardown; block form is useful for narrow scopes.
+Time-dependent behavior is a hidden input. Make it deterministic by controlling the clock, asserting boundaries explicitly, and testing the application-time-zone contract rather than the machine's local clock. Prefer Rails' `ActiveSupport::Testing::TimeHelpers` (`travel_to`, `travel`, `freeze_time`, and `travel_back`) when available in the installed Rails version. The module also defines `after_teardown` for Rails test-case lifecycle integration; do not assume a plain RSpec example invokes that callback. Prefer block forms in RSpec, or register an explicit RSpec cleanup hook when non-block usage is unavoidable.
 
 ### 36.1 Freeze time at meaningful boundaries
 
@@ -2426,8 +2692,9 @@ RSpec.describe Trial do
     travel_to(start) do
       trial = described_class.create!(started_at: Time.current, duration: 7.days)
 
-      travel 7.days
-      expect(trial.reload).to be_expired
+      travel 7.days do
+        expect(trial.reload).to be_expired
+      end
     end
   end
 end
@@ -2482,6 +2749,8 @@ Observability tests verify that important behavior is diagnosable without coupli
 - Do not assert incidental framework log noise or exact timestamps unless formatting is the behavior under test.
 
 ```ruby
+require "stringio"
+
 RSpec.describe PaymentLogger do
   it 'emits a safe structured failure event' do
     io = StringIO.new
@@ -2549,8 +2818,11 @@ RSpec.describe ErrorSubscriber do
                       context: { request_id: 'req-1' }, source: 'billing')
 
     expect(reporter).to have_received(:report).with(
-      error, hash_including(handled: false, severity: :error,
-                           context: { request_id: 'req-1' }, source: 'billing')
+      error,
+      handled: false,
+      severity: :error,
+      context: hash_including(request_id: 'req-1'),
+      source: 'billing'
     )
   end
 end
@@ -2709,6 +2981,8 @@ Do not assert a particular thread scheduling order unless that order is delibera
 Use `Queue`, `Mutex`, and condition variables as coordination primitives. Avoid arbitrary `sleep` calls as synchronization: elapsed time does not prove that a worker reached a particular state. Every wait should have a timeout so a broken test fails rather than hanging the suite.
 
 ```ruby
+require "timeout"
+
 RSpec.describe 'concurrent operation' do
   it 'allows both workers to reach the critical section before release' do
     ready = Queue.new
@@ -2731,6 +3005,7 @@ RSpec.describe 'concurrent operation' do
 
       2.times { release << true }
       values = 2.times.map { Timeout.timeout(2) { results.pop } }
+      workers.each(&:value) # surface exceptions raised inside worker threads
       expect(values).to contain_exactly(0, 2)
     ensure
       workers.each { |worker| worker.kill if worker.alive? }
@@ -2850,6 +3125,9 @@ An outbox test should prove atomicity between the business write and the durable
 
 ```ruby
 RSpec.describe TransferService do
+  let(:source) { create(:account) }
+  let(:destination) { create(:account) }
+
   describe '#call' do
     it 'persists the transfer and its event in the same transaction' do
       expect {
@@ -2862,18 +3140,26 @@ RSpec.describe TransferService do
       expect(event.payload).to include('transfer_id' => Transfer.last.id)
     end
 
-    it 'does not leave an event when the business transaction rolls back' do
-      allow(Transfer).to receive(:create!).and_raise(ActiveRecord::RecordInvalid)
+    it 'rolls back the transfer when its outbox event cannot be persisted' do
+      transfer_count = Transfer.count
+      event_count = OutboxEvent.count
+      invalid_event = OutboxEvent.new
+      allow(OutboxEvent).to receive(:create!).and_raise(
+        ActiveRecord::RecordInvalid.new(invalid_event)
+      )
 
       expect {
         described_class.new(from: source, to: destination, amount: 25).call
-      }.not_to change(OutboxEvent, :count)
+      }.to raise_error(ActiveRecord::RecordInvalid)
+
+      expect(Transfer.count).to eq(transfer_count)
+      expect(OutboxEvent.count).to eq(event_count)
     end
   end
 end
 ```
 
-Adapt the failure injection to a real transaction failure in at least one integration test. A stubbed exception alone does not prove database rollback semantics. Test the publisher separately: pending records are claimed safely, published records are marked only after the broker confirms acceptance, and transient failures remain retryable. If multiple publisher processes may run, verify claim/lease behavior against the actual database adapter.
+The example defines minimal source/destination accounts so the service has concrete collaborators. Adapt those factories to the domain's account invariants. Adapt the failure injection to a real transaction failure in at least one integration test. A stubbed exception alone does not prove database rollback semantics. Test the publisher separately: pending records are claimed safely, published records are marked only after the broker confirms acceptance, and transient failures remain retryable. If multiple publisher processes may run, verify claim/lease behavior against the actual database adapter.
 
 ### 40.3 Verify inbox deduplication and idempotent consumers
 
@@ -2899,14 +3185,27 @@ Exercise the important crash windows: before the consumer transaction commits; a
 Do not use `sleep(1)` and hope a background worker has completed. Prefer a synchronous test adapter when the contract is enqueueing, explicit worker invocation when the contract is processing, and bounded polling only when exercising a genuinely asynchronous boundary. Poll a meaningful condition with a monotonic deadline and a short interval; fail with the last observed state.
 
 ```ruby
-def wait_until(timeout: 2)
+require "timeout"
+
+def wait_until(timeout: 2, interval: 0.01)
+  unless timeout.is_a?(Numeric) && timeout.real? && timeout.finite? && timeout >= 0
+    raise ArgumentError, "timeout must be a finite non-negative number"
+  end
+
+  unless interval.is_a?(Numeric) && interval.real? && interval.finite? && interval.positive?
+    raise ArgumentError, "interval must be a finite positive number"
+  end
+
   deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
+
   loop do
     value = yield
     return value if value
-    raise 'condition was not met before timeout' if
-      Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
-    Thread.pass
+
+    remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    raise Timeout::Error, "condition was not met before timeout" if remaining <= 0
+
+    sleep([interval, remaining].min)
   end
 end
 ```
@@ -3141,17 +3440,28 @@ Use a focused integration test with transaction wrapping disabled only for that 
 ```ruby
 RSpec.describe Order, type: :model do
   describe "after-commit behavior", :real_commit do
-    # Configure the project-specific database-cleaning strategy for this group.
+    # The :real_commit strategy disables the outer test transaction for this group.
     it "publishes only after the transaction commits" do
-      order = described_class.create!(status: "confirmed")
+      allow(EventPublisher).to receive(:publish)
+      order = nil
 
-      expect(EventPublisher).to have_received(:publish).with("order.confirmed", order.id)
+      begin
+        Order.transaction do
+          order = described_class.create!(status: "confirmed")
+          expect(EventPublisher).not_to have_received(:publish)
+        end
+
+        expect(EventPublisher).to have_received(:publish)
+          .with("order.confirmed", order.id).once
+      ensure
+        order&.delete
+      end
     end
   end
 end
 ```
 
-The `:real_commit` metadata above is illustrative, not a built-in RSpec or Rails feature. The suite MUST explicitly map it to a safe cleanup strategy and verify that the test uses a real commit. When testing rollback, assert that commit-only side effects are absent.
+The `:real_commit` metadata above is illustrative, not a built-in RSpec or Rails feature. The suite MUST explicitly map it to a safe cleanup strategy and verify that the test uses a real commit. A spy used with `have_received` must be stubbed in the same example; RSpec clears mocks/stubs after each example. When testing rollback, assert that commit-only side effects are absent.
 
 ### 42.5 Time, time zone, and locale restoration
 
@@ -3159,6 +3469,8 @@ Use Rails time helpers or the project's established clock abstraction. Always sc
 
 ```ruby
 RSpec.describe ExpirationPolicy do
+  include ActiveSupport::Testing::TimeHelpers
+
   around do |example|
     travel_to(Time.zone.parse("2026-01-15 10:00:00")) { example.run }
   end
@@ -3221,14 +3533,17 @@ RSpec.describe "temporary resource" do
       resource = create_temporary_resource
       example.run
     ensure
-      resource&.close
-      resource&.remove
+      begin
+        resource&.close
+      ensure
+        resource&.remove
+      end
     end
   end
 end
 ```
 
-The cleanup methods above are application-specific placeholders. If `close` can raise, use a nested `ensure` so `remove` still runs. Do not rescue `StandardError` and silently discard teardown errors.
+The cleanup methods above are application-specific placeholders. The nested `ensure` guarantees that `remove` is attempted even if `close` raises. It does not aggregate multiple failures: if setup/example failure and cleanup failure can coincide, use the application's cleanup-error collector to report both without silently discarding teardown errors or masking the primary failure.
 
 ### 42.10 Isolation review checklist
 
@@ -3536,6 +3851,8 @@ API tests should verify the representation that consumers actually receive, not 
 Use request specs to exercise routing, authentication, content negotiation, parameter parsing, rendering, and response headers together. Use serializer/unit specs for focused field-selection and transformation rules. Parse JSON before asserting semantic structure; raw JSON string comparisons are usually brittle because JSON object member order is not a semantic contract.
 
 ```ruby
+require "json"
+
 RSpec.describe "GET /api/v1/profiles/:id", type: :request do
   it "returns the documented public representation" do
     profile = create(:profile, display_name: "Ada")
@@ -3561,6 +3878,8 @@ Also cover unsupported `Accept` values, missing or incorrect `Content-Type`, emp
 These are different contracts. An omitted key can mean “not requested” or “not applicable”; a key with JSON `null` can mean “known to be empty”; an empty string, array, or object has yet another meaning. Assert key presence separately from its value. Cover nested objects and collection elements, not only top-level fields.
 
 ```ruby
+require "json"
+
 RSpec.describe "profile representation", type: :request do
   it "preserves the contract for an explicitly unknown nickname" do
     profile = create(:profile, nickname: nil)
@@ -3581,6 +3900,9 @@ Add a separate example for fields that must be omitted by authorization or spars
 Define whether money and high-precision decimals are JSON strings or JSON numbers. JSON consumers commonly parse numbers into binary floating-point values, so tests should not assume that arbitrary decimal fractions survive a client round trip exactly. For financial values, prefer a documented decimal-string or minor-unit integer contract where appropriate. Cover zero, negative values, scale, rounding boundaries, large values, and values at the domain maximum/minimum.
 
 ```ruby
+require "bigdecimal"
+require "json"
+
 RSpec.describe "GET /api/v1/invoices/:id", type: :request do
   it "preserves the documented decimal representation" do
     invoice = create(:invoice, total: BigDecimal("12345678901234567890.1234"))
@@ -3607,6 +3929,9 @@ Avoid comparing timestamps as free-form strings if equivalent offsets are allowe
 Exercise non-ASCII scripts, combining characters, emoji, right-to-left text, quotes, backslashes, control characters, and long-but-bounded strings. Decide whether the application normalizes Unicode (for example NFC) or preserves the original code-point sequence; test the chosen contract instead of normalizing implicitly in the test. Include malformed byte sequences at the request boundary and assert a controlled client error or documented replacement behavior. Never assume a malformed encoding can be safely represented in JSON.
 
 ```ruby
+require "rails_helper"
+require "json"
+
 RSpec.describe "profile API Unicode handling", type: :request do
   it "round-trips supported Unicode text" do
     label = "Cafe\u0301 東京 🧪"
@@ -3632,6 +3957,8 @@ For offset pagination, test stable sort order, page boundaries, empty final page
 When concurrent inserts/deletes are possible, state whether pagination provides snapshot consistency or best-effort traversal. Build tests around that explicit contract; do not require snapshot behavior from an API that does not promise it.
 
 ```ruby
+require "json"
+
 RSpec.describe "GET /api/v1/events", type: :request do
   it "returns a stable order with a unique tie-breaker" do
     first = create(:event, occurred_at: Time.utc(2026, 1, 1, 10), id: 101)
@@ -3686,6 +4013,9 @@ GraphQL tests should verify the schema as a consumer-visible contract and exerci
 Assert important type names, field names, argument types, nullability, enum values, and deprecation metadata through the schema API or introspection where introspection is part of the supported contract. Prefer focused assertions over snapshotting the entire schema: broad snapshots create noisy changes and can conceal the specific compatibility break.
 
 ```ruby
+require "rails_helper"
+require "graphql"
+
 RSpec.describe ApiSchema do
   it "keeps the public profile field nullable contract" do
     field = ApiSchema.types.fetch("Profile").fields.fetch("displayName")
@@ -3936,6 +4266,8 @@ end
 
 ```ruby
 RSpec.describe ProductSummary do
+  include ActiveSupport::Testing::TimeHelpers
+
   subject(:summary) { described_class.call(product_id) }
 
   let(:product_id) { 42 }
@@ -3949,6 +4281,10 @@ RSpec.describe ProductSummary do
   end
 
   it 'recomputes after expiration' do
+    allow(ProductSummary).to receive(:load_from_database).with(product_id).and_return({ name: 'Widget' })
+
+    # This example requires a dedicated test cache store or isolated namespace;
+    # never clear a cache shared with other examples or parallel workers.
     travel_to(Time.zone.parse('2026-01-01 10:00')) do
       described_class.cache_store.clear
       described_class.call(product_id)
@@ -3961,11 +4297,12 @@ RSpec.describe ProductSummary do
 end
 ```
 
-Adapt the seam and expiry to the actual implementation. Prefer injecting a cache or loader dependency over stubbing global cache internals.
+Adapt the seam and expiry to the actual implementation. The expiry example stubs `load_from_database` in each example because RSpec resets stubs between examples and `have_received` requires a stubbed method or spy. Configure `ProductSummary` with a dedicated test cache store or isolated namespace before calling `cache_store.clear`; never clear a cache shared by other examples or parallel workers. Prefer injecting a cache or loader dependency over stubbing global cache internals.
 
 ### 49.3 Invalidation after writes and transaction boundaries
 
 - Verify create/update/destroy invalidation for every cached representation affected by the mutation.
+- When invalidation is registered with `after_commit`, mark the example for the project's real-commit strategy and clean up persisted rows explicitly; default transactional examples do not prove the outer commit.
 - Assert invalidation happens after a successful commit when cache state must reflect committed database state.
 - Test rollback: a rolled-back write must not publish a cache value derived from uncommitted state.
 - Cover nested transactions and `after_commit` callbacks where they are part of the design.
@@ -3973,9 +4310,20 @@ Adapt the seam and expiry to the actual implementation. Prefer injecting a cache
 - Verify dependent records and collection caches are invalidated, not only the directly modified record.
 
 ```ruby
-RSpec.describe UpdateProduct do
+RSpec.describe UpdateProduct, :real_commit do
+  let!(:product) { create(:product) }
+
+  after do
+    if product
+      begin
+        product.delete
+      ensure
+        Rails.cache.delete([:product_summary, product.id])
+      end
+    end
+  end
+
   it 'expires the product summary after the transaction commits' do
-    product = create(:product)
     Rails.cache.write([:product_summary, product.id], 'old')
 
     described_class.call(product:, attributes: { name: 'New name' })
@@ -3984,7 +4332,6 @@ RSpec.describe UpdateProduct do
   end
 
   it 'does not expose data from a rolled-back transaction' do
-    product = create(:product, name: 'Original')
     key = [:product_summary, product.id]
     Rails.cache.write(key, 'Original')
 
@@ -4104,6 +4451,8 @@ The route, parameter name, authentication helper, and response status above are 
 - Prefer public attachment behavior (`attached?`, attachment association, blob metadata, and download contents) over assertions on internal Active Storage tables.
 
 ```ruby
+require "stringio"
+
 RSpec.describe User, type: :model do
   it 'stores the uploaded bytes with the saved attachment' do
     user = build(:user)
@@ -4143,6 +4492,9 @@ Direct uploads have two distinct phases: the application creates upload metadata
 - Test the browser integration for progress, completion, and error events only where custom JavaScript changes user-visible behavior. Verify CORS and provider request headers in deployment-level tests, not by assuming a Rails request spec proves cloud CORS configuration.
 
 ```ruby
+require "base64"
+require "digest"
+
 RSpec.describe 'Direct-upload blob references', type: :model do
   it 'rejects a modified signed blob identifier' do
     blob = ActiveStorage::Blob.create_before_direct_upload!(
@@ -4160,7 +4512,7 @@ RSpec.describe 'Direct-upload blob references', type: :model do
 end
 ```
 
-This test verifies signature integrity, not authorization. The controller/service that accepts the signed ID must still enforce the application's record and tenant ownership rules.
+This test verifies signature integrity, not authorization. The controller/service that accepts the signed ID must still enforce the application's record and tenant ownership rules. `create_before_direct_upload!` creates blob metadata and a signed reference; it does not upload the file bytes. A test that exercises the browser/service upload phase must separately remove any uploaded object from its isolated test service, because rolling back the blob row does not remove stored bytes.
 
 ### 50.5 Test storage configuration and adapter boundaries
 
@@ -4217,19 +4569,39 @@ The response format and route are application-specific. A separate processor int
 - Remember that database rollback does not remove uploaded files. Use a dedicated test service and clean its files explicitly; do not recursively delete a shared storage root.
 
 ```ruby
+require "rails_helper"
+require "stringio"
+
 RSpec.describe 'Active Storage purge scheduling', type: :model do
   include ActiveJob::TestHelper
 
   it 'schedules a blob for asynchronous purge' do
-    blob = ActiveStorage::Blob.create_and_upload!(
-      io: StringIO.new('temporary payload'),
-      filename: 'temporary.txt',
-      content_type: 'text/plain'
-    )
+    # The test suite must use Active Job's :test adapter and an isolated
+    # local Active Storage :test service; never use a production provider.
+    blob = nil
+    begin
+      blob = ActiveStorage::Blob.create_and_upload!(
+        io: StringIO.new('temporary payload'),
+        filename: 'temporary.txt',
+        content_type: 'text/plain'
+      )
 
-    expect do
-      blob.purge_later
-    end.to have_enqueued_job(ActiveStorage::PurgeJob).with(blob)
+      expect do
+        blob.purge_later
+      end.to have_enqueued_job(ActiveStorage::PurgeJob).with(blob)
+    ensure
+      if blob
+        begin
+          # Delete only this blob's bytes from the isolated local test service.
+          # Do not call purge inside the open test transaction.
+          blob.delete
+        ensure
+          # Explicitly remove the metadata row too; transaction rollback is
+          # not a substitute for storage cleanup when transactions are disabled.
+          blob.destroy! if blob.persisted?
+        end
+      end
+    end
   end
 end
 ```
@@ -5049,13 +5421,19 @@ If case-insensitive lookup is required, state whether normalization happens befo
 
 ### 54.4 Key configuration and environment isolation
 
-Use dedicated test credentials and deterministic test configuration. Never copy production keys into CI, fixtures, snapshots, examples, or developer test setup. Assert required configuration is present at boot and fail closed when encryption cannot initialize.
+Use dedicated test credentials and deterministic test configuration. Never copy production keys into CI, fixtures, snapshots, examples, or developer test setup. Assert required configuration is present at boot and fail closed when encryption cannot initialize. When a test must compare against a production-key reference, provide a precomputed SHA-256 digest through a protected CI variable; compare booleans so RSpec failure output cannot print raw key values.
 
 ```ruby
+require "digest"
+
 RSpec.describe 'Active Record Encryption configuration' do
   it 'does not use production credentials in the test environment' do
-    expect(Rails.application.credentials.dig(:active_record_encryption, :primary_key))
-      .not_to eq(ENV['PRODUCTION_ENCRYPTION_PRIMARY_KEY'])
+    test_key = Rails.application.credentials.dig(:active_record_encryption, :primary_key)
+    production_key_digest = ENV.fetch('PRODUCTION_ENCRYPTION_PRIMARY_KEY_SHA256')
+
+    expect(test_key).to be_present
+    # Compare booleans so RSpec failure output never renders either key value.
+    expect(Digest::SHA256.hexdigest(test_key) == production_key_digest).to be(false)
   end
 end
 ```
@@ -5087,11 +5465,13 @@ RSpec.describe TenantSecret do
   it 'does not resolve another tenant context as the current tenant' do
     first = create(:tenant_secret, tenant: create(:tenant, slug: 'alpha'), value: 'alpha-only')
     second_tenant = create(:tenant, slug: 'beta')
+    previous_tenant = Current.tenant
 
-    Current.tenant = second_tenant
-    expect(described_class.where(tenant: Current.tenant)).not_to include(first)
-  ensure
-    Current.reset
+    Current.set(tenant: second_tenant) do
+      expect(described_class.where(tenant: Current.tenant)).not_to include(first)
+    end
+
+    expect(Current.tenant).to eq(previous_tenant)
   end
 end
 ```
@@ -5122,17 +5502,20 @@ Do not pass plaintext secrets in job arguments when a record identifier or opaqu
 Exercise failure paths as well as successful writes. Capture application logs and notifications at the boundary where sensitive values could leak. Avoid brittle assertions against complete log lines; assert that known test sentinels are absent and safe metadata remains available.
 
 ```ruby
+require "stringio"
+
 RSpec.describe 'encrypted attribute redaction' do
-  it 'does not log plaintext during a failed update' do
-    record = create(:user, recovery_code: 'SENTINEL-SECRET')
+  it 'does not log plaintext during an encrypted-attribute update' do
+    record = create(:user, recovery_code: 'SENTINEL-OLD-SECRET')
     output = StringIO.new
     logger = ActiveSupport::Logger.new(output)
     allow(Rails).to receive(:logger).and_return(logger)
 
-    record.update(recovery_code: 'SENTINEL-SECRET')
-    logger.flush
+    record.update!(recovery_code: 'SENTINEL-NEW-SECRET')
 
-    expect(output.string).not_to include('SENTINEL-SECRET')
+    expect(record.reload.recovery_code).to eq('SENTINEL-NEW-SECRET')
+    logger.flush
+    expect(output.string).not_to include('SENTINEL-OLD-SECRET', 'SENTINEL-NEW-SECRET')
   end
 end
 ```
@@ -5147,9 +5530,23 @@ Cover missing keys, invalid ciphertext, unsupported message versions, corrupt pa
 RSpec.describe EncryptedProfile do
   it 'surfaces unreadable encrypted data as a controlled failure' do
     profile = create(:encrypted_profile)
-    allow(profile).to receive(:encrypted_payload).and_return('not-valid-ciphertext')
+    connection = described_class.connection
+    table = connection.quote_table_name(described_class.table_name)
+    column = connection.quote_column_name('secret')
+    primary_key = connection.quote_column_name(described_class.primary_key)
+    ciphertext = connection.quote('not-valid-ciphertext')
+    record_id = connection.quote(profile.id)
 
-    expect { profile.reload.secret }.to raise_error(ActiveRecord::Encryption::Errors::Decryption)
+    # Write malformed ciphertext below the Active Record type-casting layer.
+    connection.execute(<<~SQL)
+      UPDATE #{table}
+      SET #{column} = #{ciphertext}
+      WHERE #{primary_key} = #{record_id}
+    SQL
+
+    profile.reload
+    expect { profile.secret }
+      .to raise_error(ActiveRecord::Encryption::Errors::Decryption)
   end
 end
 ```
@@ -5268,6 +5665,8 @@ For signed tokens, assert purpose, expiry, audience, and key identifier as well 
 
 Use a unique synthetic canary value and force representative failures. Assert that the canary is absent from captured logs, error reports, rendered exceptions, job arguments, notification payloads, HTTP debug output, and test failure diagnostics. Avoid logging entire configuration objects.
 
+The example below intentionally relies on a host-provided `failing_transport` fixture. Define it with the application's actual `Payments::GatewayClient` transport contract (prefer a verifying double or a small fake); the transport method and response type are application-owned and should not be invented in a generic handbook example. Without that fixture, the excerpt is illustrative rather than a standalone executable spec.
+
 ```ruby
 RSpec.describe Payments::GatewayClient do
   it "does not expose a configured key in a failure message" do
@@ -5321,24 +5720,26 @@ Cover:
 
 ### 56.2. Test migration behavior in a disposable database
 
-Do not run destructive migration tests against the developer's configured database. Use a temporary database/schema, disposable service, or a dedicated CI database. Verify setup and teardown in `ensure`; include a failure-path test that proves the temporary resource is removed after a migration error.
+Do not run destructive migration tests against the developer's configured database or the suite's shared test schema. Use a temporary database/schema, disposable service, or a dedicated CI database. The connection used by the migration must point at that disposable target, and the helper must restore the original connection. Verify setup and teardown in `ensure`; include a failure-path test that proves the temporary resource is removed after a migration error.
 
 ```ruby
 RSpec.describe "AddReferenceToInvoices migration" do
   it "creates the expected foreign key and index" do
-    connection = ActiveRecord::Base.connection
-    migration = AddReferenceToInvoices.new
+    # This app-owned helper must switch ActiveRecord::Base to a disposable DB,
+    # run teardown in ensure, and restore the original connection afterwards.
+    with_disposable_migration_database do |connection|
+      migration = AddReferenceToInvoices.new
+      migration.migrate(:up)
 
-    migration.migrate(:up)
-
-    expect(connection.column_exists?(:invoices, :account_id)).to be(true)
-    expect(connection.index_exists?(:invoices, :account_id)).to be(true)
-    expect(connection.foreign_key_exists?(:invoices, :accounts)).to be(true)
+      expect(connection.column_exists?(:invoices, :account_id)).to be(true)
+      expect(connection.index_exists?(:invoices, :account_id)).to be(true)
+      expect(connection.foreign_key_exists?(:invoices, :accounts)).to be(true)
+    end
   end
 end
 ```
 
-This is an illustrative isolated-schema test: the migration class and table names must match the project, and the schema must be prepared before the migration is executed. Do not run a migration against the main test schema and leave it modified for later examples.
+This is an illustrative isolated-schema test. `with_disposable_migration_database` is an app-owned support helper that must switch the Active Record connection to a new disposable database/schema and restore it in `ensure`; it is not a Rails built-in. The migration class and table names must match the project, and the base schema must be prepared before the migration runs. Never execute this sample against the main test database. Add a separate support-helper spec that forces the migration to raise and proves that the original connection is restored and the disposable database/schema is removed in the failure path.
 
 ### 56.3. Reversibility and irreversible operations
 
@@ -5647,6 +6048,8 @@ RSpec.describe Export::InvoiceBuilder do
 end
 ```
 
+The numeric budget is a project-owned regression threshold, not a portable Rails/Ruby constant. Warm the code path before measuring, keep fixture construction outside the measured region, and calibrate the threshold on the supported Ruby/runtime matrix. Treat a GC-sensitive allocation assertion as a focused performance probe rather than a general unit-test gate.
+
 The numeric threshold is a project-specific example and must be measured on the supported Ruby/runtime matrix. Do not assert process RSS in a normal unit test; RSS is noisy and allocator-dependent. For retained-memory or leak checks, run repeated operations in an isolated process and compare stable trends.
 
 ### 59.5. Benchmarking discipline
@@ -5774,6 +6177,8 @@ Test:
 Keep parser tests separate from exporter/importer/business behavior. Test the collaborator independently; use a narrow command example to prove the parsed options are passed to it correctly.
 
 ```ruby
+require "stringio"
+
 RSpec.describe ExportCommand do
   let(:out) { StringIO.new }
   let(:err) { StringIO.new }
@@ -5806,6 +6211,11 @@ A command should return a status to its entry point or terminate through a singl
 Use `Open3.capture3` for a synchronous process contract. It returns stdout, stderr, and a `Process::Status`. Pass the executable and each argument separately; do not interpolate user-controlled values into a shell command string. Set only the environment variables needed by the test, set an explicit working directory, and use a temporary directory for files.
 
 ```ruby
+require "rails_helper"
+require "json"
+require "open3"
+require "rbconfig"
+
 RSpec.describe "bin/export" do
   it "emits JSON and exits successfully" do
     stdout, stderr, status = Open3.capture3(
@@ -5844,6 +6254,8 @@ Test the task's public name, argument mapping, prerequisites, and side effects. 
 Rake tasks are memoized in the current `Rake.application`. An invoked task is normally skipped on a second invocation. `reenable` resets a task's invocation state; if the task has already-invoked prerequisites, reenable those prerequisites too when the test intentionally needs them to run again. Prefer a fresh `Rake::Application` per example over relying on the order of examples.
 
 ```ruby
+require "rake"
+
 RSpec.describe "reports:daily Rake task" do
   it "passes the period argument to the report generator" do
     previous_application = Rake.application
@@ -5996,7 +6408,6 @@ Use an isolated application boot when order matters. Capture observable events t
 Initializers run during boot; they are not automatically re-executed on every code reload. A reloadable class stored in a long-lived registry, middleware stack, serializer list, or callback can become a stale class object after reload. Test that long-lived registrations refer to stable/autoload-once code, or are rebuilt through the appropriate preparation hook.
 
 When configuration must reference reloadable application code, Rails' `to_prepare` callback is designed to run on boot and after reloads. Rails documents historical cases where the callback may run more than once, so its body must be idempotent. Verify the observable result (one effective registration, no duplicated handler, no repeated side effect), not a brittle exact callback count.
-
 ### 62.7. Test to_prepare idempotence and reload behavior in isolation
 
 Prefer an isolated dummy application with a small collaborator that records registrations. Trigger the supported Rails reload lifecycle in that app and assert that repeated preparation leaves the same effective configuration. Do not call `Object.remove_const`, mutate loader internals, or manually `load` application files to imitate a Rails reload.
@@ -6085,16 +6496,12 @@ Upgrade testing is a compatibility contract, not merely a successful `bundle upd
 Example RSpec configuration contract:
 
 ```ruby
-# spec/compatibility/framework_contract_spec.rb
-RSpec.describe 'framework compatibility contract' do
-  it 'boots the application and eager-loads application code' do
-    expect { Rails.application.initialize! }.not_to raise_error
+RSpec.describe 'application eager loading' do
+  it 'is initialized and eager-loads application code' do
+    # rails_helper has already booted this process. Test fresh boot/initializers
+    # in a clean subprocess instead of calling initialize! a second time here.
+    expect(Rails.application).to be_initialized
     expect { Rails.application.eager_load! }.not_to raise_error
-  end
-
-  it 'exposes the expected public framework behavior' do
-    expect(Rails.version).to match(/\A\d+\.\d+/)
-    expect(ActiveRecord::Base.connection.adapter_name).not_to be_empty
   end
 end
 ```
@@ -6148,14 +6555,28 @@ Do not assert only the configured version number. Assert the user-visible or per
 - Test one-step-at-a-time upgrade paths when intermediate versions are part of the support promise.
 
 ```ruby
-RSpec.describe 'optional adapter loading' do
-  it 'keeps the core library loadable without an optional adapter' do
-    expect { require 'my_library' }.not_to raise_error
+require "bundler"
+require "open3"
+require "rbconfig"
+
+RSpec.describe "optional adapter loading" do
+  it "loads the core library when the optional adapter is absent" do
+    core_gemfile = File.expand_path(ENV.fetch("CORE_ONLY_GEMFILE"))
+    stdout, stderr, status = Bundler.with_unbundled_env do
+      Open3.capture3(
+        { "BUNDLE_GEMFILE" => core_gemfile },
+        RbConfig.ruby, "-S", "bundle", "exec", "ruby", "-e",
+        'require "my_library"; abort "optional adapter loaded" if defined?(MyLibrary::OptionalAdapter)'
+      )
+    end
+
+    expect(status).to be_success, stderr
+    expect(stdout).to be_empty
   end
 end
 ```
 
-Run this in a subprocess or isolated bundle when the adapter may already be loaded by the main test process.
+Provide `CORE_ONLY_GEMFILE` as a test-owned Gemfile that includes the core library but deliberately excludes the optional adapter gem. Replace `MyLibrary::OptionalAdapter` with the actual adapter constant exported by the project. The child process is important: the main RSpec process may already have loaded the adapter, making an in-process `require` check pass for the wrong reason. `Bundler.with_unbundled_env` clears the parent bundle's environment before launching `bundle exec` with the core-only Gemfile, preventing inherited `BUNDLE_*` variables and `RUBYOPT` from selecting the main application bundle. The isolated bundle also prevents a globally installed optional gem from satisfying the load accidentally.
 
 ### 63.5. Use compatibility fixtures as executable historical contracts
 
@@ -6386,14 +6807,17 @@ Accessibility tests should verify the user-facing contract, not only the presenc
 Use native buttons, links, labels, form controls, headings, and landmarks where possible. Test the control a user can identify and operate, not a brittle CSS class or framework-generated wrapper.
 
 ```ruby
+require "rails_helper"
+
 RSpec.describe 'sign-in page', type: :system do
   it 'exposes labeled controls and a clear page structure' do
     visit new_session_path
 
     expect(page).to have_css('main')
     expect(page).to have_css('h1', text: 'Sign in')
-    expect(page).to have_label('Email')
-    expect(page).to have_label('Password')
+    # have_field locates each input by its associated visible label.
+    expect(page).to have_field('Email')
+    expect(page).to have_field('Password')
     expect(page).to have_button('Sign in')
   end
 end
@@ -6601,23 +7025,432 @@ Before adding a topic, search both handbooks and the README index. Extend the ca
 - [ ] Markdown fences, section numbering, local anchors, source links, README index, and release metadata pass validation.
 - [ ] The release summary distinguishes static checks from runtime and integration checks.
 
-### 68.10. Execute the curated RSpec example suite
 
-The repository maintains a small executable RSpec suite that demonstrates a complete, deterministic unit-spec workflow without requiring Rails, a database, or external services. The shared subject is `docs/testing/examples/slug_normalizer.rb`; the framework-specific spec is `spec/testing_handbook_examples/slug_normalizer_spec.rb`.
+### 68.10. Recorded Rails/RSpec application-execution evidence
 
-Run both curated framework suites from the repository root with:
+A separate integration record in the companion `agentic-rails-pack` documents a Rails 8.0 application using `rspec-rails` 8.0. Its Iteration 135 changelog states that six RSpec testing patterns—request specs, job/mail enqueueing, mailer specs, FactoryBot traits, shared examples, and verifying doubles—were exercised together as **15 examples with 0 failures**. The same record describes three deliberate mutations that each caused the suite to fail: dropping a job enqueue, making the job ignore order status, and renaming a gateway keyword.
 
-```bash
-bundle exec ruby scripts/execute_testing_handbook_examples.rb
-```
+The same iteration records a separate `rspec-request-contract` reference that ran as **4 examples** in the Rails 8.0 application. Four mutations of the executed request spec each caused a failure. The companion patterns themselves identify their example environment as `rspec-rails` 8.0 on Rails 8.0.
 
-The runner starts RSpec and Minitest in separate Ruby processes and fails if either suite fails. To run only the RSpec example directly:
+Treat these as **application-executed evidence for those named examples and that specific dependency/application combination**. The source is the companion pack's [Iteration 135 changelog record](https://github.com/shubhamtaywade82/agentic-rails-pack/blob/773c5168dcd3f0c3d74de5e7fa6e037937d6d324/CHANGELOG.md) and the corresponding [RSpec request-spec pattern](https://github.com/shubhamtaywade82/agentic-rails-pack/blob/773c5168dcd3f0c3d74de5e7fa6e037937d6d324/patterns/testing/rspec-request-spec.md).
 
-```bash
-bundle exec rspec spec/testing_handbook_examples/slug_normalizer_spec.rb
-```
+This evidence does **not** mean that all 161 Ruby fences in this handbook were executed, that the pack's RSpec 3.13 lockfile contains `rspec-rails`, or that every Rails/database/queue/storage/browser adapter is certified. The separate 12-example Rails-fixture control gate is a different check whose Rails fixture source files are classified as static-only. The current documentation-validation container still has no Rails/RSpec Rails bundle or consuming application lockfile, so these app-level examples cannot be reproduced locally in this iteration.
 
-This curated suite is **isolated-executed** when the command passes. It does not upgrade the evidence status of other handbook snippets: Rails, browser, database, queue, storage, and provider examples still require their stated application or adapter environment.
+### 68.11. Handbook-fence dependency triage — 2.61.0
+
+The current handbook contains **161 fenced Ruby blocks**. A first-pass lexical dependency scan was used to route each block to a suitable execution lane. The scan does not infer that a block is independently runnable: many snippets intentionally omit the application classes, fixtures, factories, routes, schema, credentials, or setup needed by a consuming project.
+
+The following primary buckets are mutually exclusive. The classification precedence is browser/system, persistence/factory, Rails integration, external test tooling/Appraisal, process/filesystem/CLI, then RSpec Core/pure-Ruby candidate.
+
+| Primary execution lane | Blocks | Classification rule |
+|---|---:|---|
+| RSpec Core / pure-Ruby candidate | 50 | No explicit Rails, persistence/factory, browser, external-tool, or process/CLI marker was found. These are candidates for a minimal RSpec harness, not proof of self-contained execution. |
+| Rails integration | 22 | Rails API, helper, or test-type markers are present without a higher-priority persistence/factory or browser marker. |
+| Persistence / factory-backed | 76 | FactoryBot/factory calls or database/persistence lifecycle markers are present; some also require Rails. |
+| Browser / system | 5 | Capybara/browser navigation or page API markers are present. |
+| External test tooling / Appraisal | 4 | WebMock, SimpleCov, PropCheck, or Appraisal DSL markers are present. |
+| Process / filesystem / CLI | 4 | Open3, Rake, StringIO, temporary-file, or related process/filesystem markers are present without a higher-priority category. |
+| **Total** | **161** | Every fenced Ruby block assigned exactly one primary lane. |
+
+Additional lexical markers overlap those primary lanes and therefore must not be added to the totals: 79 blocks mention Rails-specific APIs/helpers/test types; 63 contain factory APIs; 32 contain database/persistence operators; 7 contain job/mail/async markers; 9 contain upload/storage markers; 5 contain browser markers; 4 contain explicit external test-tool/Appraisal markers; 8 contain process/filesystem/CLI markers; and 6 contain I18n markers. These counts describe text markers, not the number of successful integration tests or exact transitive dependencies.
+
+All **161/161** Ruby fences passed `ruby -c` under Ruby 3.3.8. The exact local attempt to install `rspec` 3.13.2 failed because DNS could not resolve `rubygems.org`; no RSpec gem or cached gem package is available in this container. Consequently, none of the current 161 fences was runtime-executed in this iteration.
+
+The companion pack's successful [Validate skills run #2476](https://github.com/shubhamtaywade82/agentic-rails-pack/actions/runs/51576252383) provides separate runtime evidence: its full pack RSpec suite reported **1,105 examples, 0 failures, 6 pending** on each Ruby 3.2, 3.3, and 3.4 matrix job. Its separate curated handbook runner reported **3 examples, 0 failures** per matrix job. The runner executes one fixed slug-normalizer spec; it does not extract this handbook's fenced examples. The same CI validator reported its embedded v2.47.0 handbook snapshot (152 RSpec / 148 Minitest blocks), not this v2.61.0 handbook (161 RSpec blocks).
+
+Treat these results separately:
+
+- **Syntax-checked:** current handbook Ruby fences, 161/161.
+- **Pack suite runtime:** the companion repository's own RSpec suite, 1,105 examples with 6 pending per Ruby matrix job.
+- **Curated handbook runtime:** the fixed slug-normalizer example, 3 examples per Ruby matrix job.
+- **Current handbook runtime:** still pending; no current handbook fence has been represented as runtime-executed by the evidence above.
+- **Rails/adapter runtime:** remains dependent on a consuming application's exact lockfile, schema, test helpers, database, queue, cache, storage, mail, and browser configuration.
+
+The v2.61.0 next-step recommendation to execute 50 core/pure-Ruby candidates is superseded by the corrected v2.62.0 triage in §68.12: 17 of those candidates were re-routed, leaving 33 candidates that still need per-fence readiness checks. Preserve each source fence's intent; do not silently rewrite an illustrative fragment into a different test merely to make it run.
+
+### 68.12. Refined dependency triage and standalone Ruby subject probes — 2.62.0
+
+The v2.61.0 "RSpec Core / pure-Ruby candidate" bucket was intentionally a first-pass lexical route, not proof of purity. A second scan recognized additional Rails/Active Support, Active Record, browser, and WebMock markers that the initial patterns did not capture. Seventeen of the original 50 candidates therefore move to a more appropriate dependency lane. The revised mutually exclusive primary counts still account for every one of the 161 Ruby fences:
+
+| Refined primary execution lane | Blocks | Interpretation |
+|---|---:|---|
+| RSpec Core / Ruby-only candidate | 33 | No marker for Rails/Active Support, persistence/factories, browser, external tooling, or process/CLI was found. This is still only a candidate lane; some blocks require application-defined constants or test setup. |
+| Rails / Active Support | 37 | Rails APIs, Active Support, I18n, Rails test helpers, GraphQL/Rails integration markers, or enqueue matchers are present. |
+| Persistence / factory | 73 | Active Record, database operations, connection routing, persistence lifecycle, or factory APIs are present. |
+| Browser / system | 10 | Capybara and browser/page interaction markers are present. |
+| External tooling / Appraisal | 4 | WebMock, VCR, PropCheck, SimpleCov, Appraisal, or mutation-tool markers are present. |
+| Process / filesystem / CLI | 4 | Open3, StringIO, temporary-file/directory, Rake, or process/filesystem markers are present. |
+| **Total** | **161** | Each Ruby fence is assigned one primary lane by the documented rule order. |
+
+The 17 fence ordinals moved out of the first-pass candidate bucket are **22, 36, 42, 50, 67, 85, 97, 104, 122, 123, 124, 125, 127, 128, 141, 142, and 146**. The missed markers included `insert_all`, `have_enqueued_mail`, `create_list`, `file_fixture`, `stub_request`, `travel_to`, `Time.zone`, GraphQL schema APIs, I18n, `ActiveRecord`, `ApplicationRecord`, and `connected_to`. This correction is important: absence of a few obvious tokens such as `rails` or `factory_bot` does not establish a pure-Ruby dependency set.
+
+The remaining 33 candidates break down as follows. Fence ordinals refer to their order among the Ruby fences in this version of `RSPEC.md`, not section numbers.
+
+| Candidate shape | Count | Fence ordinals |
+|---|---:|---|
+| RSpec spec blocks | 18 | 1, 2, 11, 44, 46, 49, 71, 72, 74, 77, 83, 89, 138, 139, 140, 154, 157, 159 |
+| RSpec configuration / DSL fragments | 8 | 3, 4, 13, 15, 16, 17, 87, 155 |
+| RSpec expectation fragments | 4 | 5, 7, 12, 76 |
+| Ruby helper / class / matcher fragments | 3 | 10, 80, 156 |
+
+These are not 33 interchangeable executable specs. Configuration snippets need a real RSpec configuration context; expectation fragments need their containing example and values; many spec groups reference application-owned classes or collaborators; fences 44 and 154 explicitly require local libraries (`my_gem` and `my_library`). Fence 10 defines a custom RSpec matcher and still requires RSpec. The two standalone Ruby subjects below were suitable for plain-Ruby behavior probes without changing their source:
+
+- Fence **80**, `wait_until`: verified successful polling, the observation count, and the deadline-exhaustion error.
+- Fence **156**, `Discount`: verified rounding, zero/full discount boundaries, and invalid total/percentage inputs.
+
+A reproducible standard-library-only probe loaded those two exact source fences and passed **8 behavior checks, 0 failures**. It does not load RSpec and is not counted as execution of an RSpec example. The companion probe is kept outside the three-file reading archive at `source-audit/rspec-pure-ruby-subject-probe.rb`; the fence classifier and its JSON result are `source-audit/classify-rspec-fences.py` and `source-audit/rspec-fence-triage-v2.62.0.json`.
+
+The RSpec runtime gate was retried with an isolated gem path using `gem install rspec -v 3.13.2 --no-document`. RubyGems DNS resolution again failed for `rubygems.org`, and `require "rspec/core"` still raises `LoadError`. Accordingly, **0 of the 161 current handbook fences has been executed by RSpec**. The 161 Ruby fences and 148 Minitest Ruby fences both continue to pass `ruby -c` under Ruby 3.3.8. Do not convert the two plain-Ruby subject probes, syntax checks, or companion-pack CI results into an RSpec runtime claim.
+
+At v2.62.0, the next step was to run 18 candidate spec blocks and the configuration/expectation fragments. That recommendation is superseded by this section’s corrected v2.63.0 routing: 17 Core/Ruby-only spec blocks remain, while fences 70 and 71 belong to the Rails/Active Support lane. Resolve each block's host-class and local-gem setup from its own documented assumptions; do not invent substitute domain implementations. Rails/Active Support, persistence/factory, browser, external-tool, and process lanes remain separate execution jobs with their own dependency bundles.
+
+### 68.13. Spec-block readiness audit and corrected Rails marker routing — 2.63.0
+
+A further review of the 32 remaining Core/Ruby-only candidate fences checked for CamelCase framework constants as well as underscored gem names. It found two remaining routing misses: fence **70** uses `ActiveSupport::Logger` and `StringIO`, while fence **71** uses `ActiveSupport::Notifications`. The earlier lexical rule recognized `active_support` but not the CamelCase constant `ActiveSupport`; fence 70 had consequently been routed to Process/CLI and fence 71 to Core/Ruby-only. Both now belong to the Rails/Active Support lane. The updated classifier matches either `ActiveSupport` or `active_support`.
+
+The corrected primary-lane counts are now:
+
+| Refined primary execution lane | Blocks | Interpretation |
+|---|---:|---|
+| RSpec Core / Ruby-only candidate | 32 | No known Rails/Active Support, persistence/factory, browser, external-tool, or process/CLI marker was found in the reviewed fences. This remains lexical triage, not dependency proof. |
+| Rails / Active Support | 39 | Includes both underscored and CamelCase framework constants, Rails APIs, Active Support, I18n, Rails helpers, and Rails integration markers. |
+| Persistence / factory | 73 | Active Record, database, persistence lifecycle, and factory markers. |
+| Browser / system | 10 | Capybara and browser/page interaction markers. |
+| External tooling / Appraisal | 4 | WebMock, VCR, PropCheck, SimpleCov, Appraisal, or mutation-tool markers. |
+| Process / filesystem / CLI | 3 | Open3, StringIO, temporary-file/directory, Rake, or process/filesystem markers not already routed to a higher-priority lane. |
+| **Total** | **161** | Every current Ruby fence is assigned one primary lane. |
+
+The 32 Core/Ruby-only candidates now comprise **17 RSpec spec blocks**, 8 configuration/DSL fragments, 4 expectation fragments, and 3 Ruby helper/class/matcher fragments. Their fence ordinals are recorded in `source-audit/rspec-fence-triage-v2.63.0.json`. The 17 Core spec-block candidates are fences **1, 2, 11, 44, 46, 49, 72, 74, 77, 83, 89, 138, 139, 140, 154, 157, and 159**. Fences **70 and 71** are additional Rails/Active Support spec blocks, bringing this focused dependency review to **19 spec blocks**.
+
+A manual dependency audit extracted those 19 source fences without changing their behavior, checked each with Ruby 3.3.8 `ruby -c`, searched the entire handbook for matching class/module definitions, and recorded its external requirements. Results: **19/19 syntax checks passed; 0 RSpec examples runtime-executed**. The dependency findings are:
+
+| Runtime-ready candidate | Source dependency and required setup | Fence |
+|---|---|---:|
+| Self-contained RSpec example | The temporary `ENV` around-hook example needs RSpec Core only. | 83 |
+| Standard-library-assisted RSpec example | The thread/queue example also needs `require "timeout"`; Ruby 3.3.8 does not load `Timeout` by default. | 77 |
+| Companion-helper-assisted RSpec example | The `Discount` class from fence 156 must be loaded before the spec in fence 157. The audit uses that exact source, not a replacement implementation. | 157 |
+
+The other **14 Core spec blocks** need consumer-owned classes, collaborators, local gems, or adapter implementations. Fences 44 and 154 explicitly require local libraries (`my_gem` and `my_library`); fence 46 requires the consumer's `MyGem::MemoryAdapter` implementation. Fences 70 and 71 require Active Support and the host `PaymentLogger` / `InvoiceIssuer` classes. These implementations are deliberately not fabricated in the handbook audit.
+
+Three execution-ready candidate files were prepared in `source-audit/rspec-core-ready-v2.63.0/`. Each is syntax-checked; none was run because `rspec` 3.13.2 and its component gems are absent. The installation attempt in this iteration again failed because DNS could not resolve `rubygems.org`. The prepared files are a queued execution set, not runtime evidence. `source-audit/audit-rspec-spec-blocks.py`, `source-audit/rspec-spec-block-dependency-audit-v2.63.0.md`, and its JSON manifest provide the reproducible audit.
+
+This supersedes the v2.62.0 primary-lane counts and its recommendation to run 18 Core spec blocks: the corrected Core count is **17**, with the two newly recognized Rails examples assigned to the Rails lane. Syntax checks still do not prove RSpec matcher, hook, verifying-double, or behavioral correctness.
+
+### 68.14. Core DSL/expectation API review and dependency corrections — 2.64.0
+
+The next execution batch was prepared from the remaining Core/Ruby-only fragments after the v2.63 dependency audit. A repeat attempt to install the pinned `rspec` 3.13.2 meta-gem failed because this environment cannot resolve `rubygems.org`; no RSpec runtime result is claimed. The absence was checked against the local gem paths, system package database, apt cache, and gem archives: no RSpec Core/Expectations/Mocks packages or cached archives are available.
+
+A source/API review checked the eight configuration/DSL fragments against the RSpec 3.13 public configuration and hook APIs:
+
+- Fence 3: configuration-level `around(:example, :external_resource)` hook and `ensure` cleanup.
+- Fence 4: group metadata and metadata-filtered `before(:example, :external_resource)` hook.
+- Fence 13: mock configuration for `verify_partial_doubles` and `verify_doubled_constant_names`.
+- Fence 15: conditional focus filtering with `filter_run_when_matching :focus`.
+- Fence 16: `example_status_persistence_file_path` for the `--only-failures` / `--next-failure` runner options.
+- Fence 17: baseline `expect_with` and `mock_with` configuration, including `:expect` syntax.
+- Fence 87: `around`-hook cleanup after partial setup; the adjacent prose correctly warns that cleanup which can raise needs nested `ensure` handling.
+- Fence 155: `config.order = :random` for randomized example ordering.
+
+No unsupported public RSpec Core/Mocks configuration call was found in this pass. This is source/API review only; none of these fragments was loaded by an RSpec runtime. The `TestResource` API in fence 3 and resource creation/removal methods in fence 87 remain illustrative host placeholders.
+
+The ordered classifier was also checked for Rails-only matchers. Fence **5** uses `have_http_status`, which is supplied by RSpec Rails and is documented for request/controller/feature specs. It was incorrectly retained in the Core/Ruby-only bucket by the previous marker set. The v2.64 classifier recognizes `have_http_status` and routes that fence to Rails/Active Support. The corrected mutually exclusive lanes now total:
+
+| Primary execution lane | Fences |
+|---|---:|
+| RSpec Core / Ruby-only candidates | 31 |
+| Rails / Active Support (including fence 5) | 40 |
+| Persistence / factory | 73 |
+| Browser / system | 10 |
+| External tooling / Appraisal | 4 |
+| Process / filesystem / CLI | 3 |
+| **Total** | **161** |
+
+The 31 Core/Ruby-only candidates contain 17 spec blocks, 8 configuration/DSL fragments, 3 expectation fragments, and 3 Ruby helper/class/matcher fragments. Fence 5 is no longer counted among the expectation fragments because its matcher is RSpec Rails-specific.
+
+A second dependency defect was found in fence **12**: the example references `Timeout::Error`, but Ruby 3.3.8 does not define `Timeout` until `timeout` is required. A direct runtime probe raised `NameError: uninitialized constant Timeout` without the require. The example now begins with `require "timeout"`; `ruby -rtimeout -e 'p Timeout::Error'` confirms the constant is then available. This fixes the snippet's missing standard-library load; it does not execute its RSpec mock expectations.
+
+The 14 remaining Core configuration/expectation/helper fragments (8 + 3 + 3) passed independent `ruby -c` checks. Syntax checks do not verify matcher availability, hook ordering, mock verification, or framework behavior. RSpec examples actually runtime-executed from the current handbook remain **0 / 161**.
+
+Source references reviewed:
+
+- [RSpec Core 3.13 Hooks](https://rspec.info/documentation/3.13/rspec-core/RSpec/Core/Hooks) — `around`, metadata conditions, and hook execution semantics.
+- [RSpec Core 3.13 Configuration](https://rspec.info/documentation/3.13/rspec-core/RSpec/Core/Configuration) — conditional filtering, persistence path, ordering, and core configuration.
+- [RSpec Mocks 3.13 Configuration](https://rspec.info/documentation/3.13/rspec-mocks/RSpec/Mocks/Configuration) — verifying partial doubles and doubled constant names.
+- [RSpec Core 3.13 command-line ordering](https://rspec.info/features/3-13/rspec-core/command-line/order/) — random ordering and seed reproduction.
+- [RSpec Rails supported versions and matcher list](https://github.com/rspec/rspec-rails) — `have_http_status` is an RSpec Rails matcher available to request/controller/feature specs; choose the Rails-compatible RSpec Rails release line.
+
+### 68.15. Rails / Active Support dependency audit and example corrections — 2.65.0
+
+The v2.64 primary-lane scan assigned 40 of the 161 Ruby fences to Rails / Active Support / I18n. A further API-shaped scan corrected three lexical false positives: fence **48** is Appraisal dependency-set DSL (external tooling), fence **97** uses GraphQL-Ruby schema APIs (external tooling), and fence **160** contains the literal input string `"Rails Testing"` but no Rails API (RSpec Core). The revised classifier uses API-shaped markers rather than treating every occurrence of the word `Rails` as a Rails dependency.
+
+The v2.65 mutually exclusive routing now assigns all 161 fences as follows:
+
+| Primary execution lane | Fences | Interpretation |
+|---|---:|---|
+| RSpec Core / Ruby-only candidate | 32 | No higher-priority framework, persistence, browser, tooling, or process marker. Still requires per-example setup review. |
+| Rails / Active Support / I18n | 37 | Rails, Active Support, Rails test helper, I18n, Active Storage, request/engine, or Rails application API markers. |
+| Persistence / factory | 73 | Persistence, Active Record, database lifecycle, or factory APIs. |
+| Browser / system | 10 | Capybara and browser/page APIs. |
+| External tooling / Appraisal | 6 | WebMock/VCR/PropCheck/SimpleCov/Appraisal/GraphQL-Ruby markers. |
+| Process / filesystem / CLI | 3 | Open3, StringIO, temporary files/directories, or process/filesystem operations. |
+| **Total** | **161** | Every Ruby fence is assigned exactly one primary lane. |
+
+The 38 Rails-lane fences are **5, 14, 19, 31, 32, 36, 39, 43, 47, 50, 51, 57, 65, 68, 70, 71, 85, 90, 91, 95, 104, 108, 110, 120, 121, 122, 123, 124, 125, 127, 128, 131, 132, 147, 149, 151, and 153**. This is a routing inventory, not proof that Active Support alone is enough for every example. Several blocks need a Rails application, RSpec Rails, Active Record, Active Storage, application routes/models, locales, credentials, queue adapters, or test-specific service configuration.
+
+#### Findings from the Rails-lane review
+
+- **Explicit standard-library dependencies:** added `require "json"` to fences 43 and 50, `require "stringio"` to fence 70, `require "base64"` and `require "digest"` to fence 108, `require "stringio"` to fence 110, and `require "digest"` to fence 132. These examples still require their documented Rails/application context.
+- **Time helper setup:** fence 85 now explicitly includes `ActiveSupport::Testing::TimeHelpers`, matching the self-contained setup shown in §36.1.
+- **Real commit semantics:** fence 51 tests an `after_commit` side effect. Rails' default transactional tests roll back their outer test transaction; this does not prove a completed outer commit. The example now states that it must run in a dedicated commit-capable lane with the transactional wrapper disabled for that group and with explicit cleanup. The sample deletes its created row in `ensure`.
+- **RSpec spy lifecycle:** fence 104 previously stubbed `ProductSummary.load_from_database` only in the first example, then used `have_received` in a second example. RSpec resets stubs between examples, and `have_received` requires the method to have been stubbed beforehand on a non-spy object. The second example now defines its own stub. The cache-clear call is explicitly conditional on a per-example isolated cache store/namespace; it must not clear shared cache state.
+- **Secret-safe matcher output:** fence 132 previously compared raw test and production key strings with `not_to eq`, which could render secret values in a failure diff. It now compares a SHA-256 digest against a protected `PRODUCTION_ENCRYPTION_PRIMARY_KEY_SHA256` CI variable and asserts the boolean result, so raw key values are not passed to RSpec's matcher diff.
+- **Unicode coverage scope:** fence 95 demonstrates a successful supported-Unicode round trip only. It does not itself cover malformed byte sequences described in §46.5; consuming applications should add a malformed-input example with their documented error/replacement contract.
+- **Active Storage execution boundary:** fences 91, 108, and 110 require an isolated test storage service and application-specific attachment/authentication setup. Fence 110 also requires Active Job's `:test` adapter. These are not verified by syntax checks or an in-memory substitute alone.
+- **I18n examples:** fences 121–128 rely on the consuming application's route policy, locale dictionaries, fallback configuration, pluralization data, time-zone formats, and Active Model translation entries. Replace illustration values with the application's own locale contracts before using them as regression tests.
+
+#### Runtime and verification boundary
+
+Ruby 3.3.8 is available, but this container has no Rails, Active Support, Active Record, I18n, RSpec, or RSpec Rails gems installed. The attempt to install RSpec 3.13.2 remains blocked because DNS cannot resolve `rubygems.org`; therefore **none of these 38 Rails-lane fences was executed** in this iteration. The corrected full classifier self-tests passed **7/7**, and the complete handbook remains syntax-checked separately (see the release review). API behavior was reviewed against the official Rails 8.1 testing guide, Active Record transaction API, RSpec Mocks 3.13, and Active Storage guide; source review is not runtime certification.
+
+Relevant version-sensitive references:
+
+- [Rails 8.1 Testing Guide — transactional tests](https://guides.rubyonrails.org/v8.1/testing.html) — default test transactions are rolled back; tests that disable transactional wrapping must clean up their own data.
+- [ActiveRecord::Transaction API](https://api.rubyonrails.org/v8.1/classes/ActiveRecord/Transaction.html) — `after_commit` runs after the transaction is fully committed.
+- [RSpec Mocks 3.13 `have_received`](https://rspec.info/documentation/3.13/rspec-mocks/RSpec/Mocks/ExampleMethods.html) — on ordinary objects the method must have been stubbed before received-message verification.
+- [Active Storage Overview](https://guides.rubyonrails.org/active_storage_overview.html) — test storage configuration and cleanup of test-created files.
+
+This supersedes the v2.64.0 lane table. The next dependency lane is Persistence / factory (73 fences), after which browser/system (10), external tooling (6), and process/filesystem/CLI (3) remain. No RSpec runtime claim is made for the current 161-fence corpus.
+
+### 68.16. Persistence and factory dependency audit — 2.66.0
+
+The v2.65 classifier assigned 73 of the 161 RSpec Ruby fences to the Persistence/factory lane. This review examined all 73 original candidates, then corrected one lane assignment: fence **152** tests the already-booted Rails application lifecycle (`Rails.application.initialized?` and `eager_load!`), so it belongs in Rails / Active Support rather than Persistence/factory. The v2.66 mutually exclusive primary lanes therefore contain **32 Core/Ruby-only, 38 Rails/Active Support/I18n, 72 Persistence/factory, 10 Browser/system, 6 External tooling/Appraisal, and 3 Process/filesystem/CLI** fences (161 total). This is dependency routing, not runtime execution.
+
+#### Findings and corrections
+
+- **Fence 41 — request setup:** the project audit example used `project_member_path(project, target)` without defining `project`. It now creates a project owned by the actor. Replace this with the application's actual authorized membership setup and route helper; the factory association is a host-application assumption.
+- **Fence 78 — outbox setup:** the transfer example referenced `source` and `destination` without definitions. It now supplies explicit account factories. The rollback example still requires the service's real persistence boundary and event-write behavior; its stub is illustrative and must match the implementation.
+- **Fence 84 — after-commit publisher:** the example used `have_received(:publish)` without stubbing the method in that example. It now creates an explicit spy, verifies no publication inside the transaction, verifies one publication after the outer commit, and deletes its row in `ensure`. The `:real_commit` metadata is an application-owned strategy, not a built-in RSpec or Rails tag. RSpec clears mocks/stubs between examples, and `have_received` requires a stubbed method on an ordinary object.
+- **Fence 105 — cache invalidation:** the `after_commit` example now uses the documented `:real_commit` strategy and explicitly deletes both the product and its cache key. The rollback assertion checks that a commit-driven invalidation does not occur for a rolled-back write. The cache store/key namespace must be isolated from other examples and parallel workers.
+- **Fence 94 — decimal API response:** added explicit `require "bigdecimal"` and `require "json"`; the example uses both standard libraries and should not depend on incidental Rails autoloading.
+- **Fences 107 and 136 — StringIO:** added explicit `require "stringio"` before constructing in-memory upload/log streams.
+- **Fence 141 — migrations:** the code previously ran a migration using the current connection despite the surrounding guidance requiring a disposable target. It now uses `with_disposable_migration_database`; this is an app-owned helper, not a Rails API. The helper must switch Active Record to a temporary database/schema, restore the original connection in `ensure`, and remove the temporary resource even when migration execution fails. Never point this example at the shared test database.
+- **Fence 152 — Rails boot lifecycle:** calling `Rails.application.initialize!` from an RSpec process that already loaded `rails_helper` attempts to initialize the app twice. It now asserts that the current application is initialized and that `eager_load!` succeeds. Test fresh boot and initializer ordering in a clean subprocess instead.
+
+#### Reviewed examples retained without modification
+
+- Fence **73** is an intentional test-smell example: its surrounding prose explicitly demonstrates why unrelated behaviors should be split into focused examples. It is not treated as a production recommendation.
+- Fence **78** raises `ActiveRecord::RecordInvalid` without an argument. This is supported by the current Rails API because the exception initializer accepts an optional record; it is not a defect by itself.
+- Fence **114** uses `attachable_sgid`, which is part of the Action Text attachable interface; it is not an invented helper.
+- Most remaining fences are valid illustrative patterns but require actual model classes, associations, factories, schema, transaction strategy, database adapter, or application-specific setup. A syntax pass cannot validate those contracts.
+
+#### Runtime boundary
+
+The environment has Ruby **3.3.8** and the default `bigdecimal` / `stringio` standard-library gems, but it has no RSpec, Rails, Active Support, Active Record, or RSpec Rails installation. An adjacent scan also found and corrected the missing `require "stringio"` in process-lane fence 148; that lane is not yet fully audited. A fresh `gem install rspec -v 3.13.2 --no-document` attempt failed because DNS could not resolve `rubygems.org`. Accordingly, no persistence/factory fence is claimed as RSpec-executed, no Active Record behavior is runtime-certified, and the disposable migration helper remains a documented host prerequisite.
+
+Source references reviewed:
+
+- [Rails 8.1 Testing Guide](https://guides.rubyonrails.org/v8.1/testing.html) — default test transactions, test cleanup, and parallel test isolation.
+- [Active Record Transaction API](https://api.rubyonrails.org/v8.1/classes/ActiveRecord/Transaction.html) — transaction lifecycle and after-commit callbacks.
+- [Active Record RecordInvalid API](https://api.rubyonrails.org/v8.1/classes/ActiveRecord/RecordInvalid.html) — optional record argument for the exception initializer.
+- [Rails Application initialization guide](https://guides.rubyonrails.org/v8.1/initialization.html) — an application is initialized once; fresh boot checks belong in a separate process.
+- [Rails Application API](https://api.rubyonrails.org/v8.1/classes/Rails/Application.html) — public `initialized?` state.
+- [Action Text Attachable API](https://api.rubyonrails.org/v8.1/classes/ActionText/Attachable.html) — signed global ID behavior for attachable records.
+- [RSpec Mocks 3.13 API](https://rspec.info/documentation/3.13/rspec-mocks/RSpec/Mocks.html) — per-example setup/teardown of mock state; [have_received](https://rspec.info/documentation/3.13/rspec-mocks/RSpec/Mocks/ExampleMethods.html) requires the method to be stubbed on ordinary objects.
+
+This supersedes the v2.65 persistence-lane count. The next remaining primary lane is Browser/system (10 fences), followed by external tooling/Appraisal (6) and process/filesystem/CLI (3).
+
+
+### 68.17. Browser/system, external-tooling, and process/CLI dependency audit — 2.67.0
+
+This audit reviews the v2.66 dependency-routing lanes for browser/system, external gems/tooling/Appraisal, and process/filesystem/CLI examples. It also corrects two matcher-composition false positives in the classifier. The review is source/API analysis plus syntax validation; it does not execute Capybara, Rails, WebMock, SimpleCov, PropCheck, GraphQL, Appraisal, or the current handbook's RSpec examples. A separate plain-Ruby Rake 13.2.1 probe is recorded distinctly and does not count as an RSpec runtime result.
+
+#### Updated primary dependency lanes
+
+The 161 Ruby fences now route to mutually exclusive primary lanes as follows:
+
+| Primary lane | Fences |
+|---|---:|
+| RSpec Core / Ruby-only candidate | 34 |
+| Rails / Active Support / I18n | 38 |
+| Persistence / factory | 72 |
+| Browser / system | 8 |
+| External gems / tooling / Appraisal | 6 |
+| Process / filesystem / CLI | 3 |
+| **Total** | **161** |
+
+Fences 8 and 9 use RSpec's `be_within` and `a_value_within` matchers. The v2.66 classifier matched the substring `within(` inside those matcher names and incorrectly routed both examples to Browser/system. Its regex now requires `within(` to be a standalone method token. Two regression cases were added; the classifier now passes 11/11 self-tests.
+
+#### Browser/system findings
+
+The eight genuine Browser/system examples are fences **58–64 and 158**. Fences 8 and 9 are no longer included in this lane.
+
+- **Fence 58 — checkout journey:** retained as an application-owned system spec. Its `create` factories, `sign_in` helper, route helpers, labels, and persisted order association must exist in the consuming application. RSpec Rails system specs are the end-to-end/browser boundary; request specs remain preferable for HTTP-only contracts.
+- **Fence 59 — driver selection:** the Capybara `:rack_test` default is appropriate only for non-JavaScript scenarios. The named `:selenium_chrome_headless` driver is pre-registered by Capybara when Selenium support is installed; CI still needs compatible browser/driver binaries. `js: true` must be mapped to the JavaScript driver by the suite configuration.
+- **Fence 60 — asynchronous synchronization:** retained. Capybara finders and matchers wait for observable page conditions; fixed sleeps are not required for ordinary AJAX synchronization.
+- **Fence 61 — accessible alert:** `have_role` is not part of Capybara's documented built-in RSpec matcher surface. Replaced it with `have_css('[role="alert"]', text: ...)`, a built-in CSS matcher. Projects that deliberately install an accessible-selector extension may use that extension's role/alert selectors instead.
+- **Fence 62 — multi-user sessions:** promoted the earlier fragment into a complete RSpec system spec with `rails_helper`, explicit `buyer`, `admin`, and `order` setup, and one example switching between named sessions using `Capybara.using_session`. The `:admin` FactoryBot trait, `sign_in` helper, route helpers, and committed cross-session state are host-application contracts; the host must ensure approval persists before the buyer reloads the page.
+- **Fence 63 — upload:** promoted the earlier fragment into a complete RSpec system spec with `rails_helper`, explicit user setup, authentication, navigation, and one upload example. The fixture path, `avatar` attachment, form label/button, and profile route are application-specific; the example checks that the fixture file exists, and test storage must be isolated and cleaned.
+- **Fence 158 — accessible sign-in form:** added `require "rails_helper"` so the route, Capybara DSL, Rails integration, and system-spec metadata are loaded through the consumer's test bootstrap. Replaced the unsupported `have_label` matcher in the same example with the documented `have_field` matcher.
+- **Fence 64 — screenshots:** added `require "fileutils"` and creation of the screenshot directory before saving. Keep the hook only when the suite does not already use Rails/RSpec Rails failure screenshot support, and do not publish screenshots containing secrets or personal data.
+Capybara's RSpec matcher API lists `have_css`, `have_field`, `have_button`, and `have_current_path`; `have_field` accepts the label, name, or id of a form field. The examples continue to assert native landmarks, headings, and the submit button.
+
+Capybara documents the built-in `have_css`, `have_field`, `have_button`, and `have_current_path` matchers, named sessions, file uploads, synchronization, and the `:selenium_chrome_headless` driver. RSpec Rails system specs wrap Rails system tests and run through Capybara; the consuming application's Rails/RSpec Rails compatibility remains authoritative.
+
+#### External dependency and tool findings
+
+The six examples in this lane are fences **21, 24, 25, 48, 67, and 97**.
+
+- **Fence 21 — WebMock adapter test:** `require "webmock/rspec"` is explicit and the request/response stub is structurally consistent with WebMock's RSpec integration. The `TaxServiceClient` is a host-library dependency and must be a real client adapter under test, not a second test double.
+- **Fence 24 — SimpleCov branch coverage:** `SimpleCov.start` with `enable_coverage :branch` is supported. Keep it in the early, centralized test bootstrap before application files load; coverage configuration is process/test-suite setup, not an ordinary example-level hook.
+- **Fence 25 — PropCheck:** `PropCheck.forall` works inside RSpec examples, `PropCheck::Generators` exposes `printable_string`, and generated string properties shrink failures. The `Slugger` class is host code and the property should remain bounded by PropCheck's configured run count/seed policy.
+- **Fence 48 — Appraisal:** replaced angle-bracket placeholder strings (not valid Gem version requirements) with syntactically valid example constraints `~> 7.2` and `~> 8.1`. These are illustrative version lines only; replace them with exact supported versions from the library's compatibility policy. Appraisal definitions belong in the root `Appraisals` file and generated appraisals require separate dependency installation/lockfiles.
+- **Fence 67 — external HTTP contract:** added `require "webmock/rspec"` and `require "json"` for `stub_request`, `a_request`, and `to_json`. Keep external network access disabled except for explicitly permitted local test servers; verify the request count and response mapping against the actual client.
+- **Fence 97 — GraphQL schema contract:** added `require "rails_helper"` and `require "graphql"` directly to the matching fence. `ApiSchema` is a host application's schema; this is a GraphQL-Ruby integration example, not an RSpec-only test. The `GraphQL::Schema::NonNull` contract is version-specific and must be checked against the Gemfile.lock.
+
+#### Process/filesystem/CLI findings
+
+The four examples in this lane are fences **45, 148, 150, and 154**.
+
+- **Fence 45 — clean-process gem entry point:** added explicit `require "open3"` and `require "rbconfig"`. The child process must run with a test-owned installed gem artifact via an isolated `GEM_HOME`/`GEM_PATH`; otherwise the spec may load an unrelated globally installed copy or fail because the gem is not installed.
+- **Fence 148 — OptionParser command:** retains explicit `require "stringio"` from v2.66. The injected streams and exporter spy keep the test at the command-object boundary. The command and exporter remain application-owned classes.
+- **Fence 150 — Rake argument lifecycle:** added explicit `require "rake"`. A fresh `Rake::Application`, explicit `Rake::DSL`, argument invocation, and `ensure` restoration are appropriate for an isolated task-definition test. A separate plain-Ruby probe against installed Rake 13.2.1 executed the same DSL/invocation sequence and received `"2026-12"` as the task argument. This proves the Rake API sequence only, not the RSpec wrapper or a real Rails application's `.rake` loading; retain a host boot/task-registration smoke test.
+- **Fence 154 — optional dependency absence:** moved into this lane because it launches a second Ruby process under a different Gemfile. It now calls `Bundler.with_unbundled_env` before `Open3.capture3` so the parent bundle's `BUNDLE_*` variables and `RUBYOPT` do not leak into the child. The test-owned `CORE_ONLY_GEMFILE` must include the library but exclude the optional adapter; replace `MyLibrary::OptionalAdapter` with the actual public constant.
+
+#### Runtime and verification boundary
+
+The local runtime has Ruby 3.3.8, Minitest 5.20.0, Rake 13.2.1, and Bundler 2.5.22 as a gem, but the `bundle` executable is absent. No RSpec, Rails/RSpec Rails, Capybara, Selenium WebDriver, WebMock, SimpleCov, PropCheck, Appraisal, or GraphQL-Ruby gems are installed. The RSpec 3.13.2 installation remains blocked because DNS cannot resolve `rubygems.org`. The current handbook's RSpec runtime count remains **0/161**. All browser/system and external-tool examples are source-reviewed and syntax-checked only; the Rake task body received a separate plain-Ruby/Rake API probe, which is not an RSpec execution result.
+
+References reviewed:
+
+- [Capybara README](https://github.com/teamcapybara/capybara/blob/master/README.md) — driver registration, named sessions, synchronization, upload interaction, screenshots, and driver-specific limitations.
+- [RSpec Rails system example group](https://github.com/rspec/rspec-rails/blob/main/lib/rspec/rails/example/system_example_group.rb) and [Rails screenshot helper](https://github.com/rails/rails/blob/main/actionpack/lib/action_dispatch/system_testing/test_helpers/screenshot_helper.rb) — verify whether the installed integration already captures failure screenshots before adding custom hooks.
+- [Rails Testing Guide — Active Storage test files](https://guides.rubyonrails.org/testing.html#testing-file-uploads) — test-owned Disk service roots and explicit cleanup; match the guide to the application's Rails release.
+- [Capybara RSpec matchers API](https://rubydoc.info/github/teamcapybara/capybara/master/Capybara/RSpecMatchers) — public matcher inventory including `have_css`, `have_field`, `have_button`, and `have_current_path`.
+- [RSpec Rails system specs](https://rspec.info/features/6-0/rspec-rails/system-specs/system-specs/) — Rails system-spec wrapper and `driven_by` configuration.
+- [RSpec Rails supported versions](https://github.com/rspec/rspec-rails#supported-versions) — Rails/RSpec Rails compatibility policy.
+- [WebMock README](https://github.com/bblimke/webmock) — RSpec integration, request stubs, and network controls.
+- [SimpleCov configuration](https://github.com/simplecov-ruby/simplecov/blob/main/docs/Configuration.md) — branch coverage enablement and bootstrap configuration.
+- [PropCheck README](https://github.com/Qqwy/ruby-prop_check) — RSpec `forall` usage and built-in generators.
+- [Appraisal README](https://github.com/thoughtbot/appraisal) — `Appraisals` file syntax and dependency-set generation.
+- [Rake::DSL API](https://ruby.github.io/rake/Rake/DSL.html) and [Rake::Application API](https://ruby.github.io/rake/Rake/Application.html) — task DSL and application lifecycle.
+
+
+### 68.18. Supplementary behavior probes are not RSpec execution — 2.69.0
+
+When the RSpec runtime cannot be installed, a plain-Ruby or alternate-framework probe MAY check the underlying domain operation, synchronization primitive, or cleanup body. Record it as a **supplementary behavior probe**, with the interpreter, alternate framework, test count, and assertions. It MUST NOT be counted as an RSpec example, an RSpec hook/metadata/matcher verification, or a pass in the RSpec handbook's execution total.
+
+The v2.69.0 source audit ran a separate Minitest 5.20.0 probe under Ruby 3.3.8 for the behavior illustrated by fences 77, 83, and 156/157: Discount rounding/domain boundaries, deterministic queue/thread coordination (with an explicit `require "timeout"`), propagation of worker exceptions through `Thread#value`, and restoration of both unset and pre-existing environment values. Result: 7 Minitest runs, 14 assertions, 0 failures/errors/skips. This validates only the Ruby behavior in the probe; it does not load RSpec, run RSpec's `around` hook, or exercise RSpec matchers.
+
+The RSpec 3.13.2 installation was retried for this release and again failed because DNS resolution for `rubygems.org` was unavailable. Accordingly, current-handbook RSpec runtime remains **0/161**. Keep that result separate from the supplementary probe.
+
+### 68.19. Verify optional-dependency absence in a clean process — 2.70.0
+
+An in-process `require` assertion cannot prove an optional adapter is absent if another spec, helper, or Rails initializer already loaded it. Run the core library load check in a child Ruby process with a test-owned bundle that excludes the optional integration. Check both successful core loading and the absence of the project's actual optional-adapter constant. Do not use the developer's global gem path as evidence of an optional dependency being absent.
+
+The fence in §63.4 now uses `Open3.capture3` and `RbConfig.ruby` to launch this isolated check. It requires `CORE_ONLY_GEMFILE` to point at the project's minimal test bundle and uses `MyLibrary::OptionalAdapter` as a placeholder that must be replaced with the real public constant. This is a consumer contract template, not a self-contained runnable test until those project-specific values are supplied.
+
+The [Bundler `bundle exec` documentation](https://bundler.io/man/bundle-exec.1.html) recommends `Bundler.with_unbundled_env` when launching a command for a different Gemfile, because subprocesses inherit the current bundle environment.
+
+
+### 68.20. Current RSpec fence inventory and Core execution readiness — 2.72.0
+
+This section is the current snapshot of the dependency-routing and execution-preparation work. Earlier sections 68.11–68.19 are retained as dated audit history; their lane tables and next-step counts are historical and are superseded by the latest classifier and this section.
+
+#### Current mutually exclusive primary execution lanes
+
+The v2.72.0 classifier assigns every current Ruby fence to exactly one primary lane. The rule order is browser/system, persistence/factory, external tooling/Appraisal, Rails/Active Support/I18n, process/filesystem/CLI, then RSpec Core/Ruby-only candidate. API-shaped markers are used to avoid false positives from literal input strings and matcher names.
+
+| Primary execution lane | Fences | Runtime meaning |
+|---|---:|---|
+| RSpec Core / Ruby-only candidates | 33 | No higher-priority marker found. Still requires individual setup/dependency review. |
+| Rails / Active Support / I18n | 38 | Requires Rails framework APIs, Active Support, I18n, Rails helpers, or corresponding host setup. |
+| Persistence / factory | 72 | Requires Active Record, database lifecycle, persistence, or factory behavior. |
+| Browser / system | 8 | Requires Capybara/browser driver and Rails/system-test setup. |
+| External tooling / Appraisal | 6 | Requires WebMock, VCR, PropCheck, SimpleCov, Appraisal, GraphQL-Ruby, or related integrations. |
+| Process / filesystem / CLI | 4 | Requires process execution, Rake, temporary files, StringIO, or isolated package/process setup. |
+| **Total** | **161** | Every current Ruby fence is assigned once. |
+
+The classifier passes **12/12 self-tests**. It is an auditable routing aid, not a dependency resolver and not evidence that a snippet has run.
+
+#### Core-lane composition
+
+The 33 Core candidates are divided into:
+
+| Candidate type | Count | Fence ordinals |
+|---|---:|---|
+| RSpec spec blocks | 17 | 1, 2, 11, 44, 46, 49, 72, 74, 77, 83, 89, 138, 139, 140, 157, 159, 160 |
+| RSpec configuration / DSL fragments | 8 | 3, 4, 13, 15, 16, 17, 87, 155 |
+| RSpec expectation fragments | 5 | 7, 8, 9, 12, 76 |
+| Ruby helper / class / matcher fragments | 3 | 10, 80, 156 |
+| **Total** | **33** | |
+
+The prepared first batch uses four source fences: **77, 83, 156, and 157**. Fence 156 supplies the exact `Discount` class loaded by fence 157. The three RSpec spec blocks contain **5 examples total**: one in fence 77, one in fence 83, and three in fence 157.
+
+After excluding those four source fences, **29 Core candidates remain**: 14 spec blocks, 8 configuration/DSL fragments, 5 expectation fragments, and 2 helper/class/matcher fragments (fences 10 and 80). The count is 29—not 30—because the prepared batch includes the helper source fence 156 as well as the three spec fences.
+
+#### Remaining 14 Core spec blocks: host contracts required
+
+| Fence | Subject / contract | Required consumer-owned dependency |
+|---:|---|---|
+| 1 | `PriceCalculator#total` | `PriceCalculator` constructor and tax/rounding contract. |
+| 2 | `Account#withdraw` | `Account` state model and `Account::InsufficientFunds` exception contract. |
+| 11 | `ReceiptSender` | `ReceiptSender` and the real `ReceiptMailer` interface used by the verifying double. |
+| 44 | `MyGem::Parser` | Installed local gem/package, parser behavior, and `MyGem::ParseError`. |
+| 46 | `MyGem::MemoryAdapter` | Consumer adapter implementing the shared `write`, `read`, and optional `close` contract. |
+| 49 | `JsonDocumentAdapter` | JSON document adapter and `DocumentAdapter::ParseError`; shared example setup. |
+| 72 | `ErrorSubscriber` | Subscriber implementation and `ErrorBackend#report` keyword contract. |
+| 74 | `Price` | Domain value object and its half-up decimal rounding contract. |
+| 89 | `Api::Authentication` | Authentication result contract, malformed-token policy, and application JWT parser/error mapping. |
+| 138 | `Payments::GatewayConfiguration` | Configuration object and `Payments::ConfigurationError` validation contract. |
+| 139 | `Payments::CredentialResolver` | Credential precedence policy and environment-variable contract. |
+| 140 | `Payments::GatewayClient` | Gateway client, `Payments::GatewayUnavailable`, and a test-owned `failing_transport` implementing the actual injected transport interface. |
+| 159 | `CheckoutFlow` | Flow implementation, `User` interface, and `FeatureFlagReader#enabled?` keyword contract. |
+| 160 | `FastSlugNormalizer` | Normalizer implementation and documented whitespace/normalization/idempotence contract. |
+
+These examples are not standalone merely because their syntax is valid. Do not invent these domain classes or interfaces to make the examples green. Execute each against the corresponding real library/application contract, or label it illustrative until a consumer fixture exists.
+
+#### Prepared RSpec Core batch and result contract
+
+The isolated Core bundle is defined in `source-audit/rspec-core-candidates-v2.71.0/Gemfile` and `Gemfile.lock`. It pins `rspec` 3.13.2, `rspec-core` 3.13.7, `rspec-expectations` 3.13.6, `rspec-mocks` 3.13.9, `rspec-support` 3.13.8, and `diff-lcs` 1.6.2. The set matches the RSpec component versions resolved by the companion `agentic-rails-pack` lockfile. The first batch does not require Rails or a consuming Rails Gemfile.
+
+The runner loads the original helper from fence 156, then runs fences 77, 83, and 157. It verifies exact dependency versions before execution, writes RSpec JSON output, and requires exactly **5 examples, 0 failures, 0 pending, and 0 errors outside examples**. A process exit code alone is not treated as the result contract. The JSON verifier was tested with synthetic fixtures: it accepts the expected summary and rejects a summary with one pending example.
+
+#### Current environment and blocked runtime gate
+
+The local environment has Ruby **3.3.8** and the Bundler **2.5.22 library**, but no `bundle` executable and no installed or cached RSpec packages. The isolated Gemfile/lockfile metadata verifier passes. The runner reaches `bundle check` and reports all six pinned packages missing, then exits before invoking RSpec. Direct gem installation cannot resolve `rubygems.org`; `bundle install` cannot resolve `index.rubygems.org`. Alternate direct checks against GitHub/codeload package endpoints also fail DNS resolution. No matching RSpec gem archives or installed `rspec/core.rb` were found in the searched local gem/cache/system paths, and the local apt package index exposes no RSpec packages.
+
+Therefore, current handbook RSpec runtime remains **0/161**. The prepared five-example batch is ready but not executed. Syntax, Bundler metadata parsing, synthetic JSON verifier tests, plain-Ruby probes, Minitest probes, and companion-pack CI are separate evidence categories; none is represented as execution of the current handbook by RSpec.
+
+The current run inventory and dependency matrix are reproducible in `source-audit/rspec-core-readiness-audit-v2.72.0.md`, `source-audit/rspec-core-readiness-v2.72.0.json`, and `source-audit/audit-rspec-core-readiness-v2.72.0.py`.
+
+### 68.21. RSpec Core configuration, expectation-fragment, and polling-helper audit — 2.73.0
+
+A focused source review covered the eight remaining Core configuration/DSL fences (3, 4, 13, 15, 16, 17, 87, 155), five expectation fragments (7, 8, 9, 12, 76), and two helper/matcher fragments (10, 80). All 15 source fences parse under Ruby 3.3.8. The RSpec APIs were checked against the RSpec 3.13 public Core, Expectations, Mocks, and hook documentation; this review is not an RSpec runtime claim.
+
+Configuration and lifecycle notes:
+
+- Fence 3 uses a metadata-filtered `around(:example)` hook. If the resource's `close` can raise while the example has already failed, preserve both errors rather than silently replacing the primary failure; the same issue is covered in §42.9.
+- Fence 4 demonstrates inherited group metadata and a metadata-filtered `before` hook. Its hook body is intentionally a placeholder; a real resource setup must define ownership and corresponding cleanup.
+- Fence 13 enables partial-double verification and doubled-constant-name verification. The latter should be enabled in a full application suite after production constants are loaded; enabling it in a deliberately isolated spec can reject an otherwise legitimate constant-name double.
+- Fence 15 defines an `:external_service` group tag. Select it with `--tag external_service`; it is distinct from the temporary `:focus` filtering configured in fence 17.
+- Fence 16 configures the state file needed by `--only-failures` and `--next-failure`. Keep the file generated and ignored (for example under `tmp/`); do not commit local run state.
+- Fence 17 uses the public `expect` syntax for both Expectations and Mocks, enables partial-double verification, and configures conditional focus filtering. The CI/review policy must still reject committed focus markers.
+- Fence 87's nested `ensure` guarantees that `remove` is attempted when `close` raises. Nested `ensure` alone does not aggregate a setup/example exception with a teardown exception; preserve both when the host cleanup contract can fail.
+- Fence 155 enables randomized example ordering. Capture and replay the reported seed when diagnosing order-dependent failures; random ordering does not establish process/parallel isolation.
+
+Expectation and matcher notes:
+
+- Fence 7 uses `raise_error(ParseError, /unsupported format/)` to constrain both exception class and message pattern; `ParseError` and `parser` are consumer-owned values.
+- Fence 8 uses the public `be_within(delta).of(expected)` numeric tolerance matcher and an inclusive `be_between` boundary. Choose the tolerance from the domain contract.
+- Fence 9 composes `a_value_within` inside `include` for a hash value. RSpec 3.13 explicitly supports composed matchers as hash-value expectations; `a_value_within` is the noun-form alias for `be_within`.
+- Fence 12 declares the fallback stub before the argument-specific `fetch("item-42")` stub, so the later, more specific stub is found first. The iterator yields twice, and the publisher expectation requires one call.
+- Fence 76 is an expectation fragment rather than a complete example; `calculator`, `items`, and `expected_total` must be defined by its containing example.
+- Fence 10's custom matcher uses the supported `RSpec::Matchers.define`, `match`, and `failure_message` DSL. Fence 80 is a plain-Ruby polling helper and does not require RSpec to exercise its polling semantics.
+
+Fence 80 was tightened after a behavior-focused RED/GREEN probe exposed that its original `Thread.pass` loop could spin continuously, accepted invalid timeout values, and did not provide a typed timeout. The updated helper validates a finite non-negative timeout and finite positive interval, uses a monotonic deadline, sleeps only for the smaller of the poll interval and remaining time, and raises `Timeout::Error` when the condition is not reached. The regression suite used Minitest 5.20.0 solely to test this plain-Ruby helper: the old implementation failed (4 runs, 2 assertions, 2 failures, 2 errors); the updated helper passed (4 runs, 12 assertions, 0 failures, 0 errors, 0 skips). This is isolated Ruby behavior evidence—not execution of an RSpec example or proof of RSpec hook/matcher behavior.
+
+This completes the source/API review of all **15 non-spec fragments** remaining after the prepared batch: eight configuration/DSL, five expectation, and two helper/matcher fences. Of the 29 Core source fences left after the prepared four-fence batch, only the **14 application-owned spec blocks** listed in §68.20 remain to be supplied with real consumer implementations and executed. The prepared three-spec/five-example batch also remains unexecuted until the pinned RSpec bundle is installable.
+
 
 ## 69. Test architecture and reusable testing-pattern design
 
@@ -6651,6 +7484,8 @@ end
 ```
 
 Load shared examples before the specs that include them. Avoid shared groups whose hidden `let` values, hooks, or metadata requirements are not documented.
+
+`FastSlugNormalizer` is a consumer-owned implementation in this example. Load it through the gem's documented entry point or the application's normal `spec_helper`/`rails_helper` boot path; the shared example defines the behavioral contract, not the normalizer implementation.
 
 ### 69.3. Keep support code narrow and explicit
 
@@ -6815,26 +7650,31 @@ Classify gaps as: **not applicable**, **covered elsewhere**, **deferred with own
 - [ ] Every deferred gap has a classification, owner, and review date.
 
 
-### 71.9. Coverage audit: documented patterns versus executable evidence
-
-The RSpec handbook covers the testing domains listed in the README coverage audit. Its section map is intentionally RSpec-specific; the corresponding Minitest chapter may use a different number or API. The curated executable RSpec example is a pure-Ruby baseline, not proof of Rails, database, browser, queue, storage, or external-provider behavior.
-
-Current evidence must be labeled precisely:
-
-- The pack lockfile resolves RSpec Core 3.13.2. Verify the consuming application's RSpec Rails and Rails versions independently.
-- The executable RSpec example and runner regression spec are part of the repository checks; runtime confirmation is established only by a successful CI run for the relevant commit.
-- Rails integration and adapter-specific patterns remain documented guidance until executed in a consuming application with the named dependencies and adapters.
-- Optional tools such as Mutant, PropCheck, VCR, WebMock, Capybara, and FactoryBot are not universal dependencies; validate their APIs against the consumer lockfile.
-
-Do not report topic presence as runtime verification or infer adapter confidence from a pure-Ruby spec.
-
 ## 72. Sources and provenance
+
+### RSpec 3.13 fragment-review references — 2.73.0
+
+- [RSpec Core 3.13 filtering hooks](https://rspec.info/features/3-13/rspec-core/hooks/filtering/) — metadata-scoped `before`, `after`, and `around` hooks.
+- [RSpec Mocks 3.13 message expectations](https://rspec.info/documentation/3.13/rspec-mocks/RSpec/Mocks/MessageExpectation.html) — `with`, `and_yield`, repeated yields, and `.once` constraints.
+- [RSpec Expectations 3.13 composing matchers](https://rspec.info/features/3-13/rspec-expectations/composing-matchers/) — matcher composition inside `include` hash values and the `a_value_within` alias.
+- [RSpec Expectations 3.13 custom matchers](https://rspec.info/features/3-13/rspec-expectations/custom-matchers/define-matcher/) — `RSpec::Matchers.define`, `match`, and custom failure-message callbacks.
 
 ### Framework/API version verification references
 
+- [RSpec Core 3.13 filtering documentation](https://rspec.info/documentation/3.13/rspec-core/RSpec/Core/Configuration) — metadata filters, conditional focus filtering, and configuration behavior.
+- [RSpec Core 3.13 metadata API](https://rspec.info/documentation/3.13/rspec-core/RSpec/Core/Metadata.html) — group/example metadata and metadata-driven selection.
+- [RSpec Core 3.13 hook filtering](https://rspec.info/features/3-13/rspec-core/hooks/filtering/) — metadata-scoped `before`, `after`, and `around` hooks.
+- [RSpec Mocks 3.13 configuration API](https://rspec.info/documentation/3.13/rspec-mocks/RSpec/Mocks/Configuration.html) — verifying partial doubles and doubled-constant-name checks.
+- [RSpec Core 3.13 `--only-failures` and `--next-failure`](https://rspec.info/features/3-13/rspec-core/command-line/only-failures/) — persisted example status and failure rerun semantics.
+- [RSpec Mocks 3.13: verifying doubles](https://rspec.info/features/3-13/rspec-mocks/verifying-doubles/) — method/argument verification and the requirement that the underlying constant be available.
+- [RSpec Mocks 3.13: calling the original implementation](https://rspec.info/features/3-13/rspec-mocks/configuring-responses/calling-the-original-implementation/) — partial-double response semantics.
+- [RSpec Expectations 3.13: built-in matchers](https://rspec.info/features/3-13/rspec-expectations/built-in-matchers/) and [composing matchers](https://rspec.info/features/3-13/rspec-expectations/composing-matchers/) — tolerance-aware and composable expectations.
+- [RSpec Mocks 3.13: matching arguments](https://rspec.info/features/3-13/rspec-mocks/setting-constraints/matching-arguments/) — positional/keyword argument matching and precedence when combining a default stub with argument-specific responses; define the fallback first, then the constrained response.
+- [RSpec Mocks 3.13: spies](https://rspec.info/features/3-13/rspec-mocks/basics/spies/) — `have_received` behavior, method-stub prerequisites, and the same argument constraints as message expectations.
+- [RSpec Core 3.13: around hooks](https://rspec.info/features/3-13/rspec-core/hooks/around-hooks/) — setup/teardown wrapping, `example.run`, and exception-path behavior.
 - [Rails 8.1 Testing Guide](https://guides.rubyonrails.org/v8.1/testing.html) — current Rails test lifecycle, fixtures, integration/system testing, jobs, mailers, and test configuration; use the guide matching the application Rails version rather than assuming 8.1 APIs apply everywhere.
 - [Rails 8.1 API documentation](https://api.rubyonrails.org/v8.1/) — authoritative public API reference for the matching Rails release; confirm exact method availability and behavior against the target application.
-- [RSpec Core 3.13 documentation](https://rspec.info/documentation/3.13/) — select the matching RSpec Core version (the pack lockfile currently records RSpec 3.13.2).
+- [RSpec Core 3.13 documentation](https://rspec.info/documentation/3.13/) — the pack lockfile resolves `rspec-core` 3.13.7; the `rspec` meta-gem itself is 3.13.2, and Expectations, Mocks, and Support have their own patch versions.
 - [RSpec Rails supported-version matrix and README](https://github.com/rspec/rspec-rails) — verify the `rspec-rails` major against the Rails release; the RSpec Core version alone does not establish Rails adapter compatibility.
 
 ### Advanced Rails engine, plugin, and reusable component integration-contract testing references
@@ -6910,11 +7750,17 @@ Do not report topic presence as runtime verification or infer adapter confidence
 
 ### Source books used for this consolidated guide
 
-- David Chelimsky, Dave Astels, Bryan Helmkamp, Dan North et al., *The RSpec Book: Behaviour Driven Development with RSpec, Cucumber, and Friends*. Used for example-group structure, hooks, shared examples, custom example-group concepts, public API/consumer testing, mocking, and BDD framing. Historical API examples are treated as conceptual background, not current syntax authority.
-- Adam Notodikromo, *Learn Rails 6: Accelerated Web Development with Ruby on Rails* (2021). Used for Rails testing organization, RSpec Rails setup, model/request/view/system testing examples, FactoryBot, and TDD workflow.
-- Carleton DiLeo, *Clean Ruby: A Guide to Crafting Better Code for Rubyists* (2019), Chapter 7. Used for test-first development, readable examples, context, and refactoring tests.
-- Sandi Metz, *Practical Object-Oriented Design: An Agile Primer Using Ruby* (2019), Chapter 9. Used for intentional testing, public interfaces, incoming/outgoing messages, doubles, and role/contract testing.
-- Noel Rappin and Dave Thomas, *Programming Ruby 3.3* (2024). Used for the framework comparison and general testing concepts.
+- *Ruby - Code Reasoning & Benchmark* — *Job Description of Ruby - Code Reasoning & Benchmark for Turing - USA* (2-page role description). Directly reviewed both pages. It calls for robust, comprehensive test suites with edge-case coverage, clear and unambiguous technical problem statements, test automation/benchmarking experience, correctness and performance evaluation, and structured task metadata. It supplies no test cases, benchmark harness, measurement protocol, RSpec/Minitest API, or concrete framework practice. These broad competency statements are already reflected in the handbooks' edge-case/regression guidance and in the separate benchmark-discipline sections; no duplicate rule or example was added.
+
+- Refactoring.Guru, *Design Patterns in Ruby* catalogue (the supplied three-page PDF). Reviewed the catalogue entries for creational, structural, and behavioral patterns. The extracted source contains pattern descriptions and links to pattern articles/code examples, but no RSpec or Minitest APIs, test examples, or testing-specific practices. No testing rule was added from this source; it is retained here as an audited non-contributing source boundary.
+
+- Myron Marston and Ian Dees, *Effective Testing with RSpec 3* (2017), Chapters 1–15. Directly reviewed RSpec setup and execution, test-design trade-offs, example groups/hooks, metadata and configuration, expectations/matchers, and test-double semantics and APIs. The book targets the RSpec 3.6/3.7 era; examples are treated as historical source evidence and the added API guidance was checked against RSpec Core/Expectations/Mocks 3.13 documentation. Its Rails appendix was not used to expand Rails guidance in this pass.
+- David Chelimsky, Dave Astels, Bryan Helmkamp, Dan North et al., *The RSpec Book: Behaviour Driven Development with RSpec, Cucumber, and Friends* (2009, B4.0 beta printing). Directly reviewed Chapter 10, “Code Examples” (pp. 107–125); Chapter 11, “Expectations” (pp. 126–150); Chapter 12, “Mocking in RSpec” (p. 151); Chapter 13, “RSpec and Test::Unit” (pp. 152–162); Chapter 14, “Tools and Integration” (pp. 163–176); Chapter 15, “Extending RSpec” (pp. 177–194); and the historical Rails controller material in Chapter 23 (pp. 269–295). The source supports readable example descriptions, pending examples, hook isolation, shared examples, cautious nesting, helper modules, matcher diagnostics, and RSpec extension points. The book's Chapter 12 is only a “Coming soon” placeholder, so it is not treated as a complete RSpec Mocks reference. Its APIs are RSpec 1-era (`Spec::Runner`, `should`, `should_receive`, `stub!`, `mock_model`, and the old `spec` runner) and must not be copied into RSpec 3 code. Its Rails controller/view examples are historical and do not override the request/system-spec guidance above. The new additions from this audit are the explicit `config.include` versus `config.extend` distinction, nested-group setup visibility, and built-in-first formatter guidance; other principles were already covered.
+- Adam Notodikromo, *Learn Rails 6: Accelerated Web Development with Ruby on Rails* (2021), relevant testing material in Chapters 4, 6–8, and 10. Used for RSpec Rails setup, model/request/view/system specs, FactoryBot, Capybara, Active Job helpers, VCR, and the Rails test command. RSpec examples are historical Rails 6/RSpec 3.9-era material; APIs and dependency versions are not treated as current defaults.
+- Carleton DiLeo, *Clean Ruby: A Guide to Crafting Better Code for Rubyists* (2019), Chapter 7 (printed pp. 101–108). Used for Red–Green–Refactor, readable RSpec descriptions/contexts, explicit expectations, and refactoring tests; its homemade assertion runner is not treated as a framework recommendation.
+- Sandi Metz, *Practical Object-Oriented Design: An Agile Primer Using Ruby*, Second Edition (2019), Chapter 9, “Designing Cost-Effective Tests” (printed pp. 193–244; PDF pp. 216–267). Directly reviewed the chapter’s testing principles, incoming/outgoing message ownership, private-method guidance, dependency injection, role contracts, validating doubles, and inherited-interface tests. Its examples use Minitest-style syntax; this RSpec handbook translates the framework-neutral test-design principles into RSpec shared examples and verifying-double guidance rather than copying the source syntax.
+- Akshat Paul, Peter Philips, Dániel Szabó, and Cheyne Wallace, *The Ruby Workshop* (2019), testing-oriented exercises in Chapters 6–7. The reviewed examples use Minitest; no distinct RSpec technique was identified, so this source is mapped to the Minitest handbook rather than copied into this guide.
+- Noel Rappin and Dave Thomas, *Programming Ruby 3.3* (2024), Chapter 13, “Testing Ruby Code” (PDF pp. 95–102). Directly reviewed the unit-test rationale and RSpec comparison. The book’s emphasis on isolating units, finding defects while code is fresh, and choosing the framework already established by a project is represented in the core principles and framework-selection guidance; no additional RSpec rules were needed.
 
 
 ### Action Mailer and outbound email references
@@ -6931,7 +7777,8 @@ Do not report topic presence as runtime verification or infer adapter confidence
 ### Official framework and tool references
 
 - [RSpec Core 3.13 documentation](https://rspec.info/documentation/3.13/rspec-core/) — runner, ordering, seeds, and diagnostic commands.
-- [RSpec Core configuration API](https://rspec.info/documentation/3.13/rspec-core/RSpec/Core/Configuration) — random seed and bisect-related configuration.
+- [RSpec Core configuration API](https://rspec.info/documentation/3.13/rspec-core/RSpec/Core/Configuration) — random seed, bisect-related configuration, and the `include`/`extend` helper-module distinction.
+- [RSpec Core 3.13 formatter API](https://rspec.info/documentation/3.13/rspec-core/RSpec/Core/Formatters.html) — built-in formatters, public notifications, and custom formatter registration.
 - [RSpec Rails: supported versions](https://github.com/rspec/rspec-rails#supported-versions) — check the compatibility matrix before adopting RSpec Rails APIs.
 - [RSpec Rails: request specs](https://rspec.info/features/7-1/rspec-rails/request-specs/request-spec/) — request specs exercise Rails integration behavior.
 - [RSpec Rails: Active Job matchers](https://rspec.info/features/6-0/rspec-rails/matchers/have-enqueued-job-matcher/) — `have_enqueued_job` usage; confirm version compatibility.
@@ -7027,9 +7874,6 @@ Action Cable and Rails testing references:
 - [Ruby Open3 API](https://docs.ruby-lang.org/en/master/Open3.html) — subprocess streams, argument forms, environment, and status.
 
 Verify APIs against the installed Ruby, Rake, and Rails versions. The linked Rails command guide is versioned; use the matching major/minor documentation for the consuming application.
-
-
-
 ### Boot, autoloading, and reload lifecycle references
 
 - [Autoloading and Reloading Constants — Rails Guide](https://guides.rubyonrails.org/autoloading_and_reloading_constants.html) — Zeitwerk paths, constant naming, eager loading, reloading, stale objects, and initialization restrictions.
@@ -7109,17 +7953,92 @@ Check the Rails version in the consuming application's lockfile. Configuration h
 - [Mutant](https://github.com/mbj/mutant) — mutation testing as a diagnostic for test effectiveness; review equivalent and surviving mutants rather than optimizing a score.
 - [W3C accessibility evaluation overview](https://www.w3.org/WAI/test-evaluate/) — accessibility evaluation requires knowledgeable human review in addition to automated tools.
 
+
+### 68.22. Rails / Active Support lane follow-up and example hardening — 2.75.0
+
+The current mutually exclusive routing snapshot assigns **38 of 161** Ruby fences to the Rails / Active Support / I18n lane. The established inventory is fences 5, 14, 19, 31, 32, 36, 39, 43, 47, 50, 51, 57, 65, 68, 70, 71, 85, 90, 91, 95, 104, 108, 110, 120, 121, 122, 123, 124, 125, 127, 128, 131, 132, 147, 149, 151, 152, and 153. This routing is not a claim that all 38 can run without the host application's routes, models, configuration, locales, credentials, adapters, or RSpec Rails integration.
+
+#### Corrections from this follow-up
+
+- **Rails test bootstrap:** Rails-dependent specs must load `rails_helper` directly or rely on a clearly documented suite-wide bootstrap that does so. `spec_helper` alone does not establish Rails/RSpec Rails metadata, routes, fixture helpers, or Active Support helpers. Fences 65 and 95 now load `rails_helper` explicitly.
+- **Fence 65 — JSON request contract:** added `require "json"` because the example calls `JSON.parse` and should not depend on incidental loading by Rails or another spec.
+- **Fence 95 — Unicode response contract:** added `require "json"` for the same reason. Its scope remains a supported-Unicode round trip; malformed-byte handling remains a separate application contract.
+- **Fence 149 — executable contract:** added explicit `rails_helper`, `json`, `open3`, and `rbconfig` requirements. The example uses `Open3.capture3` and `RbConfig.ruby`; those standard-library namespaces must not depend on another test file having loaded them first.
+- **Fence 110 — Active Storage upload cleanup:** wrapped creation/assertion in `begin`/`ensure`, deletes only this blob's uploaded bytes with `blob.delete`, and then calls `blob.destroy!` in a nested `ensure` so the metadata row is also removed even if service deletion raises. The example requires an isolated local Disk test service and Active Job's `:test` adapter. It deliberately does not call `purge` within the open test transaction; the Active Storage Blob API warns that synchronous service deletion should not be performed inside a transaction. The queued `purge_later` assertion remains an enqueue assertion, not proof that the purge job executed.
+- **Fence 108 — direct-upload boundary:** clarified that `create_before_direct_upload!` creates metadata and a signed ID, not the uploaded bytes. A separate browser/service upload test owns cleanup of the stored object if it uploads one.
+- **Historical count correction:** the v2.65 report's final routing was later updated in v2.66 when fence 152 moved from persistence/factory to Rails/Active Support. The current total is 38 Rails fences, not 37; the earlier execution-status sentence is corrected accordingly.
+
+#### Verification and remaining boundary
+
+- The 38 Rails-lane fences were individually syntax-checked as part of the full 161-fence sweep; the four changed snippets were syntax-checked again after edits.
+- Ruby 3.3.8 confirms the explicit `json`, `open3`, and `rbconfig` standard-library loads work, and `Open3.capture3(RbConfig.ruby, ...)` returns stdout, stderr, and process status as documented.
+- Rails, Active Support, Active Record, Active Storage, I18n, RSpec, and RSpec Rails are not installed in this container. The pinned RSpec bundle still stops at `bundle check` because its six gems are absent and package-source DNS is unavailable. No Rails-lane example has been runtime-executed here.
+- Rails 8.1 documentation confirms that test transactions roll back database rows by default, while Active Storage files created during integration/system tests are not automatically removed. Its Blob API recommends `purge`/`purge_later` for lifecycle deletion and cautions against synchronous remote deletion inside transactions. The revised example deletes only its own test-service object and relies on the test transaction for row rollback.
+
+Version-sensitive references:
+
+- [Rails 8.1 Testing Guide — transactions](https://guides.rubyonrails.org/v8.1/testing.html) — default rollback behavior for test transactions.
+- [Rails 8.1 Active Storage Overview — testing and cleanup](https://guides.rubyonrails.org/v8.1/active_storage_overview.html#testing) — files uploaded in tests require separate storage cleanup; test services must be configured for service-specific attachments.
+- [ActiveStorage::Blob API](https://api.rubyonrails.org/v8.1/classes/ActiveStorage/Blob.html) — `delete`, `purge`, and `purge_later` behavior.
+- [Ruby 3.3 Open3 API](https://docs.ruby-lang.org/en/3.3/Open3.html) — `capture3` accepts an executable path plus argument array and returns stdout, stderr, and `Process::Status`.
+- [Ruby 3.3 standard library](https://docs.ruby-lang.org/en/3.3/standard_library_rdoc.html) — standard-library modules such as Open3 are loaded through explicit `require`.
+
+This is an API/dependency review and snippet-hardening pass, not Rails or RSpec runtime certification. Current-handbook RSpec execution remains **0/161**.
+
 ## 73. Change log
 
-- **2026-12-24 — 2.47.0:** Completed the final documentation release-readiness audit and clarified that standalone execution requires preserving the repository-relative RSpec example, shared subject, Minitest example, and runner paths.
+- **2026-12-27 — 2.75.0:** Completed a follow-up audit of the 38 Rails / Active Support / I18n fences. Added explicit Rails/JSON/Open3/RbConfig loads to the affected request and subprocess examples, clarified that Rails specs must load `rails_helper`, distinguished direct-upload metadata from uploaded bytes, and added exception-safe Active Storage service-object cleanup without performing remote purge inside the test transaction. Corrected the historical v2.65 Rails-lane execution count after fence 152 was moved in v2.66. Runtime remains blocked: Rails/RSpec Rails are not installed, package DNS is unavailable, and no Rails-lane execution is claimed.
 
-- **2026-12-24 — 2.46.0:** Added an explicit per-Ruby-matrix CI execution gate for the curated RSpec and Minitest examples, with Minitest runtime-version reporting and a regression check for the workflow step.
+- **2026-12-27 — 2.74.0:** Completed the dependency-contract audit for the 14 remaining RSpec Core spec blocks. Clarified the shared `DocumentAdapter::ParseError` contract, optional adapter-close cleanup failure behavior, and normal loading requirements for the `FastSlugNormalizer` consumer. Rebuilt the prepared five-example RSpec runner so it extracts fences 77, 83, 156 and 157 directly from the bundled handbook, validates all extracted snippets, and is packaged with executable permissions. RSpec runtime remains blocked by unavailable pinned gems and DNS; no RSpec execution is claimed.
 
-- **2026-12-24 — 2.45.0:** Audited RSpec topic coverage and documented the boundary between handbook coverage, curated runtime evidence, consumer dependency compatibility, and adapter-specific verification.
+- **2026-12-26 — 2.73.0:** Completed a focused audit of the eight remaining RSpec Core configuration/DSL fragments, five expectation fragments, and two helper/matcher fragments against RSpec 3.13 public APIs. Clarified the application-wide loading requirement for `verify_doubled_constant_names`, metadata-scoped resource cleanup and cleanup-error masking, the generated/ignored example-status file, and the distinction between `:external_service` and temporary `:focus` metadata. Tightened the `wait_until` helper to validate timeout/interval inputs and use bounded monotonic polling instead of a tight `Thread.pass` loop. The helper's RED/GREEN regression probe passed under Ruby 3.3.8 / Minitest 5.20.0 (4 runs, 12 assertions); this is not RSpec runtime execution. RSpec remains 0/161 because pinned gems cannot be obtained while package-source DNS is unavailable.
 
-- **2026-12-24 — 2.44.0:** Added a curated executable RSpec example suite, a separate-process runner shared with Minitest, failure propagation coverage, and explicit isolated-execution instructions. The suite demonstrates deterministic behavior without Rails or external adapters.
+- **2026-12-26 — 2.72.0:** Added the current 161-fence execution snapshot and corrected the Core-batch arithmetic: the prepared batch uses four source fences (77, 83, 156, 157) and contains five RSpec examples, leaving 29 other Core fences. Audited the 14 remaining Core spec blocks and recorded their actual host-owned class/interface requirements. Re-ran the prepared runner and verified the pinned Gemfile/lockfile; RSpec remains 0/161 because RubyGems, GitHub and codeload DNS resolution fail and the six pinned packages are unavailable locally.
 
-- **2026-12-24 — 2.43.0:** Hardened standalone handbook validation with local Markdown link integrity and duplicate heading-anchor detection, backed by RSpec regression coverage.
+- **2026-12-26 — 2.71.0:** Added a pinned, standalone RSpec Core execution Gemfile/lockfile for the prepared five-example batch. The lock resolves the same RSpec component set as the agentic-rails-pack Gemfile.lock: rspec 3.13.2, Core 3.13.7, Expectations 3.13.6, Mocks 3.13.9, Support 3.13.8, and diff-lcs 1.6.2. The prepared runner now defaults to this isolated bundle, supports the Bundler CLI library when the executable is absent, writes a JSON result artifact, and enforces exactly five examples with zero failures, pending examples, and out-of-example errors. Added a reusable result verifier with a regression check proving a pending example is rejected. Clarified the host-owned `failing_transport` fixture in the secret-redaction example. No RSpec runtime pass is claimed; the current environment still cannot resolve RubyGems.
+
+- **2026-12-26 — 2.70.0:** Strengthened the optional-adapter loadability example (fence 154) to launch a fresh Ruby subprocess under an explicit core-only Gemfile using `Bundler.with_unbundled_env`, then assert that the real optional-adapter constant is absent. Added the required `open3` and `rbconfig` loads and documented the two consumer-owned substitutions (`CORE_ONLY_GEMFILE` and `MyLibrary::OptionalAdapter`). Rechecked RSpec installation; RubyGems DNS remains unavailable, so no RSpec runtime result is claimed.
+- **2026-12-26 — 2.69.0:** Extended the Core candidate execution audit with a supplementary Minitest probe for the Ruby behavior in fences 77, 83, and 156/157 (7 runs, 14 assertions, 0 failures/errors/skips under Ruby 3.3.8 / Minitest 5.20.0); explicitly marks this as non-RSpec evidence. Corrected fence 77 to require `timeout` and call `workers.each(&:value)` after release/results so exceptions raised inside workers are surfaced rather than only printed or inferred through a timeout. Re-ran the RSpec 3.13.2 installation attempt; RubyGems DNS still fails, so RSpec runtime remains 0/161.
+
+- **2026-12-26 — 2.68.0:** Audited the 34 RSpec Core/Ruby-only candidate fences against RSpec 3.13 public APIs and exact source context. Corrected fence 12 so the default `gateway.fetch` timeout stub is declared before the argument-specific success stub; updated fence 72 to match Ruby 3 keyword arguments in the `have_received` spy assertion; hardened fence 87 with nested `ensure` so removal is attempted after a close failure and documented the cleanup-error aggregation requirement. Syntax/API review only: RSpec runtime remains 0/161 because RSpec gems cannot be installed while RubyGems DNS resolution is unavailable.
+
+- **2026-12-26 — 2.67.0:** Completed source/API review of the eight genuine Browser/system examples (fences 58–64 and 158), six external dependency/tooling examples (21, 24, 25, 48, 67, 97), and three process/filesystem/CLI examples (45, 148, 150). Corrected unsupported Capybara matcher examples (`have_role`, `have_label`), missing browser session/upload setup, screenshot-directory creation, invalid Appraisal placeholder requirements, missing WebMock/JSON/GraphQL/Open3/RbConfig/Rake requires, and isolated-gem subprocess assumptions. Fixed the classifier's `within(` substring false positives in RSpec's `be_within` / `a_value_within` matchers; updated routing to 34 Core, 38 Rails, 72 persistence/factory, 8 browser/system, 6 external dependencies/tooling, and 3 process/CLI fences with 11/11 classifier tests passing. RSpec runtime remains 0/161 because the gems are unavailable and RubyGems DNS fails.
+
+- **2026-12-26 — 2.66.0:** Audited all 73 prior Persistence/factory-lane candidates; moved fence 152 (already-booted Rails application lifecycle) into the Rails lane, leaving 72 persistence/factory fences. Corrected missing project/account setup, after-commit spy/commit behavior, cache invalidation cleanup, decimal/JSON/StringIO standard-library requires, disposable migration database isolation, duplicate Rails initialization, and a missing StringIO load in adjacent process-lane fence 148. Reviewed Rails 8.1 public APIs; Active Record/RSpec runtime remains unavailable because dependencies are not installed and RubyGems DNS fails.
+
+- **2026-12-26 — 2.65.0:** Audited the 37 Rails / Active Support / I18n fences; corrected Appraisal, GraphQL-Ruby, and literal-string classifier false positives; fixed missing standard-library requirements, explicit time-helper setup, `after_commit` transactional-test caveat, RSpec `have_received` stub scope, cache isolation warning, and secret-safe encryption-key comparison. RSpec runtime remains blocked by RubyGems DNS; 0/161 current handbook fences are claimed as executed.
+
+- **2026-12-26 — 2.64.0:** Audited the remaining eight Core configuration/DSL fragments against RSpec 3.13 public APIs and re-routed fence 5 (`have_http_status`) into Rails/Active Support. Corrected fence 12 by adding the missing `require "timeout"`; without it Ruby 3.3.8 raises `NameError` for `Timeout::Error`. The 14 remaining Core configuration/expectation/helper fragments passed syntax checks. RSpec runtime remains blocked by RubyGems DNS; 0/161 current handbook fences are claimed as executed.
+
+- **2026-12-26 — 2.63.0:** Corrected two further lexical routing misses caused by CamelCase `ActiveSupport` constants in fences 70 and 71. The final primary lanes are 32 Core/Ruby-only, 39 Rails/Active Support, 73 persistence/factory, 10 browser/system, 4 external tooling/Appraisal, and 3 process/filesystem/CLI. Audited 19 RSpec spec blocks across Core and Rails lanes, syntax-checked all 19, identified three candidates ready for RSpec execution once dependencies are available, and recorded 14 Core blocks plus two Rails blocks requiring consumer-owned code/dependencies. RSpec 3.13.2 installation remains blocked by RubyGems DNS; 0 RSpec runtime executions are claimed.
+
+- **2026-12-26 — 2.62.0:** Refined the 161-fence dependency triage after identifying 17 first-pass core candidates that actually use Rails/Active Support, persistence, browser, or WebMock APIs. Reclassified the primary lanes as 33 core/Ruby-only candidates, 37 Rails/Active Support, 73 persistence/factory, 10 browser/system, 4 external tooling/Appraisal, and 4 process/filesystem/CLI. Audited the remaining 33 candidates by shape and ran two standalone Ruby subjects (`wait_until` and `Discount`) as an 8-check plain-Ruby probe. The RSpec 3.13.2 runtime remains blocked by RubyGems DNS; no current handbook fence is claimed as RSpec-executed.
+
+- **2026-12-26 — 2.61.0:** Added a first-pass dependency triage for all 161 current RSpec Ruby fences and recorded the companion pack CI log distinction: 1,105 pack-suite examples (6 pending) and a separate 3-example curated handbook spec per Ruby 3.2/3.3/3.4 matrix job. Re-ran `ruby -c` on all 161 fences (0 syntax errors). Current handbook-fence runtime remains blocked because RSpec 3.13.2 cannot be installed while RubyGems DNS is unavailable.
+- **2026-12-26 — 2.60.0:** Added separately sourced Rails/RSpec application-execution evidence from the companion pack: six Rails 8.0 / rspec-rails 8.0 patterns ran as 15 examples, and a request-contract reference ran as 4 examples; targeted mutations were caught. Explicitly separated this evidence from exhaustive handbook-fence execution, the RSpec 3.13 Core lockfile, and static-only Rails fixture controls. No local RSpec install was possible because RubyGems DNS remained unavailable.
+- **2026-12-26 — 2.59.0:** Audited the current agentic-rails-pack CI execution path and exact RSpec 3.13 lockfile. Confirmed successful RSpec execution is limited to a separate three-example slug-normalizer spec across Ruby 3.2/3.3/3.4; the CI handbook validator syntax-checks the pack's v2.47.0 Markdown snapshot rather than executing its code fences. Revalidated all 161 current RSpec fences with `ruby -c` and found no executable RSpec 1-era expectation/mock/runner APIs. Local RSpec runtime remains blocked because no RSpec gems or cache are installed and RubyGems access is unavailable.
+- **2026-12-26 — 2.58.0:** Shared release with the Minitest 6.1.0 source-compatibility audit; no RSpec examples or APIs changed. Local RSpec 3.13 runtime execution remains blocked because the gem is not installed and RubyGems DNS/network access is unavailable.
+- **2026-12-26 — 2.57.0:** Ran an expanded Minitest 5.20.0 runtime probe (10 tests, 28 assertions, no failures/errors/skips) across contract modules, mock argument/order verification, scoped stub cleanup, lifecycle, exceptions, nil/output assertions, and Spec expectations. RSpec 3.13 and Minitest 6.1 runtime execution remain unavailable in this environment; all current Ruby fences remain syntax-clean.
+- **2026-12-26 — 2.56.0:** Re-ran a focused Minitest 5.20.0 runtime compatibility probe covering reusable contract behavior, mock verification, scoped stub restoration on normal and exceptional exits, setup/teardown lifecycle, and Minitest::Spec expectation wrapping (6 tests, 9 assertions, 0 failures/errors). All 148 Minitest Ruby fences and 161 RSpec Ruby fences remain syntax-clean; this does not close the unavailable RSpec 3.13 or Minitest 6.1 runtime gates.
+- **2026-12-26 — 2.55.0:** Added independently verified pack-level CI evidence for representative RSpec and Minitest handbook examples on Ruby 3.2, 3.3, and 3.4. The evidence is explicitly scoped to the curated examples and the pack’s v2.47.0 embedded documentation snapshot; it does not claim execution of every example in this v2.55.0 handbook or certify downstream Rails integrations.
+
+- **2026-12-26 — 2.54.0:** Re-attempted RSpec 3.13 runtime setup against the pinned pack toolchain. Confirmed Bundler 2.5.22 is installed as a gem but the `bundle` executable is not on `PATH`; the RSpec gem is absent and installation failed because DNS could not resolve `rubygems.org`. Revalidated all 161 fenced RSpec examples with `ruby -c`; runtime execution remains pending an environment with the locked gems.
+- **2026-12-26 — 2.53.0:** Added focused runtime verification reporting: representative RSpec examples remain syntax-checked only because RSpec could not be installed in this offline environment; Rails/RSpec Rails integration requires a consuming application and lockfile.
+- **2026-12-26 — 2.52.0:** Completed an API compatibility audit against the current `agentic-rails-pack` lockfile and official RSpec 3.13 documentation. Corrected the distinction between the `rspec` meta-gem 3.13.2 and the component gems (Core 3.13.7, Expectations 3.13.6, Mocks 3.13.9, Support 3.13.8); documented that Rails and `rspec-rails` are not pinned by the pack.
+
+- **2026-12-26 — 2.51.0:** Completed a semantic consistency audit across lifecycle hooks, state ownership, mocks/stubs, command/query contracts, retries, transactions/concurrency, flakiness policy, and reusable test contracts. Corrected a redundant stub-plus-expectation arrangement in the verifying-double example; no cross-framework API leakage or material contradictory rules were found.
+
+- **2026-12-26 — 2.50.0:** Reconciled the supplied testing-source corpus to the canonical RSpec/Minitest guide sections. Added source-to-document attribution and explicit framework boundaries; no duplicate or unsupported testing rules were added.
+
+- **2026-12-26 — 2.49.0:** Completed a testing-only audit of *Ruby - Code Reasoning & Benchmark* (Turing senior Ruby engineer role description, 2 pages). It requests edge-case-rich correctness suites, clear problem specifications, test automation/benchmarking, and performance evaluation, but provides no test examples, harness, measurement protocol, or RSpec/Minitest APIs. Those broad themes are already addressed by existing handbook sections; no duplicate testing guidance was added.
+
+- **2026-12-26 — 2.48.0:** Audited the supplied *Design Patterns in Ruby* catalogue for RSpec/Minitest relevance. The three-page source lists pattern descriptions and links but contains no testing-framework APIs, test examples, or testing-specific practices; no new handbook guidance was added. Recorded the source boundary to prevent unrelated pattern material from expanding the testing-only scope.
+
+- **2026-12-26 — 2.47.0:** Completed the RSpec/Minitest-only audit of Sandi Metz, *Practical Object-Oriented Design*, Second Edition, Chapter 9. Added message-boundary ownership (incoming state/results, outgoing commands versus queries), role-contract reuse for collaborators and test doubles, and shared interface/subclass-responsibility testing. Kept Minitest and RSpec examples/framework APIs separate; source examples using historical Minitest capitalization were not copied verbatim.
+- **2026-12-26 — 2.46.0:** Completed the direct testing-only audit of *The RSpec Book* (2009 beta printing), including example organization, hooks, pending examples, helpers/shared examples, expectations, Test::Unit migration, runner output, extension points, and historical Rails controller examples. Added nested-group setup visibility, the `config.include` versus `config.extend` distinction, and built-in-first formatter guidance. Explicitly marked the RSpec 1-era APIs and the book's placeholder mocking chapter as historical. Confirmed current helper-module and formatter APIs against RSpec Core 3.13 documentation. Minitest content is unchanged and version-aligned.
+- **2026-12-26 — 2.45.0:** Completed the direct source audit of Myron Marston and Ian Dees, *Effective Testing with RSpec 3* (2017), Chapters 1–15. Added around/metadata-scoped hook guidance, numeric tolerance and composed/custom matcher guidance, test-double usage/origin taxonomy, response/argument/call constraints, partial-double original-response caveats, verifying-double constant-name safeguards, metadata/tag selection, failure reruns, and pending-versus-skip semantics. Version-sensitive APIs were checked against RSpec 3.13 documentation.
+- **2026-12-26 — 2.43.0:** Completed a direct source audit of *Programming Ruby 3.3*, Chapter 13 (PDF pp. 95–102). Added precise source/page traceability and confirmed that the unit-isolation rationale, framework-selection guidance, Minitest autorun, verified mocks, and test selection/seed behavior were already covered; no duplicate testing rules were added.
+- **2026-12-26 — 2.44.0:** Recorded the cross-framework source audit of *The Well-Grounded Rubyist*, 2nd edition, Chapter 15.5 (PDF pp. 689–693) in the companion Minitest guide. The chapter is Minitest-specific and supplied no new RSpec guidance; framework separation is preserved.
 
 - **2026-12-24 — 2.42.0:** Added final completeness and release-governance review: risk-based behavior inventory, test-layer mapping, negative/boundary/recovery paths, async/distributed contracts, security/privacy, coverage/mutation interpretation, CI evidence, and unresolved-gap register.
 
@@ -7210,3 +8129,8 @@ Check the Rails version in the consuming application's lockfile. Configuration h
 
 - **2026-12-22 — 1.1.0:** Added advanced service/collaboration patterns, Active Job enqueue/execution/retry guidance, external HTTP boundary testing, database constraint and concurrency guidance, idempotency, and failure recovery. Added current official API references.
 - **2026-12-22 — 1.0.0:** Initial consolidated RSpec reference assembled from the supplied testing books and the established RSpec/Rails quality standard. Includes structure, expectations, doubles, Rails specs, data, reliability, TDD, and review guidance.
+
+- **2026-12-29 — 2.78.0:** Executed five exact Core/Ruby examples from the v2.77.0 source (fences 77, 83, 156 and 157) under RSpec 3.13.2 / Core 3.13.7 on Ruby 3.2, 3.3 and 3.4. Each matrix leg passed 5 examples with zero failures or pending; source SHA-256 provenance passed before execution. This certifies only these five examples; Rails, persistence/factory, browser, external tooling, and the remaining consumer-dependent examples are not runtime-certified.
+
+- **2026-12-28 — 2.77.0:** Audited all eight browser/system fences. Clarified named Capybara sessions as independent, sequential browser identities rather than simultaneous execution; documented commit-visible database cleanup requirements for cross-session assertions; added test-owned Active Storage Disk-root cleanup guidance; replaced the redundant custom failure-screenshot hook with Capybara screenshot-path configuration and the RSpec Rails/Rails teardown integration. These are source/documentation and syntax checks only; browser/RSpec runtime remains blocked by missing gems and browser infrastructure.
+- **2026-12-27 — 2.76.0:** Deep-audited all 72 persistence/factory-routed RSpec fences. Corrected database uniqueness fixture setup, strengthened outbox rollback proof, asserted ownership remains unchanged in a strong-parameters request example, scoped time travel and Current attributes, hardened real-commit cleanup, made Active Storage suite cleanup explicit, corrected encrypted logging/tamper examples, added explicit JSON loads, and documented failure-path cleanup for disposable migration helpers. These are source and syntax corrections; RSpec/Rails/database runtime remains blocked by unavailable dependencies and no consuming application.

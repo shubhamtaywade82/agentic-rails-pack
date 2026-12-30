@@ -1,0 +1,100 @@
+{
+  "release": "2.77.0",
+  "source": "RSPEC.md",
+  "lane": "Browser/system",
+  "method": "Ruby-fence index extraction from the canonical UTF-8 source",
+  "total_rspec_ruby_fences": 161,
+  "browser_fence_ids": [
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    158
+  ],
+  "runtime_status": "source-reviewed-and-syntax-checked; not browser/RSpec runtime executed",
+  "fences": [
+    {
+      "fence": 58,
+      "description": "Checkout system journey",
+      "heading": "### 34.1 Choose the right browser-test boundary",
+      "source_start_line": 2325,
+      "source_end_line": 2346,
+      "file": "fences/fence-058.rb",
+      "sha256": "780b6fb4b52735ddafbe476396ec93e7a44839c7723ad5644d932c6958d12dab",
+      "syntax_check": "passed with Ruby 3.3.8"
+    },
+    {
+      "fence": 59,
+      "description": "Capybara/RSpec Rails driver selection",
+      "heading": "### 34.2 Driver selection and JavaScript coverage",
+      "source_start_line": 2356,
+      "source_end_line": 2371,
+      "file": "fences/fence-059.rb",
+      "sha256": "0aa406f0d75a7806527113ecd170c9a5eec01cff282edd430f09ac1de3b35e11",
+      "syntax_check": "passed with Ruby 3.3.8"
+    },
+    {
+      "fence": 60,
+      "description": "Condition-based Capybara synchronization",
+      "heading": "### 34.3 Synchronization: wait for conditions, not time",
+      "source_start_line": 2381,
+      "source_end_line": 2383,
+      "file": "fences/fence-060.rb",
+      "sha256": "af29e08c1aa2a2749491a449a7a5280476a28d92a30d6798578e3ab3449703b5",
+      "syntax_check": "passed with Ruby 3.3.8"
+    },
+    {
+      "fence": 61,
+      "description": "Accessible validation selector",
+      "heading": "### 34.4 Stable selectors and accessible interactions",
+      "source_start_line": 2393,
+      "source_end_line": 2395,
+      "file": "fences/fence-061.rb",
+      "sha256": "07be5bd82e50a1468dbf1c6b4896bd09cf67581a123a5ff6fcb3c6712f38a7ea",
+      "syntax_check": "passed with Ruby 3.3.8"
+    },
+    {
+      "fence": 62,
+      "description": "Independent named-session approval workflow",
+      "heading": "### 34.5 Browser sessions, authentication, and multi-user workflows",
+      "source_start_line": 2407,
+      "source_end_line": 2434,
+      "file": "fences/fence-062.rb",
+      "sha256": "79dc470b6f953e132258c00f7c3463fe575afee173a84315c1d7c89a9f848c43",
+      "syntax_check": "passed with Ruby 3.3.8"
+    },
+    {
+      "fence": 63,
+      "description": "Browser file upload and Active Storage persistence",
+      "heading": "### 34.6 File uploads and downloads",
+      "source_start_line": 2446,
+      "source_end_line": 2467,
+      "file": "fences/fence-063.rb",
+      "sha256": "39cbf50c9a8335e1ad06dce21cd45665c4dae25c759244574793feb095cdb86a",
+      "syntax_check": "passed with Ruby 3.3.8"
+    },
+    {
+      "fence": 64,
+      "description": "Failure-screenshot output configuration",
+      "heading": "### 34.7 Screenshots, browser logs, and failure diagnostics",
+      "source_start_line": 2479,
+      "source_end_line": 2483,
+      "file": "fences/fence-064.rb",
+      "sha256": "26bfab089817b8b37be7ab3d75c9652d58cca55c5d74d505fce859d7310a37b1",
+      "syntax_check": "passed with Ruby 3.3.8"
+    },
+    {
+      "fence": 158,
+      "description": "Sign-in page accessible controls",
+      "heading": "### 66.1. Prefer native semantics and accessible names",
+      "source_start_line": 6810,
+      "source_end_line": 6823,
+      "file": "fences/fence-158.rb",
+      "sha256": "dae745bb4800644ab3403dbd65444419144c0eb71679080adb1113ac71601f3b",
+      "syntax_check": "passed with Ruby 3.3.8"
+    }
+  ]
+}
