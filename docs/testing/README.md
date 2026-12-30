@@ -847,3 +847,5 @@ RSpec and Minitest testing only. General Ruby/Rails implementation, application 
 - Numbered sections are contiguous (73 RSpec / 74 Minitest), Markdown fences are balanced, and framework-boundary scans found no cross-framework test API examples.
 - All 38 README handbook heading links resolve. The release ZIP contains exactly three Markdown files and passes archive integrity verification.
 - No consuming Rails app or lockfile was available; Rails/RSpec Rails, database, storage, queue, browser/system, and external adapter integration checks remain unexecuted.
+
+The standalone documentation archive includes `docs/testing/examples/`, `scripts/execute_testing_handbook_examples.rb`, and `spec/testing_handbook_examples/slug_normalizer_spec.rb` for local execution.
