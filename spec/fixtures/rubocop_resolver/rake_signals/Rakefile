@@ -1,0 +1,5 @@
+# frozen_string_literal: true
+
+# Fixture Rakefile for the resolver rakefile signal; the resolver only checks
+# that the file exists, so the task body is empty.
+task(:default)

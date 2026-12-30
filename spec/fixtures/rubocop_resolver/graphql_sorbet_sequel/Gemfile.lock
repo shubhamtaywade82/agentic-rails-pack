@@ -1,0 +1,34 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    graphql (2.5.11)
+    sequel (5.96.0)
+    sorbet-runtime (0.5.12120)
+    rubocop (1.91.0)
+    rubocop-performance (1.27.0)
+      rubocop (>= 1.89.0, < 2.0)
+    rubocop-graphql (1.5.0)
+      rubocop (~> 1.50)
+    rubocop-sorbet (0.9.0)
+      rubocop (~> 1.66)
+    rubocop-sequel (0.5.1)
+      rubocop (~> 1.50)
+
+RUBY VERSION
+   ruby 3.4.6 (2026-03-16 patchlevel 2) [x86_64-linux]
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  graphql
+  sequel
+  sorbet-runtime
+  rubocop
+  rubocop-performance
+  rubocop-graphql
+  rubocop-sorbet
+  rubocop-sequel
+
+BUNDLED WITH
+   2.5.23

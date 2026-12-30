@@ -1,0 +1,26 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    rails (7.0.8)
+    rspec (3.12.0)
+    rubocop (1.50.0)
+    rubocop-performance (1.18.0)
+      rubocop (>= 1.7.0, < 2.0)
+    rubocop-rails (2.25.1)
+      rubocop (~> 1.50)
+    rubocop-rspec (2.22.2)
+      rubocop (~> 1.33)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  rails (~> 7.0)
+  rspec
+  rubocop
+  rubocop-performance
+  rubocop-rails
+  rubocop-rspec
+
+BUNDLED WITH
+   2.4.19

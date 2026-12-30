@@ -1,0 +1,16 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    rubocop (1.60.0)
+    rubocop-performance (1.27.0)
+      rubocop (>= 1.89.0, < 2.0)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  rubocop
+  rubocop-performance
+
+BUNDLED WITH
+   2.5.23

@@ -1,0 +1,18 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    chef (18.5.0)
+    rubocop (1.91.0)
+    cookstyle (7.35.0)
+      rubocop (~> 1.69)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  chef
+  rubocop
+  cookstyle
+
+BUNDLED WITH
+   2.5.23
