@@ -1,0 +1,4 @@
+<%= form_with url: profile_path, method: :patch, multipart: true do |f| %>
+  <%= f.file_field :avatar, name: "profile[avatar]" %>
+  <%= f.submit "Save profile" %>
+<% end %>
