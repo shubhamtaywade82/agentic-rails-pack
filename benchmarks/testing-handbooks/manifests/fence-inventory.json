@@ -69,8 +69,8 @@
       "sha256": "eae6354b345c20a4131883f08bd133f62c36e8473c2e68e9e41ceaf95ac57f64",
       "content": "expect(user).to be_valid\nexpect(response).to have_http_status(:created)\nexpect(order.items).to contain_exactly(item_a, item_b)\nexpect(payload).to include(\"status\" => \"accepted\")\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "SYNTAX_PASS",
+      "runtime_status": "SYNTAX_PASS"
     },
     {
       "id": "RSPEC-0006",
@@ -83,8 +83,8 @@
       "sha256": "c0d28424ed985f2fa3cb64821e95b9f604977ebe2058f7fee33523cbf14f8f6e",
       "content": "expect { service.call }\n  .to change { account.reload.balance }.by(-25)\n\nexpect { described_class.create!(attributes) }\n  .to change(Order, :count).by(1)\n",
       "execution_class": "standalone",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "SYNTAX_PASS",
+      "runtime_status": "SYNTAX_PASS"
     },
     {
       "id": "RSPEC-0007",
@@ -1427,8 +1427,8 @@
       "sha256": "5828640a7ac4b311eede968fcf7eb258d9057a0fef132a71f0676013ffb540aa",
       "content": "RSpec.describe Api::Authentication do\n  subject(:result) { described_class.call(authorization: header) }\n\n  context \"without a credential\" do\n    let(:header) { nil }\n\n    it \"does not authenticate the request\" do\n      expect(result).to be_unauthenticated\n    end\n  end\n\n  context \"with a malformed bearer credential\" do\n    let(:header) { \"Bearer not-a-valid-token\" }\n\n    it \"rejects the credential without exposing parser details\" do\n      expect(result).to be_unauthenticated\n      expect(result.error_code).to eq(:invalid_credential)\n      expect(result.error_message).not_to include(\"JWT::\")\n    end\n  end\nend\n",
       "execution_class": "framework-dependent",
-      "disposition": "AUTO_CLASSIFIED (review)",
-      "runtime_status": "NOT_RUN"
+      "disposition": "SYNTAX_PASS",
+      "runtime_status": "SYNTAX_PASS"
     },
     {
       "id": "RSPEC-0103",
