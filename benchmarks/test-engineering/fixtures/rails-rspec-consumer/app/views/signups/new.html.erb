@@ -1,0 +1,8 @@
+<%= form_with url: signups_path do |f| %>
+  <%= f.label :email, "Email address" %>
+<%= f.email_field :email, value: @email %>
+  <%= f.submit "Continue" %>
+<% end %>
+<% if @error.present? %>
+  <div role="alert"><%= @error %></div>
+<% end %>

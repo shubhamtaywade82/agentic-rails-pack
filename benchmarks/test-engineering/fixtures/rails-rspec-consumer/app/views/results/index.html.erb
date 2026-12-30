@@ -1,0 +1,9 @@
+<%= button_to "Load results", results_path, method: :post %>
+<% if @results.present? %>
+  <ul data-testid="results">
+    <% @results.each do |result| %>
+      <li><%= result %></li>
+    <% end %>
+  </ul>
+  <p>Results loaded</p>
+<% end %>
