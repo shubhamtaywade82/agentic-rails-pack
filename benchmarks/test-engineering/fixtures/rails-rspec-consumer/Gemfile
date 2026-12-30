@@ -72,3 +72,12 @@ end
 group :test do
   gem "webmock"
 end
+
+group :test do
+  gem "pg"
+end
+
+group :test do
+  gem "capybara"
+  gem "selenium-webdriver"
+end
