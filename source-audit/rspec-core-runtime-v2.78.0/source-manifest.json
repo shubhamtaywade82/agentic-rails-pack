@@ -1,0 +1,33 @@
+{
+  "handbook": "RSPEC.md",
+  "handbook_version": "2.77.0",
+  "ruby_fence_total": 161,
+  "source_fences": [
+    {
+      "ordinal": 77,
+      "path": "spec/fence_077_spec.rb",
+      "sha256": "305d13c8ee2e4b849505140af436ef38a0590d419bc124b232b516041a0fca96",
+      "line_range": null
+    },
+    {
+      "ordinal": 83,
+      "path": "spec/fence_083_spec.rb",
+      "sha256": "03d32f260de447042ef3eb780dc849c6475982c5a0524df09d0340088d74cc3c",
+      "line_range": null
+    },
+    {
+      "ordinal": 156,
+      "path": "spec/support/fence_156.rb",
+      "sha256": "ceb42ce1e87a7ae6d4cc270c6460ea9810dd21e35e0ffd4c6e2fc39531b99e1a",
+      "line_range": null
+    },
+    {
+      "ordinal": 157,
+      "path": "spec/fence_157_spec.rb",
+      "sha256": "f9d3b7a02ac4873fa49cdf744f25762a17893bfb84fa4509d0192bef16fe5309",
+      "line_range": null
+    }
+  ],
+  "expected_examples": 5,
+  "expected_pending": 0
+}
