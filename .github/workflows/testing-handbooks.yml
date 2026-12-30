@@ -1,0 +1,21 @@
+name: Testing Handbooks
+on: [push, pull_request]
+jobs:
+  rspec-batch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: cd benchmarks/test-engineering/runtime/rspec-batch && bundle exec rspec
+  minitest-batch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: cd benchmarks/test-engineering/runtime/minitest-batch && bundle exec ruby -Itest -e 'require "minitest/autorun"; ["minitest_batch_test","minitest_mocks_test","minitest_lifecycle_test","minitest_ordering_test"].each{|f| require f}'
