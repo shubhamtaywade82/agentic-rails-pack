@@ -5,7 +5,7 @@
 - RSpec batch: 24 examples (20 core + 4 consumer), 0 failures, 2 pending (expected).
 - Minitest batch: 9 runs, 12 assertions, 0 failures.
 - Rails Minitest fixture: 9 runs, 12 assertions, 0 failures (models, requests, jobs, mailers, storage, I18n, boot, webmock, browser).
-- Rails RSpec fixture: 44 examples, 0 failures (models, requests, jobs, mailers, storage, I18n, boot, postgres, webmock, browser, handbook fences 5, 26, 44, 73, 74, 83, 84, 121, 135, 138, 142, 150, 151, 156, 159, 163, 165, 166, 167, 176, 024, 082, 098, 099, and 129).
+- Rails RSpec fixture: 51 examples, 0 failures (models, requests, jobs, mailers, storage, I18n, boot, postgres, webmock, browser, handbook fences 5, 26, 44, 73, 74, 83, 84, 91, 117, 118, 121, 129, 135, 138, 142, 146, 150, 151, 156, 159, 163, 165, 166, 167, 176, 024, 082, 098, 099, and 129). (models, requests, jobs, mailers, storage, I18n, boot, postgres, webmock, browser, handbook fences 5, 26, 44, 73, 74, 83, 84, 121, 135, 138, 142, 150, 151, 156, 159, 163, 165, 166, 167, 176, 024, 082, 098, 099, and 129).
 - Consumer fixtures: RSpec 1 example, Minitest 3 runs — 0 failures.
 - Consumer-dependent specs: 14 implemented (PriceCalculator, Account, FastSlugNormalizer, ReceiptSender, MyGem::Parser, MyGem::MemoryAdapter, JsonDocumentAdapter, ErrorSubscriber, Price, Api::Authentication, Payments::*, CheckoutFlow) — 20 examples, 0 failures.
 - PostgreSQL adapter: 1 example, 0 failures.
