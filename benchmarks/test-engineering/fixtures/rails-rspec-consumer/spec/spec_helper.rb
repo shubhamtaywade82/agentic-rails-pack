@@ -92,3 +92,8 @@ RSpec.configure do |config|
   Kernel.srand config.seed
 =end
 end
+
+# Handbook fence 155: random example order for failure reproduction.
+RSpec.configure do |config|
+  config.order = :random
+end

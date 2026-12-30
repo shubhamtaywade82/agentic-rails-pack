@@ -1,4 +1,9 @@
+<% if params[:notice].present? %>
+  <p><%= params[:notice] %></p>
+<% end %>
+
 <%= form_with url: profile_path, method: :patch, multipart: true do |f| %>
+  <%= f.label :avatar, "Profile photo" %>
   <%= f.file_field :avatar, name: "profile[avatar]" %>
   <%= f.submit "Save profile" %>
 <% end %>
