@@ -1,0 +1,185 @@
+{
+  "release": "2.74.0",
+  "handbook": "RSPEC.md",
+  "ruby_fence_total": 161,
+  "core_lane_fences": 33,
+  "remaining_consumer_dependent_spec_count": 14,
+  "reviewed_specs": [
+    {
+      "fence": 1,
+      "subject": "PriceCalculator",
+      "category": "application domain",
+      "requires": [
+        "PriceCalculator constant loaded by consumer spec setup",
+        ".new(subtotal:, tax_rate:) public constructor",
+        "#total public result contract"
+      ],
+      "behavior": "Tax-inclusive total returns 110 for subtotal 100 and rate 0.1.",
+      "execution": "Requires real consumer implementation; do not create a substitute calculator just to pass the handbook example."
+    },
+    {
+      "fence": 2,
+      "subject": "Account",
+      "category": "application domain",
+      "requires": [
+        "Account constant",
+        ".new(balance:) constructor",
+        "#withdraw and #balance public contract",
+        "Account::InsufficientFunds exception"
+      ],
+      "behavior": "Successful withdrawal changes balance; insufficient funds raises the documented exception.",
+      "execution": "Requires real consumer account/domain rules."
+    },
+    {
+      "fence": 11,
+      "subject": "ReceiptSender",
+      "category": "application domain",
+      "requires": [
+        "ReceiptSender constant and .new(mailer:) injection contract",
+        "ReceiptMailer constant loaded for instance_double",
+        "ReceiptMailer#deliver accepting the receipt identifier"
+      ],
+      "behavior": "Sender invokes the documented mailer collaborator with receipt-123.",
+      "execution": "Check the real mailer interface; do not substitute deliver_now/deliver_later unless that is the consumer contract."
+    },
+    {
+      "fence": 44,
+      "subject": "MyGem::Parser",
+      "category": "reusable gem",
+      "requires": [
+        "Install or load the built consumer gem through require 'my_gem'",
+        "MyGem::Parser.parse public entry point",
+        "MyGem::ParseError public exception"
+      ],
+      "behavior": "Parses alpha,beta and reports malformed empty fields using the documented error/message.",
+      "execution": "Run against built gem artifact and clean consumer load path, not require_relative into lib/."
+    },
+    {
+      "fence": 46,
+      "subject": "MyGem::MemoryAdapter",
+      "category": "reusable gem adapter",
+      "requires": [
+        "MyGem::MemoryAdapter constant",
+        ".new factory",
+        "#write and #read storage contract",
+        "#close is optional cleanup capability"
+      ],
+      "behavior": "Writes and reads a key/value pair through the storage adapter contract.",
+      "execution": "Use the actual adapter. If #close can raise, ensure cleanup may mask an earlier test failure; use non-raising cleanup or an exception-preserving helper."
+    },
+    {
+      "fence": 49,
+      "subject": "JsonDocumentAdapter",
+      "category": "reusable gem adapter",
+      "requires": [
+        "JsonDocumentAdapter constant and .new",
+        "#parse accepting JSON strings",
+        "DocumentAdapter::ParseError shared error contract"
+      ],
+      "behavior": "Parses valid JSON and raises the declared shared error for invalid JSON.",
+      "execution": "The common error namespace must be genuinely implemented by the package; otherwise parameterize each adapter's error class in the shared example."
+    },
+    {
+      "fence": 72,
+      "subject": "ErrorSubscriber",
+      "category": "application observability",
+      "requires": [
+        "ErrorSubscriber constant and .new(reporter:)",
+        "ErrorBackend constant with #report accepting the specified keywords",
+        "ErrorSubscriber#report forwarding policy"
+      ],
+      "behavior": "Forwards exception, handled state, severity, redacted/safe context, and source to reporter.",
+      "execution": "Use the consumer's exact keyword signature and policy; existing instance_double setup provides the spy stub."
+    },
+    {
+      "fence": 74,
+      "subject": "Price",
+      "category": "application value object",
+      "requires": [
+        "Price constant and .new(string) constructor",
+        "#to_s serialization contract",
+        "documented half-up rounding policy"
+      ],
+      "behavior": "String input 12.345 serializes as 12.35.",
+      "execution": "Use the actual decimal/rounding implementation; do not assume Float rounding if the product uses BigDecimal or currency-specific precision."
+    },
+    {
+      "fence": 89,
+      "subject": "Api::Authentication",
+      "category": "application security",
+      "requires": [
+        "Api::Authentication.call(authorization:) entry point",
+        "result#unauthenticated? predicate used by be_unauthenticated",
+        "result#error_code and result#error_message stable public fields"
+      ],
+      "behavior": "Missing and malformed bearer credentials remain unauthenticated with a stable error category and no parser internals exposed.",
+      "execution": "The predicate matcher and result fields are application contracts, not built-in RSpec APIs."
+    },
+    {
+      "fence": 138,
+      "subject": "Payments::GatewayConfiguration",
+      "category": "application configuration",
+      "requires": [
+        "Payments::GatewayConfiguration constructor endpoint/api_key",
+        "endpoint and api_key accessors or equivalent public contract",
+        "Payments::ConfigurationError"
+      ],
+      "behavior": "Accepts synthetic test endpoint/key and rejects a missing required key.",
+      "execution": "Keep values synthetic; never replace them with real credentials. Consider asserting redacted inspection/log output separately."
+    },
+    {
+      "fence": 139,
+      "subject": "Payments::CredentialResolver",
+      "category": "application configuration",
+      "requires": [
+        "Payments::CredentialResolver constructor credentials hash",
+        "#api_key resolution contract",
+        "PAYMENTS_API_KEY override precedence"
+      ],
+      "behavior": "Environment override wins over configured credential; around hook restores prior ENV state.",
+      "execution": "Run in the real consumer bundle. Add a companion case for absent override if testing the complete precedence contract."
+    },
+    {
+      "fence": 140,
+      "subject": "Payments::GatewayClient",
+      "category": "application external boundary",
+      "requires": [
+        "Payments::GatewayClient constructor api_key/transport",
+        "host-owned failing_transport fixture matching actual transport interface",
+        "#charge public entry point",
+        "Payments::GatewayUnavailable"
+      ],
+      "behavior": "Provider failure does not include the synthetic secret canary in the user-facing error.",
+      "execution": "The existing handbook explicitly leaves the transport method/response contract to the host; use a verifying double or real test fake."
+    },
+    {
+      "fence": 159,
+      "subject": "CheckoutFlow",
+      "category": "application feature flag",
+      "requires": [
+        "CheckoutFlow constructor feature_flags:",
+        "User constant",
+        "FeatureFlagReader constant and enabled?(flag, actor:) signature",
+        "#mode_for public result"
+      ],
+      "behavior": "Enabled flag chooses new flow; disabled flag preserves legacy flow.",
+      "execution": "Use the real feature flag interface and actor type; assert downstream behavior in the host application where needed."
+    },
+    {
+      "fence": 160,
+      "subject": "FastSlugNormalizer",
+      "category": "reusable library/application utility",
+      "requires": [
+        "FastSlugNormalizer loaded through documented gem entry point or consumer spec bootstrap",
+        ".new constructor and #call",
+        "normalization policy for whitespace, case and separators"
+      ],
+      "behavior": "Trims surrounding whitespace, normalizes Rails Testing, and is idempotent.",
+      "execution": "The shared example specifies behavior only; it does not define or load the normalizer implementation itself."
+    }
+  ],
+  "status": "source-reviewed-and-syntax-checked; RSpec runtime not executed",
+  "runtime_rspect_count": 0,
+  "runtime_blocker": "Pinned six-gem RSpec bundle is not installed; RubyGems DNS resolution failed.",
+  "do_not_fabricate_consumer_implementations": true
+}
