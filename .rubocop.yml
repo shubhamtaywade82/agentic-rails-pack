@@ -144,6 +144,7 @@ AllCops:
     - '.ruby-agent-eval/**/*'
     - 'benchmarks/**/*'
     - 'agent-recordings/**/*'
+    - 'source-audit/**/*'
 
 # RSpec style guide policy. These cops are linked to
 # https://rspec.rubystyle.guide/ by rubocop-rspec.
