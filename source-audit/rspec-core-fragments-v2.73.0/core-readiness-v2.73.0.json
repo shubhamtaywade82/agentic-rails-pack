@@ -1,0 +1,95 @@
+{
+  "release": "2.73.0",
+  "ruby_fence_total": 161,
+  "primary_lanes": {
+    "RSpec Core/Ruby-only": 33,
+    "Rails/Active Support/I18n": 38,
+    "Persistence/factory": 72,
+    "Browser/system": 8,
+    "External tooling/Appraisal": 6,
+    "Process/filesystem/CLI": 4
+  },
+  "core_subtypes": {
+    "RSpec spec blocks": 17,
+    "RSpec configuration/DSL fragments": 8,
+    "RSpec expectation fragments": 5,
+    "Ruby helper/class/matcher fragments": 3
+  },
+  "prepared_source_fences": [
+    77,
+    83,
+    156,
+    157
+  ],
+  "prepared_spec_fences": [
+    77,
+    83,
+    157
+  ],
+  "prepared_expected_examples": 5,
+  "prepared_expected_pending": 0,
+  "core_non_spec_fragment_review": {
+    "configuration_dsl": {
+      "count": 8,
+      "fences": [
+        3,
+        4,
+        13,
+        15,
+        16,
+        17,
+        87,
+        155
+      ],
+      "status": "source-reviewed-and-syntax-checked"
+    },
+    "expectations": {
+      "count": 5,
+      "fences": [
+        7,
+        8,
+        9,
+        12,
+        76
+      ],
+      "status": "source-reviewed-and-syntax-checked"
+    },
+    "helpers_matchers_remaining_after_prepared_batch": {
+      "count": 2,
+      "fences": [
+        10,
+        80
+      ],
+      "status": "source-reviewed-and-syntax-checked"
+    },
+    "total_reviewed_non_spec_fragments": 15
+  },
+  "remaining_core_spec_fences": [
+    1,
+    2,
+    11,
+    44,
+    46,
+    49,
+    72,
+    74,
+    89,
+    138,
+    139,
+    140,
+    159,
+    160
+  ],
+  "remaining_core_spec_count": 14,
+  "runtime": {
+    "rspec_examples_executed": 0,
+    "syntax_rspec": "161/161",
+    "syntax_minitest": "148/148",
+    "core_fragments_syntax": "15/15",
+    "wait_until_probe": "4 runs / 12 assertions / 0 failures / 0 errors / 0 skips under Ruby 3.3.8 + Minitest 5.20.0",
+    "wait_until_red": "4 runs / 2 assertions / 2 failures / 2 errors using original helper",
+    "pinned_bundle_metadata": "passed",
+    "prepared_runner": "stopped at bundle check; six exact gems missing; RSpec not invoked",
+    "network_install": "blocked DNS"
+  }
+}

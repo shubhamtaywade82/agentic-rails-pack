@@ -1,0 +1,829 @@
+{
+  "release": "2.76.0",
+  "source_file": "RSPEC.md",
+  "source_sha256": "49587ec95c23792f8e772cddfe0ac0c54751cc44c4b994ca658f44e733f3307d",
+  "classification_baseline": "v2.68.0 API-shaped primary-lane routing; retained because v2.75 -> v2.76 changes did not change primary dependencies",
+  "method": "Exact current-source re-extraction by Ruby-fence ordinal; every selected fence has current line range, SHA-256, heading, required explicit libraries and source text.",
+  "ruby_fence_total": 161,
+  "primary_lane_counts": {
+    "Browser/system": 8,
+    "External tooling/Appraisal": 6,
+    "Persistence/factory": 72,
+    "Process/filesystem/CLI": 3,
+    "RSpec Core/Ruby-only candidate": 34,
+    "Rails/Active Support/I18n": 38
+  },
+  "persistence_factory_fence_total": 72,
+  "persistence_factory_fence_ids": [
+    6,
+    18,
+    20,
+    22,
+    23,
+    26,
+    27,
+    28,
+    29,
+    30,
+    33,
+    34,
+    35,
+    37,
+    38,
+    40,
+    41,
+    42,
+    52,
+    53,
+    54,
+    55,
+    56,
+    66,
+    69,
+    73,
+    75,
+    78,
+    79,
+    81,
+    82,
+    84,
+    86,
+    88,
+    92,
+    93,
+    94,
+    96,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    105,
+    106,
+    107,
+    109,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    126,
+    129,
+    130,
+    133,
+    134,
+    135,
+    136,
+    137,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    161
+  ],
+  "fences": [
+    {
+      "fence": 6,
+      "line_start": 194,
+      "line_end": 198,
+      "heading": "### 5.2 State changes",
+      "primary_lane": "Persistence/factory",
+      "sha256": "e121e2b20dc1564fa72be06932d971312efe9c99a8143766ff05e7fff042729f",
+      "requires": [],
+      "code": "expect { service.call }\n  .to change { account.reload.balance }.by(-25)\n\nexpect { described_class.create!(attributes) }\n  .to change(Order, :count).by(1)"
+    },
+    {
+      "fence": 18,
+      "line_start": 581,
+      "line_end": 595,
+      "heading": "### 15.1 Test a service through its observable contract",
+      "primary_lane": "Persistence/factory",
+      "sha256": "571410e3d389ebf3b0a0de1d742dd86af0bc81018ba83d2b59ba3e29ea204300",
+      "requires": [],
+      "code": "RSpec.describe CapturePayment do\n  let(:gateway) { instance_double(PaymentGateway) }\n  let(:payment) { build(:payment, reference: \"pay-123\") }\n\n  it \"captures the payment through the gateway and returns the gateway result\" do\n    allow(gateway).to receive(:capture)\n      .with(reference: \"pay-123\")\n      .and_return(\"gateway-capture-456\")\n\n    result = described_class.new(gateway: gateway).call(payment)\n\n    expect(result).to eq(\"gateway-capture-456\")\n    expect(gateway).to have_received(:capture).with(reference: \"pay-123\")\n  end\nend"
+    },
+    {
+      "fence": 20,
+      "line_start": 639,
+      "line_end": 651,
+      "heading": "### 16.1 Separate enqueueing from execution",
+      "primary_lane": "Persistence/factory",
+      "sha256": "df144a5c13f2532e81d0b160cb539b38873e7516e2c5466944dd5dd1884299ed",
+      "requires": [],
+      "code": "RSpec.describe ReconcileInvoiceJob, type: :job do\n  include ActiveJob::TestHelper\n\n  it \"reconciles the invoice when the enqueued job is performed\" do\n    invoice = create(:invoice, status: \"pending\")\n\n    perform_enqueued_jobs do\n      described_class.perform_later(invoice.id)\n    end\n\n    expect(invoice.reload.status).to eq(\"reconciled\")\n  end\nend"
+    },
+    {
+      "fence": 22,
+      "line_start": 725,
+      "line_end": 734,
+      "heading": "### 18.1 Test database invariants at the database boundary",
+      "primary_lane": "Persistence/factory",
+      "sha256": "f23b64e2be5a89e5cf2a1ba50f5dbde8d61e64dc0d53a97cabb4cc7e7a5bdf25",
+      "requires": [],
+      "code": "RSpec.describe WebhookEvent do\n  it \"enforces unique external references in the database\" do\n    existing = create(:webhook_event, external_reference: \"evt-123\")\n    duplicate_attributes = existing.attributes.except(\"id\")\n\n    expect {\n      described_class.insert_all!([duplicate_attributes])\n    }.to raise_error(ActiveRecord::RecordNotUnique)\n  end\nend"
+    },
+    {
+      "fence": 23,
+      "line_start": 764,
+      "line_end": 772,
+      "heading": "### 19.1 Test duplicate delivery explicitly",
+      "primary_lane": "Persistence/factory",
+      "sha256": "503adf9f154c9be8a1642ce1f29d1cd3145b6a3f01cecc2ea355d4b6bc348d95",
+      "requires": [],
+      "code": "RSpec.describe ProcessWebhook do\n  it \"does not create a second payment for a duplicate event\" do\n    event = create(:webhook_event, external_id: \"evt-123\")\n\n    2.times { described_class.new.call(event) }\n\n    expect(Payment.where(provider_event_id: \"evt-123\").count).to eq(1)\n  end\nend"
+    },
+    {
+      "fence": 26,
+      "line_start": 1039,
+      "line_end": 1063,
+      "heading": "### 24.1 Authentication and authorization matrix",
+      "primary_lane": "Persistence/factory",
+      "sha256": "4155a577b40e7ce4a1af3a277adc1dd8ddf9aa2ee78c6c5ce90bf31d47e872a8",
+      "requires": [],
+      "code": "# spec/requests/documents_authorization_spec.rb\nRSpec.describe \"Document authorization\", type: :request do\n  let(:tenant_a) { create(:tenant) }\n  let(:tenant_b) { create(:tenant) }\n  let(:user_a) { create(:user, tenant: tenant_a) }\n  let(:document_b) { create(:document, tenant: tenant_b) }\n\n  it \"does not expose another tenant's document\" do\n    sign_in(user_a) # Devise helper; use the application's equivalent if different.\n\n    get document_path(document_b)\n\n    expect(response).to have_http_status(:not_found) # Use the application's documented policy.\n    expect(response.body).not_to include(document_b.title)\n  end\n\n  it \"does not mutate another tenant's document\" do\n    sign_in(user_a)\n    original_title = document_b.title\n\n    patch document_path(document_b), params: { document: { title: \"Changed by another tenant\" } }\n\n    expect(document_b.reload.title).to eq(original_title)\n  end\nend"
+    },
+    {
+      "fence": 27,
+      "line_start": 1089,
+      "line_end": 1105,
+      "heading": "### 24.3 Mass assignment and privilege escalation",
+      "primary_lane": "Persistence/factory",
+      "sha256": "9ecd8cbe775754efde1796114d0a838098f922771301671c6a7aaa9d438f445b",
+      "requires": [],
+      "code": "# spec/requests/profile_update_security_spec.rb\nRSpec.describe \"Profile update security\", type: :request do\n  let(:user) { create(:user, admin: false, role: \"member\") }\n\n  it \"does not allow a user to grant themselves privileges\" do\n    sign_in(user)\n\n    patch profile_path, params: {\n      user: { display_name: \"Updated\", admin: true, role: \"admin\" }\n    }\n\n    user.reload\n    expect(user.display_name).to eq(\"Updated\")\n    expect(user.admin?).to be(false)\n    expect(user.role).to eq(\"member\")\n  end\nend"
+    },
+    {
+      "fence": 28,
+      "line_start": 1115,
+      "line_end": 1128,
+      "heading": "### 24.4 Sensitive data in responses, errors, and logs",
+      "primary_lane": "Persistence/factory",
+      "sha256": "f6179b1e45e2d352d12b82dc4210b4ce337d44060b03d0c75e5cd26e2de60d8f",
+      "requires": [],
+      "code": "# spec/requests/current_user_security_spec.rb\nRSpec.describe \"GET /api/me\", type: :request do\n  it \"does not serialize authentication secrets\" do\n    user = create(:user)\n    sign_in(user)\n\n    get \"/api/me\"\n\n    expect(response).to have_http_status(:ok)\n    expect(response.body).not_to include(\"password_digest\")\n    expect(response.body).not_to include(\"reset_password_token\")\n    expect(response.body).not_to include(\"remember_token\")\n  end\nend"
+    },
+    {
+      "fence": 29,
+      "line_start": 1148,
+      "line_end": 1165,
+      "heading": "### 24.5 File-upload security",
+      "primary_lane": "Persistence/factory",
+      "sha256": "462d6286b7e66eab28220c29858099ca9e07d9fab2ab9ef06e9f656856608df1",
+      "requires": [],
+      "code": "# spec/requests/document_upload_security_spec.rb\nRSpec.describe \"Document upload security\", type: :request do\n  let(:user) { create(:user) }\n\n  it \"rejects content that does not match the accepted file policy\" do\n    sign_in(user)\n    upload = fixture_file_upload(\n      \"files/plain_text_disguised_as_image.jpg\",\n      \"image/jpeg\"\n    )\n\n    expect do\n      post documents_path, params: { document: { file: upload } }\n    end.not_to change(Document, :count)\n\n    expect(response).to have_http_status(:unprocessable_entity)\n  end\nend"
+    },
+    {
+      "fence": 30,
+      "line_start": 1203,
+      "line_end": 1213,
+      "heading": "### 25.1 Authentication flows and session lifecycle",
+      "primary_lane": "Persistence/factory",
+      "sha256": "c1814760d6f6c3e89b8569760fca59d428d628a5e225d87493d07a62335884ef",
+      "requires": [],
+      "code": "RSpec.describe 'session lifecycle', type: :request do\n  it 'rejects a protected request after logout' do\n    user = create(:user)\n    sign_in user\n\n    delete logout_path\n\n    get account_path\n    expect(response).to have_http_status(:unauthorized).or have_http_status(:redirect)\n  end\nend"
+    },
+    {
+      "fence": 33,
+      "line_start": 1288,
+      "line_end": 1299,
+      "heading": "### 26.1 Action Cable: connection, subscription, and broadcast contracts",
+      "primary_lane": "Persistence/factory",
+      "sha256": "eedc4c66db21394d6e961b10cf41e8c0bc49ad409f5746bbfceb654a24835045",
+      "requires": [],
+      "code": "RSpec.describe RoomBroadcaster do\n  it \"broadcasts the newly created message to its room\" do\n    room = create(:room)\n    message = create(:message, room: room)\n\n    expect {\n      described_class.call(room:, message:)\n    }.to have_broadcasted_to(room)\n      .from_channel(RoomChannel)\n      .with(type: \"message_created\", message_id: message.id)\n  end\nend"
+    },
+    {
+      "fence": 34,
+      "line_start": 1317,
+      "line_end": 1328,
+      "heading": "### 26.2 Active Storage: upload, attachment, access, and cleanup",
+      "primary_lane": "Persistence/factory",
+      "sha256": "8fc32245ff732a9d0474677afa81c9c3d5bd230cf3d9b1209ff78497f20d1be9",
+      "requires": [],
+      "code": "RSpec.describe \"profile avatar upload\", type: :request do\n  it \"attaches a valid image to the signed-in user's profile\" do\n    user = create(:user)\n    sign_in user\n    upload = fixture_file_upload(\"files/avatar.png\", \"image/png\")\n\n    post profile_avatar_path, params: { avatar: upload }\n\n    expect(response).to have_http_status(:redirect)\n    expect(user.reload.avatar).to be_attached\n  end\nend"
+    },
+    {
+      "fence": 35,
+      "line_start": 1340,
+      "line_end": 1349,
+      "heading": "### 26.3 Action Mailer: message content versus delivery behavior",
+      "primary_lane": "Persistence/factory",
+      "sha256": "c36cddf6681ff25f414348f483abf0f379c6ef1b6ebfc20eebca86aba22c1b81",
+      "requires": [],
+      "code": "RSpec.describe AccountMailer, type: :mailer do\n  it \"renders the account invitation\" do\n    user = create(:user)\n    mail = described_class.invitation(user)\n\n    expect(mail.to).to eq([user.email])\n    expect(mail.subject).to eq(\"Your account invitation\")\n    expect(mail.body.encoded).to include(user.name)\n  end\nend"
+    },
+    {
+      "fence": 37,
+      "line_start": 1367,
+      "line_end": 1381,
+      "heading": "### 26.4 Turbo and Hotwire: stream response versus browser outcome",
+      "primary_lane": "Persistence/factory",
+      "sha256": "28711b4c0d3160c68d535e0a5826a6e0975388ad5ad449a78372a3cda7528cb2",
+      "requires": [],
+      "code": "RSpec.describe \"creating a message\", type: :request do\n  it \"returns a Turbo Stream append for the conversation\" do\n    room = create(:room)\n    sign_in create(:user)\n\n    post room_messages_path(room),\n      params: { message: { body: \"Hello\" } },\n      headers: { \"Accept\" => Mime[:turbo_stream].to_s }\n\n    expect(response).to have_http_status(:success)\n    expect(response.media_type).to eq(Mime[:turbo_stream].to_s)\n    expect(response.body).to include('action=\"append\"')\n    expect(response.body).to include('target=\"messages\"')\n  end\nend"
+    },
+    {
+      "fence": 38,
+      "line_start": 1391,
+      "line_end": 1409,
+      "heading": "### 26.5 GraphQL: schema behavior and HTTP transport",
+      "primary_lane": "Persistence/factory",
+      "sha256": "67ad66105ab8bcdf38381c1adeb62c6b55857737ed59380ab55f30260d71aad5",
+      "requires": [
+        "rails_helper",
+        "graphql"
+      ],
+      "code": "require \"rails_helper\"\nrequire \"graphql\"\n\nRSpec.describe ApiSchema do\n  it \"does not expose another user's draft\" do\n    author = create(:user)\n    other_user = create(:user)\n    draft = create(:post, :draft, author:)\n    global_id = described_class.id_from_object(draft, Types::Post, {})\n\n    result = described_class.execute(\n      \"query($id: ID!) { node(id: $id) { ... on Post { title } } }\",\n      variables: { \"id\" => global_id },\n      context: { current_user: other_user }\n    )\n\n    expect(result.dig(\"data\", \"node\")).to be_nil\n  end\nend"
+    },
+    {
+      "fence": 40,
+      "line_start": 1460,
+      "line_end": 1472,
+      "heading": "### 26.7 Caching: hit, expiry, and invalidation contracts",
+      "primary_lane": "Persistence/factory",
+      "sha256": "3b822830b07dc0fa15bab58642b23039efb21f3ad8a61c1215453fac38da4661",
+      "requires": [],
+      "code": "RSpec.describe \"cached product summary\", type: :request do\n  it \"does not serve the previous summary after the product changes\" do\n    product = create(:product, summary: \"Old summary\")\n    get product_path(product)\n    expect(response.body).to include(\"Old summary\")\n\n    product.update!(summary: \"Updated summary\")\n    get product_path(product)\n\n    expect(response.body).to include(\"Updated summary\")\n    expect(response.body).not_to include(\"Old summary\")\n  end\nend"
+    },
+    {
+      "fence": 41,
+      "line_start": 1482,
+      "line_end": 1500,
+      "heading": "### 26.8 Audit logs and domain event records",
+      "primary_lane": "Persistence/factory",
+      "sha256": "916c24d639a2682ef500b10510cbbb91cf13ded9cd758f1c63536ac46792e71b",
+      "requires": [],
+      "code": "RSpec.describe \"updating a project role\", type: :request do\n  it \"records the actor and target without recording credentials\" do\n    actor = create(:user)\n    target = create(:user)\n    project = create(:project, owner: actor) # Use the app's authorized project membership setup.\n    sign_in actor\n\n    expect {\n      patch project_member_path(project, target),\n        params: { role: \"editor\" }\n    }.to change(AuditEvent, :count).by(1)\n\n    event = AuditEvent.order(:id).last\n    expect(event.actor).to eq(actor)\n    expect(event.subject).to eq(target)\n    expect(event.action).to eq(\"project_member.role_changed\")\n    expect(event.metadata.to_json).not_to include(\"password\", \"token\", \"Authorization\")\n  end\nend"
+    },
+    {
+      "fence": 42,
+      "line_start": 1538,
+      "line_end": 1562,
+      "heading": "### 27.2 Reusable examples and shared contracts",
+      "primary_lane": "Persistence/factory",
+      "sha256": "02c087493572a2728f5f6039e61430760c691020bc0e6031b68941eafa4508b7",
+      "requires": [],
+      "code": "RSpec.shared_examples \"a paginated collection\" do\n  it \"returns the requested page\" do\n    result = described_class.new(records, page: 2, per_page: 2).call\n\n    expect(result).to eq(records.slice(2, 2))\n  end\n\n  it \"returns an empty collection beyond the last page\" do\n    result = described_class.new(records, page: 99, per_page: 2).call\n\n    expect(result).to be_empty\n  end\nend\n\nRSpec.describe RecentOrders do\n  let(:records) { create_list(:order, 5) }\n\n  it_behaves_like \"a paginated collection\"\nend\n\nRSpec.describe RecentInvoices do\n  let(:records) { create_list(:invoice, 5) }\n\n  it_behaves_like \"a paginated collection\"\nend"
+    },
+    {
+      "fence": 52,
+      "line_start": 2097,
+      "line_end": 2104,
+      "heading": "### 32.2 Validation contexts and conditional validation",
+      "primary_lane": "Persistence/factory",
+      "sha256": "5b3d8169a563252468ddabe32d9cb4aa46d9a8330b50eddb0d1b202c6d0c4b15",
+      "requires": [],
+      "code": "RSpec.describe User, type: :model do\n  it 'requires identity verification when publishing' do\n    user = build(:user, verified_at: nil)\n\n    expect(user).not_to be_valid(:publish)\n    expect(user.errors.attribute_names).to include(:verified_at)\n  end\nend"
+    },
+    {
+      "fence": 53,
+      "line_start": 2114,
+      "line_end": 2121,
+      "heading": "### 32.3 Dirty tracking and persisted state",
+      "primary_lane": "Persistence/factory",
+      "sha256": "8a2fb50610d6b6f0e296820d41b8743c0aa50798ca32016a2b57c93a9c252d53",
+      "requires": [],
+      "code": "RSpec.describe Article, type: :model do\n  it 'records the persisted title transition' do\n    article = create(:article, title: 'Draft')\n    article.update!(title: 'Published')\n\n    expect(article.saved_change_to_title).to eq(['Draft', 'Published'])\n  end\nend"
+    },
+    {
+      "fence": 54,
+      "line_start": 2131,
+      "line_end": 2138,
+      "heading": "### 32.4 Nested attributes, autosave, and association lifecycle",
+      "primary_lane": "Persistence/factory",
+      "sha256": "3e5e7c18e41a57a587cf4bf4ace66def76acae1eec428f89b5a3b2f59da03926",
+      "requires": [],
+      "code": "RSpec.describe Invoice, type: :model do\n  it 'does not persist the parent when a nested line is invalid' do\n    invoice = build(:invoice, line_items_attributes: [{ description: '', quantity: 1 }])\n\n    expect { invoice.save }.not_to change(Invoice, :count)\n    expect(invoice).not_to be_persisted\n  end\nend"
+    },
+    {
+      "fence": 55,
+      "line_start": 2203,
+      "line_end": 2218,
+      "heading": "### 33.1 Strong Parameters and nested parameter security",
+      "primary_lane": "Persistence/factory",
+      "sha256": "15ee1d588863efaf5cb0d046fe57e98547d9ac87aa3b91ebe8415b50c3ae7824",
+      "requires": [],
+      "code": "RSpec.describe 'Projects API', type: :request do\n  it 'does not allow a client to assign privileged attributes' do\n    owner = create(:user)\n    project = create(:project, owner: owner, archived: false)\n    sign_in(owner)\n\n    patch project_path(project), params: {\n      project: { name: 'Renamed', archived: true, owner_id: create(:user).id }\n    }\n\n    expect(response).to have_http_status(:ok)\n    expect(project.reload).to have_attributes(\n      name: 'Renamed', archived: false, owner_id: owner.id\n    )\n  end\nend"
+    },
+    {
+      "fence": 56,
+      "line_start": 2228,
+      "line_end": 2235,
+      "heading": "### 33.2 Controller callbacks, filters, and authorization ordering",
+      "primary_lane": "Persistence/factory",
+      "sha256": "37c1c1e05177fb899fc4fc7465b8488b35d299fe8a6ae7761b902097f1ec1ea8",
+      "requires": [],
+      "code": "RSpec.describe 'Admin reports', type: :request do\n  it 'rejects a non-admin without generating a report' do\n    sign_in create(:user, role: :member)\n\n    expect { post admin_reports_path }.not_to change(Report, :count)\n    expect(response).to have_http_status(:forbidden)\n  end\nend"
+    },
+    {
+      "fence": 66,
+      "line_start": 2575,
+      "line_end": 2584,
+      "heading": "### 35.4. GraphQL schema, execution, and transport tests",
+      "primary_lane": "Persistence/factory",
+      "sha256": "ea29cf1c70ca0891cc0e7e7195fbab508ba99c8b2e122fb7311853337bb8856f",
+      "requires": [],
+      "code": "RSpec.describe ApiSchema do\n  it 'does not expose another user’s private record' do\n    result = described_class.execute(\n      '{ account { privateNotes } }',\n      context: { current_user: create(:user) }\n    )\n\n    expect(result.dig('data', 'account', 'privateNotes')).to be_nil\n  end\nend"
+    },
+    {
+      "fence": 69,
+      "line_start": 2689,
+      "line_end": 2702,
+      "heading": "### 36.1 Freeze time at meaningful boundaries",
+      "primary_lane": "Persistence/factory",
+      "sha256": "6d4ad28d3bacadc77908c64f50a67766d2d4bbe362c34a6cfbcd1359526773dd",
+      "requires": [],
+      "code": "RSpec.describe Trial do\n  include ActiveSupport::Testing::TimeHelpers\n\n  it \"expires at the configured instant\" do\n    start = Time.zone.parse(\"2026-01-01 09:00:00\")\n    travel_to(start) do\n      trial = described_class.create!(started_at: Time.current, duration: 7.days)\n\n      travel 7.days do\n        expect(trial.reload).to be_expired\n      end\n    end\n  end\nend"
+    },
+    {
+      "fence": 73,
+      "line_start": 2884,
+      "line_end": 2891,
+      "heading": "### 38.1 Test smells and diagnostic symptoms",
+      "primary_lane": "Persistence/factory",
+      "sha256": "a45fb63f9185cfe0f8bb5d5cf71fd0e44b8d1d4a9abdd37d8cbdaa8809470664",
+      "requires": [],
+      "code": "RSpec.describe Invoice do\n  it \"calculates the total and sends a receipt and updates the account\" do\n    # Several independently failing behaviors belong in focused examples.\n    invoice = create(:invoice, subtotal_cents: 1_000, tax_cents: 100)\n    invoice.finalize!\n    expect(invoice.total_cents).to eq(1_100)\n  end\nend"
+    },
+    {
+      "fence": 75,
+      "line_start": 2915,
+      "line_end": 2921,
+      "heading": "### 38.3 Mocking discipline and interaction coupling",
+      "primary_lane": "Persistence/factory",
+      "sha256": "641d195d857836e0144dd91530fe0ed9cd991245e3e607beb9d07fe9884a4ce3",
+      "requires": [],
+      "code": "RSpec.describe PaymentProcessor do\n  it \"returns the gateway result\" do\n    gateway = instance_double(PaymentGateway, charge: :accepted)\n    result = described_class.new(gateway: gateway).call(order: build(:order))\n    expect(result).to eq(:accepted)\n  end\nend"
+    },
+    {
+      "fence": 78,
+      "line_start": 3129,
+      "line_end": 3161,
+      "heading": "### 40.2 Test the transactional outbox boundary",
+      "primary_lane": "Persistence/factory",
+      "sha256": "4fc95cf58383318000d21449e38aa12771c280afa20583b89e50b1dbf5de11e2",
+      "requires": [],
+      "code": "RSpec.describe TransferService do\n  let(:source) { create(:account) }\n  let(:destination) { create(:account) }\n\n  describe '#call' do\n    it 'persists the transfer and its event in the same transaction' do\n      expect {\n        described_class.new(from: source, to: destination, amount: 25).call\n      }.to change(Transfer, :count).by(1)\n        .and change(OutboxEvent, :count).by(1)\n\n      event = OutboxEvent.order(:created_at).last\n      expect(event.event_type).to eq('transfer.completed')\n      expect(event.payload).to include('transfer_id' => Transfer.last.id)\n    end\n\n    it 'rolls back the transfer when its outbox event cannot be persisted' do\n      transfer_count = Transfer.count\n      event_count = OutboxEvent.count\n      invalid_event = OutboxEvent.new\n      allow(OutboxEvent).to receive(:create!).and_raise(\n        ActiveRecord::RecordInvalid.new(invalid_event)\n      )\n\n      expect {\n        described_class.new(from: source, to: destination, amount: 25).call\n      }.to raise_error(ActiveRecord::RecordInvalid)\n\n      expect(Transfer.count).to eq(transfer_count)\n      expect(OutboxEvent.count).to eq(event_count)\n    end\n  end\nend"
+    },
+    {
+      "fence": 79,
+      "line_start": 3171,
+      "line_end": 3180,
+      "heading": "### 40.3 Verify inbox deduplication and idempotent consumers",
+      "primary_lane": "Persistence/factory",
+      "sha256": "0dd58f8dbb4c0cba3dc00e4f4661cee8694fcb871589a641da9d65b60041650b",
+      "requires": [],
+      "code": "RSpec.describe ProcessPaymentEvent do\n  it 'applies a delivery once when the same event is received again' do\n    event = build(:payment_event, event_id: 'evt-123')\n\n    expect { 2.times { described_class.new.call(event) } }\n      .to change(Payment, :count).by(1)\n\n    expect(InboxMessage.where(event_id: 'evt-123')).to exist\n  end\nend"
+    },
+    {
+      "fence": 81,
+      "line_start": 3282,
+      "line_end": 3290,
+      "heading": "### 41.1 Choose factories, fixtures, builders, and explicit records deliberately",
+      "primary_lane": "Persistence/factory",
+      "sha256": "9b2c535543cd3f55d4a48d6e7c5416e10521503839ec318de557425f2d51c23a",
+      "requires": [],
+      "code": "RSpec.describe Invoice, type: :model do\n  let(:customer) { create(:customer) }\n  let(:invoice) { create(:invoice, :overdue, customer: customer) }\n\n  it \"is overdue for the owning customer\" do\n    expect(invoice.customer).to eq(customer)\n    expect(invoice).to be_overdue\n  end\nend"
+    },
+    {
+      "fence": 82,
+      "line_start": 3387,
+      "line_end": 3404,
+      "heading": "### 42.2 `Current` attributes and execution-context leakage",
+      "primary_lane": "Persistence/factory",
+      "sha256": "6c1a327d3b8aafa77f39f8be14afbc0a1c244cc2d62e344b40b8ed62814b8e54",
+      "requires": [],
+      "code": "RSpec.describe Current do\n  around do |example|\n    previous_user = Current.user\n    previous_tenant = Current.tenant\n    example.run\n  ensure\n    Current.user = previous_user\n    Current.tenant = previous_tenant\n  end\n\n  it \"does not retain a tenant after the context is reset\" do\n    Current.set(tenant: create(:tenant)) do\n      expect(Current.tenant).to be_present\n    end\n\n    expect(Current.tenant).to be_nil\n  end\nend"
+    },
+    {
+      "fence": 84,
+      "line_start": 3443,
+      "line_end": 3463,
+      "heading": "### 42.4 Transactional fixtures and `after_commit`",
+      "primary_lane": "Persistence/factory",
+      "sha256": "45231f3dd20ed67e0c8f669c6961c1e72c212e57ff7504e004f2268832eed8fe",
+      "requires": [],
+      "code": "RSpec.describe Order, type: :model do\n  describe \"after-commit behavior\", :real_commit do\n    # The :real_commit strategy disables the outer test transaction for this group.\n    it \"publishes only after the transaction commits\" do\n      allow(EventPublisher).to receive(:publish)\n      order = nil\n\n      begin\n        Order.transaction do\n          order = described_class.create!(status: \"confirmed\")\n          expect(EventPublisher).not_to have_received(:publish)\n        end\n\n        expect(EventPublisher).to have_received(:publish)\n          .with(\"order.confirmed\", order.id).once\n      ensure\n        order&.delete\n      end\n    end\n  end\nend"
+    },
+    {
+      "fence": 86,
+      "line_start": 3493,
+      "line_end": 3509,
+      "heading": "### 42.6 Jobs and mail delivery state",
+      "primary_lane": "Persistence/factory",
+      "sha256": "4f26216e0d3116d7c5da7dd3c5932a3085e7c26768ee2d1b404b623c082a53f1",
+      "requires": [],
+      "code": "RSpec.describe ReceiptMailer do\n  before do\n    ActionMailer::Base.deliveries.clear\n  end\n\n  after do\n    ActionMailer::Base.deliveries.clear\n  end\n\n  it \"delivers the receipt to the order address\" do\n    expect {\n      described_class.with(order: build(:order)).receipt.deliver_now\n    }.to change { ActionMailer::Base.deliveries.size }.by(1)\n\n    expect(ActionMailer::Base.deliveries.last.to).to eq([\"buyer@example.test\"])\n  end\nend"
+    },
+    {
+      "fence": 88,
+      "line_start": 3571,
+      "line_end": 3584,
+      "heading": "### 43.1 Build an explicit authorization matrix",
+      "primary_lane": "Persistence/factory",
+      "sha256": "fc8e067e2d29e64248a046d06bcd42555edd55c14aacb0908245b039d49f65f9",
+      "requires": [],
+      "code": "RSpec.describe \"Invoices API\", type: :request do\n  let(:owner) { create(:user) }\n  let(:other_user) { create(:user) }\n  let(:invoice) { create(:invoice, user: owner) }\n\n  it \"does not disclose another user's invoice\" do\n    sign_in other_user\n\n    get \"/api/invoices/#{invoice.id}\"\n\n    expect(response).to have_http_status(:not_found)\n    expect(response.body).not_to include(invoice.number)\n  end\nend"
+    },
+    {
+      "fence": 92,
+      "line_start": 3856,
+      "line_end": 3873,
+      "heading": "### 46.1 Test the wire representation at the correct boundary",
+      "primary_lane": "Persistence/factory",
+      "sha256": "fcc4d25c71b2f7440129c838c9ceee65991a377085b05c0de1a9f4febeb11898",
+      "requires": [
+        "json"
+      ],
+      "code": "require \"json\"\n\nRSpec.describe \"GET /api/v1/profiles/:id\", type: :request do\n  it \"returns the documented public representation\" do\n    profile = create(:profile, display_name: \"Ada\")\n\n    get \"/api/v1/profiles/#{profile.id}\", headers: { \"Accept\" => \"application/json\" }\n\n    expect(response).to have_http_status(:ok)\n    expect(response.media_type).to eq(\"application/json\")\n\n    payload = JSON.parse(response.body)\n    expect(payload.fetch(\"data\")).to include(\n      \"id\" => profile.id,\n      \"display_name\" => \"Ada\"\n    )\n  end\nend"
+    },
+    {
+      "fence": 93,
+      "line_start": 3883,
+      "line_end": 3895,
+      "heading": "### 46.2 Distinguish absent fields, explicit nulls, and empty values",
+      "primary_lane": "Persistence/factory",
+      "sha256": "8db8056d8ffc75243a4a53899277a3a663b599632226c6cbdfd4525838f1cf01",
+      "requires": [
+        "json"
+      ],
+      "code": "require \"json\"\n\nRSpec.describe \"profile representation\", type: :request do\n  it \"preserves the contract for an explicitly unknown nickname\" do\n    profile = create(:profile, nickname: nil)\n\n    get \"/api/v1/profiles/#{profile.id}\"\n\n    payload = JSON.parse(response.body).fetch(\"data\")\n    expect(payload).to have_key(\"nickname\")\n    expect(payload.fetch(\"nickname\")).to be_nil\n  end\nend"
+    },
+    {
+      "fence": 94,
+      "line_start": 3905,
+      "line_end": 3918,
+      "heading": "### 46.3 Decimal precision, large integers, and numeric boundaries",
+      "primary_lane": "Persistence/factory",
+      "sha256": "5d59108a3f8e01a1840e456d4f34ae649dabd6c2db41ee81bca97c91487ca49b",
+      "requires": [
+        "bigdecimal",
+        "json"
+      ],
+      "code": "require \"bigdecimal\"\nrequire \"json\"\n\nRSpec.describe \"GET /api/v1/invoices/:id\", type: :request do\n  it \"preserves the documented decimal representation\" do\n    invoice = create(:invoice, total: BigDecimal(\"12345678901234567890.1234\"))\n\n    get \"/api/v1/invoices/#{invoice.id}\"\n\n    payload = JSON.parse(response.body).fetch(\"data\")\n    # This API contract deliberately represents decimal money as a string.\n    expect(payload.fetch(\"total\")).to eq(\"12345678901234567890.1234\")\n  end\nend"
+    },
+    {
+      "fence": 96,
+      "line_start": 3962,
+      "line_end": 3975,
+      "heading": "### 46.7 Pagination consistency and cursor semantics",
+      "primary_lane": "Persistence/factory",
+      "sha256": "5709ce0584499652011522bb37ef962acf60b023f7aeb23fcab581853c70f992",
+      "requires": [
+        "json"
+      ],
+      "code": "require \"json\"\n\nRSpec.describe \"GET /api/v1/events\", type: :request do\n  it \"returns a stable order with a unique tie-breaker\" do\n    first = create(:event, occurred_at: Time.utc(2026, 1, 1, 10), id: 101)\n    second = create(:event, occurred_at: Time.utc(2026, 1, 1, 10), id: 102)\n\n    get \"/api/v1/events\", params: { limit: 10 }\n\n    ids = JSON.parse(response.body).fetch(\"data\").map { |event| event.fetch(\"id\") }\n    expect(ids).to include(first.id, second.id)\n    expect(ids.index(first.id)).to be < ids.index(second.id)\n  end\nend"
+    },
+    {
+      "fence": 98,
+      "line_start": 4037,
+      "line_end": 4050,
+      "heading": "### 47.2 Resolver behavior and authorization",
+      "primary_lane": "Persistence/factory",
+      "sha256": "160b1cc18b73c87299891bb0a02049f06dcc5818a6fe12d63ebabe8c6b16af71",
+      "requires": [],
+      "code": "RSpec.describe \"profile query\", type: :request do\n  it \"does not expose another tenant's profile\" do\n    profile = create(:profile)\n    other_tenant_user = create(:user)\n\n    result = ApiSchema.execute(\n      '{ profile(id: \"' + profile.id.to_s + '\") { id displayName } }',\n      context: { current_user: other_tenant_user }\n    )\n\n    expect(result.dig(\"data\", \"profile\")).to be_nil\n    expect(result.fetch(\"errors\")).to be_present\n  end\nend"
+    },
+    {
+      "fence": 99,
+      "line_start": 4095,
+      "line_end": 4108,
+      "heading": "### 48.1 Connection authentication and admission",
+      "primary_lane": "Persistence/factory",
+      "sha256": "e3f2cdf0135003c0989f8cbe5d58dc913b81f35bff97f93eca6b9cd8615961ca",
+      "requires": [],
+      "code": "RSpec.describe ApplicationCable::Connection, type: :connection do\n  it 'identifies an authenticated user from the session' do\n    user = create(:user)\n    cookies.signed[:user_id] = user.id\n\n    connect\n\n    expect(connection.current_user).to eq(user)\n  end\n\n  it 'rejects an unauthenticated connection' do\n    expect { connect }.to raise_error(ActionCable::Connection::Authorization::UnauthorizedError)\n  end\nend"
+    },
+    {
+      "fence": 100,
+      "line_start": 4118,
+      "line_end": 4142,
+      "heading": "### 48.2 Subscription authorization and lifecycle",
+      "primary_lane": "Persistence/factory",
+      "sha256": "5cf8108bf30215abba52bbde658f178e529391f0730a04fe03717cbe4d20d2ff",
+      "requires": [],
+      "code": "RSpec.describe RoomsChannel, type: :channel do\n  let(:room) { create(:room) }\n  let(:member) { create(:user) }\n\n  before do\n    room.members << member\n    stub_connection current_user: member\n  end\n\n  it 'subscribes an authorized member to the room stream' do\n    subscribe(room_id: room.id)\n\n    expect(subscription).to be_confirmed\n    expect(subscription).to have_stream_for(room)\n  end\n\n  it 'rejects a non-member without opening a stream' do\n    room.members.delete(member)\n\n    subscribe(room_id: room.id)\n\n    expect(subscription).to be_rejected\n    expect(subscription).not_to have_streams\n  end\nend"
+    },
+    {
+      "fence": 101,
+      "line_start": 4158,
+      "line_end": 4171,
+      "heading": "### 48.4 Channel actions and input contracts",
+      "primary_lane": "Persistence/factory",
+      "sha256": "132e8fa86c8c2d73f59981f61695ba33cf679cf0e20f1272ba80431a04f0ebd5",
+      "requires": [],
+      "code": "RSpec.describe ChatChannel, type: :channel do\n  it 'persists an accepted message and broadcasts its public representation' do\n    user = create(:user)\n    room = create(:room, members: [user])\n    stub_connection current_user: user\n    subscribe(room_id: room.id)\n\n    expect {\n      perform :speak, message: 'Hello'\n    }.to change { room.messages.count }.by(1)\n\n    expect(transmissions.last).to include('message' => 'Hello')\n  end\nend"
+    },
+    {
+      "fence": 102,
+      "line_start": 4181,
+      "line_end": 4189,
+      "heading": "### 48.5 Broadcast contracts from other components",
+      "primary_lane": "Persistence/factory",
+      "sha256": "6fe3bf214ae41a6b500d675a426606b2f2d1d8aa535673ce22edae9b543e75a6",
+      "requires": [],
+      "code": "RSpec.describe PublishRoomUpdate do\n  it 'broadcasts the room update to its authorized stream' do\n    room = create(:room)\n\n    expect {\n      described_class.call(room)\n    }.to have_broadcasted_to(room).with(hash_including(type: 'room_updated'))\n  end\nend"
+    },
+    {
+      "fence": 103,
+      "line_start": 4239,
+      "line_end": 4258,
+      "heading": "### 49.1 Cache-key contracts and versioning",
+      "primary_lane": "Persistence/factory",
+      "sha256": "1f55a0057ed91ac1ac300621c18b7b343e860b2bd1a67c3fdb65188d7f0c71cd",
+      "requires": [],
+      "code": "RSpec.describe ProductCardCacheKey do\n  subject(:key) { described_class.call(product:, locale:, tenant:) }\n\n  let(:product) { create(:product) }\n  let(:tenant) { create(:tenant) }\n  let(:locale) { :en }\n\n  it 'changes when the locale changes' do\n    english = described_class.call(product:, locale: :en, tenant:)\n    french = described_class.call(product:, locale: :fr, tenant:)\n\n    expect(english).not_to eq(french)\n  end\n\n  it 'isolates the same record across tenants' do\n    other_tenant = create(:tenant)\n\n    expect(key).not_to eq(described_class.call(product:, locale:, tenant: other_tenant))\n  end\nend"
+    },
+    {
+      "fence": 105,
+      "line_start": 4315,
+      "line_end": 4347,
+      "heading": "### 49.3 Invalidation after writes and transaction boundaries",
+      "primary_lane": "Persistence/factory",
+      "sha256": "6a883831f333f3ce3b6627775adcdf2e86ea0e2fbe32f97172e64cf0bf8f424a",
+      "requires": [],
+      "code": "RSpec.describe UpdateProduct, :real_commit do\n  let!(:product) { create(:product) }\n\n  after do\n    if product\n      begin\n        product.delete\n      ensure\n        Rails.cache.delete([:product_summary, product.id])\n      end\n    end\n  end\n\n  it 'expires the product summary after the transaction commits' do\n    Rails.cache.write([:product_summary, product.id], 'old')\n\n    described_class.call(product:, attributes: { name: 'New name' })\n\n    expect(Rails.cache.read([:product_summary, product.id])).to be_nil\n  end\n\n  it 'does not expose data from a rolled-back transaction' do\n    key = [:product_summary, product.id]\n    Rails.cache.write(key, 'Original')\n\n    expect do\n      Product.transaction do\n        product.update!(name: 'Uncommitted')\n        raise ActiveRecord::Rollback\n      end\n    end.not_to change { Rails.cache.read(key) }\n  end\nend"
+    },
+    {
+      "fence": 106,
+      "line_start": 4426,
+      "line_end": 4442,
+      "heading": "### 50.1 Upload request contracts and fixture files",
+      "primary_lane": "Persistence/factory",
+      "sha256": "2d6413c2f22f86bc3ea69f9365e97c3e19eedaf8071836d0d9536d4741d685b8",
+      "requires": [],
+      "code": "RSpec.describe 'Profile uploads', type: :request do\n  let(:user) { create(:user) }\n\n  it 'persists an authorized profile image' do\n    sign_in(user) # Replace with the application's authentication helper.\n    upload = fixture_file_upload(\n      Rails.root.join('spec/fixtures/files/avatar.png'),\n      'image/png'\n    )\n\n    patch profile_path, params: { profile: { avatar: upload } }\n\n    expect(response).to have_http_status(:redirect)\n    expect(user.reload.avatar).to be_attached\n    expect(user.avatar.blob.content_type).to eq('image/png')\n  end\nend"
+    },
+    {
+      "fence": 107,
+      "line_start": 4456,
+      "line_end": 4472,
+      "heading": "### 50.2 Attachment persistence, replacement, and association semantics",
+      "primary_lane": "Persistence/factory",
+      "sha256": "04af597ddaac4d4842b4a143ac79075adeb16c0ac3a3790597a22d162a74886b",
+      "requires": [
+        "stringio"
+      ],
+      "code": "require \"stringio\"\n\nRSpec.describe User, type: :model do\n  it 'stores the uploaded bytes with the saved attachment' do\n    user = build(:user)\n    user.avatar.attach(\n      io: StringIO.new('small fixture payload'),\n      filename: 'avatar.txt',\n      content_type: 'text/plain'\n    )\n\n    user.save!\n\n    expect(user.reload.avatar).to be_attached\n    expect(user.avatar.blob.download).to eq('small fixture payload')\n  end\nend"
+    },
+    {
+      "fence": 109,
+      "line_start": 4551,
+      "line_end": 4560,
+      "heading": "### 50.6 Variants, previews, and processor dependencies",
+      "primary_lane": "Persistence/factory",
+      "sha256": "c75834833fba982cf4b1d10daa858647342026cbbcb53790a2163115809ecc58",
+      "requires": [],
+      "code": "RSpec.describe 'Avatar representation', type: :request do\n  it 'serves a processed thumbnail for a valid image' do\n    user = create(:user, :with_avatar_fixture)\n\n    get avatar_thumbnail_path(user)\n\n    expect(response).to have_http_status(:ok)\n    expect(response.media_type).to eq('image/webp')\n  end\nend"
+    },
+    {
+      "fence": 111,
+      "line_start": 4667,
+      "line_end": 4689,
+      "heading": "### 51.1 Inbound email construction and deterministic mailbox tests",
+      "primary_lane": "Persistence/factory",
+      "sha256": "290da2e696ea796d32637811aae6126342757f06e505551b66c46cbdae4d1cc5",
+      "requires": [],
+      "code": "RSpec.describe SupportMailbox do\n  include ActionMailbox::TestHelper\n  include ActiveJob::TestHelper\n\n  it 'creates one authorized ticket from a valid inbound message' do\n    customer = create(:customer, email: 'customer@example.test')\n\n    expect do\n      perform_enqueued_jobs do\n        receive_inbound_email_from_mail(\n          to: 'support@example.test',\n          from: customer.email,\n          subject: 'Cannot sign in',\n          body: 'Please help with my account.'\n        )\n      end\n    end.to change(Ticket, :count).by(1)\n\n    ticket = Ticket.order(:id).last\n    expect(ticket.customer).to eq(customer)\n    expect(ticket.subject).to eq('Cannot sign in')\n  end\nend"
+    },
+    {
+      "fence": 112,
+      "line_start": 4751,
+      "line_end": 4760,
+      "heading": "### 51.8 Action Text persistence and rendering contracts",
+      "primary_lane": "Persistence/factory",
+      "sha256": "83329d124034645606fedbe21a9cc903bfb6a65c09561fe646b68678328ee572",
+      "requires": [],
+      "code": "RSpec.describe Article, type: :model do\n  it 'persists formatted rich text and exposes the expected plain text' do\n    article = create(:article, content: '<p>Release <strong>notes</strong></p>')\n\n    reloaded = Article.find(article.id)\n\n    expect(reloaded.content.to_s).to include('<strong>notes</strong>')\n    expect(reloaded.content.to_plain_text).to include('Release notes')\n  end\nend"
+    },
+    {
+      "fence": 113,
+      "line_start": 4772,
+      "line_end": 4786,
+      "heading": "### 51.9 Sanitization, XSS, and safe HTML behavior",
+      "primary_lane": "Persistence/factory",
+      "sha256": "b7cbf11247e53a1fda108f4c5da16596c71fe890c350eec5e9dd6c335a6c7ed0",
+      "requires": [],
+      "code": "RSpec.describe Article, type: :model do\n  it 'does not render executable markup from untrusted rich text' do\n    article = create(\n      :article,\n      content: '<p>hello</p><script>alert(1)</script><img src=\"x\" onerror=\"alert(1)\">' \n    )\n\n    html = article.reload.content.to_s\n\n    expect(html).to include('<p>hello</p>')\n    expect(html).not_to match(/<script\\b/i)\n    expect(html).not_to match(/\\sonerror\\s*=/i)\n    expect(html).not_to match(/javascript\\s*:/i)\n  end\nend"
+    },
+    {
+      "fence": 114,
+      "line_start": 4800,
+      "line_end": 4809,
+      "heading": "### 51.10 Embedded attachments, Signed GlobalIDs, and missing records",
+      "primary_lane": "Persistence/factory",
+      "sha256": "b4015d45f37bb8a7de0da301930822e97c1853a385704810c25e632e2bbc80eb",
+      "requires": [],
+      "code": "RSpec.describe 'Action Text attachables' do\n  it 'resolves an explicitly attachable record from its signed global id' do\n    person = create(:person)\n    html = %(<action-text-attachment sgid=\"#{person.attachable_sgid}\"></action-text-attachment>)\n\n    content = ActionText::Content.new(html)\n\n    expect(content.attachables).to include(person)\n  end\nend"
+    },
+    {
+      "fence": 115,
+      "line_start": 4846,
+      "line_end": 4856,
+      "heading": "### 52.1 Isolate the delivery adapter and global delivery state",
+      "primary_lane": "Persistence/factory",
+      "sha256": "dcc2ca31729ebd529f4cd6324507843c166680300ad2ea912e848a7f64aba34b",
+      "requires": [],
+      "code": "RSpec.describe ReceiptMailer, type: :mailer do\n  it \"builds a message without contacting an SMTP server\" do\n    user = create(:user, email: \"buyer@example.test\")\n\n    mail = described_class.receipt(user)\n\n    expect(mail.to).to eq([\"buyer@example.test\"])\n    expect(mail.subject).to eq(\"Your receipt\")\n    expect(ActionMailer::Base.delivery_method).to eq(:test)\n  end\nend"
+    },
+    {
+      "fence": 116,
+      "line_start": 4870,
+      "line_end": 4881,
+      "heading": "### 52.2 Treat message headers and recipient routing as public contracts",
+      "primary_lane": "Persistence/factory",
+      "sha256": "d2f8685c9ee1cb3a81309e4fd3c9f44dd81092cb45b3a187f7068f8e8799cde3",
+      "requires": [],
+      "code": "RSpec.describe AccountMailer, type: :mailer do\n  it \"routes an invitation to the intended recipient with a safe reply address\" do\n    inviter = create(:user, email: \"owner@example.test\")\n    invitee = create(:invitation, email: \"guest@example.test\", inviter: inviter)\n\n    mail = described_class.invitation(invitee)\n\n    expect(mail.to).to eq([\"guest@example.test\"])\n    expect(mail.from).to eq([\"notifications@example.test\"])\n    expect(mail.reply_to).to eq([inviter.email])\n  end\nend"
+    },
+    {
+      "fence": 117,
+      "line_start": 4893,
+      "line_end": 4902,
+      "heading": "### 52.3 Test multipart content as separate representations",
+      "primary_lane": "Persistence/factory",
+      "sha256": "4400d64b816974e974281dfbd6db729728f1dbfd94d45ae6f2ac4913409b5c62",
+      "requires": [],
+      "code": "RSpec.describe ReceiptMailer, type: :mailer do\n  it \"renders equivalent text and HTML receipt information\" do\n    order = create(:order, number: \"R-1042\", total_cents: 12500)\n    mail = described_class.receipt(order)\n\n    expect(mail).to be_multipart\n    expect(mail.text_part.body.decoded).to include(\"R-1042\", \"$125.00\")\n    expect(mail.html_part.body.decoded).to include(\"R-1042\", \"$125.00\")\n  end\nend"
+    },
+    {
+      "fence": 118,
+      "line_start": 4914,
+      "line_end": 4924,
+      "heading": "### 52.4 Cover parameterized mailers and serialized delivery arguments",
+      "primary_lane": "Persistence/factory",
+      "sha256": "80eaab5e919d483eddbd3d339079205b1ec42259202394e0cb82b6be0df267af",
+      "requires": [],
+      "code": "RSpec.describe ReceiptMailer, type: :mailer do\n  it \"uses the supplied tenant context\" do\n    tenant = create(:tenant, mail_from: \"billing@example.test\")\n    user = create(:user, tenant: tenant)\n\n    mail = described_class.with(tenant: tenant, user: user).receipt\n\n    expect(mail.to).to eq([user.email])\n    expect(mail.from).to eq([tenant.mail_from])\n  end\nend"
+    },
+    {
+      "fence": 119,
+      "line_start": 4945,
+      "line_end": 4955,
+      "heading": "### 52.6 Test attachments and inline resources without large or sensitive fixtures",
+      "primary_lane": "Persistence/factory",
+      "sha256": "dc063b5c243e219bba7c7d3c6926bb7d6f0d6d86e38a216c9f8c1b23c80ac46f",
+      "requires": [],
+      "code": "RSpec.describe StatementMailer, type: :mailer do\n  it \"attaches the statement with the documented media type\" do\n    account = create(:account)\n    mail = described_class.monthly_statement(account, file_fixture(\"statement.pdf\").read)\n\n    attachment = mail.attachments.first\n    expect(attachment.filename).to eq(\"statement.pdf\")\n    expect(attachment.mime_type).to eq(\"application/pdf\")\n    expect(attachment.body.decoded).not_to be_empty\n  end\nend"
+    },
+    {
+      "fence": 126,
+      "line_start": 5214,
+      "line_end": 5224,
+      "heading": "### 53.6. Test interpolation, missing variables, and escaping",
+      "primary_lane": "Persistence/factory",
+      "sha256": "842f117c312d93eedcad8d9df62510ed57c4956f63c6dbe4e42ea864313ee3b8",
+      "requires": [],
+      "code": "RSpec.describe \"localized greeting\", type: :request do\n  it \"escapes an interpolated user name in an HTML translation\" do\n    user = create(:user, name: '<img src=x onerror=\"alert(1)\">')\n    sign_in(user)\n\n    get profile_path(locale: :en)\n\n    expect(response.body).to include(\"&lt;img\")\n    expect(response.body).not_to include('<img src=x onerror=')\n  end\nend"
+    },
+    {
+      "fence": 129,
+      "line_start": 5359,
+      "line_end": 5371,
+      "heading": "### 54.1 Test the declared encrypted-attribute contract",
+      "primary_lane": "Persistence/factory",
+      "sha256": "2fb7bb91a9f30c1b5db38287504b0ab3ada053d5a0c9a2f190b16b6d6153d7aa",
+      "requires": [],
+      "code": "RSpec.describe Customer, type: :model do\n  it 'round-trips an encrypted tax identifier' do\n    customer = described_class.create!(tax_identifier: 'TEST-1234')\n\n    expect(customer.reload.tax_identifier).to eq('TEST-1234')\n  end\n\n  it 'does not expose the plaintext in the stored attribute' do\n    customer = described_class.create!(tax_identifier: 'TEST-1234')\n\n    expect(customer.reload.read_attribute_before_type_cast(:tax_identifier)).not_to eq('TEST-1234')\n  end\nend"
+    },
+    {
+      "fence": 130,
+      "line_start": 5381,
+      "line_end": 5395,
+      "heading": "### 54.2 Deterministic versus non-deterministic encryption",
+      "primary_lane": "Persistence/factory",
+      "sha256": "46f78e7585bd97c95da15670482e17af648bf0586a43f90e67e4058d86615dfa",
+      "requires": [],
+      "code": "RSpec.describe User, type: :model do\n  it 'finds a record through the supported deterministic lookup' do\n    user = described_class.create!(email: 'person@example.test')\n\n    expect(described_class.find_by(email: 'person@example.test')).to eq(user)\n  end\n\n  it 'does not rely on ciphertext equality for non-deterministic data' do\n    first = described_class.create!(private_note: 'same text')\n    second = described_class.create!(private_note: 'same text')\n\n    expect(first.reload.private_note).to eq('same text')\n    expect(second.reload.private_note).to eq('same text')\n  end\nend"
+    },
+    {
+      "fence": 133,
+      "line_start": 5450,
+      "line_end": 5456,
+      "heading": "### 54.5 Key rotation and previous schemes",
+      "primary_lane": "Persistence/factory",
+      "sha256": "94094d32961b1adc06855e6b00c9f363ab163681c4515ac43ed8742c395232bd",
+      "requires": [],
+      "code": "RSpec.describe 'encrypted data key rotation' do\n  it 'continues reading legacy ciphertext during the transition' do\n    record = LegacyEncryptedRecord.create!(secret: 'legacy-value')\n\n    expect(record.reload.secret).to eq('legacy-value')\n  end\nend"
+    },
+    {
+      "fence": 134,
+      "line_start": 5466,
+      "line_end": 5478,
+      "heading": "### 54.6 Encryption context, tenant boundaries, and key separation",
+      "primary_lane": "Persistence/factory",
+      "sha256": "813e5ad9e2f22637dcbd8d061340cde8e1a53a4e499c43004bce94f0e3c1d38e",
+      "requires": [],
+      "code": "RSpec.describe TenantSecret do\n  it 'does not resolve another tenant context as the current tenant' do\n    first = create(:tenant_secret, tenant: create(:tenant, slug: 'alpha'), value: 'alpha-only')\n    second_tenant = create(:tenant, slug: 'beta')\n    previous_tenant = Current.tenant\n\n    Current.set(tenant: second_tenant) do\n      expect(described_class.where(tenant: Current.tenant)).not_to include(first)\n    end\n\n    expect(Current.tenant).to eq(previous_tenant)\n  end\nend"
+    },
+    {
+      "fence": 135,
+      "line_start": 5488,
+      "line_end": 5497,
+      "heading": "### 54.7 Serialization, encrypted attributes, and schema evolution",
+      "primary_lane": "Persistence/factory",
+      "sha256": "28e20e467f45acdb39f4f4dd664b5763e5c1f00ebeca9154e3061fdbcd4b1c18",
+      "requires": [],
+      "code": "RSpec.describe UserExporter do\n  it 'omits encrypted secrets from the public export' do\n    user = create(:user, recovery_code: 'private-code')\n\n    payload = described_class.new(user).as_json\n\n    expect(payload).not_to have_key('recovery_code')\n    expect(payload.to_json).not_to include('private-code')\n  end\nend"
+    },
+    {
+      "fence": 136,
+      "line_start": 5507,
+      "line_end": 5522,
+      "heading": "### 54.8 Plaintext leakage in logs, SQL, errors, and instrumentation",
+      "primary_lane": "Persistence/factory",
+      "sha256": "18af5c7f84c208361d7dc4241319de88082b1e657db2c0bf1b7ef845e73a3e16",
+      "requires": [
+        "stringio"
+      ],
+      "code": "require \"stringio\"\n\nRSpec.describe 'encrypted attribute redaction' do\n  it 'does not log plaintext during an encrypted-attribute update' do\n    record = create(:user, recovery_code: 'SENTINEL-OLD-SECRET')\n    output = StringIO.new\n    logger = ActiveSupport::Logger.new(output)\n    allow(Rails).to receive(:logger).and_return(logger)\n\n    record.update!(recovery_code: 'SENTINEL-NEW-SECRET')\n\n    expect(record.reload.recovery_code).to eq('SENTINEL-NEW-SECRET')\n    logger.flush\n    expect(output.string).not_to include('SENTINEL-OLD-SECRET', 'SENTINEL-NEW-SECRET')\n  end\nend"
+    },
+    {
+      "fence": 137,
+      "line_start": 5532,
+      "line_end": 5553,
+      "heading": "### 54.9 Failure modes and tamper handling",
+      "primary_lane": "Persistence/factory",
+      "sha256": "428099e2fce4a43129fb53e51ad3360b1c72a4eab4fcca1538ef226edebd0c35",
+      "requires": [],
+      "code": "RSpec.describe EncryptedProfile do\n  it 'surfaces unreadable encrypted data as a controlled failure' do\n    profile = create(:encrypted_profile)\n    connection = described_class.connection\n    table = connection.quote_table_name(described_class.table_name)\n    column = connection.quote_column_name('secret')\n    primary_key = connection.quote_column_name(described_class.primary_key)\n    ciphertext = connection.quote('not-valid-ciphertext')\n    record_id = connection.quote(profile.id)\n\n    # Write malformed ciphertext below the Active Record type-casting layer.\n    connection.execute(<<~SQL)\n      UPDATE #{table}\n      SET #{column} = #{ciphertext}\n      WHERE #{primary_key} = #{record_id}\n    SQL\n\n    profile.reload\n    expect { profile.secret }\n      .to raise_error(ActiveRecord::Encryption::Errors::Decryption)\n  end\nend"
+    },
+    {
+      "fence": 141,
+      "line_start": 5728,
+      "line_end": 5741,
+      "heading": "### 56.2. Test migration behavior in a disposable database",
+      "primary_lane": "Persistence/factory",
+      "sha256": "466d5fe815ff671e241c4c5f7f4670abb575dfce7c9869587762fc924f9f1471",
+      "requires": [],
+      "code": "RSpec.describe \"AddReferenceToInvoices migration\" do\n  it \"creates the expected foreign key and index\" do\n    # This app-owned helper must switch ActiveRecord::Base to a disposable DB,\n    # run teardown in ensure, and restore the original connection afterwards.\n    with_disposable_migration_database do |connection|\n      migration = AddReferenceToInvoices.new\n      migration.migrate(:up)\n\n      expect(connection.column_exists?(:invoices, :account_id)).to be(true)\n      expect(connection.index_exists?(:invoices, :account_id)).to be(true)\n      expect(connection.foreign_key_exists?(:invoices, :accounts)).to be(true)\n    end\n  end\nend"
+    },
+    {
+      "fence": 142,
+      "line_start": 5831,
+      "line_end": 5843,
+      "heading": "### 57.2. Verify role switching within a bounded block",
+      "primary_lane": "Persistence/factory",
+      "sha256": "0b5a5d08948b332cf9175aad3ad29a777f5c633ab782871ac9df1afaf73600b5",
+      "requires": [],
+      "code": "RSpec.describe \"read-only database routing\" do\n  it \"uses the reading role inside the block and restores the writer afterward\" do\n    expect do\n      ApplicationRecord.connected_to(role: :reading, prevent_writes: true) do\n        expect(ApplicationRecord.current_role).to eq(:reading)\n        expect { Account.create!(name: \"must-not-write\") }\n          .to raise_error(ActiveRecord::ReadOnlyError)\n      end\n    end.not_to raise_error\n\n    expect(ApplicationRecord.current_role).to eq(:writing)\n  end\nend"
+    },
+    {
+      "fence": 143,
+      "line_start": 5909,
+      "line_end": 5925,
+      "heading": "### 58.2. Test policy objects as pure decision contracts",
+      "primary_lane": "Persistence/factory",
+      "sha256": "8966d53d7c4bff885cfcda8e0c047e2dd8c73e6ae52d88ad410094ecd106bdd9",
+      "requires": [],
+      "code": "RSpec.describe InvoicePolicy do\n  subject(:policy) { described_class.new(user, invoice) }\n\n  let(:account) { create(:account) }\n  let(:invoice) { create(:invoice, account: account) }\n  let(:user) { create(:user, account: account, role: :member) }\n\n  it \"allows a member to view an invoice in their account\" do\n    expect(policy.show?).to be(true)\n  end\n\n  context \"when the user belongs to another account\" do\n    let(:user) { create(:user, role: :member) }\n\n    it { is_expected.not_to be_show }\n  end\nend"
+    },
+    {
+      "fence": 144,
+      "line_start": 5935,
+      "line_end": 5946,
+      "heading": "### 58.3. Test scopes independently and through endpoints",
+      "primary_lane": "Persistence/factory",
+      "sha256": "ec279a35d5918273c6a5bb924e168445069bf81190a07f8a2b64e3a5a9780d10",
+      "requires": [],
+      "code": "RSpec.describe InvoicePolicy::Scope do\n  it \"returns only invoices in the user's account\" do\n    account = create(:account)\n    user = create(:user, account: account)\n    visible = create(:invoice, account: account)\n    create(:invoice)\n\n    result = described_class.new(user, Invoice.all).resolve\n\n    expect(result).to contain_exactly(visible)\n  end\nend"
+    },
+    {
+      "fence": 145,
+      "line_start": 6002,
+      "line_end": 6019,
+      "heading": "### 59.2. Count SQL through Active Support notifications",
+      "primary_lane": "Persistence/factory",
+      "sha256": "840149f4430f7e8b88a2cd4d015ca82162ad6fbda3b22bdb75b453d303fda908",
+      "requires": [],
+      "code": "RSpec.describe InvoiceSummary do\n  it \"keeps the query count bounded for a fixed collection\" do\n    account = create(:account)\n    create_list(:invoice, 10, account: account)\n\n    queries = []\n    subscriber = lambda do |_name, _start, _finish, _id, payload|\n      next if payload[:name] == \"SCHEMA\" || payload[:cached]\n      queries << payload[:sql]\n    end\n\n    ActiveSupport::Notifications.subscribed(subscriber, \"sql.active_record\") do\n      described_class.call(account: account)\n    end\n\n    expect(queries.length).to be <= 4\n  end\nend"
+    },
+    {
+      "fence": 146,
+      "line_start": 6039,
+      "line_end": 6050,
+      "heading": "### 59.4. Allocation and memory regression checks",
+      "primary_lane": "Persistence/factory",
+      "sha256": "171487ae4bb7377ad4a489c3b3715f2dc28d911bea8039d6d0d2fbf36b919269",
+      "requires": [],
+      "code": "RSpec.describe Export::InvoiceBuilder do\n  it \"keeps allocations within the established budget\" do\n    records = create_list(:invoice, 100)\n    GC.start\n    before = GC.stat(:total_allocated_objects)\n\n    described_class.new(records).call\n\n    allocated = GC.stat(:total_allocated_objects) - before\n    expect(allocated).to be < 25_000\n  end\nend"
+    },
+    {
+      "fence": 161,
+      "line_start": 7542,
+      "line_end": 7551,
+      "heading": "### 70.3. Make factory output deterministic and intentional",
+      "primary_lane": "Persistence/factory",
+      "sha256": "9abf2acc101b6fb5b379f3dccde88c3e278924e777be76708b61d5f252300bf2",
+      "requires": [],
+      "code": "RSpec.describe Subscription do\n  it \"keeps the requested plan when created\" do\n    account = create(:account)\n    plan = create(:plan, code: \"team-monthly\")\n\n    subscription = create(:subscription, account: account, plan: plan)\n\n    expect(subscription.reload.plan).to eq(plan)\n  end\nend"
+    }
+  ]
+}
