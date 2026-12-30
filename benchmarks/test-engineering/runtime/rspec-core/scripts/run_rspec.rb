@@ -10,6 +10,7 @@ arguments = [
   "--format", "json", "--out", "tmp/rspec-core-results.json",
   "--require", "./spec/support/fence_010_matcher.rb",
   "--require", "./spec/support/fence_156.rb",
+  "spec/fence_006_change_matcher_spec.rb",
   "spec/fence_007_exception_matcher_spec.rb",
   "spec/fence_008_numeric_matchers_spec.rb",
   "spec/fence_009_composed_matcher_spec.rb",
@@ -17,7 +18,9 @@ arguments = [
   "spec/fence_012_mocks_spec.rb",
   "spec/fence_077_spec.rb",
   "spec/fence_083_spec.rb",
+  "spec/fence_093_wait_until_spec.rb",
   "spec/fence_150_rake_spec.rb",
+  "spec/fence_172_discount_spec.rb",
   "spec/fence_157_spec.rb"
 ]
 

@@ -4,6 +4,15 @@
   "ruby_fence_total": 161,
   "source_fences": [
     {
+      "ordinal": 6,
+      "path": "source-fragments/fence_006.rb",
+      "sha256": "c0d28424ed985f2fa3cb64821e95b9f604977ebe2058f7fee33523cbf14f8f6e",
+      "line_range": {
+        "start": 193,
+        "end": 199
+      }
+    },
+    {
       "ordinal": 7,
       "path": "source-fragments/fence_007.rb",
       "sha256": "53ff15a14322dc8b5f098fd5da1d9cd504518a36dbffca435e67360cb02c27f4",
@@ -67,6 +76,15 @@
       }
     },
     {
+      "ordinal": 93,
+      "path": "source-fragments/fence_093.rb",
+      "sha256": "34784594ee041647b4d5640f93f956912464736b7a1d5bdb3bd1da517349208a",
+      "line_range": {
+        "start": 3187,
+        "end": 3211
+      }
+    },
+    {
       "ordinal": 150,
       "path": "spec/fence_150_rake_spec.rb",
       "sha256": "9d8319f449737e0a137fa6803b05c3a9f98886844edcccb6a7e4bf4a1b09e4e7",
@@ -92,8 +110,17 @@
         "start": 6733,
         "end": 6749
       }
+    },
+    {
+      "ordinal": 172,
+      "path": "source-fragments/fence_172.rb",
+      "sha256": "ceb42ce1e87a7ae6d4cc270c6460ea9810dd21e35e0ffd4c6e2fc39531b99e1a",
+      "line_range": {
+        "start": 6719,
+        "end": 6728
+      }
     }
   ],
-  "expected_examples": 12,
+  "expected_examples": 17,
   "expected_pending": 0
 }
