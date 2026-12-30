@@ -104,7 +104,7 @@ RSpec.describe("RuboCopTodoRatchet") do
 
   def git!(root, *args)
     stdout, stderr, status = Open3.capture3("git", *args, chdir: root)
-    raise "#{args.join(' ')} failed: #{stdout}\n#{stderr}" unless status.success?
+    raise RuntimeError, "#{args.join(' ')} failed: #{stdout}\n#{stderr}" unless status.success?
 
     stdout
   end
