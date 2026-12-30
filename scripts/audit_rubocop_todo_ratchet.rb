@@ -19,11 +19,13 @@ module RuboCopTodoRatchet
       root, stderr, status = Open3.capture3("git", "rev-parse", "--show-toplevel")
       return reject("cannot locate Git repository: #{stderr.strip}", 2) unless status.success?
 
+      # rubocop:disable-next ThreadSafety/DirChdir
       Dir.chdir(root.strip) { audit_baseline }
     end
 
     private
 
+    # rubocop:disable-next Metrics/AbcSize
     def audit_baseline
       return reject("#{BASELINE_PATH} is missing", 2) unless File.file?(BASELINE_PATH)
       return reject("base ref must be a full commit SHA", 2) unless @base_sha.match?(SHA_PATTERN)
@@ -44,12 +46,12 @@ module RuboCopTodoRatchet
       added_entries = added_configuration_lines(diff)
       return report_violation(added_entries) unless added_entries.empty?
 
-      puts "RuboCop TODO ratchet passed: no configuration entries were added."
+      puts("RuboCop TODO ratchet passed: no configuration entries were added.")
       0
     end
 
-    def git(*args)
-      Open3.capture3("git", *args)
+    def git(*)
+      Open3.capture3("git", *)
     end
 
     def added_configuration_lines(diff)
@@ -63,24 +65,25 @@ module RuboCopTodoRatchet
     end
 
     def report_violation(entries)
-      warn "RuboCop TODO ratchet violation: #{entries.length} configuration line(s) were added."
-      entries.each { |entry| warn "  + #{entry}" }
-      warn "Resolve or remove existing offenses; do not expand or replace the baseline."
+      warn("RuboCop TODO ratchet violation: #{entries.length} configuration line(s) were added.")
+      entries.each { |entry| warn("  + #{entry}") }
+      warn("Resolve or remove existing offenses; do not expand or replace the baseline.")
       1
     end
 
     def reject(message, exit_code)
-      warn "RuboCop TODO ratchet error: #{message}"
+      warn("RuboCop TODO ratchet error: #{message}")
       exit_code
     end
 
     def skip
-      puts "RuboCop TODO ratchet skipped: base commit is unavailable for this event."
+      puts("RuboCop TODO ratchet skipped: base commit is unavailable for this event.")
       0
     end
   end
 end
 
 if $PROGRAM_NAME == __FILE__
-  exit RuboCopTodoRatchet::Audit.new(ARGV.first || ENV["RUBOCOP_TODO_BASE_REF"]).run
+  exit RuboCopTodoRatchet::Audit.new(ARGV.first || ENV.fetch("RUBOCOP_TODO_BASE_REF",
+                                                             nil)).run
 end

@@ -29,7 +29,7 @@ RSpec.describe("RuboCopTodoRatchet") do
 
   it "rejects a new exclusion" do
     with_repository do |root, base_sha|
-      update_todo(root, baseline + "    - 'lib/new_offense.rb'\n")
+      update_todo(root, "#{baseline}    - 'lib/new_offense.rb'\n")
 
       stdout, stderr, status = run_audit(root, base_sha)
 
@@ -37,6 +37,7 @@ RSpec.describe("RuboCopTodoRatchet") do
     end
   end
 
+  # rubocop:disable-next RSpec/ExampleLength
   it "rejects replacing an old exclusion with a new one" do
     with_repository do |root, base_sha|
       changed = baseline.sub("    - 'lib/legacy.rb'\n", "    - 'lib/new_offense.rb'\n")
@@ -104,7 +105,7 @@ RSpec.describe("RuboCopTodoRatchet") do
 
   def git!(root, *args)
     stdout, stderr, status = Open3.capture3("git", *args, chdir: root)
-    raise RuntimeError, "#{args.join(' ')} failed: #{stdout}\n#{stderr}" unless status.success?
+    raise(StandardError, "#{args.join(' ')} failed: #{stdout}\n#{stderr}") unless status.success?
 
     stdout
   end
