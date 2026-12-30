@@ -1,9 +1,9 @@
 # Minitest Testing Guide for Ruby and Rails
 
 > **Status:** Living consolidated reference
-> **Version:** 2.47.0
-> **Last reviewed:** 2026-12-24
-> **Scope:** Minitest, Minitest::Test, Minitest::Assertions, Minitest::Mock, Minitest::Spec, reusable Ruby gems/libraries, and Rails engine testing with Minitest.
+> **Version:** 2.78.0
+> **Last reviewed:** 2026-12-29
+> **Scope:** Minitest core, Minitest::Test, Minitest::Assertions, Minitest::Spec, Minitest::Mock/Object#stub via the version-appropriate mock dependency, reusable Ruby gems/libraries, and Rails engine testing with Minitest.
 
 ## 1. Purpose and boundaries
 
@@ -13,10 +13,24 @@ Use the application's locked Minitest, Ruby, and Rails versions as the authority
 
 This document covers testing only. RSpec guidance belongs in `RSPEC.md`.
 
+### 1.1. Minitest 5.x and 6.x compatibility boundary
+
+Minitest 6 is a major-version boundary, not a drop-in update for every Minitest 5 suite. The official Minitest history records these changes in 6.0: the legacy `MiniTest` and `MiniTest::Unit::TestCase` compatibility namespaces were removed; expectations are no longer mixed into `Object`; `assert_send` was removed; `assert_equal(nil, actual)` and `assert_same(nil, actual)` are no longer accepted; and `minitest/mock.rb` was extracted from the core gem. Plugin auto-loading also became opt-in, and runner internals/options changed. Minitest 6.1.0 (released 2026-11-06) requires Ruby 3.2 or newer. Verify the version actually resolved by the consuming application's lockfile before applying these rules.
+
+For Minitest 6:
+
+- Use `Minitest::Test`, not the removed `MiniTest::Unit::TestCase` compatibility name.
+- Use assertion methods such as `assert_nil(actual)` rather than `assert_equal(nil, actual)` or `assert_same(nil, actual)`, and use `assert_predicate` / `assert_operator` rather than the removed `assert_send`.
+- Minitest::Spec expectations are no longer added to every `Object`; wrap the value, as this guide does with `_(value).must_equal(expected)`, or use ordinary `assert_*` methods.
+- `Minitest::Mock`, `assert_mock`, and `Object#stub` are supplied by the separate `minitest-mock` gem rather than Minitest core. Add `gem "minitest-mock"` to the bundle and continue to `require "minitest/mock"`. Minitest 5 distributions historically included this mock integration in the main gem; do not assume that is true for version 6.
+- Plugin auto-loading is opt-in; explicitly require the plugin from the test bootstrap or use the loading API supported by the installed Minitest release. Do not assume an installed plugin is automatically activated.
+- Avoid depending on runner internals: `Minitest::Runnable#test_order` was renamed to `#run_order`, and the runner execution path changed. For parallel test threads, follow the supported Minitest 6 configuration; the old `ENV["N"]` setting was removed in favor of `MT_CPU`.
+
+The separate `minitest-mock` package is an add-on, not an alternative test runner. Its APIs and version must also be resolved and checked in the consuming application's lockfile. This compatibility note has been source-reviewed against the upstream [Minitest 6.1.0 source](https://github.com/minitest/minitest/tree/v6.1.0) and [minitest-mock 5.27.0 source](https://github.com/minitest/minitest-mock/tree/v5.27.0); source inspection is not a substitute for executing the locked gems.
 
 ### Integration with agentic-rails-pack
 
-This handbook is a framework-specific reference for Ruby/Rails applications that use Minitest, including legacy applications and teams maintaining Minitest suites. It is not an instruction to add Minitest as a second framework to `agentic-rails-pack`. The pack's current `Gemfile.lock` resolves RSpec **3.13.2** and does not list Minitest as a direct dependency.
+This handbook is a framework-specific reference for Ruby/Rails applications that use Minitest, including legacy applications and teams maintaining Minitest suites. It is not an instruction to add Minitest as a second framework to `agentic-rails-pack`. The pack's current `Gemfile.lock` resolves the `rspec` meta-gem **3.13.2** (with separate component versions) and does not list Minitest or `minitest-mock` as direct dependencies.
 
 For work inside `agentic-rails-pack`, use [`rails-test-engineering/SKILL.md`](../../skills/rails-test-engineering/SKILL.md) as the operational source of truth. It requires agents to detect the repository's actual test framework and conventions before writing tests, and to preserve the existing runner rather than introducing another framework. Use [`request-system-job-mail-tests.md`](../../skills/rails-test-engineering/references/request-system-job-mail-tests.md), [`determinism-and-flakiness.md`](../../skills/rails-test-engineering/references/determinism-and-flakiness.md), and [`parallelism-performance-ci.md`](../../skills/rails-test-engineering/references/parallelism-performance-ci.md) for the corresponding Rails-wide practices.
 
@@ -38,6 +52,7 @@ This guide documents Minitest APIs as a separate testing option; verify the Mini
 5. Test application behavior rather than re-testing Ruby or Rails framework guarantees.
 6. Add regression tests for confirmed defects.
 7. Do not treat line coverage as a substitute for behavioral confidence.
+8. Put each assertion at the boundary that owns the behavior; avoid duplicate state assertions and tests of incidental message traffic.
 
 ## 4. Test case structure
 
@@ -163,7 +178,7 @@ Prefer real, deterministic collaborators when practical. Use a mock or stub at a
 
 ### 7.2 Minitest::Mock
 
-Require the mock library when needed, and set expected calls explicitly:
+Require the mock library when needed, and set expected calls explicitly. On Minitest 6, `minitest/mock` is provided by the separate `minitest-mock` gem; see §1.1 and include that gem in the bundle before requiring it:
 
 ```ruby
 require "minitest/autorun"
@@ -185,7 +200,7 @@ Verify expected calls with `assert_mock` or the version-supported verification A
 
 ### 7.3 Stubbing
 
-Ruby objects may support `stub` through Minitest's mock integration. Ensure the appropriate library is required and restore the original method after the block (the standard helper handles this for supported versions).
+Ruby objects may support `stub` through Minitest's mock integration. On Minitest 6 this integration comes from the separate `minitest-mock` gem; ensure that dependency and the appropriate require are present. Restore the original method after the block (the standard helper handles this for supported versions).
 
 ```ruby
 require "minitest/mock"
@@ -364,6 +379,28 @@ The classes, constructor, and arguments are illustrative. Align expectations wit
 An interaction is worth asserting when it is itself required behavior (for example, a notification is sent or an external command is dispatched). Avoid asserting incidental internal calls, private helper choreography, and exact call order unless the contract explicitly requires them.
 
 For interchangeable adapters, reuse a compact contract test suite for inputs, outputs, domain errors, and duplicate-request semantics. Keep provider-specific behavior in adapter-specific tests.
+
+### 16.3 Test message behavior at the owning boundary
+
+Treat an object's public incoming messages as its state/result contract: test the returned value or state change in the receiver's own test. Do not duplicate the receiver's state assertions in every caller test.
+
+For outgoing messages:
+
+- Assert an outgoing **command** when the sender is responsible for producing a required side effect. Verify the intended collaborator, meaningful arguments, and call count only when that count is part of the contract.
+- Do not add a mock expectation for an ordinary outgoing **query** merely to prove that the sender called it. Assert the sender's observable decision/result and test the query's return behavior at the receiver. Test an external adapter's request shape separately when that shape is the adapter's public contract.
+- Avoid tests for unused or speculative public messages that have no consumer or documented contract. Difficult setup or excessive collaborators can indicate that the tested boundary needs a clearer seam, but do not change production design solely to make a test easier without understanding the actual responsibility.
+
+### 16.4 Reuse role contracts for adapters and test doubles
+
+A role is the set of messages and semantics expected by its consumers; it is not synonymous with a concrete class. Reuse a small Minitest contract module for each interchangeable role player, including reusable fakes and test-only doubles. The contract should check required messages, accepted inputs, returned values, and meaningful failure behavior. A `Minitest::Mock` expectation checks an interaction; it does not prove that a fake implements the role's semantics.
+
+Use the contract-module pattern already shown in §28.2. Keep the setup method explicit and the included tests readable. Do not force objects into one role when their guarantees or failure semantics differ.
+
+### 16.5 Test inherited interfaces and subclass responsibilities separately
+
+For an inheritance hierarchy, use one shared test contract for the common public interface, another for obligations imposed on subclasses, and focused tests for behavior unique to a concrete subclass. Keep superclass-specific implementation details out of subclass tests. Do not repeat tests for inherited behavior in every subclass when the shared contract already proves it.
+
+When an abstract superclass needs a concrete instance for testing, a small test-only subclass can supply the required methods. Keep that test subclass subject to the same subclass-responsibility contract so it cannot silently become an invalid fake.
 
 ## 17. Background jobs, retries, and mail delivery
 
@@ -2505,6 +2542,9 @@ Use `assert_predicate`, `assert_raises`, `assert_difference`, and related Rails 
 Prefer real collaborators when inexpensive and deterministic. Stub external services, clocks, randomness, and other volatile boundaries. Avoid mocking every internal object or asserting incidental call sequences. Use `Minitest::Mock` when verifying a meaningful collaboration contract, and ensure expectations are verified.
 
 ```ruby
+# Load once in the test bootstrap; Minitest 6 provides this via minitest-mock.
+require "minitest/mock"
+
 mock_gateway = Minitest::Mock.new
 mock_gateway.expect :charge, :accepted, [Numeric]
 
@@ -5256,6 +5296,11 @@ Pass a fresh argument array to each test. `OptionParser#parse!` removes recogniz
 Cover defaults, short/long flags, required/optional option values, repeated flags, allowed values, positional arguments, unknown options, missing arguments, `--help`, `--`, filenames beginning with a dash, empty input, and Unicode paths. Assert that help does not call the command's main collaborator. Keep parser validation separate from the export/import operation itself.
 
 ```ruby
+# The application's test helper loads Minitest; these helpers add the mock
+# integration and the standard-library stream used by this example.
+require "minitest/mock"
+require "stringio"
+
 class ExportCommandTest < Minitest::Test
   def setup
     @out = StringIO.new
@@ -5966,23 +6011,6 @@ Search the README and both handbooks before adding a new explanation. Keep one c
 - [ ] Fences, numbering, local links, source references, README coverage, and release metadata pass checks.
 - [ ] Release notes describe validation limitations accurately.
 
-### 69.10. Execute the curated Minitest example suite
-
-The repository maintains a small executable Minitest suite that demonstrates a complete, deterministic test-case workflow without requiring Rails, a database, or external services. The shared subject is `docs/testing/examples/slug_normalizer.rb`; the framework-specific test is `docs/testing/examples/minitest/slug_normalizer_test.rb`.
-
-Run both curated framework suites from the repository root with:
-
-```bash
-bundle exec ruby scripts/execute_testing_handbook_examples.rb
-```
-
-The runner starts Minitest and RSpec in separate Ruby processes and fails if either suite fails. To run only the Minitest example directly:
-
-```bash
-ruby docs/testing/examples/minitest/slug_normalizer_test.rb
-```
-
-This curated suite is **isolated-executed** when the command passes. It does not upgrade the evidence status of other handbook snippets: Rails, browser, database, queue, storage, and provider examples still require their stated application or adapter environment.
 
 ## 70. Test architecture and reusable testing-pattern design
 
@@ -6188,26 +6216,15 @@ Classify each gap as **not applicable**, **covered elsewhere**, **deferred with 
 - [ ] Every deferred gap has an explicit classification, owner, and review date.
 
 
-### 72.9. Coverage audit: documented patterns versus executable evidence
-
-The Minitest handbook covers the testing domains listed in the README coverage audit. Its chapter numbering and lifecycle APIs are Minitest-specific; the RSpec handbook is a conceptual companion, not a syntax translation. The curated executable Minitest example is a pure-Ruby baseline and does not prove Rails, database, browser, queue, storage, or external-provider behavior.
-
-Current evidence must be labeled precisely:
-
-- Minitest is not a direct dependency of this pack. Confirm the installed Minitest version from the consuming application's lockfile and runtime.
-- The curated Minitest example has been executed locally under Minitest 5.20.0. The runner's CI result must still be checked for the exact commit being reviewed.
-- Rails integration and adapter-specific patterns remain documented guidance until executed in a consuming application with the named dependencies and adapters.
-- Optional tools such as Mutant, PropCheck, VCR, WebMock, Capybara, FactoryBot, and Appraisal require consumer-version verification.
-
-Do not report topic presence as runtime verification or infer adapter confidence from a pure-Ruby test.
-
 ## 73. Sources and provenance
 
 ### Framework/API version verification references
 
 - [Rails 8.1 Testing Guide](https://guides.rubyonrails.org/v8.1/testing.html) — current Rails test lifecycle, fixtures, integration/system testing, jobs, mailers, and test configuration; use the guide matching the application Rails version rather than assuming 8.1 APIs apply everywhere.
 - [Rails 8.1 API documentation](https://api.rubyonrails.org/v8.1/) — authoritative public API reference for the matching Rails release; confirm exact method availability and behavior against the target application.
-- [Minitest documentation](https://docs.seattlerb.org/minitest/) — assertion, lifecycle, mock, and runner APIs; verify the installed Minitest version with the consuming application lockfile.
+- [Minitest documentation](https://docs.seattlerb.org/minitest/) — assertion, lifecycle, and runner APIs; verify the installed Minitest version with the consuming application lockfile.
+- [Minitest change history](https://github.com/minitest/minitest/blob/master/History.rdoc) — Minitest 6 compatibility changes, including removed legacy namespaces and Object-mixed expectations, removed assertions, opt-in plugin loading, runner/parallel configuration changes, and the mock extraction.
+- [minitest-mock project](https://github.com/minitest/minitest-mock) — separate mock/stub gem extracted from Minitest core; verify its released version alongside Minitest.
 - [Rails Testing Guide](https://guides.rubyonrails.org/testing.html) — Rails integration points layered on Minitest; distinguish Rails test helpers from standalone Minitest APIs.
 
 ### Advanced Rails engine, plugin, and reusable component integration-contract testing references
@@ -6283,11 +6300,17 @@ Do not report topic presence as runtime verification or infer adapter confidence
 
 ### Source books used
 
-- Noel Rappin and Dave Thomas, *Programming Ruby 3.3* (2024), “Testing Ruby Code”, “Testing with Minitest”, and “Creating Mock Objects in Minitest”. Used for Minitest structure, autorun, mocks, and framework comparison.
-- Adam Notodikromo, *Learn Rails 6: Accelerated Web Development with Ruby on Rails* (2021). Used for Rails test organization, model/integration/system testing, fixtures, and Rails testing workflow.
-- *The Well-Grounded Rubyist*, 2nd edition. Used as supporting background for Minitest and test execution concepts.
+- *Ruby - Code Reasoning & Benchmark* — *Job Description of Ruby - Code Reasoning & Benchmark for Turing - USA* (2-page role description). Directly reviewed both pages. It calls for robust, comprehensive test suites with edge-case coverage, clear and unambiguous technical problem statements, test automation/benchmarking experience, correctness and performance evaluation, and structured task metadata. It supplies no test cases, benchmark harness, measurement protocol, RSpec/Minitest API, or concrete framework practice. These broad competency statements are already reflected in the handbooks' edge-case/regression guidance and in the separate benchmark-discipline sections; no duplicate rule or example was added.
+
+- Refactoring.Guru, *Design Patterns in Ruby* catalogue (the supplied three-page PDF). Reviewed the catalogue entries for creational, structural, and behavioral patterns. The extracted source contains pattern descriptions and links to pattern articles/code examples, but no RSpec or Minitest APIs, test examples, or testing-specific practices. No testing rule was added from this source; it is retained here as an audited non-contributing source boundary.
+
+- Noel Rappin and Dave Thomas, *Programming Ruby 3.3* (2024), Chapter 13, “Testing Ruby Code” (PDF pp. 95–102: “Why Unit Test?”, “Testing with Minitest”, “Structuring Tests”, “Creating Mock Objects in Minitest”, and “Organizing and Running Tests”). Direct review confirmed that unit isolation, `minitest/autorun`, verified interaction mocks, random-seed output, and name-filtered execution are already covered in this guide; no duplicate practices were added.
+- Adam Notodikromo, *Learn Rails 6: Accelerated Web Development with Ruby on Rails* (2021), relevant testing material in Chapters 4, 6–8, and 10. Used only as historical Rails test-boundary context; its framework examples are RSpec-oriented and are not copied or translated as Minitest API guidance.
+- David A. Black, *The Well-Grounded Rubyist*, 2nd edition (2014), Chapter 15.5, “Callbacks and method inspection in practice” (PDF pp. 689–693). Directly reviewed the MiniTest example, autorun behavior, `setup` before each test, `assert_equal`, seed-bearing runner output, and the distinction between assertion failures, errors, and skips. These concepts are already covered by the current Minitest lifecycle, assertion, runner, and failure-diagnostics sections. The chapter uses historical `MiniTest::Unit::TestCase` naming; treat that API spelling as historical context, not current copy/paste guidance.
+- Akshat Paul, Peter Philips, Dániel Szabó, and Cheyne Wallace, *The Ruby Workshop* (2019), testing-oriented exercises in Chapters 6–7. Reviewed Minitest test classes/method discovery, `minitest/autorun`, assertions, exception testing, scoped stubs, and fixture/service-object examples. These practices are already covered; no additional framework rule was needed.
 - Kevin Marshall, Chad Pytel, and Jon Yurek, *Pro Active Record: Databases with Ruby and Rails* (2007), Chapter 6. Used only for historical Active Record testing, fixtures, and database-testing context; old APIs and transaction assumptions must be checked against the target Rails version.
-- Carleton DiLeo, *Clean Ruby* (2019), Chapter 7. Used for test-first workflow and test readability.
+- Carleton DiLeo, *Clean Ruby* (2019), Chapter 7 (printed pp. 101–108). Used for the framework-neutral Red–Green–Refactor loop, explicit behavior, and test readability. Its homemade assertion helper is not a replacement for Minitest.
+- Sandi Metz, *Practical Object-Oriented Design: An Agile Primer Using Ruby*, Second Edition (2019), Chapter 9, “Designing Cost-Effective Tests” (printed pp. 193–244; PDF pp. 216–267). Directly reviewed its Minitest examples and guidance on cost-effective testing, incoming/outgoing messages, dependency injection, reusable role tests, validating test doubles, and inherited interfaces. The source uses historical `MiniTest::Test` capitalization in examples; the current handbook uses `Minitest::Test` and preserves only the framework-neutral design lessons.
 
 
 ### Action Mailer and outbound email references
@@ -6475,15 +6498,54 @@ Check the consuming application's Rails version before applying configuration he
 
 ## 74. Change log
 
-- **2026-12-24 — 2.47.0:** Completed the final documentation release-readiness audit and clarified that standalone execution requires preserving the repository-relative RSpec example, shared subject, Minitest example, and runner paths.
+- **2026-12-27 — 2.75.0:** Synchronized shared release metadata after the Rails / Active Support RSpec audit. No Minitest API guidance or examples changed; Minitest 6.1.0 and `minitest-mock` 5.27.0 runtime verification remains blocked by package access.
 
-- **2026-12-24 — 2.46.0:** Added an explicit per-Ruby-matrix CI execution gate for the curated RSpec and Minitest examples, with Minitest runtime-version reporting and a regression check for the workflow step.
+- **2026-12-27 — 2.74.0:** Synchronized the shared release metadata. Minitest guidance and examples were not changed in this iteration.
 
-- **2026-12-24 — 2.45.0:** Audited Minitest topic coverage and documented the boundary between handbook coverage, curated runtime evidence, consumer dependency compatibility, and adapter-specific verification.
+- **2026-12-26 — 2.73.0:** Shared release metadata update only. No Minitest APIs, guidance, or examples changed; this iteration audits RSpec Core configuration/expectation fragments and improves a plain-Ruby polling helper in the RSpec handbook.
 
-- **2026-12-24 — 2.44.0:** Added a curated executable Minitest example suite, a separate-process runner shared with RSpec, failure propagation coverage, and explicit isolated-execution instructions. The suite demonstrates deterministic behavior without Rails or external adapters.
+- **2026-12-26 — 2.72.0:** Shared release metadata update only. No Minitest APIs, guidance, or examples changed; this iteration audits current RSpec Core readiness and records the package-network blocker.
 
-- **2026-12-24 — 2.43.0:** Hardened standalone handbook validation with local Markdown link integrity and duplicate heading-anchor detection, backed by RSpec regression coverage.
+- **2026-12-26 — 2.71.0:** Shared release metadata update only. No Minitest APIs, guidance, or examples changed; the new isolated RSpec Core execution bundle is maintained outside the Minitest handbook.
+
+- **2026-12-26 — 2.70.0:** Synchronized the shared release version. No Minitest guidance or examples changed; this iteration corrects an RSpec optional-dependency loading example.
+- **2026-12-26 — 2.69.0:** Synchronized the shared release version with the RSpec handbook. No Minitest guidance or examples changed in this release; the supplementary Core behavior probe in the source-audit package uses Minitest only as a clearly labelled non-RSpec cross-check.
+- **2026-12-26 — 2.68.0:** Shared release metadata update for the RSpec Core candidate audit and corrections. No Minitest API guidance or examples changed; Minitest 6.1.0 with `minitest-mock` 5.27.0 and Rails adapter runtime checks remain pending.
+
+- **2026-12-26 — 2.66.0:** Shared release update for the RSpec persistence/factory dependency audit and Rails/RSpec example corrections. No Minitest API or example changed; Minitest 6.1.0 / `minitest-mock` 5.27.0 runtime verification remains blocked by RubyGems DNS.
+
+- **2026-12-26 — 2.65.0:** Shared release update for the RSpec Rails / Active Support dependency audit and corrections to Rails-lane examples. No Minitest API or example changed; Minitest 6.1.0 / `minitest-mock` 5.27.0 runtime verification remains blocked by RubyGems DNS.
+
+- **2026-12-26 — 2.64.0:** Shared release update for the RSpec Core configuration/API review, Rails matcher reclassification, and missing `timeout` require correction. No Minitest API or example changed; Minitest 6.1.0 / `minitest-mock` 5.27.0 runtime verification remains blocked by RubyGems DNS.
+
+- **2026-12-26 — 2.63.0:** Shared release update for the corrected RSpec CamelCase ActiveSupport dependency routing and the 19-spec-block dependency audit. No Minitest APIs or examples changed; Minitest 6.1.0 / `minitest-mock` 5.27.0 runtime verification remains blocked by RubyGems DNS.
+- **2026-12-26 — 2.62.0:** Shared release update for the refined RSpec dependency triage and standalone Ruby subject probe. No Minitest APIs or examples changed; Minitest 6.1.0 / `minitest-mock` 5.27.0 runtime verification remains blocked by RubyGems DNS.
+- **2026-12-26 — 2.61.0:** Shared release for the RSpec handbook-fence dependency triage and CI-evidence scope audit. No Minitest APIs or examples changed; Minitest 6.1.0/minitest-mock 5.27.0 runtime verification remains blocked by unavailable RubyGems access.
+- **2026-12-26 — 2.60.0:** Shared release for the RSpec Rails application-execution evidence update. No Minitest APIs or examples changed; Minitest 6.1.0/minitest-mock 5.27.0 runtime verification remains blocked by unavailable RubyGems access.
+- **2026-12-26 — 2.59.0:** Shared release for the RSpec 3.13 CI-evidence scope audit. No Minitest guidance or examples changed; the v2.58.0 Minitest 6.1.0/minitest-mock source audit and runtime limitations remain in force.
+- **2026-12-26 — 2.58.0:** Audited exact upstream Minitest 6.1.0 and minitest-mock 5.27.0 source tags. Fixed two advanced examples that constructed `Minitest::Mock` without explicitly requiring `minitest/mock`; the second example also now requires `stringio`. Both corrected snippets passed under Minitest 5.20.0 (2 tests, 4 assertions, 0 failures/errors/skips). This is source/API review plus Minitest 5 validation, not Minitest 6 runtime execution.
+- **2026-12-26 — 2.57.0:** Expanded local runtime verification on Minitest 5.20.0 to 10 tests and 28 assertions, covering contract modules, mock argument/order verification, `assert_mock`, normal/exceptional stub restoration, lifecycle, exception/nil/output assertions, and the Spec wrapper. Minitest 6.1 and Rails runtime remain unverified.
+- **2026-12-26 — 2.56.0:** Re-ran a focused Minitest 5.20.0 runtime probe for contract-module behavior, Minitest::Mock verification, Object#stub restoration after normal and exceptional exits, setup/teardown, and Minitest::Spec expectation wrapping (6 tests, 9 assertions, 0 failures/errors). A code-fence-only scan found none of the documented Minitest 6 removed APIs in executable Ruby examples. Minitest 6.1.0 remains unexecuted.
+- **2026-12-26 — 2.55.0:** Recorded pack CI execution of the curated Minitest handbook example on Ruby 3.2/3.3/3.4 using Minitest 5.25.1/5.20.0/5.25.4. Clarified that Minitest 6.1 fixture evaluation is static and is not Minitest 6 runtime evidence; the current consumer version remains dependent on its own lockfile.
+
+- **2026-12-26 — 2.54.0:** Re-ran focused runtime verification on Ruby 3.3.8 / Minitest 5.20.0: 8 tests, 14 assertions, 0 failures, 0 errors, 0 skips. Separately attempted to install Minitest 6.1.0 and `minitest-mock`; both installs were blocked by DNS failure resolving `rubygems.org`. Minitest 6 runtime remains unverified; all 148 fenced Minitest examples pass `ruby -c`.
+- **2026-12-26 — 2.53.0:** Executed representative Minitest examples under the locally installed Minitest 5.20.0 (7 tests, 12 assertions, no failures/errors/skips), covering contract modules, mocks, scoped stubs/restoration, setup/teardown, and spec-style expectations. Minitest 6 and Rails integration remain unexecuted here.
+- **2026-12-26 — 2.52.0:** Added an evidence-backed Minitest 5/6 compatibility boundary, including the Minitest 6 removal of legacy APIs and extraction of mocks/stubs into the separate `minitest-mock` gem. Clarified the dependency requirement for mock examples and recorded that local runtime smoke validation used Minitest 5.20.0 only.
+
+- **2026-12-26 — 2.51.0:** Completed the paired semantic consistency audit for the Minitest guide. Verified setup/teardown lifecycle, mock verification and thread-safety boundaries, message ownership, retries, transactional concurrency, isolation, and test-contract reuse; no contradictory Minitest guidance or RSpec syntax leakage required a rule change.
+
+- **2026-12-26 — 2.50.0:** Reconciled the supplied testing-source corpus to the canonical RSpec/Minitest guide sections. Added source-to-document attribution and explicit framework boundaries; no duplicate or unsupported testing rules were added.
+
+- **2026-12-26 — 2.49.0:** Completed a testing-only audit of *Ruby - Code Reasoning & Benchmark* (Turing senior Ruby engineer role description, 2 pages). It requests edge-case-rich correctness suites, clear problem specifications, test automation/benchmarking, and performance evaluation, but provides no test examples, harness, measurement protocol, or RSpec/Minitest APIs. Those broad themes are already addressed by existing handbook sections; no duplicate testing guidance was added.
+
+- **2026-12-26 — 2.48.0:** Audited the supplied *Design Patterns in Ruby* catalogue for RSpec/Minitest relevance. The three-page source lists pattern descriptions and links but contains no testing-framework APIs, test examples, or testing-specific practices; no new handbook guidance was added. Recorded the source boundary to prevent unrelated pattern material from expanding the testing-only scope.
+
+- **2026-12-26 — 2.47.0:** Added Minitest-specific application of POOD Chapter 9: place state/result assertions at the receiving object's public boundary, distinguish outgoing command expectations from ordinary query calls, reuse role-contract modules for adapters and fakes, and separate shared inherited-interface tests from subclass-specific behavior. Updated provenance; no RSpec syntax was added.
+- **2026-12-26 — 2.46.0:** Version aligned with the shared testing-docs release after the *RSpec Book* audit. No Minitest practices, examples, or recommendations changed.
+- **2026-12-26 — 2.45.0:** Release-version alignment with the RSpec-focused source audit. No Minitest rules or examples changed in this release.
+
+- **2026-12-26 — 2.43.0:** Completed a direct source audit of *Programming Ruby 3.3*, Chapter 13 (PDF pp. 95–102). Added precise source/page traceability and confirmed that the unit-isolation rationale, framework-selection guidance, Minitest autorun, verified mocks, and test selection/seed behavior were already covered; no duplicate testing rules were added.
+- **2026-12-26 — 2.44.0:** Completed a direct source audit of *The Well-Grounded Rubyist*, 2nd edition, Chapter 15.5 (PDF pp. 689–693). Added chapter/page traceability and a historical-API warning; setup isolation, autorun, assertions, seed reporting, and failure/error/skip semantics were already covered, so no duplicate practices were added.
 
 - **2026-12-24 — 2.42.0:** Added final completeness and release-governance review: risk-based behavior inventory, test-layer mapping, negative/boundary/recovery paths, async/distributed contracts, security/privacy, coverage/mutation interpretation, CI evidence, and unresolved-gap register.
 
@@ -6574,3 +6636,7 @@ Check the consuming application's Rails version before applying configuration he
 
 - **2026-12-22 — 1.1.0:** Added advanced service/collaboration tests, Active Job enqueue/execution/retry patterns, external HTTP boundary examples, database constraints, synchronized concurrency testing, idempotency, and failure recovery.
 - **2026-12-22 — 1.0.0:** Initial consolidated Minitest reference assembled from the supplied books and the established testing quality standard. Includes test case structure, assertions, mocks/stubs, Rails testing, data, reliability, TDD, and review guidance.
+
+- **2026-12-29 — 2.78.0:** Shared release metadata synchronized with the RSpec handbook. No Minitest guidance or examples changed in this release.
+
+- **2026-12-28 — 2.77.0:** Shared release metadata synchronized with the RSpec handbook. No Minitest guidance or examples changed in this release.

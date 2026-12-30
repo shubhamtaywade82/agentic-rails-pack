@@ -1,0 +1,427 @@
+{
+  "release": "2.75.0",
+  "handbook": "RSPEC.md",
+  "ruby_fence_total": 161,
+  "primary_lane": "Rails/Active Support/I18n",
+  "primary_lane_count": 38,
+  "fences": [
+    5,
+    14,
+    19,
+    31,
+    32,
+    36,
+    39,
+    43,
+    47,
+    50,
+    51,
+    57,
+    65,
+    68,
+    70,
+    71,
+    85,
+    90,
+    91,
+    95,
+    104,
+    108,
+    110,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    127,
+    128,
+    131,
+    132,
+    147,
+    149,
+    151,
+    152,
+    153
+  ],
+  "lane_counts": {
+    "RSpec Core/Ruby-only": 33,
+    "Rails/Active Support/I18n": 38,
+    "Persistence/factory": 72,
+    "Browser/system": 8,
+    "External tooling/Appraisal": 6,
+    "Process/filesystem/CLI": 4
+  },
+  "classification_note": "Primary lexical routing, not proof that Active Support alone satisfies every dependency.",
+  "blocks": [
+    {
+      "fence": 5,
+      "heading": "### 5.1 Prefer semantic matchers",
+      "line_start": 181,
+      "line_end": 184,
+      "sha256": "9c88517ef97baf2c32cccb2f3477fafb701b85c53710eac3b685b410d7fbf630",
+      "requires": [],
+      "source": "fences/fence-005.rb"
+    },
+    {
+      "fence": 14,
+      "heading": "### 7.2 Request specs",
+      "line_start": 384,
+      "line_end": 392,
+      "sha256": "d7a65acc7a02fcca621efdcb66ea84e315a925d2b2bf8a2d5b2258f96c29ec2f",
+      "requires": [],
+      "source": "fences/fence-014.rb"
+    },
+    {
+      "fence": 19,
+      "heading": "### 16.1 Separate enqueueing from execution",
+      "line_start": 625,
+      "line_end": 631,
+      "sha256": "82642c9d2a75ba39826799f4f39d76fcca7eace894843915a4a5ac7ca4d555ed",
+      "requires": [],
+      "source": "fences/fence-019.rb"
+    },
+    {
+      "fence": 31,
+      "heading": "### 25.2 API credentials, scopes, and token lifecycle",
+      "line_start": 1222,
+      "line_end": 1230,
+      "sha256": "fca7148df8f80bd5ff8d54ce46c3ef0c3473dafde5fbf47d823c7840350bc2cc",
+      "requires": [],
+      "source": "fences/fence-031.rb"
+    },
+    {
+      "fence": 32,
+      "heading": "### 25.5 Security headers and browser protections",
+      "line_start": 1252,
+      "line_end": 1259,
+      "sha256": "7715f587eb694de13efb8a25b44cea4955f25c5b50d29d677f67f02c5a8ca31a",
+      "requires": [],
+      "source": "fences/fence-032.rb"
+    },
+    {
+      "fence": 36,
+      "heading": "### 26.3 Action Mailer: message content versus delivery behavior",
+      "line_start": 1352,
+      "line_end": 1354,
+      "sha256": "67b9f91053c56e75188b151e614252e5b359ee5d1769c0108559ea05869aafbe",
+      "requires": [],
+      "source": "fences/fence-036.rb"
+    },
+    {
+      "fence": 39,
+      "heading": "### 26.6 Webhooks: raw-body signatures, replay, and duplicate delivery",
+      "line_start": 1427,
+      "line_end": 1441,
+      "sha256": "fbc7213c80eeb9ac69c88b11f0f050eda54a6663fb09f2a47b5873aa3840d2c3",
+      "requires": [],
+      "source": "fences/fence-039.rb"
+    },
+    {
+      "fence": 43,
+      "heading": "### 27.3 Support modules and test helper boundaries",
+      "line_start": 1571,
+      "line_end": 1581,
+      "sha256": "aa5cd1371aca35a05f95261c4b357971d67fd8650a648fb92993ddb04b23afc2",
+      "requires": [
+        "json"
+      ],
+      "source": "fences/fence-043.rb"
+    },
+    {
+      "fence": 47,
+      "heading": "### 29.3 Exercise the mounted engine through a request spec",
+      "line_start": 1846,
+      "line_end": 1856,
+      "sha256": "67d740251895f37fe22444d54d4672c78c842f2a1beab80be7ff9217ad6f0f37",
+      "requires": [
+        "rails_helper"
+      ],
+      "source": "fences/fence-047.rb"
+    },
+    {
+      "fence": 50,
+      "heading": "### 31.3 Serialization and schema evolution",
+      "line_start": 1997,
+      "line_end": 2008,
+      "sha256": "5085a8b131bc3c8bd37702419b30146dfc9e68d06dd424f7957f25de70c147b4",
+      "requires": [
+        "json"
+      ],
+      "source": "fences/fence-050.rb"
+    },
+    {
+      "fence": 51,
+      "heading": "### 32.1 Callback behavior and callback boundaries",
+      "line_start": 2063,
+      "line_end": 2078,
+      "sha256": "1789221c385aed0e02fc07fda6f162640af68269349a1d49efa08b8fbb50515b",
+      "requires": [],
+      "source": "fences/fence-051.rb"
+    },
+    {
+      "fence": 57,
+      "heading": "### 33.4 Content negotiation, MIME types, and format fallbacks",
+      "line_start": 2242,
+      "line_end": 2250,
+      "sha256": "8a790de71c43288c3deb5e969717fc7e6012f708bb566671b19b6f4ab307db82",
+      "requires": [],
+      "source": "fences/fence-057.rb"
+    },
+    {
+      "fence": 65,
+      "heading": "### 35.2. JSON request and response contracts",
+      "line_start": 2524,
+      "line_end": 2544,
+      "sha256": "51782aa19b68f85753f013954b05e0ce6bb0a1242011d7a68210932d73f3b9ba",
+      "requires": [
+        "rails_helper",
+        "json"
+      ],
+      "source": "fences/fence-065.rb"
+    },
+    {
+      "fence": 68,
+      "heading": "### 35.7. Webhook ingress: authenticity, replay, and lifecycle",
+      "line_start": 2624,
+      "line_end": 2634,
+      "sha256": "463c3d3d49c8bcdd4216eb452a6d368602c69120431a5132fbc39f892a9bd612",
+      "requires": [],
+      "source": "fences/fence-068.rb"
+    },
+    {
+      "fence": 70,
+      "heading": "### 37.1 Structured logging contracts",
+      "line_start": 2746,
+      "line_end": 2758,
+      "sha256": "a4823abd05aed70082cf8c0f70edac0c995d6c0084438e6dca4a647d035942a0",
+      "requires": [
+        "stringio"
+      ],
+      "source": "fences/fence-070.rb"
+    },
+    {
+      "fence": 71,
+      "heading": "### 37.2 Active Support Notifications and custom instrumentation",
+      "line_start": 2772,
+      "line_end": 2784,
+      "sha256": "4fc6446c43c6c9cfcd5789059919915c2a4cd6c3a1a8677fc9bcb520972f719a",
+      "requires": [],
+      "source": "fences/fence-071.rb"
+    },
+    {
+      "fence": 85,
+      "heading": "### 42.5 Time, time zone, and locale restoration",
+      "line_start": 3457,
+      "line_end": 3467,
+      "sha256": "8def710747b61ff77f85c21926f295710f44b0daa283043399992606724659cc",
+      "requires": [],
+      "source": "fences/fence-085.rb"
+    },
+    {
+      "fence": 90,
+      "heading": "### 45.1 Multipart request contracts",
+      "line_start": 3745,
+      "line_end": 3752,
+      "sha256": "3da8bb6f4f4864c933ef094cb0880036f653d76ffd4854cd3143f0b6f8e1b201",
+      "requires": [],
+      "source": "fences/fence-090.rb"
+    },
+    {
+      "fence": 91,
+      "heading": "### 45.4 Active Storage lifecycle and signed URLs",
+      "line_start": 3772,
+      "line_end": 3780,
+      "sha256": "52d6f3fe83544b03deb6565ebca2331667cd3c46076c00a30fa8c96703c89e0b",
+      "requires": [],
+      "source": "fences/fence-091.rb"
+    },
+    {
+      "fence": 95,
+      "heading": "### 46.5 Unicode, escaping, and invalid encodings",
+      "line_start": 3914,
+      "line_end": 3926,
+      "sha256": "fbc5a8dda4d218eb4c82e2220757f1843d6c37289d43f1f8d798b41d1cb8ef75",
+      "requires": [
+        "rails_helper",
+        "json"
+      ],
+      "source": "fences/fence-095.rb"
+    },
+    {
+      "fence": 104,
+      "heading": "### 49.2 Fetch, hit, miss, expiration, and stale-value behavior",
+      "line_start": 4248,
+      "line_end": 4277,
+      "sha256": "b2679995d0a2e5de62f7cfe48d9b8b5a3819a3c7c30068e14cb06c7b174fc659",
+      "requires": [],
+      "source": "fences/fence-104.rb"
+    },
+    {
+      "fence": 108,
+      "heading": "### 50.4 Direct uploads and signed blob IDs",
+      "line_start": 4470,
+      "line_end": 4487,
+      "sha256": "7e269fcd6da5d9e3c3170b863ad79b6bfe753827f1c9afb437018ad092facfff",
+      "requires": [
+        "base64",
+        "digest"
+      ],
+      "source": "fences/fence-108.rb"
+    },
+    {
+      "fence": 110,
+      "heading": "### 50.7 Analysis jobs, purge jobs, and lifecycle cleanup",
+      "line_start": 4547,
+      "line_end": 4581,
+      "sha256": "6846a485094b3ac0aaaee0d3fa016108b04be9a865f3052f18a4693c3a3e5992",
+      "requires": [
+        "rails_helper",
+        "stringio"
+      ],
+      "source": "fences/fence-110.rb"
+    },
+    {
+      "fence": 120,
+      "heading": "### 52.7 Separate enqueue assertions from actual delivery assertions",
+      "line_start": 4943,
+      "line_end": 4949,
+      "sha256": "a5118e999234ed457dd37e0064bb9b521cb230ca76c00e228c545da9c4d3123a",
+      "requires": [],
+      "source": "fences/fence-120.rb"
+    },
+    {
+      "fence": 121,
+      "heading": "### 53.1. Define the supported-locale contract",
+      "line_start": 5041,
+      "line_end": 5054,
+      "sha256": "445c28cae6f3720711dfcb4a962b3d737e84f3ed5c0184ce4ee77a417d203dc9",
+      "requires": [],
+      "source": "fences/fence-121.rb"
+    },
+    {
+      "fence": 122,
+      "heading": "### 53.2. Test request-scoped locale restoration and isolation",
+      "line_start": 5068,
+      "line_end": 5095,
+      "sha256": "934c858dc1365e48d1e69c77e72c90608f98e38af276ec7225b06cee0e53d9bb",
+      "requires": [],
+      "source": "fences/fence-122.rb"
+    },
+    {
+      "fence": 123,
+      "heading": "### 53.3. Verify translation lookup, completeness, and fallback policy",
+      "line_start": 5110,
+      "line_end": 5128,
+      "sha256": "f3451dce3da687ca945e9d4b28386dffe0e1b556737e1b3c32c88fda49329bbe",
+      "requires": [],
+      "source": "fences/fence-123.rb"
+    },
+    {
+      "fence": 124,
+      "heading": "### 53.4. Test fallback chains as ordered behavior",
+      "line_start": 5142,
+      "line_end": 5150,
+      "sha256": "564af1fac48c7e874b0605de21c10e133ed79230600fcc6444bb5789a6abf05a",
+      "requires": [],
+      "source": "fences/fence-124.rb"
+    },
+    {
+      "fence": 125,
+      "heading": "### 53.5. Exercise pluralization boundaries for every language family",
+      "line_start": 5164,
+      "line_end": 5172,
+      "sha256": "b421a783d525a7ec4a6670010c09c5db646229f4bab5c12ac265957b95bf87af",
+      "requires": [],
+      "source": "fences/fence-125.rb"
+    },
+    {
+      "fence": 127,
+      "heading": "### 53.7. Verify localized dates, times, numbers, and currency",
+      "line_start": 5211,
+      "line_end": 5223,
+      "sha256": "062c2f5208d155d5ac5ef8e6ddfd14a25b489d0a7774c3cc5864474313f77763",
+      "requires": [],
+      "source": "fences/fence-127.rb"
+    },
+    {
+      "fence": 128,
+      "heading": "### 53.8. Cover translated model, validation, and form metadata",
+      "line_start": 5237,
+      "line_end": 5253,
+      "sha256": "9ee5b94e7cd72a359b6fd0492439170f2383d8a7054ac8ebd0449580e1299261",
+      "requires": [],
+      "source": "fences/fence-128.rb"
+    },
+    {
+      "fence": 131,
+      "heading": "### 54.3 Query, uniqueness, and case-folding semantics",
+      "line_start": 5378,
+      "line_end": 5392,
+      "sha256": "f22533cd9172e41b9b6a980147a389ee25860cc20ceb496a5dfd87bdd230fee2",
+      "requires": [],
+      "source": "fences/fence-131.rb"
+    },
+    {
+      "fence": 132,
+      "heading": "### 54.4 Key configuration and environment isolation",
+      "line_start": 5402,
+      "line_end": 5413,
+      "sha256": "a3652ac172025cbba33a3b2e61fa1beab6192ce790a999d98428c3000400b290",
+      "requires": [
+        "digest"
+      ],
+      "source": "fences/fence-132.rb"
+    },
+    {
+      "fence": 147,
+      "heading": "### 60.2. Verify mount paths and route isolation",
+      "line_start": 6058,
+      "line_end": 6064,
+      "sha256": "9d96fd100e66ee16941146d0b2296524d1a31cae91b7c58bcef798904b820945",
+      "requires": [],
+      "source": "fences/fence-147.rb"
+    },
+    {
+      "fence": 149,
+      "heading": "### 61.4. Verify the real executable with Open3 and argument arrays",
+      "line_start": 6170,
+      "line_end": 6189,
+      "sha256": "9dcd0ab8c6287283e1963793e9c0e06d33e8e00c18cf3313ea4386ea46aaa4a5",
+      "requires": [
+        "rails_helper",
+        "json",
+        "open3",
+        "rbconfig"
+      ],
+      "source": "fences/fence-149.rb"
+    },
+    {
+      "fence": 151,
+      "heading": "### 62.2. Make eager loading part of CI verification",
+      "line_start": 6324,
+      "line_end": 6328,
+      "sha256": "fa6dd2c8a661dfee777feea6f2ba70d412dcf9a98aa95bb840cf44a08c094e64",
+      "requires": [],
+      "source": "fences/fence-151.rb"
+    },
+    {
+      "fence": 152,
+      "heading": "### 63.1. Define a support matrix that matches the public promise",
+      "line_start": 6455,
+      "line_end": 6462,
+      "sha256": "bd698d5d051b40eabee54d03b8457cd6aa0f7c2e2f8fe2579cb6a3050f7a186a",
+      "requires": [],
+      "source": "fences/fence-152.rb"
+    },
+    {
+      "fence": 153,
+      "heading": "### 63.2. Treat deprecations as a managed compatibility budget",
+      "line_start": 6476,
+      "line_end": 6489,
+      "sha256": "799cf0cfb4984364c03b51ff0e44c10ae83e10a8011b027e2ca086d96dfbe87c",
+      "requires": [],
+      "source": "fences/fence-153.rb"
+    }
+  ]
+}
