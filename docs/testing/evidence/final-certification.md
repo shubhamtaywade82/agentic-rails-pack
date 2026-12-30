@@ -19,10 +19,10 @@ All executed suites green. Source version: 2.78.0. Pending/skipped examples (2) 
 
 - Runtime directory: `benchmarks/test-engineering/runtime/rspec-core`
 - Command: `ruby scripts/run_rspec.rb`
-- Result: 17 examples, 0 failures, 0 pending, 0 errors outside examples
-- Result verifier: `RSpec prepared batch verified: 17 examples, 0 failures, 0 pending, 0 errors outside examples`
-- Source manifest verifier: `RSpec handbook source provenance verified: 13 fences from v2.77.0`
-- Certified fences: 6, 7, 8, 9, 10, 12, 77, 83, 93, 150, 156, 157, 172
+- Result: 18 examples, 0 failures, 0 pending, 0 errors outside examples
+- Result verifier: `RSpec prepared batch verified: 18 examples, 0 failures, 0 pending, 0 errors outside examples`
+- Source manifest verifier: `RSpec handbook source provenance verified: 14 fences from v2.77.0`
+- Certified fences: 6, 7, 8, 9, 10, 12, 77, 83, 89, 93, 150, 156, 157, 172
 - Suites: exception matchers, numeric matchers, composed matchers, custom matcher, mocks, ordering/isolation, pending/skip, shared examples, Rake task, Discount boundary
 
 ## Minitest 6 runtime (v2.78.0)

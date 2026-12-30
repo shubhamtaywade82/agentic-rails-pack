@@ -18,6 +18,7 @@ arguments = [
   "spec/fence_012_mocks_spec.rb",
   "spec/fence_077_spec.rb",
   "spec/fence_083_spec.rb",
+  "spec/fence_089_property_spec.rb",
   "spec/fence_093_wait_until_spec.rb",
   "spec/fence_150_rake_spec.rb",
   "spec/fence_172_discount_spec.rb",

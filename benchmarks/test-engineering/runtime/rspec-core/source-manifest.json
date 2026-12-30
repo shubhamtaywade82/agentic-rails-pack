@@ -76,6 +76,15 @@
       }
     },
     {
+      "ordinal": 89,
+      "path": "source-fragments/fence_089.rb",
+      "sha256": "a5d3193038184c11b2c300599b749595a5ba7943360ee85b361506eb14292af2",
+      "line_range": {
+        "start": 2930,
+        "end": 2933
+      }
+    },
+    {
       "ordinal": 93,
       "path": "source-fragments/fence_093.rb",
       "sha256": "34784594ee041647b4d5640f93f956912464736b7a1d5bdb3bd1da517349208a",
@@ -121,6 +130,6 @@
       }
     }
   ],
-  "expected_examples": 17,
+  "expected_examples": 18,
   "expected_pending": 0
 }
