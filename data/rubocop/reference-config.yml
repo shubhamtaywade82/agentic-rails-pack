@@ -34,7 +34,9 @@ plugins:
   - rubocop-rails
   - rubocop-rspec
 
-# Optional plugins. Uncomment only the blocks whose dependency is present.
+# Optional plugins. Uncomment only the blocks whose dependency is present;
+# scripts/resolve_rubocop_plugins.rb reports the applicable set and the correct
+# plugins: vs require: directive per selection.
 #   rubocop-rspec_rails   # rspec-rails in the Gemfile
 #   rubocop-factory_bot   # factory_bot / factory_bot_rails
 #   rubocop-capybara      # Capybara system/feature specs
@@ -48,7 +50,10 @@ plugins:
 # default configuration with Chef's, rubocop-changed narrows execution to the
 # diff and is a CI optimization rather than a lint policy, rubocop-sorbet /
 # rubocop-graphql / rubocop-packaging / rubocop-sketchup / rubocop-require_tools
-# apply only to their own stacks.
+# apply only to their own stacks, and rubocop-spellcheck /
+# rubocop-exception_messages / rubocop-guardrails are opt-in policies (the last
+# is opinionated: rich models, RESTful controllers, shallow jobs, no service
+# objects).
 
 AllCops:
   TargetRubyVersion: __TARGET_RUBY_VERSION__
