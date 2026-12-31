@@ -1,89 +1,291 @@
-version: 1
+version: 2
 source:
   name: RuboCop Plugins
   url: https://docs.rubocop.org/rubocop/latest/plugins.html
-  observed_rubocop_docs_version: "1.89"
+  observed_rubocop_docs_version: "1.93"
+  observed_at: "2026-12-29"
   notes:
-    - "This catalog mirrors the plugins listed on the current official Plugins documentation."
+    - "This catalog mirrors the plugins listed on the current official Plugins documentation, verified 2026-12-29 against the live page (reflecting RuboCop 1.93; this repository pins RuboCop 1.91)."
+    - "The three entries registered by this revision - rubocop-spellcheck, rubocop-exception_messages, rubocop-guardrails - were verified against their published sources before registration; see each entry's verification note."
     - "Availability and compatibility are version-sensitive; inspect the installed gem versions before enabling a plugin."
-    - "RuboCop 1.72+ recommends the lint_roller-based plugin API; older extensions may still require legacy loading."
+    - "RuboCop 1.72+ recommends the lint_roller-based plugin API; older extensions may still require legacy loading. loading.plugin_api records what has actually been verified; scripts/resolve_rubocop_plugins.rb re-probes installed gem metadata (default_lint_roller_plugin) at resolution time and recommends the universally compatible require: when the plugin API is unverified."
 
+verification:
+  method: "plugin_api, version floors, and source_url were checked against the cited source on the entry's verified_at date"
+  plugin_api_values:
+    - "true - loading via plugins: verified against the entry's source"
+    - "unverified - not yet confirmed; the resolver probes installed gem metadata and otherwise recommends require:"
+
+# Named file signals understood by scripts/resolve_rubocop_plugins.rb:
+#   rakefile      - Rakefile in the project root or any lib/tasks/*.rake
+#   gemspec       - any *.gemspec in the project root
+#   chef_metadata - metadata.rb in the project root (Chef cookbook shape)
 core:
   - name: rubocop
     category: core
     purpose: Ruby language linting, style, metrics, and static analysis
+    source_url: https://github.com/rubocop/rubocop
+    verified_at: "2026-12-29"
 
 official:
   - name: rubocop-performance
     purpose: Performance optimization analysis
     triggers: [performance, allocation, inefficient Ruby]
+    detection:
+      gems: []
+      always_applicable: true
+      severity: required
+      reason: every Ruby project
+    loading:
+      plugin_api: true
+    source_url: https://github.com/rubocop/rubocop-performance
+    verified_at: "2026-12-29"
+    verification: "loaded via plugins: by this repository's own green CI (rubocop 1.91.0)"
   - name: rubocop-rails
     purpose: Rails-specific analysis
     triggers: [Rails, ActiveRecord, controllers, views, migrations]
+    detection:
+      gems: [rails]
+      severity: required
+      reason: rails in the Gemfile.lock
+    loading:
+      plugin_api: true
+      plugin_api_floor: "2.30"
+    version_gates:
+      - floor: "2.30"
+        effect: "plugin API available; below this version load via require:"
+      - floor: "2.37"
+        effect: "lazy cop loading available (requires RuboCop 1.89+)"
+      - floor: "2.38"
+        effect: "AllCops/TargetRailsVersion is resolved by rubocop-rails; an explicit value takes precedence"
+    source_url: https://github.com/rubocop/rubocop-rails
+    verified_at: "2026-12-29"
+    verification: "plugin API documented in the repository README (plugin system supported in RuboCop 1.72+); floors from the rubocop-rails changelog as recorded in docs/RUBOCOP_REFERENCE_CONFIG.md"
   - name: rubocop-rspec
     purpose: RSpec-specific analysis
     triggers: [RSpec, spec, describe, context, let, mocks]
+    detection:
+      gems: [rspec, rspec-rails]
+      severity: required
+      reason: RSpec in the Gemfile.lock
+    loading:
+      plugin_api: true
+    source_url: https://github.com/rubocop/rubocop-rspec
+    verified_at: "2026-12-29"
+    verification: "loaded via plugins: by this repository's own green CI (rubocop 1.91.0)"
   - name: rubocop-minitest
     purpose: Minitest-specific analysis
     triggers: [Minitest, Test::Unit]
+    detection:
+      gems: [minitest]
+      severity: required
+      reason: Minitest in the Gemfile.lock
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/rubocop/rubocop-minitest
+    verified_at: "2026-12-29"
   - name: rubocop-rake
     purpose: Rake-specific analysis
     triggers: [Rake, Rakefile, task]
+    detection:
+      gems: []
+      signals: [rakefile]
+      severity: advisory
+      reason: Rakefile or lib/tasks present; enable when the Rake surface is meaningful
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/rubocop/rubocop-rake
+    verified_at: "2026-12-29"
   - name: rubocop-sequel
     purpose: Sequel-specific analysis
     triggers: [Sequel, sequel]
+    detection:
+      gems: [sequel]
+      severity: required
+      reason: Sequel in the Gemfile.lock
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/rubocop/rubocop-sequel
+    verified_at: "2026-12-29"
   - name: rubocop-thread_safety
     purpose: Thread-safety analysis
     triggers: [Thread, concurrency, synchronization, thread safety]
+    detection:
+      gems: [puma, sidekiq, concurrent-ruby, sucker_punch, sneakers]
+      severity: advisory
+      reason: threaded or concurrent execution indicated by the Gemfile.lock; enable when the app shares mutable state across threads
+    loading:
+      plugin_api: true
+    source_url: https://github.com/rubocop/rubocop-thread_safety
+    verified_at: "2026-12-29"
+    verification: "loaded via plugins: by this repository's own green CI (rubocop 1.91.0)"
   - name: rubocop-capybara
     purpose: Capybara-specific analysis
     triggers: [Capybara, feature specs, browser tests, system specs]
+    detection:
+      gems: [capybara]
+      severity: required
+      reason: Capybara in the Gemfile.lock
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/rubocop/rubocop-capybara
+    verified_at: "2026-12-29"
   - name: rubocop-factory_bot
     purpose: factory_bot-specific analysis
     triggers: [factory_bot, factories, FactoryBot]
+    detection:
+      gems: [factory_bot, factory_bot_rails]
+      severity: required
+      reason: factory_bot in the Gemfile.lock
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/rubocop/rubocop-factory_bot
+    verified_at: "2026-12-29"
   - name: rubocop-rspec_rails
     purpose: RSpec Rails-specific analysis
     triggers: [RSpec Rails, Rails specs, request specs, controller specs, model specs]
+    detection:
+      gems: [rspec-rails]
+      severity: required
+      reason: rspec-rails in the Gemfile.lock; requires rubocop-rspec alongside
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/rubocop/rubocop-rspec_rails
+    verified_at: "2026-12-29"
   - name: rubocop-i18n
     purpose: i18n wrapper-function analysis
     triggers: [I18n, Rails I18n, gettext]
+    detection:
+      gems: [rails-i18n, gettext, gettext_i18n_rails]
+      severity: advisory
+      reason: i18n wrapper APIs in active use
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/rubocop/rubocop-i18n
+    verified_at: "2026-12-29"
 
 third_party:
   - name: rubocop-require_tools
     purpose: Dynamic analysis for missing require statements
     triggers: [require, missing require, autoload]
+    detection:
+      gems: []
+      severity: opt_in
+      reason: opt-in for require/load/autoload boundary review
+    loading:
+      plugin_api: unverified
+    verified_at: "2026-12-29"
   - name: cookstyle
     purpose: Chef Infra Cookbook cops and config defaults
     triggers: [Chef, cookbook, Chef Infra]
+    detection:
+      gems: [chef]
+      signals: [chef_metadata]
+      severity: replacement
+      reason: Chef cookbook detected; cookstyle replaces RuboCop's default configuration with Chef's, so it is never auto-selected
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/chef/cookstyle
+    verified_at: "2026-12-29"
   - name: rubocop-packaging
     purpose: Packaging and downstream compatibility conventions
     triggers: [packaging, Debian, downstream compatibility]
+    detection:
+      gems: []
+      signals: [gemspec]
+      severity: advisory
+      reason: distributable gem detected (gemspec in the project root)
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/utkarsh2102/rubocop-packaging
+    verified_at: "2026-12-29"
   - name: rubocop-sorbet
     purpose: Sorbet-specific analysis
     triggers: [Sorbet, sig, typed Ruby, RBI]
+    detection:
+      gems: [sorbet, sorbet-runtime, sorbet-static]
+      severity: required
+      reason: Sorbet in the Gemfile.lock
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/Shopify/rubocop-sorbet
+    verified_at: "2026-12-29"
   - name: rubocop-graphql
     purpose: GraphQL-specific analysis
     triggers: [GraphQL, graphql-ruby]
+    detection:
+      gems: [graphql]
+      severity: required
+      reason: graphql-ruby in the Gemfile.lock
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/DmitryTsepelev/rubocop-graphql
+    verified_at: "2026-12-29"
   - name: rubocop-changed
     purpose: Analyze only changed files for reduced CI time
     triggers: [changed files, diff-only lint, CI optimization]
+    detection:
+      gems: []
+      severity: opt_in
+      reason: CI execution optimization only; never a lint policy and never a default dependency
+    loading:
+      plugin_api: unverified
+    verified_at: "2026-12-29"
   - name: rubocop-sketchup
     purpose: SketchUp Ruby API-specific analysis
     triggers: [SketchUp, SketchUp API]
+    detection:
+      gems: []
+      severity: opt_in
+      reason: opt-in for SketchUp extension development
+    loading:
+      plugin_api: unverified
+    source_url: https://github.com/SketchUp/rubocop-sketchup
+    verified_at: "2026-12-29"
   - name: rubocop-exception_messages
-    purpose: Standardize style of raised exception messages (casing, punctuation, wording)
-    triggers: [exception messages, raise, ArgumentError, RuntimeError]
+    purpose: Standardizes the style of raised exception messages (casing, punctuation, quoting of interpolated values)
+    triggers: [exception messages, raise message style]
+    detection:
+      gems: []
+      severity: opt_in
+      reason: opt-in exception-message conventions (ExceptionMessages/Casing, Punctuation, RedundantExceptionName, QuoteStyle, RequireMessage, NoGenericMessage)
+    loading:
+      plugin_api: true
+    source_url: https://github.com/dblock/rubocop-exception_messages
+    verified_at: "2026-12-29"
+    verification: "README documents loading via plugins:; released 0.2.0 (2026-09-05), requires Ruby >= 3.2"
   - name: rubocop-spellcheck
-    purpose: Offline spell-checking for Ruby comments, strings, identifiers, and docs
-    triggers: [spellcheck, comments, documentation spelling]
+    purpose: Spelling checks for Ruby comments, strings, identifiers, and documentation using offline dictionaries
+    triggers: [spelling, spellcheck, dictionary]
+    detection:
+      gems: []
+      severity: opt_in
+      reason: opt-in spelling policy; dictionaries are offline
+    loading:
+      plugin_api: true
+    source_url: https://github.com/dblock/rubocop-spellcheck
+    verified_at: "2026-12-29"
+    verification: "README documents loading via plugins: and requires Ruby >= 3.2 with RuboCop >= 1.72.1; released 0.2.0 (2026-10-21)"
   - name: rubocop-guardrails
-    purpose: Opinionated Rails golden-path convention cops
-    triggers: [Rails guardrails, golden path, conventional Rails]
+    purpose: Opinionated cops keeping Rails apps on the conventional path (rich models, RESTful controllers, shallow jobs, no service objects)
+    triggers: [guardrails, conventional Rails, RESTful conventions]
+    detection:
+      gems: []
+      severity: opt_in
+      reason: opt-in and opinionated; its no-service-objects stance conflicts with this pack's service-object guidance, so it must be a deliberate team decision
+    loading:
+      plugin_api: true
+    source_url: https://github.com/carldaws/rubocop-guardrails
+    verified_at: "2026-12-29"
+    verification: "README documents plugins: for RuboCop >= 1.72 and legacy require: as an alternative; released 0.1.5 (2026-04-22), requires Ruby >= 3.1"
 
 selection:
   rules:
     - "Do not enable every plugin by default."
     - "Select plugins from actual dependencies, repository configuration, file structure, and task requirements."
+    - "Prefer the deterministic resolver (scripts/resolve_rubocop_plugins.rb) over ad-hoc selection; it never silently skips an expected plugin."
     - "If multiple testing stacks are present, load only the testing plugins actually used."
     - "Treat rubocop-changed as a CI execution optimization, not a substitute for full linting when full coverage is required."
+    - "cookstyle replaces RuboCop's default configuration; a Chef cookbook repository uses cookstyle instead of, not alongside, the default stack."
+    - "rubocop-guardrails is an opinionated philosophy choice, not a quality upgrade; reconcile it with the project's architecture guidance before enabling."
     - "Treat plugin findings as review signals; repository contracts and framework compatibility still govern the fix."
