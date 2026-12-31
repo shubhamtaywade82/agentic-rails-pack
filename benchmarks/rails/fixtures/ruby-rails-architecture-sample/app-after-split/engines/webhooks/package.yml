@@ -1,0 +1,4 @@
+# The engine knows nothing about the application around it.
+enforce_dependencies: true
+enforce_layers: true
+layer: foundation

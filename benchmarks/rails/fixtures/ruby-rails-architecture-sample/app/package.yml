@@ -1,0 +1,8 @@
+# The root package is delivery and wiring: controllers, routes, initializers.
+enforce_dependencies: true
+enforce_layers: true
+layer: delivery
+dependencies:
+  - packs/bookings
+  - packs/platform
+  - packs/tenancy
