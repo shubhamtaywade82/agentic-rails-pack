@@ -2,7 +2,7 @@
 
 The repository is built in numbered iterations. This file is the ordered history, oldest first: one section per iteration with a short summary. `CHANGELOG.md` keeps the itemized changes, newest first.
 
-> **Current milestone:** Iteration 217 — Ruby design-pattern selection skill
+> **Current milestone:** Iteration 218 — Enforce shrink-only RuboCop baseline
 
 No entry was recorded for iterations before 41, or for 68, 80, 107, and 108.
 
@@ -773,5 +773,8 @@ Adds a maintainer-facing knowledge index at `docs/AGENTIC_CODING_KNOWLEDGE_INDEX
 
 ## Iteration 217 — Ruby design-pattern selection skill
 
-Adds `ruby-design-pattern` as the decision and restraint layer for Ruby/Rails design patterns. It maps the 22 GoF patterns from Alexander Shvets (2019) to the existing catalogue and Ruby/Rails-native mechanisms without duplicating pattern implementations. Registers the skill and routing, adds four routing cases, links the new skill from the engineering knowledge index and source-coverage map, and composes it into five existing design-pattern evaluations, including the no-pattern case. Current inventory is 100 skills, 430 implementation patterns, 704 evaluation cases, and 134 system/contract tests. Public routing grows to 55 cases × 3 repetitions = 165 decisions. Details are in `CHANGELOG.md` under Iteration 217.
+Adds `ruby-design-pattern` as the decision and restraint layer for Ruby/Rails design patterns. It maps the 22 GoF patterns from Alexander Shvets (2019) to the existing catalogue and Ruby/Rails-native mechanisms without duplicating pattern implementations. Registers the skill and routing, adds four routing cases, links the new skill from the engineering knowledge index and source-coverage map, and composes it into five existing design-pattern evaluations, including the no-pattern case. Current inventory is 100 skills, 430 implementation patterns, 704 evaluation cases, and 135 system/contract tests. Public routing grows to 55 cases × 3 repetitions = 165 decisions. Details are in `CHANGELOG.md` under Iteration 218.
+## Iteration 218 — Enforce shrink-only RuboCop baseline
+
+Adds a pack-specific CI check that compares `.rubocop_todo.yml` with the pull-request or push base commit and rejects added YAML configuration lines, including one-for-one replacements. Comment-only edits and removal of existing exclusions remain allowed. Adds six focused RSpec examples and updates the current dedicated system/contract test inventory from 134 to 135. The downstream reusable Rails workflow is not changed. Details are in `CHANGELOG.md` under Iteration 218.
 

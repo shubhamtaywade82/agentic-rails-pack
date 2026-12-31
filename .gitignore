@@ -32,3 +32,6 @@ __pycache__/
 
 # Local agent-skills scratchpad
 .scratch/
+
+# Rails master keys (never commit fixture or application keys)
+**/config/master.key

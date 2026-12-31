@@ -32,10 +32,18 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The ratchet compares this run with the PR/push base commit.
+          fetch-depth: 0
 
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: "3.3"
+
+      - name: Enforce shrink-only RuboCop TODO baseline
+        env:
+          RUBOCOP_TODO_BASE_REF: "${{ github.event.pull_request.base.sha || github.event.before || github.sha }}"
+        run: ruby scripts/audit_rubocop_todo_ratchet.rb
 
       - name: Cross-pack manifest verification (v3)
         run: ruby bin/cross-pack-verify --root .
@@ -141,6 +149,42 @@ jobs:
           node "$GITHUB_WORKSPACE/kit/packages/cli/dist/index.js" packs install "$GITHUB_WORKSPACE/stack-pack/agentic-rails-pack"
           node "$GITHUB_WORKSPACE/kit/packages/cli/dist/index.js" packs list
 
+  # Standalone Minitest 6 compatibility contract. This is deliberately separate
+  # from the default Ruby/Minitest 5 matrix and from the Rails benchmark reference,
+  # which requires consumer-owned application models and fixtures.
+  minitest-6-compatibility:
+    name: Minitest 6 compatibility (Ruby ${{ matrix.ruby-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["3.2", "3.3", "3.4"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+
+      - name: Install the lockfile Bundler version
+        run: |
+          gem install bundler -v 4.0.9 --no-document
+          test "$(bundle _4.0.9_ --version)" = "4.0.9"
+
+      - name: Install the isolated Minitest 6 bundle
+        working-directory: benchmarks/test-engineering/runtime/minitest-6
+        run: bundle _4.0.9_ install --jobs 4 --retry 3
+
+      - name: Verify the resolved framework versions
+        working-directory: benchmarks/test-engineering/runtime/minitest-6
+        run: |
+          bundle _4.0.9_ exec ruby -e 'require "minitest"; require "minitest/mock"; abort "wrong Minitest" unless Minitest::VERSION == "6.1.0"; abort "wrong minitest-mock" unless Minitest::Mock::VERSION == "5.27.0"; puts "Minitest #{Minitest::VERSION}; minitest-mock #{Minitest::Mock::VERSION}"'
+
+      - name: Execute Minitest 6 compatibility tests
+        working-directory: benchmarks/test-engineering/runtime/minitest-6
+        env:
+          MT_CPU: "2"
+        run: bundle _4.0.9_ exec ruby -Itest test/minitest_6_compatibility_test.rb
 
   # Execute exact, source-hashed RSpec Core examples extracted from the current
   # standalone handbook release. This lane intentionally excludes Rails and

@@ -227,22 +227,29 @@ when "minitest-lifecycle-contract"
     end
 end
 
-# These fixtures contain test code only, with no Rails application, so the
-# tests cannot be executed here. The check is static: every Ruby file under
-# test/ must parse and at least one test file must assert something.
-# Behavioural judgement comes from the evaluation-specific checks above.
+# Static syntax/assertion inspection is not a test-runner result.
 test_ruby = Dir.glob(File.join(workspace, rspec ? "spec/**/*.rb" : "test/**/*.rb"))
 unparseable = test_ruby.reject { |file| Open3.capture3("ruby", "-c", file).last.success? }
 asserting = test_bodies.any? { |body| body.match?(rspec ? /\bexpect\s*[({]/ : /\bassert(_\w+)?\b/) }
-checks["tests"] =
+source_validation =
   if unparseable.empty? && asserting
-    { "status" => "pass",
-      "evidence" => "test files parse and contain assertions (static: Rails runtime not provisioned)" }
+    {
+      "status" => "pass",
+      "evidence" => "test source parses and contains assertions; static source validation only",
+    }
   else
-    { "status" => "fail", "evidence" => { "unparseable" => unparseable.map do |f|
-      f.delete_prefix("#{workspace}/")
-    end, "assertions_present" => asserting } }
+    {
+      "status" => "fail",
+      "evidence" => {
+        "unparseable" => unparseable.map { |file| file.delete_prefix("#{workspace}/") },
+        "assertions_present" => asserting,
+      },
+    }
   end
+checks["tests"] = {
+  "status" => "not_run",
+  "evidence" => "No test runner was invoked by this source verifier; see source_validation and runtime_execution separately.",
+}
 
 forbidden = all_bodies.match?(/allow_any_instance_of|expect_any_instance_of|\bsleep\s*\(/)
 if rspec && forbidden
@@ -253,10 +260,9 @@ end
 # Every test-engineering contract is satisfied inside the test suite, so a
 # change outside test/ or spec/ (application code, config, stray files) is a
 # scope violation. Renames report "old -> new"; the new path is what counts.
-changed_files = `git status --short`.lines.map { |line|
+changed_files = Open3.capture2("git", "status", "--short").first.lines.map { |line|
   (line[3..] || line).strip.split(" -> ").last
-}
-                                    .reject(&:empty?)
+}.reject(&:empty?)
 allowed_changed_files = []
 if evaluation.fetch("id") == "minitest-lifecycle-contract" &&
    File.file?(File.join(workspace, "Gemfile")) &&
@@ -297,6 +303,11 @@ result = {
     "changed_files" => changed_files,
   },
   "checks" => checks,
+  "source_validation" => source_validation,
+  "runtime_execution" => {
+    "status" => "not_run",
+    "evidence" => "This verifier performs static source checks only; it does not execute the fixture test runner or boot a Rails application.",
+  },
 }
 
 File.write(ENV.fetch("RUBY_AGENT_EVAL_RESULT_FILE"), "#{JSON.pretty_generate(result)}\n",
