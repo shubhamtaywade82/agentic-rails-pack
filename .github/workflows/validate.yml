@@ -185,3 +185,42 @@ jobs:
         env:
           MT_CPU: "2"
         run: bundle _4.0.9_ exec ruby -Itest test/minitest_6_compatibility_test.rb
+
+  # Execute exact, source-hashed RSpec Core examples extracted from the current
+  # standalone handbook release. This lane intentionally excludes Rails and
+  # consumer-dependent examples.
+  rspec-core-handbook:
+    name: RSpec Core handbook examples (Ruby ${{ matrix.ruby-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["3.2", "3.3", "3.4"]
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/benchmarks/test-engineering/runtime/rspec-core/Gemfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+
+      - name: Install the lockfile Bundler version
+        run: |
+          gem install bundler -v 2.5.22 --no-document
+          bundle _2.5.22_ --version | grep -Fx "Bundler version 2.5.22"
+
+      - name: Install isolated RSpec Core bundle
+        run: bundle _2.5.22_ install --jobs 4 --retry 3
+
+      - name: Verify handbook source provenance
+        working-directory: benchmarks/test-engineering/runtime/rspec-core
+        run: ruby scripts/verify_source_manifest.rb
+
+      - name: Execute twelve prepared RSpec Core examples
+        working-directory: benchmarks/test-engineering/runtime/rspec-core
+        run: bundle _2.5.22_ exec ruby scripts/run_rspec.rb
+
+      - name: Verify exact RSpec result counts
+        working-directory: benchmarks/test-engineering/runtime/rspec-core
+        run: ruby scripts/verify_rspec_results.rb tmp/rspec-core-results.json
