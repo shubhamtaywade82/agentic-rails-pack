@@ -93,3 +93,16 @@ The current pack identity is **agentic-rails-pack**. Historical references to �
 - Hotwire documentation: https://hotwired.dev/
 - TypeScript handbook: https://www.typescriptlang.org/docs/
 - Cypress documentation: https://docs.cypress.io/
+
+## Companion handbooks (2026-12-31 import)
+
+The following long-form companion handbooks were added under `docs/`:
+
+- `docs/ruby-rails-handbook.md` — general Ruby and Rails handbook.
+- `docs/ruby-rails-architecture.md` — architecture, boundaries, Packwerk, engines, multi-tenancy, API versioning, service extraction.
+- `docs/ruby-rails-design-patterns.md` — design patterns for Ruby and Rails.
+- `docs/ruby-rails-postgresql.md` — PostgreSQL and Active Record.
+- `docs/ruby-rails-production.md` — running Ruby and Rails in production.
+- `docs/RUBY_ENGINEERING_KNOWLEDGE_INVENTORY.md` — synthesized Ruby engineering knowledge inventory.
+
+These are reference companions to the pack's skills and do not replace executable skill references or validation.

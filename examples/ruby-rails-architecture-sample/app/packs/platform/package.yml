@@ -1,0 +1,4 @@
+# Base classes. Depends on nothing.
+enforce_dependencies: true
+enforce_layers: true
+layer: foundation

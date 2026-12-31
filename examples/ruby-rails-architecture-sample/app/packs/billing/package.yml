@@ -1,0 +1,7 @@
+enforce_dependencies: true
+enforce_layers: true
+enforce_privacy: true
+layer: domain
+dependencies:
+  - packs/platform
+  - packs/tenancy

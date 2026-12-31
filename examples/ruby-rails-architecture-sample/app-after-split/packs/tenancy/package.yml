@@ -1,0 +1,6 @@
+enforce_dependencies: true
+enforce_layers: true
+enforce_privacy: true
+layer: foundation
+dependencies:
+  - packs/platform

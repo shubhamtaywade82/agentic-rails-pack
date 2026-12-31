@@ -1,0 +1,13 @@
+# Adds the privacy and layer checkers to Packwerk.
+require:
+  - packwerk-extensions
+
+exclude:
+  - "{bin,node_modules,script,tmp,vendor}/**/*"
+  - "spec/**/*" # specs set up records directly
+
+# Listed from highest to lowest. A package may depend only on its own layer or a lower one.
+layers:
+  - delivery
+  - domain
+  - foundation
