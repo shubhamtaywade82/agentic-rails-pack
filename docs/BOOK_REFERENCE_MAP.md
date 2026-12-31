@@ -103,6 +103,6 @@ The following long-form companion handbooks were added under `docs/`:
 - `docs/ruby-rails-design-patterns.md` — design patterns for Ruby and Rails.
 - `docs/ruby-rails-postgresql.md` — PostgreSQL and Active Record.
 - `docs/ruby-rails-production.md` — running Ruby and Rails in production.
-- `docs/RUBY_ENGINEERING_KNOWLEDGE_INVENTORY.md` — synthesized Ruby engineering knowledge inventory.
+- `source-audit/RUBY_ENGINEERING_KNOWLEDGE_INVENTORY.md` — synthesized Ruby engineering knowledge inventory.
 
 These are reference companions to the pack's skills and do not replace executable skill references or validation.

@@ -1056,7 +1056,7 @@ Write it within two days, while people remember:
 | Pause a queue | `SolidQueue::Queue.find_by_name("name").pause` |
 | Running queries and blockers | PostgreSQL 19.2 |
 | Everything about one request | `grep <request_id>` in the logs |
-| Test an address with times | `curl -s -o /dev/null -w "%{http_code} %{time_total}\n" URL` |
+| Test an address with times | `curl -s -o /dev/null -w "%{http_code} %{time_total}" URL` |
 
 **`kill -9` is the last choice.** Nothing is finished or cleaned up, and jobs are marked failed.
 
