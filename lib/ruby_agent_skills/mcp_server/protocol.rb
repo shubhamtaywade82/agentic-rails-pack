@@ -42,7 +42,7 @@ module RubyAgentSkills
 
       def dispatch(server, request)
         case request.fetch("method", "")
-        when "initialize" then initialize_response(request["id"])
+        when "initialize" then initialize_response(request["id"], request["params"])
         when "initialized", "notifications/initialized" then nil
         when "tools/list" then tools_list_response(server, request["id"])
         when "tools/call" then tools_call_response(server, request)
@@ -52,12 +52,14 @@ module RubyAgentSkills
         end
       end
 
-      def initialize_response(request_id)
+      def initialize_response(request_id, params = nil)
+        requested = params.is_a?(Hash) ? params["protocolVersion"] : nil
+        negotiated = SUPPORTED_PROTOCOL_VERSIONS.include?(requested) ? requested : PROTOCOL_VERSION
         {
           jsonrpc: "2.0",
           id: request_id,
           result: {
-            protocolVersion: PROTOCOL_VERSION,
+            protocolVersion: negotiated,
             serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
             capabilities: { tools: {} },
           },

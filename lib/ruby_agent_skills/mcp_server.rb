@@ -17,7 +17,8 @@ require "yaml"
 
 module RubyAgentSkills
   module MCP
-    PROTOCOL_VERSION = "2024-11-05"
+    PROTOCOL_VERSION = "2025-11-25"
+    SUPPORTED_PROTOCOL_VERSIONS = [PROTOCOL_VERSION, "2024-11-05"].freeze
     SERVER_NAME = "agentic-rails-pack"
     SERVER_VERSION = "1.0.0"
 

@@ -156,6 +156,25 @@ servers:
 # cache (never repository files), so it is classified filesystem_write —
 # denied under inspect, approval-required under test/maintenance, mirroring
 # agentic-sdlc-kit's code_index.refresh gate.
+  agentic-rails-pack:
+    tools:
+      list_skills: metadata_read
+      get_skill: metadata_read
+      route_prompt: metadata_read
+      list_companions: metadata_read
+      route_cross_pack: metadata_read
+
+# Rails code-intelligence (rails-flow-explorer, rfe-mcp). All 23 live tools are
+# classified explicitly. Graph, symbol, search, impact, path, explain, static
+# analysis, capabilities, health, and repository listing are reads against the
+# FeatureGraph snapshot. rfe_get_source reads a bounded, secret-checked source
+# range (fs.realpath-contained, secret/binary/oversized files blocked).
+# rfe_refresh_graph mutates the RFE SQLite cache (never repository files), so
+# it is classified filesystem_write — denied under inspect, approval-required
+# under test/maintenance.
+# rfe_rubycritic_report, rfe_external_quality_report, and rfe_rails_checks_report
+# spawn local analyzers/checks and are classified test_execution (isolated-only,
+# denied under inspect) regardless of server-provided readOnlyHint: true.
   rails-flow-explorer:
     tools:
       rfe_list_repositories: metadata_read
@@ -171,6 +190,16 @@ servers:
       rfe_refresh_graph: filesystem_write
       rfe_get_capabilities: metadata_read
       rfe_health: metadata_read
+      rfe_dependency_cycles: metadata_read
+      rfe_solid_audit: metadata_read
+      rfe_design_patterns: metadata_read
+      rfe_dead_code: metadata_read
+      rfe_complexity_report: metadata_read
+      rfe_quality_gate: metadata_read
+      rfe_test_quality: metadata_read
+      rfe_rubycritic_report: test_execution
+      rfe_external_quality_report: test_execution
+      rfe_rails_checks_report: test_execution
 
   ask-rails-harness:
     tools:

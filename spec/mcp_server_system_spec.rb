@@ -76,6 +76,29 @@ RSpec.describe("McpServerSystem") do
     expect(result[:seam][:recommended]).to(satisfy { |value| [true, false].include?(value) })
   end
 
+  it "negotiates supported protocol versions and never echoes unsupported ones" do
+    modern = RubyAgentSkills::MCP::Protocol.dispatch(
+      server,
+      { "id" => 1, "method" => "initialize", "params" => { "protocolVersion" => "2025-11-25" } },
+    )
+    legacy = RubyAgentSkills::MCP::Protocol.dispatch(
+      server,
+      { "id" => 2, "method" => "initialize", "params" => { "protocolVersion" => "2024-11-05" } },
+    )
+    unsupported = RubyAgentSkills::MCP::Protocol.dispatch(
+      server,
+      { "id" => 3, "method" => "initialize", "params" => { "protocolVersion" => "2099-01-01" } },
+    )
+    tools = RubyAgentSkills::MCP::Protocol.dispatch(server, { "id" => 4, "method" => "tools/list" })
+
+    expect(modern.dig(:result, :protocolVersion)).to(eq("2025-11-25"))
+    expect(legacy.dig(:result, :protocolVersion)).to(eq("2024-11-05"))
+    expect(unsupported.dig(:result, :protocolVersion)).to(eq("2025-11-25"))
+    expect(tools.dig(:result, :tools).map { |tool| tool[:name] }).to(
+      contain_exactly("list_skills", "get_skill", "route_prompt", "list_companions", "route_cross_pack"),
+    )
+  end
+
   it "validator executes this system test" do
     validate = File.read(File.join(ROOT_DIR, "bin", "validate"))
 
